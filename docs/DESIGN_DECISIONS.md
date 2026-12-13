@@ -169,6 +169,32 @@ Settings will provide local storage usage information, manual backup export, bac
 - Define any analytics, external API integrations and processing exceptions separately before adoption.
 - No implementation or dependency installation is authorized by this decision.
 
+## DD006 — Visual identity and design language
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option C — Modern productivity
+
+### Alternatives
+
+| Option | Description |
+| --- | --- |
+| A | Corporate professional: structured business styling with navy and blue accents |
+| B | Modern minimalist: restrained neutral palette and sparse decoration |
+| C | Modern productivity: contemporary application styling with a neutral foundation and distinctive accents |
+
+### Decision
+
+Adopt a modern productivity design language. Support Light, Dark and System theme options with consistent typography, spacing, controls and Lucide icons. Favor compact, readable layouts, restrained transitions, accessible contrast and keyboard navigation. Avoid decorative gradients, excessive shadows, glass effects and unnecessary animations.
+
+### Consequences
+
+- Establish semantic design tokens and shared components across tool pages.
+- Respect system theme and reduced-motion preferences; remember explicit theme selection under DD005.
+- Maintain readable layouts and accessible states across themes and viewport sizes.
+- Conceptual color palettes and wireframes are illustrative only. Exact accent colors, typography, logo, density, breakpoints and component details remain pending.
+- No implementation or dependency installation is authorized by this decision.
+
 ## Pending decisions
 
-Feature selection, first-release scope, visual identity, detailed per-tool data handling, external integrations, license and deployment policies.
+Feature selection, first-release scope, detailed visual specifications, detailed per-tool data handling, external integrations, license and deployment policies.

@@ -30,6 +30,10 @@ Shared application shell and navigation, independent tool modules, reusable UI c
 
 Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a categorized searchable home directory, favorites, recently used tools, dedicated tool routes and centralized settings. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
 
+## Design language (DD006)
+
+Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. Exact tokens, branding and component designs remain pending.
+
 ## Data and privacy (DD005)
 
 Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use localStorage for small preferences and IndexedDB for larger structured records as needed. Retain favorites, clock locations, preferences and recent tool identifiers/timestamps; retain notes, checklists and custom templates as intended by their workflows. Do not monitor clipboard content automatically.

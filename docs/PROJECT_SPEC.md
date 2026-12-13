@@ -17,6 +17,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Use the technology stack accepted in DD003; exact dependency versions remain pending.
 - Use an adaptive workspace with responsive navigation, a searchable categorized directory, dedicated tool pages, favorites, recently used tools and centralized settings (DD004).
 - Process user content in the browser by default, selectively persist approved data and provide centralized local data management, including manual backup and restore (DD005).
+- Adopt a modern productivity design language with Light, Dark and System themes, consistent components and accessible, compact layouts (DD006).
 
 ## Proposed audience
 
@@ -32,4 +33,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-Feature inventory; MVP scope; audience priority; dependency versions; data retention per tool; detailed interface design and visual identity; external APIs; license; release criteria.
+Feature inventory; MVP scope; audience priority; dependency versions; data retention per tool; detailed interface design, branding and design tokens; external APIs; license; release criteria.
