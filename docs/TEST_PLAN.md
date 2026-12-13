@@ -15,7 +15,8 @@ Vitest for unit tests and Playwright for browser tests. Exact versions, configur
 | Persistence | Approved local storage, reload behavior, deletion, unavailable storage and data migration where relevant |
 | Time calculations | Time zones, daylight saving transitions, overnight shifts and date boundaries where relevant |
 | Compensation/metrics | Explicit formulas, units, rounding, assumptions and independently checked sample cases |
-| Responsive design | Desktop and mobile viewport checks |
+| Responsive design | Desktop and mobile viewport checks; collapsible navigation, usable workspace and unobstructed controls |
+| Navigation | Tool search and categories, direct tool URLs, refresh, back/forward, favorites and recents, and absence of unfinished tools from production discovery |
 | Accessibility | Semantic controls, focus, contrast, labels and keyboard operation |
 | Security and privacy | No exposed secrets, unnecessary collection or unsafe handling of untrusted inputs |
 | Browser compatibility | Agreed browser matrix; feature availability and graceful degradation |

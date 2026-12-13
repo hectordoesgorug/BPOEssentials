@@ -97,6 +97,33 @@ Support an account-free, browser-first toolkit with a path to justified server f
 - Use reusable accessible components, separate testable tool logic from UI, and verify production builds.
 - The exact versions, routing conventions, tool specifications, deployment policy and license remain open. This decision does not authorize application implementation or dependency installation.
 
+## DD004 — Application layout and navigation
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option C — Adaptive workspace
+
+### Alternatives
+
+| Option | Description | Trade-offs |
+| --- | --- | --- |
+| A | Dashboard with a persistent desktop sidebar and mobile drawer | Straightforward tool navigation; less flexibility for wide workspaces |
+| B | Traditional website with top navigation and tool directory | Simpler layout; less convenient for frequent tool switching |
+| C | Adaptive workspace with collapsible desktop sidebar, dedicated tool pages and mobile-optimized navigation | Flexible workspace and scalable navigation; additional responsive and accessibility considerations |
+
+### Decision
+
+Use an adaptive workspace with a categorized home directory and tool search, favorites and recently used tools, collapsible desktop category navigation, responsive mobile navigation, dedicated bookmarkable tool pages and centralized settings for appearance, preferences and local data management. Tool workspaces must adapt to available screen space. Unfinished tools should not appear as nonfunctional placeholders in production.
+
+### Consequences
+
+- Shared navigation and tool discovery must scale as additional batches are released.
+- Dedicated tool routes must support direct navigation, browser back/forward and refresh.
+- Responsive layouts must preserve access to navigation and tool controls without obstructing the workspace.
+- Navigation, search and collapsible controls must support keyboard use, appropriate focus management and accessible labels.
+- Exact breakpoints, mobile navigation pattern, route conventions, visual identity, storage rules for favorites and recents, and detailed interface specifications remain pending. Conceptual wireframes are not final designs.
+- This decision establishes the layout direction; it does not authorize application implementation.
+
 ## Pending decisions
 
-Feature selection, first-release scope, navigation, visual identity, data handling, external integrations, license and deployment policies.
+Feature selection, first-release scope, visual identity, data handling, external integrations, license and deployment policies.

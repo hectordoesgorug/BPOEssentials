@@ -26,6 +26,10 @@ Exact versions and compatibility must be verified during authorized initializati
 
 Shared application shell and navigation, independent tool modules, reusable UI components, pure calculation/validation logic where practical, and shared preferences/storage services only as needed. Keep browser-only and server-only responsibilities explicit.
 
+## Approved layout direction (DD004)
+
+Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a categorized searchable home directory, favorites, recently used tools, dedicated tool routes and centralized settings. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
+
 ## Data and privacy
 
 - Source and static references: repository, subject to licensing.

@@ -15,6 +15,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - GitHub is the source repository; Vercel is the deployment platform.
 - Deliver approved tools incrementally in difficulty-based batches, deferring complex or uncertain functionality (DD002).
 - Use the technology stack accepted in DD003; exact dependency versions remain pending.
+- Use an adaptive workspace with responsive navigation, a searchable categorized directory, dedicated tool pages, favorites, recently used tools and centralized settings (DD004).
 
 ## Proposed audience
 
@@ -30,4 +31,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-Feature inventory; MVP scope; audience priority; dependency versions; data retention per tool; interface and navigation; external APIs; license; release criteria.
+Feature inventory; MVP scope; audience priority; dependency versions; data retention per tool; detailed interface design and visual identity; external APIs; license; release criteria.
