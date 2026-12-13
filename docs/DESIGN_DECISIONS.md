@@ -124,6 +124,51 @@ Use an adaptive workspace with a categorized home directory and tool search, fav
 - Exact breakpoints, mobile navigation pattern, route conventions, visual identity, storage rules for favorites and recents, and detailed interface specifications remain pending. Conceptual wireframes are not final designs.
 - This decision establishes the layout direction; it does not authorize application implementation.
 
+## DD005 — Data storage and privacy
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option C — Selective persistence, browser-first processing and centralized local data management
+
+### Alternatives
+
+| Option | Description | Trade-offs |
+| --- | --- | --- |
+| A | Session-only storage | Minimal retention; settings and saved work lost on reload |
+| B | Automatic persistence of tool inputs and records | Convenience at the cost of unnecessary retention and privacy exposure |
+| C | Selective persistence of preferences and intentionally saved records | Balances convenience with data minimization; needs explicit storage rules |
+
+### Decision
+
+Process inputs and files in the browser by default. Persist only approved preferences and supported records, not arbitrary tool inputs or uploaded files. External processing requires a separate approved decision. No centralized user-record database or account system initially (DD001).
+
+### Retention policy
+
+| Data | Default |
+| --- | --- |
+| Theme, application preferences, favorites, world clock locations | Remember locally |
+| Recently used tools | Remember tool identifiers and usage timestamps only |
+| Notes, daily checklists, custom email templates | Save locally as part of their intended workflows |
+| Calculator and text-processing inputs, uploaded images and PDFs, conversion results | Temporary; no automatic persistent copies |
+| Generated documents | Download on request; no automatic persistent application copy |
+| Clipboard | Never monitor automatically |
+
+Use localStorage for small preferences and IndexedDB for larger structured records when needed. Specify per-tool storage boundaries before implementation. Temporary data should be cleared on reset or session end; this is not a guarantee of secure erasure from browser or operating-system memory.
+
+### Data management
+
+Settings will provide local storage usage information, manual backup export, backup import/restore, clearing recent tools, and clearing all locally stored application data. Backup scope, format, restore conflict behavior, validation and delivery milestones require detailed specification. Destructive actions need confirmation. Browser storage is not a cloud backup or an inherent encryption/access-control boundary; exported backups may contain sensitive information.
+
+### Consequences and verification
+
+- Do not send user content to external services or telemetry by default.
+- Do not silently retain tool content in browser persistence, URLs or logs.
+- Verify retention across reloads, reset, backup/restore, quota errors and unavailable storage.
+- Introduce storage schema versioning where persistent records require it.
+- Clearly explain local-only data limitations, including shared browser profiles and browser data clearing.
+- Define any analytics, external API integrations and processing exceptions separately before adoption.
+- No implementation or dependency installation is authorized by this decision.
+
 ## Pending decisions
 
-Feature selection, first-release scope, visual identity, data handling, external integrations, license and deployment policies.
+Feature selection, first-release scope, visual identity, detailed per-tool data handling, external integrations, license and deployment policies.

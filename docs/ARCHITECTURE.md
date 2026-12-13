@@ -30,14 +30,10 @@ Shared application shell and navigation, independent tool modules, reusable UI c
 
 Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a categorized searchable home directory, favorites, recently used tools, dedicated tool routes and centralized settings. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
 
-## Data and privacy
+## Data and privacy (DD005)
 
-- Source and static references: repository, subject to licensing.
-- Transient calculations: browser memory where suitable.
-- Local preferences and small approved data: browser storage candidates.
-- Larger structured local records: IndexedDB candidate where needed.
-- External APIs and server-side functions: only when justified.
-- Credentials: server-side environment variables; never commit secrets or expose private keys to the browser.
-- Cloud user-record database and authentication: deferred per DD001.
+Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use localStorage for small preferences and IndexedDB for larger structured records as needed. Retain favorites, clock locations, preferences and recent tool identifiers/timestamps; retain notes, checklists and custom templates as intended by their workflows. Do not monitor clipboard content automatically.
 
-Local persistence is not a cloud backup. Sensitive work or customer information must not be collected by default. Review per-tool retention, security and deletion requirements before implementation.
+Centralized settings will support storage usage, manual backup export/import, clearing recents and clearing all application data. Backup schema, restore semantics and per-tool retention details remain to be specified. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
+
+No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.

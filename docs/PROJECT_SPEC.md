@@ -16,6 +16,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Deliver approved tools incrementally in difficulty-based batches, deferring complex or uncertain functionality (DD002).
 - Use the technology stack accepted in DD003; exact dependency versions remain pending.
 - Use an adaptive workspace with responsive navigation, a searchable categorized directory, dedicated tool pages, favorites, recently used tools and centralized settings (DD004).
+- Process user content in the browser by default, selectively persist approved data and provide centralized local data management, including manual backup and restore (DD005).
 
 ## Proposed audience
 
