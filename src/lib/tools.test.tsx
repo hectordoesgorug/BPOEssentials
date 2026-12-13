@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
+import { PreferencesContext } from "../components/preferences";
+import { defaults } from "./preferences";
 import { DirectoryResults } from "../components/directory";
 import { groupTools, tools } from "./tools";
 
@@ -48,12 +50,16 @@ test("category searches exclude unavailable tools, even with matching metadata",
 
 test("populated sections render accessible links only for matching tools", () => {
   const render = (query: string) => renderToStaticMarkup(
-    <DirectoryResults registry={fixture} query={query} />,
+    <PreferencesContext value={{ state: defaults(), snapshot: null, error: "", save: () => false }}>
+      <DirectoryResults registry={fixture} query={query} />
+    </PreferencesContext>,
   );
   expect(render("")).toContain("Time &amp; Scheduling");
   const result = render("uppercase");
   expect(result).toContain('href="/tools/case-converter"');
   expect(result).toContain("Case Converter");
+  expect(result).toContain("Add Case Converter to favorites");
+  expect(result.indexOf("</a>")).toBeLessThan(result.indexOf("<button"));
   expect(result).toContain("Change the capitalization of text.");
   expect(result).not.toContain("World Clock");
   expect(render("missing")).toContain("No matching tools");

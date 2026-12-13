@@ -1,3 +1,4 @@
+import { LocalData } from "@/components/local-data";
 import { ThemePicker } from "@/components/theme";
 import { version } from "../../../package.json";
 
@@ -7,13 +8,13 @@ export default function Settings() {
   return (
     <>
       <h1>Settings</h1>
-      <p className="page-intro">Customize how BPO Essentials looks.</p>
+      <p className="page-intro">Manage appearance and data on this device.</p>
       <section className="panel mb-5 p-5 sm:p-7">
         <h2 className="mb-2 text-lg font-semibold">Appearance</h2>
         <p className="mb-5 text-muted-foreground">System follows your device’s color preference.</p>
         <ThemePicker />
-        <p className="mt-5 text-sm text-muted-foreground">Reloading the page resets the theme to System.</p>
       </section>
+      <LocalData />
       <section className="panel p-5 sm:p-7">
         <h2 className="text-lg font-semibold">About BPO Essentials</h2>
         <p className="my-2 text-muted-foreground">

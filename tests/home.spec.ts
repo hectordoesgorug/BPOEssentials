@@ -118,7 +118,7 @@ test("keyboard navigation works in the compact sidebar or modal drawer", async (
   }
 });
 
-test("appearance follows the OS, supports overrides and resets on reload", async ({ page, context }) => {
+test("appearance follows the OS, supports overrides and persists on reload", async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/settings");
   const main = page.getByRole("main");
@@ -151,10 +151,12 @@ test("appearance follows the OS, supports overrides and resets on reload", async
   await expect(page).toHaveURL("/");
   await expect.poll(background).toBe(dark);
   await page.reload();
-  await expect.poll(background).toBe(light);
+  await expect.poll(background).toBe(dark);
   const storage = await context.storageState({ indexedDB: true });
   expect(storage.cookies).toEqual([]);
-  expect(storage.origins).toEqual([]);
+  expect(storage.origins).toHaveLength(1);
+  expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual(["bpo-essentials:state"]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([]);
 });
 
 test("unknown addresses offer a route home", async ({ page }) => {

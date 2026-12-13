@@ -46,6 +46,9 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
+  .data-action {
+    @apply inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-control px-4 py-2 text-sm font-medium enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto;
+  }
   .icon-button {
     @apply grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground;
   }

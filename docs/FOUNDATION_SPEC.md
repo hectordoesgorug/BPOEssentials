@@ -1,6 +1,6 @@
 # Application foundation
 
-**Status:** Version 0.0.2 implements the shell and shared routes. Persistent state, backup and data management below describe planned behavior.
+**Status:** Version 0.0.3 implements the shell, preferences and backup workflow. Utility workspaces and the full World Clock catalog remain pending.
 
 ## Application shell and routes
 
@@ -8,35 +8,35 @@
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
 - Current routes are `/`, `/favorites`, `/recent` and `/settings`. Future tools reserve `/tools/<stable-slug>`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
-- Search matches names, descriptions, categories and predefined keywords case-insensitively. Favorites and Recently Used currently show empty states. Future favorite controls will appear on available cards or tool pages. Only actual tool visits will count toward Recently Used.
+- Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on available cards. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
-- Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The current theme is temporary and resets to System on reload.
+- Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The theme persists when storage is writable. Reset returns to System.
 
 ## Batch 1 persistent state
 
-Use one namespaced localStorage key (proposed: bpo-essentials:state) containing a versioned JSON record. Do not introduce IndexedDB or a generic storage framework. Use a small typed storage helper and validate persisted values. Browser storage is scoped to the site origin and browser profile; it is not a secure vault or cross-device sync.
+The app stores a single JSON record under `bpo-essentials:state` in localStorage. Do not introduce IndexedDB or a generic storage framework. Use a small typed storage helper and validate persisted values. Browser storage is scoped to the site origin and browser profile; it is not a secure vault or cross-device sync.
 
-Proposed schema version 1:
+### Schema version 1
 
 | Field | Type and constraints |
 | --- | --- |
 | schemaVersion | Integer 1 |
 | theme | system, light or dark |
 | favorites | Array of unique approved tool IDs |
-| recents | Array of unique approved tool IDs with UTC ISO 8601 last-visited timestamps; most recent first, up to 20 |
-| worldClock | Selected city IDs from the bundled catalog and format (12h or 24h) |
+| recents | Up to 20 entries shaped like `{ toolId, lastVisited }`, unique by registered ID, newest first. UTC timestamps use `Z` with optional fractional seconds (1–3 digits). |
+| worldClock | `{ cityIds, format }` with unique supported city IDs and `12h` or `24h` |
 
-Default state: System theme, empty favorites and recents, and World Clock defaults from the tool specification. Proposed clock format: 12-hour. Respect an intentionally empty city list. Validate stable IDs, enum values, timestamps, unique entries and bounded collection sizes. Derive maximum city selections from a documented supported catalog; suggested initial cap of 20. Do not persist temporary tool inputs, outputs, clipboard data or per-use text-processing settings.
+Defaults are System, empty favorites and recents, and `12h` with `manila`, `new-york`, `london` and `sydney` in that order. These are the only currently recognized city IDs. An empty selection is valid. The provisional city limit is 20. The World Clock interface and broader catalog are deferred. All fields are required. Extra fields and unrecognized IDs are rejected.
 
-Read only application-owned state. Handle missing state with defaults; report unavailable, malformed or incompatible storage without silently overwriting unreadable existing data. Allow temporary in-memory use if persistence is unavailable, with a clear indication. Validate candidate state before writing. Keep previous stored state intact on a failed replacement. Account for changes in other tabs using ordinary browser storage events where useful; simultaneous writes may be last-write-wins and do not require a synchronization engine.
+A missing key uses defaults without writing. Blocked reads allow temporary changes and disable restore and reset. Invalid or unsupported records remain untouched until confirmed recovery. Storage events refresh the shared state across tabs. Each write validates the candidate and checks the current record against the last read. A failed write leaves the prior state visible. Simultaneous writes can be last-write-wins.
 
 ## Settings and backup
 
-- Theme control, visible application version, local data usage (approximate serialized application-state size, not browser-wide usage), backup export, restore, clear recent tools and clear all application data.
-- Manual export: a JSON envelope with format identifier bpo-essentials-backup, integer backupVersion 1, exportedAt UTC ISO 8601 timestamp and state containing the supported versioned record above. Use a descriptive .json filename. Exclude temporary content. Inform users that backups may contain private information.
-- Restore: accept a user-selected JSON file, apply a small documented size limit (proposed 1 MiB), parse and validate the entire supported schema and bounds before asking for replacement confirmation. Reject malformed, incompatible or unsupported data. Do not merge.
+- Theme control, visible application version, local data usage (approximate UTF-8 bytes of the stored JSON value only), backup export, restore, clear recent tools and clear all application data.
+- Manual export: a JSON envelope with format identifier bpo-essentials-backup, integer backupVersion 1, exportedAt UTC ISO 8601 timestamp and state containing the supported versioned record above. The download uses `bpo-essentials-backup-YYYY-MM-DD.json` with the UTC export date. Exclude temporary content. Inform users that backups may contain private information.
+- Restore: accept a user-selected JSON file, check the 1 MiB limit before reading UTF-8 data, parse and validate the entire supported schema and bounds before asking for replacement confirmation. Reject malformed, incompatible or unsupported data. Do not merge.
 - After confirmation, replace the single application record using a single localStorage setItem operation. Update visible state only after success; on failure report the error and retain the previous record and UI. Do not clear the storage area as part of restore. Preserve unrelated storage keys. Unsupported future schema versions are not silently migrated or downgraded.
-- Clear recents affects only recent entries. Clear all data requires confirmation and restores default application state; remove only application-owned data. Do not call localStorage.clear(). Do not claim secure erasure of browser or operating-system copies.
+- Clearing Recently Used requires confirmation and affects only recent entries. Clear all data requires confirmation and restores default application state; remove only application-owned data. Do not call localStorage.clear(). Do not claim secure erasure of browser or operating-system copies.
 
 ## Foundation acceptance checks
 

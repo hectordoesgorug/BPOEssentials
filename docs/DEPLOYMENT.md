@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Preview-first workflow approved (DD008). [GitHub Actions run 49109579688](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49109579688) passed for the initial application at `41a8f0a`. Hosted verification for 0.0.2 is pending. Vercel is unconfigured.
+**Status:** Preview-first workflow approved (DD008). [GitHub Actions run 49109579688](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49109579688) passed for the initial application at `41a8f0a`. [Run 49111193388](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49111193388) passed for 0.0.2 at `e4b88b0`. Hosted verification for 0.0.3 is pending. Vercel is unconfigured.
 
 ## Approved workflow
 

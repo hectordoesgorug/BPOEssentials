@@ -50,7 +50,14 @@
 
 - Added responsive navigation, the searchable directory, temporary appearance controls and original branding for development version 0.0.2. All nine tools are registered but unavailable.
 - On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `41a8f0a` passed clean installation, lint, type checking and production build. Vitest passed 9 tests. Chromium headless shell 160.0.8195.19 passed 21 tests across three viewports with no failures or skips on the final run.
-- Reviewed local desktop and mobile renders. Visual acceptance, hosted checks for this revision and testing on other browsers and devices remain pending.
+- Reviewed local desktop and mobile renders. [GitHub Actions run 49111193388](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49111193388) subsequently passed for `e4b88b0e0eede3f44ba89cfe8096c32e9c299a58`.
+
+## 2026-12-13 — Local data management
+
+- Added versioned local preferences, favorites, visit history, backup and confirmed recovery in 0.0.3. All nine tools remain unavailable.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `e4b88b0` passed clean installation, lint, type checking and production build. Vitest passed 48 tests. Chromium headless shell 160.0.8195.19 passed 42 tests across three viewports. No tests failed or were skipped.
+- An isolated Chromium fixture with two available tools and stand-in links exercised favorite toggles and visit ordering. Production utility navigation remains unverified until tools exist.
+- Reviewed desktop and mobile Settings renders in both themes with synthetic data. Visual acceptance, hosted checks for 0.0.3 and other browser and device checks remain pending.
 
 ## Current state
 
@@ -61,27 +68,27 @@
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | Selective persistence and Batch 1 localStorage-only approved (DD005, DD029) |
+| Data storage and privacy | One validated localStorage record for preferences and tool history (DD005, DD029) |
 | Visual identity | SVG mark, wordmark, favicon and theme tokens ready for review |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
 | Tool registry | Nine unavailable Batch 1 records |
-| Backup and restore | Versioned JSON and full replacement approved (DD014); technical schema baseline documented |
+| Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Current major browsers (DD015); verification pending |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Shell and shared routes implemented. Persistence and utilities pending |
-| Automated tests/builds and CI | 0.0.1 hosted checks passed. 0.0.2 local checks passed, hosted CI pending |
+| Application implementation | Shell and local data management implemented. Utilities pending |
+| Automated tests/builds and CI | Hosted checks passed through 0.0.2. Local checks passed for 0.0.3, hosted CI pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review the shell, artwork and appearance across screen sizes.
-2. Verify hosted checks for 0.0.2 after an authorized commit and push.
+1. Review Settings, backup and recovery with disposable data.
+2. Verify hosted checks for 0.0.3 after an authorized commit and push.
 3. Review later foundation details, branding and tool conventions at the relevant milestones.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

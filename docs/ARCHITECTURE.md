@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.2 includes the shared shell and discovery interface. Storage and individual tools remain planned.
+**Status:** Development version 0.0.3 includes the shared shell, discovery interface and local data management. Individual tools remain planned.
 
 ## Confirmed constraints
 
@@ -25,10 +25,12 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 ## Current structure
 
-- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the temporary theme. It displays the package version in the header or drawer.
-- `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) share an empty-state component. `/settings` displays appearance controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
+- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the shared preferences context. It displays the package version in the header or drawer.
+- `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) render available cards in saved order. `/settings` includes appearance, local data controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
 - `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. No tool routes are implemented.
-- `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. Reloading resets the selection to System.
+- `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. On hydration, a layout effect applies the validated local preference. The server cannot see browser storage.
+- `src/lib/preferences.ts` validates versioned records and backups, updates favorites and recents and isolates storage access. `src/components/preferences.tsx` shares a snapshot across routes. It records visits only when the current pathname matches an available registry entry. Prefetching and search don’t change visit history.
+- `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. A changed snapshot invalidates an open confirmation. A storage event refreshes other tabs. The pre-write check catches stale records but simultaneous writes can still be last-write-wins.
 - `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
 - Vitest tests live beside source files. Playwright tests live in `tests/`. The [CI workflow](../.github/workflows/ci.yml) runs both.
 - [Third-party notices](../public/third-party-notices.txt) cover the direct runtime packages and shadcn/ui. Preserve package licenses and review bundled assets and native dependencies again before distribution.
@@ -51,9 +53,9 @@ Modern productivity styling with a neutral foundation and distinctive accents; L
 
 ## Data and privacy (DD005)
 
-Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use one versioned application-specific localStorage record for Batch 1 (DD029); introduce IndexedDB only for justified later requirements. Retain favorites, clock locations, preferences and recent tool identifiers/timestamps; retain notes, checklists and custom templates as intended by their workflows. Do not monitor clipboard content automatically.
+Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use one versioned application-specific localStorage record for Batch 1 (DD029); introduce IndexedDB only for justified later requirements. The record contains only the schema version, theme, favorite IDs, recent IDs and timestamps, and clock preferences. Do not monitor clipboard content automatically.
 
-Centralized settings will support storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the proposed state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
+Settings supports storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 
 No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.
 
@@ -73,4 +75,4 @@ Target current stable Chrome, Edge, Firefox and Safari, including relevant mobil
 
 Select immediate processing or an explicit action per tool. Use lightweight automatic updates where suitable; require deliberate actions for heavier processing. Define triggers, validation, outputs and relevant resource limits in individual tool specifications.
 
-The [foundation specification](FOUNDATION_SPEC.md) defines the proposed route, navigation, state and backup conventions for implementation review.
+The [foundation specification](FOUNDATION_SPEC.md) documents the routes, navigation, state and backup formats.

@@ -1,20 +1,14 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { usePreferences } from "./preferences";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const modes = { system: Monitor, light: Sun, dark: Moon };
-export type Theme = keyof typeof modes;
-
-export const ThemeContext = createContext<{
-  theme: Theme;
-  setTheme: (value: Theme) => void;
-} | null>(null);
+type Theme = keyof typeof modes;
 
 export function ThemePicker({ compact = false }: { compact?: boolean }) {
-  const state = useContext(ThemeContext);
-  if (!state) throw new Error("ThemePicker requires a shell");
+  const { state, save } = usePreferences();
 
   return (
     <div role="group" aria-label="Appearance" className={cn(
@@ -31,7 +25,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
             title={label}
             aria-label={label}
             aria-pressed={state.theme === mode}
-            onClick={() => state.setTheme(mode)}
+            onClick={() => save({ ...state, theme: mode })}
             className={cn(
               "flex items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-hover",
               "aria-pressed:bg-selected aria-pressed:text-accent aria-pressed:ring-1 aria-pressed:ring-accent",

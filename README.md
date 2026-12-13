@@ -2,13 +2,23 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.2 includes the application shell. The directory is empty. The nine planned utilities have yet to be implemented. There is no public deployment.
+**Status:** Development version 0.0.3 includes the application shell and browser-local preferences. The directory is empty. The nine planned utilities have yet to be implemented. There is no public deployment.
 
 ## Using the shell
 
 - Search the directory at `/` by tool name, description, category or keyword. Only available tools appear.
-- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Both show empty states. This version doesn’t save favorites or track visits.
-- Choose System, Light or Dark in Settings (`/settings`). The selection applies across pages until reload. System follows your device’s appearance.
+- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Both stay empty until tools are available. Use the star on a tool card to add or remove a favorite. Opening an available tool records its ID and last visit time.
+- Choose System, Light or Dark in Settings (`/settings`). System follows your device’s appearance. The selection survives reload when storage is available.
+
+## Local data
+
+Settings shows the approximate size of the app record. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt this record. Other scripts or software with access may read it.
+
+- **Export backup** requests a dated JSON download. Keep it private. Backups exclude tool content, search queries and unrelated browser data.
+- **Restore backup** checks a local JSON file up to 1 MiB before asking to replace all app data. There is no merge. Export a copy first if you want to keep the current data.
+- **Clear Recently Used** removes only visit history. **Clear All Data** removes the app record and returns to System appearance. Both require confirmation. Downloaded files remain on disk.
+
+If storage is blocked, changes are temporary. Allow storage and reload to resume saving. If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. Restore a compatible backup or confirm a reset in Settings.
 
 ## First release
 
@@ -39,6 +49,8 @@ Use Node.js 26.13.0 LTS (see [.nvmrc](.nvmrc)) with its bundled npm 11.20.0. Fro
 npm ci
 npm run dev
 ```
+
+If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm` and `npx.cmd` in place of `npx`.
 
 Open [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C. No environment file or external service is required. The npm scripts set `NEXT_TELEMETRY_DISABLED=1` for Next.js without changing machine settings.
 

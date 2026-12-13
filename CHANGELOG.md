@@ -6,6 +6,10 @@ No application versions have been released.
 
 ### Added
 
+- Save appearance, favorites, recent tool visits and World Clock preferences in one validated local record in development version 0.0.3.
+- Show local usage and add JSON export, confirmed full replacement, history clearing and app-only reset in Settings. Protect unreadable records and report failed writes.
+
+
 - Add responsive navigation, an original SVG mark and a shared appearance selector in development version 0.0.2.
 - Add a searchable directory backed by the nine planned tool records. Keep unfinished tools out of navigation and search.
 - Add Favorites, Recently Used and Settings pages. Theme selection lasts until reload.

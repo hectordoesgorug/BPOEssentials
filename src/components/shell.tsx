@@ -7,7 +7,8 @@ import { History, House, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X 
 import { version } from "../../package.json";
 import { groupTools, tools } from "@/lib/tools";
 import { cn } from "@/lib/utils";
-import { ThemeContext, ThemePicker, type Theme } from "./theme";
+import { ThemePicker } from "./theme";
+import { PreferencesContext, StorageNotice, useLocalPreferences } from "./preferences";
 
 const pages = [
   { name: "Home", route: "/", icon: House },
@@ -65,9 +66,9 @@ function Brand() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [compact, setCompact] = useState(false);
-  const [theme, setTheme] = useState<Theme>("system");
   const drawer = useRef<HTMLDialogElement>(null);
   const path = usePathname();
+  const preferences = useLocalPreferences(path);
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose;
 
   function closeDrawer() {
@@ -82,8 +83,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <ThemeContext value={{ theme, setTheme }}>
-      <div data-theme={theme} className="flex min-h-dvh flex-col">
+    <PreferencesContext value={preferences}>
+      <div data-theme={preferences.state.theme} className="flex min-h-dvh flex-col">
         <a href="#content" className="sr-only focus:not-sr-only focus:bg-surface focus:p-3">
           Skip to content
         </a>
@@ -123,6 +124,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Navigation compact={compact} />
           </aside>
           <main id="content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-5xl px-5 py-8 sm:px-10 sm:py-12 lg:px-14">
+            <StorageNotice />
             {children}
           </main>
         </div>
@@ -147,6 +149,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </dialog>
       </div>
-    </ThemeContext>
+    </PreferencesContext>
   );
 }

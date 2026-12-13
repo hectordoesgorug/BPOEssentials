@@ -2,18 +2,56 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Search, SearchX } from "lucide-react";
+import { setFavorite } from "../lib/preferences";
+import { usePreferences } from "./preferences";
+import { History, Search, SearchX, Star } from "lucide-react";
 import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
 function ToolCard({ tool }: { tool: Tool }) {
+  const { state, save } = usePreferences();
+  const favorite = state.favorites.includes(tool.id);
   const Icon = tool.icon;
   return (
-    <Link href={tool.route} className="panel block p-5 hover:border-accent">
-      <Icon className="mb-3 text-accent" aria-hidden />
-      <h3 className="font-semibold">{tool.name}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
-    </Link>
+    <article className="panel relative hover:border-accent">
+      <Link href={tool.route} className="block h-full rounded-2xl p-5">
+        <Icon className="mb-3 text-accent" aria-hidden />
+        <h3 className="font-semibold">{tool.name}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
+      </Link>
+      <button
+        className="icon-button absolute top-2 right-2 aria-pressed:text-accent"
+        aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
+        aria-pressed={favorite}
+        onClick={() => save(setFavorite(state, tool, !favorite))}
+      >
+        <Star size={20} fill={favorite ? "currentColor" : "none"} aria-hidden />
+      </button>
+    </article>
+  );
+}
+
+export function SavedTools({ list }: { list: "favorites" | "recents" }) {
+  const { state } = usePreferences();
+  const favorites = list === "favorites";
+  const ids = favorites ? state.favorites : state.recents.map((entry) => entry.toolId);
+  const visible = ids.map((id) => tools.find((tool) => tool.available && tool.id === id))
+    .filter((tool) => tool !== undefined);
+  if (!visible.length) {
+    return favorites ? (
+      <EmptyState icon={Star} title="No favorites yet">
+        Tools you star will appear here when available.
+      </EmptyState>
+    ) : (
+      <EmptyState icon={History} title="No recent tools">
+        Available tools will appear here after you visit them.
+      </EmptyState>
+    );
+  }
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {visible.map((tool) => <ToolCard key={tool.id} tool={tool} />)}
+    </div>
   );
 }
 

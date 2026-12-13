@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** The shell checks below run locally. Later acceptance cases describe planned coverage.
+**Status:** The shell and local data checks below run locally. Later acceptance cases describe planned coverage.
 
 ## Approved test tooling (DD003)
 
@@ -20,7 +20,11 @@ On Ubuntu CI, use `npx playwright install --with-deps --only-shell chromium` for
 
 Vitest checks Tailwind class overrides, registry metadata, unique IDs and routes, availability, grouping and search. Test-only fixtures render populated categories and links, including an uppercase keyword match for Case Converter.
 
+Unit tests also cover schema validation, empty selections, corrupt and future records, failed writes, app-only reset, favorite controls, visit ordering and limits, and backup round trips. Fixtures supply available tools without changing the production registry.
+
 Playwright starts the production server on 127.0.0.1:3100. Keep the port free and rebuild before testing changes. Chromium runs at 1280×800, 768×1024 and 360×740. Coverage includes branding, version, empty states, search, direct routes, refresh, history, navigation, keyboard focus, drawer dismissal, overflow, 404 recovery and browser errors. Appearance checks cover device changes, explicit overrides, navigation, reload and browser storage. Review the artwork, contrast and keyboard experience separately before acceptance.
+
+Chromium uses isolated profiles and synthetic data to test export contents, restore and cancellation, malformed and oversized files, confirmed clearing, unrelated keys and changes from another tab. Simulated blocked storage, quota and removal errors check recovery paths. Real browser quotas, private browsing policies and interactions with released tools still need separate testing.
 
 ## Continuous integration (DD008)
 
