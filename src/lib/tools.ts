@@ -83,7 +83,7 @@ export const tools: readonly Tool[] = [
     route: "/tools/json-formatter-validator",
     icon: Braces,
     keywords: ["minify", "syntax"],
-    available: false,
+    available: true,
   },
   {
     id: "base64-encoder-decoder",
@@ -93,7 +93,7 @@ export const tools: readonly Tool[] = [
     route: "/tools/base64-encoder-decoder",
     icon: Binary,
     keywords: ["encode", "decode"],
-    available: false,
+    available: true,
   },
   {
     id: "url-encoder-decoder",
@@ -103,7 +103,7 @@ export const tools: readonly Tool[] = [
     route: "/tools/url-encoder-decoder",
     icon: Link2,
     keywords: ["percent", "escape"],
-    available: false,
+    available: true,
   },
 ];
 

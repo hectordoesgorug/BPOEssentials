@@ -57,6 +57,26 @@ In 0.0.5, the same two-frame measurement at 200,000 UTF-16 units used repeated m
 
 These are single Windows desktop measurements with viewport emulation. Physical mobile performance remains unverified.
 
+### Developer tools in 0.0.6
+
+Vitest checks JSON syntax, original lexemes and escapes, duplicate keys, all indent choices and exact limits. Converter cases cover canonical padding, pad bits, malformed Unicode, a leading byte-order mark, native URI delimiters and single-pass decoding. Chromium exercises explicit actions, live updates, stale output, reset, oversized edits, clipboard success and simulated denial. Synthetic markers cover developer inputs, encoded data and an unused test hostname across storage, backups, page requests, URLs and console messages.
+
+The production build ran in Chromium headless shell 160.0.8195.19 on Windows 11. Each observation includes two animation frames after dispatching an edit for live conversion or clicking the JSON action with the source already loaded. Lengths are UTF-16 units. Times are milliseconds.
+
+| Operation | Input | Output | Desktop | Tablet | Mobile |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Format numeric array, two spaces | 199,999 | 299,999 | 244 | 245 | 254 |
+| Format numeric array, four spaces | 142,859 | 500,000 | 554 | 645 | 647 |
+| Format above output limit | 199,999 | Rejected | 36 | 43 | 48 |
+| Minify compact array | 199,999 | 199,999 | 50 | 83 | 100 |
+| Format 128 nested arrays, four spaces | 257 | 66,049 | 33 | 35 | 33 |
+| Encode Base64 | 200,000 | 800,000 | 229 | 299 | 314 |
+| Decode Base64 | 200,000 | 150,000 | 54 | 86 | 71 |
+| Encode URI component | 200,000 | 1,800,000 | 335 | 373 | 370 |
+| Decode complete URI | 200,000 | 100,000 | 50 | 39 | 43 |
+
+Four-space indentation expanded 257 units to 66,049 at depth 128. The depth bound limits this growth and caps indentation at 512 spaces per line. A separate 500,000-unit ceiling bounds wide arrays as well. Rendering that much multiline output already took over half a second. Depth 129 and output length 500,001 produced no partial result. Live encoding used repeated three-byte characters to exercise maximum expansion. These are single measurements at emulated viewport sizes. Recheck large pastes on physical devices.
+
 ## Continuous integration (DD008)
 
 The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. Branch protection remains unverified. CI results support, but do not replace, preview acceptance and production release approval.

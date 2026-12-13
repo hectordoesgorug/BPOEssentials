@@ -2,7 +2,7 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.5 includes six of the nine planned utilities. There is no public deployment.
+**Status:** Development version 0.0.6 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
 
 ## Available tools
 
@@ -14,6 +14,11 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 | World Clock | `/tools/world-clock` | Filter 30 cities by name and select **Add City**. Keep up to 20 clocks in order and choose 12-hour or 24-hour time. |
 | Caption Formatter | `/tools/caption-formatter` | Preview three spacing presets and count output characters |
 | Hashtag Organizer | `/tools/hashtag-organizer` | Remove duplicates, optionally sort and choose spaces, commas or line breaks |
+| JSON Formatter and Validator | `/tools/json-formatter-validator` | Select **Format**, **Minify** or **Validate**. Validation alone clears the output. |
+| Base64 Encoder/Decoder | `/tools/base64-encoder-decoder` | Convert between UTF-8 text and standard Base64 as you type. Base64 provides no encryption. |
+| URL Encoder/Decoder | `/tools/url-encoder-decoder` | Convert a component or complete URI without visiting or validating the address. |
+
+JSON formatting and minification preserve number spelling, duplicate members and string escapes. They support up to 128 nested containers and 500,000 UTF-16 units of output. If formatting exceeds the output limit, try less indentation or **Minify**. **Validate** checks syntax independently of those limits.
 
 World Clock starts with Manila, New York, London and Sydney in 12-hour time. It uses your device clock and browser time zone data. Day and night use fixed local hours. You can remove all cities and keep the list empty.
 

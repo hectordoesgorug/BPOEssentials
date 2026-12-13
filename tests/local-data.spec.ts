@@ -63,9 +63,9 @@ test("backup export contains only approved data and restores after cancellation"
   await expect(page.getByText("Backup restored.")).toBeVisible();
   await expect(mode(page, "Dark")).toHaveAttribute("aria-pressed", "true");
   expect(await raw(page)).toBe(JSON.stringify(saved));
-  for (const path of ["/favorites", "/recent"]) {
+  for (const [path, id] of [["/favorites", saved.favorites[0]], ["/recent", saved.recents[0].toolId]]) {
     await page.goto(path);
-    await expect(page.getByRole("main").locator('a[href^="/tools/"]')).toHaveCount(0);
+    await expect(page.getByRole("main").locator('a[href^="/tools/"]')).toHaveAttribute("href", "/tools/" + id);
     expect(await raw(page)).toBe(JSON.stringify(saved));
   }
 });

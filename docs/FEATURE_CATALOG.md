@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. Version 0.0.5 implements six tools. The three developer tools remain unavailable. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
+**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. Version 0.0.6 implements all nine utilities. Release verification remains pending. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -33,9 +33,9 @@ Difficulty: Low. First-release scope approved (DD007). See [Batch 1 specificatio
 - World Clock (DD022 — customizable cities, implemented)
 - Caption Formatter (DD023 — presets and preview, implemented)
 - Hashtag Organizer (DD024 — extended organization, implemented)
-- JSON formatter and validator (DD025 — extended formatting)
-- Base64 encoder/decoder (DD026 — UTF-8 text only)
-- URL encoder/decoder (DD027 — component and complete URI modes)
+- JSON Formatter and Validator (DD025 — extended formatting, implemented)
+- Base64 Encoder/Decoder (DD026 — UTF-8 text only, implemented)
+- URL Encoder/Decoder (DD027 — component and complete URI modes, implemented)
 
 Considerations: Mostly deterministic text operations and basic browser time APIs; Base64 is limited to UTF-8 text; file processing is deferred under DD026.
 

@@ -6,6 +6,9 @@ No application versions have been released.
 
 ### Added
 
+- Complete the nine Batch 1 utilities in development version 0.0.6. Add explicit JSON validation, formatting and minification that preserve source tokens.
+- Add live UTF-8 Base64 and URI converters with separate output, input error feedback and explicit copying.
+
 - Add World Clock in development version 0.0.5. Save up to 20 of 30 cities in selection order and include the time format in version 1 backups.
 - Add Caption Formatter and Hashtag Organizer under Social Media with live previews, counts and explicit copying.
 

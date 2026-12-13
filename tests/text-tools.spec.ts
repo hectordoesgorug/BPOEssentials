@@ -239,7 +239,8 @@ for (const id of ["caption-formatter", "hashtag-organizer"]) {
 }
 
 test("new workspaces appear in favorites and recent visits", async ({ page }) => {
-  const names = ["World Clock", "Caption Formatter", "Hashtag Organizer"];
+  const names = ["World Clock", "Caption Formatter", "Hashtag Organizer",
+    "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"];
   for (const name of names) {
     await page.goto("/");
     await main(page).getByRole("link", { name: new RegExp(name) }).click();
@@ -253,12 +254,12 @@ test("new workspaces appear in favorites and recent visits", async ({ page }) =>
   await expect(main(page).locator("article h3")).toHaveText([...names].reverse());
 });
 
-test("unfinished tools return 404 and no visits are recorded for searches or shared routes", async ({ page }) => {
+test("unknown tools return 404 and no visits are recorded for searches or shared routes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("uppercase");
   await page.goto("/settings");
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
-  for (const slug of ["json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]) {
+  for (const slug of ["missing-tool", "json-formatter", "url-decoder"]) {
     expect((await page.request.get(route(slug))).status()).toBe(404);
   }
   await page.goto("/recent");

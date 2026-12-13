@@ -46,7 +46,7 @@ test("a missing key uses defaults without writing", () => {
   expect(store.setItem).not.toHaveBeenCalled();
 });
 
-test("preferences round-trip with empty cities and registered but unavailable IDs", () => {
+test("preferences round-trip with empty cities and registered developer tool IDs", () => {
   const state = { ...populated, favorites: [tools[6].id], worldClock: { cityIds: [], format: "24h" as const } };
   const store = storage(null);
   writePreferences(readPreferences(), state, "edit");
@@ -117,7 +117,7 @@ test("reset removes only the app key", () => {
 
 test("favorites are available-only, idempotent and removable", () => {
   const state = defaults();
-  expect(setFavorite(state, tools[6], true)).toBe(state);
+  expect(setFavorite(state, { ...tools[6], available: false }, true)).toBe(state);
   const added = setFavorite(state, first, true);
   expect(added.favorites).toEqual([first.id]);
   expect(setFavorite(added, first, true)).toBe(added);
@@ -125,7 +125,7 @@ test("favorites are available-only, idempotent and removable", () => {
 });
 
 test("only available visits are recorded and revisits move to the top", () => {
-  expect(recordVisit(populated, tools[6])).toBe(populated);
+  expect(recordVisit(populated, { ...tools[6], available: false })).toBe(populated);
   const state = recordVisit(populated, first, date);
   expect(state.recents.map((item) => item.toolId)).toEqual([first.id, second.id]);
   const later = new Date(date.getTime() + 1);

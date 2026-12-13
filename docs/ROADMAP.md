@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. The shell, local preferences and six utilities are implemented through M5. M6 is next. Later milestones require separate authorization.
+**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. The shell, local preferences and all nine Batch 1 utilities are implemented through M6. M7 covers integration testing and release readiness. Later milestones require separate authorization.
 
 | Phase | Scope | Status |
 | --- | --- | --- |

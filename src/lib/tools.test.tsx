@@ -25,9 +25,9 @@ test("the nine planned tools have unique stable IDs, routes and complete metadat
   }
 });
 
-test("six tools are discoverable in three categories", () => {
+test("nine tools are discoverable in four categories", () => {
   const groups = groupTools(tools);
-  expect([...groups.keys()]).toEqual(["Text Tools", "Time & Scheduling", "Social Media"]);
+  expect([...groups.keys()]).toEqual(["Text Tools", "Time & Scheduling", "Social Media", "Developer Tools"]);
   expect(groups.get("Text Tools")?.map((tool) => tool.id)).toEqual([
     "word-character-counter", "case-converter", "text-cleaner",
   ]);
@@ -35,7 +35,9 @@ test("six tools are discoverable in three categories", () => {
   expect(groupTools(tools, "reading time").get("Text Tools")?.[0].id).toBe("word-character-counter");
   expect(groupTools(tools, "world clock").get("Time & Scheduling")?.[0].id).toBe("world-clock");
   expect(groups.get("Social Media")?.map((tool) => tool.id)).toEqual(["caption-formatter", "hashtag-organizer"]);
-  expect(groupTools(tools, "Developer Tools").size).toBe(0);
+  expect(groupTools(tools, "Developer Tools").get("Developer Tools")?.map((tool) => tool.id)).toEqual([
+    "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder",
+  ]);
   expect(groupTools(tools.map((tool) => ({ ...tool, available: false }))).size).toBe(0);
 });
 

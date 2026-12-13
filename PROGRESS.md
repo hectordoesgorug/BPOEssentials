@@ -71,6 +71,15 @@
 - Version 1 preferences and backups accept up to 20 ordered selections from 30 cities. Caption and hashtag content and options stay temporary. Synthetic markers were absent from observed requests, console messages, URLs, browser storage and exported backups.
 - On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `0dd81ac` passed lint, type checking, production build and dependency checks. npm audit reported zero vulnerabilities. Vitest passed 91 tests. Chromium headless shell 160.0.8195.19 passed 28 tests at each of three viewport sizes, 84 in total. No failures or skips.
 - Reviewed light and dark layouts at desktop, tablet and mobile widths. [Performance checks](docs/TEST_PLAN.md) cover both new editors at the input limit. Clipboard denial, storage failures and tab resumption used simulations. Firefox, WebKit, actual Safari, physical devices, full accessibility and final visual acceptance remain open.
+- [GitHub Actions run 49116780994](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49116780994) subsequently passed for `ae2893520cbb2c67951fc520d8e32e4ad59ed04e`.
+
+## 2026-12-14 — Developer tools
+
+- Added JSON Formatter and Validator, Base64 Encoder/Decoder and URL Encoder/Decoder in 0.0.6. All nine Batch 1 tools are available in four categories. The storage record and backup format remain at version 1.
+- JSON transformations preserve number tokens, duplicate members and string escapes. The [performance checks](docs/TEST_PLAN.md) cover the 128-level nesting limit, 500,000-unit JSON output limit and maximum live encoding expansion at the 200,000-unit input limit.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `ae28935` passed lint, type checking and production build. The lockfile dependency tree is unchanged. npm audit reported zero vulnerabilities.
+- Vitest passed 168 tests. The first Chromium run had nine failures because the warning locator also matched the route announcer. After scoping it to the workspace, Chromium headless shell 160.0.8195.19 passed 35 tests per viewport, 105 total, with no failures or skips. Synthetic developer content stayed out of observed requests, logs, URLs, browser storage and backups.
+- Reviewed light and dark screenshots at desktop, tablet and mobile widths. Physical devices, additional browsers, accessibility and release readiness remain open.
 
 ## Current state
 
@@ -87,21 +96,21 @@
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Six available tools across three categories and three unavailable developer tools |
+| Tool registry | Nine available tools across four categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Current major browsers (DD015); verification pending |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Shell, local data and six tools implemented |
-| Automated tests/builds and CI | Hosted checks passed through 0.0.4. Local checks passed for 0.0.5, hosted CI pending |
+| Application implementation | Shell, local data and all nine Batch 1 tools implemented |
+| Automated tests/builds and CI | Hosted checks passed through 0.0.5. Hosted CI for 0.0.6 is pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review World Clock and the social media tools on desktop and mobile.
-2. Verify hosted checks for 0.0.5 after an authorized commit and push.
-3. M6 covers JSON formatting and validation, Base64 and URL encoding and decoding. Implementation needs separate approval.
+1. Review the developer tools with synthetic input on desktop and mobile.
+2. Verify hosted checks for 0.0.6 after an authorized commit and push.
+3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.
