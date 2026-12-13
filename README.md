@@ -25,4 +25,8 @@ The initial product will be account-free, with optional browser-local persistenc
 
 ## Development
 
-GitHub is the source repository; Vercel is the intended hosting platform. The approved stack uses Next.js, TypeScript, React, Tailwind CSS, shadcn/ui, Lucide, Node.js LTS, npm, Vitest and Playwright. Exact dependency versions and the project license remain undecided.
+GitHub is the source repository; Vercel is the intended hosting platform. The approved stack uses Next.js, TypeScript, React, Tailwind CSS, shadcn/ui, Lucide, Node.js LTS, npm, Vitest and Playwright. Exact dependency versions remain to be established during initialization.
+
+## License
+
+Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses and notices.

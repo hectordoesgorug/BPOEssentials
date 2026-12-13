@@ -53,6 +53,10 @@ Follow the preview-first workflow in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). U
 
 Do not stage, commit, push, merge, rebase, reset, rewrite history, discard changes, delete protected files, install dependencies, change credentials or permissions, create tags/releases, connect deployment services, deploy or publish without explicit authorization for the relevant action. Inspection or editing approval does not grant these permissions. Check actual deployment side effects before authorized Git operations. Do not bypass CI or the production approval gate.
 
+## Licensing
+
+Original project source and documentation use the [MIT License](LICENSE). Review third-party dependency, font, asset and model licenses before integration; preserve required attribution and notices. Do not assume MIT overrides third-party terms.
+
 ## Documentation and project status
 
 Maintain existing documentation rather than creating redundant status files. Use this file for repository-wide development instructions, [development guidelines](docs/DEVELOPMENT_GUIDELINES.md) for the concise contributor overview, the design-decision log for accepted requirements, [PROGRESS.md](PROGRESS.md) for current status and [CHANGELOG.md](CHANGELOG.md) for release history.

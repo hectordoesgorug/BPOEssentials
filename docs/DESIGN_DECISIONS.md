@@ -261,6 +261,26 @@ Review local verification, CI results and a Vercel preview before approving chan
 
 Exact workflow triggers, branch protection availability, access controls, runtime versions and Vercel configuration remain to be verified at setup. No branches, CI workflows or deployments are created by this planning decision.
 
+## DD009 — Project licensing
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — MIT License
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | MIT: permissive open-source licensing with preservation of copyright and license notices |
+| B | GPLv3: copyleft licensing for covered distributed derivatives |
+| C | All rights reserved: no general permission to modify or redistribute |
+
+### Decision
+
+License the original project source code and documentation under MIT. Include the standard license text at the repository root, using the existing project copyright convention (2026 hectordoesgorug).
+
+Third-party dependencies, fonts, assets and models retain their own licenses and notices. Review compatibility and comply with applicable attribution and distribution obligations before integration. Do not assume the repository license supersedes third-party terms.
+
 ## Pending decisions
 
-Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations, license, versioning and deployment configuration.
+Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations, versioning and deployment configuration.

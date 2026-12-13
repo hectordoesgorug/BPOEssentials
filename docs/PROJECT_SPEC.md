@@ -21,6 +21,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Complete the shared application foundation and all nine Batch 1 utilities before the first public release (DD007).
 - Use preview-first deployment with explicit production approval and early lightweight CI (DD008).
 - Prefer simple maintainable solutions; keep developer documentation concise, accurate and grounded in verified project state.
+- License original project source and documentation under MIT; respect third-party licenses and notices (DD009).
 
 ## Proposed audience
 
@@ -36,4 +37,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-Detailed Batch 1 tool requirements; subsequent feature selection; audience priority; dependency versions; data retention per tool; detailed interface design, branding and design tokens; external APIs; license; versioning and release criteria.
+Detailed Batch 1 tool requirements; subsequent feature selection; audience priority; dependency versions; data retention per tool; detailed interface design, branding and design tokens; external APIs; versioning and release criteria.
