@@ -26,6 +26,14 @@ Playwright starts the production server on 127.0.0.1:3100. Keep the port free an
 
 Chromium uses isolated profiles and synthetic data to test export contents, restore and cancellation, malformed and oversized files, confirmed clearing, unrelated keys and changes from another tab. Simulated blocked storage, quota and removal errors check recovery paths. Real browser quotas, private browsing policies and interactions with released tools still need separate testing.
 
+### Concurrent preferences and clock changes in 0.0.7
+
+[Browser regressions](../tests/preferences.spec.ts) hold the native preference lock, check the count of queued exclusive requests and release them in controlled order. Verify both tabs and the saved record for independent and duplicate favorites, appearance conflicts, navigation during a pending edit, competing city and format changes and the last city slot. Queue edits on both sides of restore and reset. Check that changed history cancels clearing and unrelated changes survive. Simulate missing and rejected locks and invalid data arriving while queued.
+
+Restore a version 1 backup with a future visit. Use fixed device times to test rollback, ties, revisits and display order after reload. Unit tests cover both descending and mixed timestamp order and reject malformed timestamps.
+
+For a separate timing check, start two tabs with empty favorites, schedule different star clicks at the same deadline and inspect both records and alerts after each trial. Repeat under load with city additions and a format change. See [project progress](../PROGRESS.md) for results.
+
 ## World Clock
 
 Fixed instants cover the four default cities, midnight, noon, day boundaries, date rollover, seasonal offsets and fractional hours. Vitest and Chromium check all 30 zones. Chromium exercises filtering, the 20-city limit, empty selections, restored order and format, reset, failed writes and cross-tab changes. A simulated unsupported zone checks the per-city fallback. A controlled clock and visibility event exercise resumption and an interval check covers navigation away. Real device suspension still needs review.

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { Download, History, Trash2, Upload } from "lucide-react";
-import { backup, backupLimit, defaults, parseBackup, type Preferences } from "../lib/preferences";
+import { backup, backupLimit, parseBackup, type Preferences, type Snapshot } from "../lib/preferences";
 import { usePreferences } from "./preferences";
 
 const confirmations = {
@@ -40,11 +40,14 @@ function download(state: Preferences) {
 }
 
 export function LocalData() {
-  const { snapshot, state, save } = usePreferences();
+  const { snapshot, state, save, coordinated } = usePreferences();
   const input = useRef<HTMLInputElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [pending, setPending] = useState<(ConfirmationRequest & { original: typeof snapshot }) | null>(null);
+  const [pending, setPending] = useState<(ConfirmationRequest & { original: Snapshot }) | null>(null);
+  const latest = useRef(snapshot);
+  useLayoutEffect(() => { latest.current = snapshot; }, [snapshot]);
+  const [saving, setSaving] = useState(false);
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
@@ -64,24 +67,21 @@ export function LocalData() {
 
   function ask(request: ConfirmationRequest) {
     clearFeedback();
-    setPending({ ...request, original: snapshot });
+    if (latest.current) setPending({ ...request, original: latest.current });
   }
 
-  function confirm() {
-    if (!pending) return;
+  async function confirm() {
+    if (!pending || saving) return;
     dialog.current?.close();
-    if (pending.original !== snapshot) {
-      setFailure("Local data changed. Review the latest settings and try again.");
-      return;
-    }
-    const { action } = pending;
-    const next = pending.action === "restore" ? pending.next
-      : action === "reset" ? defaults() : { ...state, recents: [] };
-    if (save(next, action === "recent" ? "edit" : action)) {
-      setMessage(action === "restore" ? "Backup restored."
-        : action === "reset" ? "Local data cleared." : "Recently Used cleared.");
+    setSaving(true);
+    const applied = await save(pending);
+    if (!dialog.current) return;
+    setSaving(false);
+    if (applied) {
+      setMessage(pending.action === "restore" ? "Backup restored."
+        : pending.action === "reset" ? "Local data cleared." : "Recently Used cleared.");
     } else {
-      setFailure("Nothing was replaced. Check storage permissions and free space, then reload and retry.");
+      setFailure("Nothing was replaced. Review the warning above before trying again.");
     }
   }
 
@@ -132,7 +132,7 @@ export function LocalData() {
           Restore replaces all local app data with a JSON backup up to 1 MiB.
         </p>
         <div className="flex flex-wrap gap-3">
-          <button className="data-action" disabled={!canExport || reading} onClick={exportBackup}>
+          <button className="data-action" disabled={!canExport || reading || saving} onClick={exportBackup}>
             <Download size={18} aria-hidden /> Export backup
           </button>
           <input type="file" accept=".json,application/json" ref={input} hidden aria-label="Backup file"
@@ -142,20 +142,21 @@ export function LocalData() {
               if (file) void readFile(file);
             }}
           />
-          <button ref={restoreButton} className="data-action" disabled={unavailable || reading} onClick={() => input.current?.click()}>
+          <button ref={restoreButton} className="data-action" disabled={unavailable || !coordinated || reading || saving} onClick={() => input.current?.click()}>
             <Upload size={18} aria-hidden /> {reading ? "Checking backup…" : "Restore backup"}
           </button>
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button className="data-action" disabled={reading || snapshot?.status !== "ready" || !state.recents.length}
+        <button className="data-action" disabled={saving || !coordinated || reading || snapshot?.status !== "ready" || !state.recents.length}
           onClick={() => ask({ action: "recent" })}>
           <History size={18} aria-hidden /> Clear Recently Used
         </button>
-        <button className="data-action text-error" disabled={unavailable || reading} onClick={() => ask({ action: "reset" })}>
+        <button className="data-action text-error" disabled={unavailable || !coordinated || reading || saving} onClick={() => ask({ action: "reset" })}>
           <Trash2 size={18} aria-hidden /> Clear All Data
         </button>
       </div>
+      {saving && <p role="status" className="mt-4 text-sm">Updating local data…</p>}
       {message && <p role="status" className="mt-4 text-sm text-success">{message}</p>}
       {failure && <p role="alert" className="mt-4 text-sm text-error">{failure}</p>}
 

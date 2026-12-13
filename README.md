@@ -2,7 +2,7 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.6 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
+**Status:** Development version 0.0.7 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
 
 ## Available tools
 
@@ -27,8 +27,8 @@ Text stays in the browser. The app doesn’t save drafts, outputs or text format
 ## Using the shell
 
 - Search the directory at `/` by tool name, description, category or keyword. Only available tools appear.
-- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Use the star on a tool card or workspace to add or remove a favorite. Opening an available tool records its ID and last visit time.
-- Choose System, Light or Dark in Settings (`/settings`). System follows your device’s appearance. The selection survives reload when storage is available.
+- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Use the star on a tool card or workspace to add or remove a favorite. Recently Used shows the latest visit first, even if your device clock moves backward. Each tool appears once with its actual visit time.
+- Choose System, Light or Dark in Settings (`/settings`). System follows your device’s appearance. The selection survives reload when browser storage is writable and Web Locks are available.
 
 ## Local data
 
@@ -38,7 +38,13 @@ Settings shows the approximate size of the app record. Preferences, favorites, r
 - **Restore backup** checks a local JSON file up to 1 MiB before asking to replace all app data. There is no merge. Export a copy first if you want to keep the current data.
 - **Clear Recently Used** removes only visit history. **Clear All Data** removes the app record and returns to System appearance. Both require confirmation. Downloaded files remain on disk.
 
-If storage is blocked, changes are temporary. Allow storage and reload to resume saving. If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. Restore a compatible backup or confirm a reset in Settings.
+Saving requires writable storage and Web Locks in a secure context such as HTTPS or localhost. Without either, ordinary changes are temporary and restore and clearing are disabled. Allow storage and reload in a supported browser to resume saving.
+
+Tabs apply edits in turn. A later selection of the same setting takes precedence. If data changes during confirmation, review it and confirm again. Clearing history checks only the visit list.
+
+Version 1 backups remain supported. Older builds may reject histories with out-of-order timestamps after a clock correction. Keep a backup before switching versions.
+
+If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. Restore a compatible backup or confirm a reset in Settings.
 
 ## First release
 

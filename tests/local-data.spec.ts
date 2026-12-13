@@ -51,6 +51,7 @@ test("backup export contains only approved data and restores after cancellation"
   expect(JSON.parse(text)).toEqual({ ...backup(saved), exportedAt: expect.any(String) });
   await expect(page.getByText(/Download requested/)).toBeVisible();
   await mode(page, "Light").click();
+  await expect(mode(page, "Light")).toHaveAttribute("aria-pressed", "true");
   const before = await raw(page);
   await selectFile(page, text);
   await expect(confirm(page, "Cancel")).toBeFocused();
@@ -113,6 +114,7 @@ test("clear operations require confirmation and preserve unrelated data", async 
   const local = page.getByRole("region", { name: "Local data" });
   await local.getByRole("button", { name: "Clear Recently Used" }).click();
   await confirm(page, "Clear Recently Used").click();
+  await expect(page.getByText("Recently Used cleared.")).toBeVisible();
   const remaining = JSON.stringify({ ...saved, recents: [] });
   expect(await raw(page)).toBe(remaining);
   await expect(local.getByRole("button", { name: "Clear Recently Used" })).toBeDisabled();
@@ -151,6 +153,7 @@ test("unreadable records survive ordinary edits and allow confirmed recovery", a
   await seed(page, "{");
   await expect(page.getByText(/Saved data is unreadable/)).toBeVisible();
   await mode(page, "Light").click();
+  await expect(mode(page, "Light")).toHaveAttribute("aria-pressed", "true");
   expect(await raw(page)).toBe("{");
   await selectFile(page);
   await confirm(page, "Replace local data").click();
@@ -160,6 +163,7 @@ test("unreadable records survive ordinary edits and allow confirmed recovery", a
   await expect(page.getByText(/unsupported version/)).toBeVisible();
   await page.getByRole("button", { name: "Clear All Data" }).click();
   await confirm(page, "Clear All Data").click();
+  await expect(page.getByText("Local data cleared.")).toBeVisible();
   expect(await raw(page)).toBeNull();
 });
 

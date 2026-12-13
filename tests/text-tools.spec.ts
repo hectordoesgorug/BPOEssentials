@@ -121,9 +121,11 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
   await expect(button(page, "Add Case Converter to favorites")).toBeVisible();
   await page.goForward();
   await button(page, "Add Case Converter to favorites").click();
+  await expect(button(page, "Remove Case Converter from favorites")).toBeVisible();
   await page.goto("/");
   await button(page, "Remove Case Converter from favorites").click();
   await button(page, "Add Case Converter to favorites").click();
+  await expect(button(page, "Remove Case Converter from favorites")).toBeVisible();
   await page.goto("/favorites");
   await page.reload();
   await expect(main(page).getByRole("link")).toHaveAttribute("href", route(converter));

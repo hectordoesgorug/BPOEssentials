@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { setFavorite } from "../lib/preferences";
 import { usePreferences } from "./preferences";
 import { History, Search, SearchX, Star } from "lucide-react";
 import { groupTools, tools, type Tool } from "../lib/tools";
@@ -16,7 +15,7 @@ export function FavoriteButton({ tool, className = "" }: { tool: Tool; className
       className={`icon-button aria-pressed:text-accent ${className}`}
       aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
       aria-pressed={favorite}
-      onClick={() => save(setFavorite(state, tool, !favorite))}
+      onClick={() => void save({ action: "favorite", tool, selected: !favorite })}
     >
       <Star size={20} fill={favorite ? "currentColor" : "none"} aria-hidden />
     </button>

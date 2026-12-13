@@ -20,6 +20,7 @@ test("all zones work, city order and format survive reload and synchronize acros
   await filter.fill("kAtH");
   await add(page).press("Enter");
   await format(page).selectOption("24h");
+  await expect(format(page)).toHaveValue("24h");
   await page.reload();
   await expect(names(page)).toHaveText([...initial, "Kathmandu"]);
   await expect(format(page)).toHaveValue("24h");
@@ -43,7 +44,10 @@ test("twenty cities, empty selection, reload, adding again and failed saves", as
   await expect(names(page)).toHaveCount(20);
   await expect(add(page)).toBeDisabled();
   await expect(page.getByText(/20-city limit/)).toBeVisible();
-  for (let i = 0; i < 20; i++) await page.locator("main article button").first().click();
+  for (let i = 0; i < 20; i++) {
+    await page.locator("main article button").first().click();
+    await expect(names(page)).toHaveCount(19 - i);
+  }
   await page.reload();
   await expect(page.getByText(/No cities selected/)).toBeVisible();
   await add(page).click();

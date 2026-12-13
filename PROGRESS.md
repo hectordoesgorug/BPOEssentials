@@ -81,6 +81,14 @@
 - Vitest passed 168 tests. The first Chromium run had nine failures because the warning locator also matched the route announcer. After scoping it to the workspace, Chromium headless shell 160.0.8195.19 passed 35 tests per viewport, 105 total, with no failures or skips. Synthetic developer content stayed out of observed requests, logs, URLs, browser storage and backups.
 - Reviewed light and dark screenshots at desktop, tablet and mobile widths. Physical devices, additional browsers, accessibility and release readiness remain open.
 
+## 2026-12-14 — Preference integrity and recovery
+
+- [GitHub Actions run 49145658019](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49145658019) passed for 0.0.6 at `6078ccd851271d1b5b76cfb1969dd17bac28466f`. The subsequent local audit passed 273 automated checks but found silent lost updates in all 12 synchronized favorite trials and a failure after restoring future visit timestamps.
+- Development version 0.0.7 serializes application edits and rechecks destructive confirmations. Recently Used follows navigation order with actual UTC times. Version 1 stays readable. Earlier builds can reject mixed timestamp order.
+- A fresh 0.0.6 build lost one favorite in 12 of 12 synchronized trials. The final 0.0.7 build retained both in 12 of 12. The initial lock implementation still lost a city in 5 of 40 loaded Chrome trials. After adding a [short propagation delay](docs/ARCHITECTURE.md), 60 of 60 retained both cities and the format change. Browser cache timing remains a limitation.
+- On Windows 11, lint, type checking, production build and all 170 Vitest tests passed. Chromium 160.0.8195.19 passed 45 tests at each of three viewport sizes. Chrome 158.0.8127.109 and Edge 159.0.4402.55 each passed 22 focused desktop tests. Final runs had no failures or skips. All three acquired exclusive locks on localhost. Light and Dark screenshots covered desktop and mobile widths. The dependency tree stayed unchanged and npm audit reported zero vulnerabilities.
+- Firefox, WebKit, Safari, physical devices, hosted HTTPS and release approval remain pending. Release review remains open for narrow layouts, removal focus, titles and headings, initial appearance, distribution notices, deployment approval controls, browser and device acceptance, response headers, large live outputs, user documentation and release labeling.
+
 ## Current state
 
 | Area | Status |
@@ -104,13 +112,13 @@
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Hosted checks passed through 0.0.5. Hosted CI for 0.0.6 is pending |
+| Automated tests/builds and CI | Hosted checks passed through 0.0.6. Hosted CI for 0.0.7 is pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review the developer tools with synthetic input on desktop and mobile.
-2. Verify hosted checks for 0.0.6 after an authorized commit and push.
+1. Review the preference changes, browser evidence and propagation limitation.
+2. Verify hosted checks for 0.0.7 after an authorized commit and push.
 3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

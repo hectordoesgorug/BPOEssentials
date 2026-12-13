@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.6 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
+**Status:** Development version 0.0.7 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
@@ -33,7 +33,7 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 - `src/lib/clock.ts` supplies the city catalog for selection, display and preference validation. World Clock shares one device timestamp across cards and reuses an `Intl.DateTimeFormat` per zone. It samples the clock every second and on visibility changes and page restoration. The grid releases its timer and listeners on unmount.
 - `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. On hydration, a layout effect applies the validated local preference. The server cannot see browser storage.
 - `src/lib/preferences.ts` validates versioned records and backups, updates favorites and recents and isolates storage access. `src/components/preferences.tsx` shares a snapshot across routes. It records visits only when the current pathname matches an available registry entry. Prefetching and search don’t change visit history.
-- `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. A changed snapshot invalidates an open confirmation. A storage event refreshes other tabs. The pre-write check catches stale records but simultaneous writes can still be last-write-wins.
+- `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. File reading and confirmation finish before the app requests a lock. See the [confirmation rules](FOUNDATION_SPEC.md#settings-and-backup).
 - `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
 - Vitest tests live beside source files. Playwright tests live in `tests/`. The [CI workflow](../.github/workflows/ci.yml) runs both.
 - [Third-party notices](../public/third-party-notices.txt) cover the direct runtime packages and shadcn/ui. Preserve package licenses and review bundled assets and native dependencies again before distribution.
@@ -57,6 +57,10 @@ Modern productivity styling with a neutral foundation and distinctive accents; L
 ## Data and privacy (DD005)
 
 Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use one versioned application-specific localStorage record for Batch 1 (DD029); introduce IndexedDB only for justified later requirements. The record contains only the schema version, theme, favorite IDs, recent IDs and timestamps, and clock preferences. Do not monitor clipboard content automatically.
+
+All app writes and removals use the exclusive Web Lock `bpo-essentials:preferences`. This name creates no storage entry. Each operation rereads the record inside the lock, applies the requested change and validates the result. Stars and city controls request addition or removal explicitly. Duplicates are idempotent and the 20-city limit applies at execution. Independent edits coexist. The last successful selection wins for the same setting. Visits keep their original device timestamps in reverse execution order. Storage events trigger a fresh read.
+
+Testing in Chrome showed that the next lock holder could read an older localStorage value immediately after a write. The app publishes the result locally and holds the lock for a further 16 ms to allow propagation. This delay is a mitigation. Browsers provide no acknowledgement here that every tab has refreshed its cache, and background timers can take longer. Coordination covers cooperating tabs sharing the same origin and storage. Older builds, manual changes and other scripts can bypass it. Without Web Locks, ordinary edits stay in memory. Use a secure context such as HTTPS or localhost.
 
 Settings supports storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 

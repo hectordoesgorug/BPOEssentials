@@ -31,7 +31,7 @@ function ClockFace({ zone, instant, format }: {
 }
 
 function ClockGrid() {
-  const { state: { worldClock }, saveClock } = usePreferences();
+  const { state: { worldClock }, save } = usePreferences();
   const { cityIds, format } = worldClock;
   const [instant, setInstant] = useState<Date | null>(null);
 
@@ -58,7 +58,7 @@ function ClockGrid() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">{city.name}</h2>
               <button className="icon-button -my-2 -mr-2" aria-label={`Remove ${city.name}`}
-                onClick={() => saveClock({ format, cityIds: cityIds.filter((item) => item !== id) })}>
+                onClick={() => void save({ action: "city", id, selected: false })}>
                 <X size={19} aria-hidden />
               </button>
             </div>
@@ -71,8 +71,9 @@ function ClockGrid() {
 }
 
 export default function WorldClock() {
-  const { state: { worldClock }, saveClock } = usePreferences();
+  const { state: { worldClock }, save } = usePreferences();
   const { cityIds, format } = worldClock;
+  const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState("");
   const matches = cities.filter(({ id, name }) =>
@@ -86,30 +87,32 @@ export default function WorldClock() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid min-w-0 flex-auto gap-2 font-medium">
             Filter cities
-            <input type="search" className="tool-field min-w-0" placeholder="Search by name"
+            <input type="search" className="tool-field min-w-0" placeholder="Search by name" disabled={adding}
               value={query} onChange={(event) => { setQuery(event.target.value); setSelection(""); }} />
           </label>
           <label className="grid flex-auto gap-2 font-medium">
             City
-            <select className="tool-field" value={selected?.id ?? ""} disabled={!selected}
+            <select className="tool-field" value={selected?.id ?? ""} disabled={adding || !selected}
               onChange={(event) => setSelection(event.target.value)}>
               {!selected && <option value="">No matches</option>}
               {matches.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
           <button className="text-action bg-accent text-surface enabled:hover:underline"
-            disabled={full || !selected} onClick={() => {
-              if (saveClock({ format, cityIds: [...cityIds, selected.id] })) {
+            disabled={adding || full || !selected} onClick={async () => {
+              setAdding(true);
+              if (await save({ action: "city", id: selected.id, selected: true })) {
                 setQuery("");
                 setSelection("");
               }
+              setAdding(false);
             }}>
             <Plus size={18} aria-hidden /> Add City
           </button>
           <label className="grid gap-2 font-medium">
             Time format
             <select className="tool-field" value={format} onChange={(event) =>
-              saveClock({ cityIds, format: event.target.value === "24h" ? "24h" : "12h" })}>
+              void save({ action: "format", format: event.target.value === "24h" ? "24h" : "12h" })}>
               <option value="12h">12-hour</option>
               <option value="24h">24-hour</option>
             </select>

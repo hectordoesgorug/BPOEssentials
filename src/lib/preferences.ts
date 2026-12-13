@@ -54,15 +54,11 @@ export function isPreferences(value: unknown): value is Preferences {
       (worldClock.format !== "12h" && worldClock.format !== "24h") ||
       !Array.isArray(recents) || recents.length > maxRecents) return false;
 
-  let previous = Infinity;
   const seen = new Set<string>();
   for (const entry of recents) {
     if (!fields(entry, ["toolId", "lastVisited"]) ||
         typeof entry.toolId !== "string" || !toolIds.includes(entry.toolId) ||
         seen.has(entry.toolId) || !isUtc(entry.lastVisited)) return false;
-    const time = Date.parse(entry.lastVisited);
-    if (time > previous) return false;
-    previous = time;
     seen.add(entry.toolId);
   }
   return true;
@@ -129,15 +125,104 @@ export function readPreferences(): Snapshot {
   return { state: defaults(), raw, status: "invalid" };
 }
 
-export function writePreferences(current: Snapshot, next: Preferences, action: "edit" | "restore" | "reset"): Snapshot {
-  if (!isPreferences(next)) throw new Error("Invalid preferences");
-  if (action === "edit" && current.status !== "ready") return { ...current, state: next };
-  const storage = window.localStorage;
-  if (current.status === "unavailable" || storage.getItem(storageKey) !== current.raw) {
-    throw new Error("Storage unavailable or changed");
+export const preferenceLock = "bpo-essentials:preferences";
+
+export type Mutation =
+  | { action: "theme"; theme: Preferences["theme"] }
+  | { action: "favorite"; tool: Tool; selected: boolean }
+  | { action: "visit"; tool: Tool; now: Date }
+  | { action: "city"; id: string; selected: boolean }
+  | { action: "format"; format: Preferences["worldClock"]["format"] }
+  | { action: "restore"; original: Snapshot; next: Preferences }
+  | { action: "recent" | "reset"; original: Snapshot };
+
+export function hasLocks() {
+  try {
+    return typeof navigator.locks?.request === "function";
+  } catch {
+    return false;
   }
-  const raw = action === "reset" ? null : JSON.stringify(next);
-  if (raw === null) storage.removeItem(storageKey);
-  else storage.setItem(storageKey, raw);
-  return { state: next, raw, status: "ready" };
+}
+
+function update(state: Preferences, op: Mutation): Preferences | null {
+  const clock = state.worldClock;
+  switch (op.action) {
+    case "theme": return { ...state, theme: op.theme };
+    case "favorite": return setFavorite(state, op.tool, op.selected);
+    case "visit": return recordVisit(state, op.tool, op.now);
+    case "format": return { ...state, worldClock: { ...clock, format: op.format } };
+    case "city": {
+      if (clock.cityIds.includes(op.id) === op.selected) return state;
+      if (op.selected && clock.cityIds.length >= cityLimit) return null;
+      const cityIds = op.selected ? [...clock.cityIds, op.id] : clock.cityIds.filter(id => id !== op.id);
+      return { ...state, worldClock: { ...clock, cityIds } };
+    }
+    case "recent": return { ...state, recents: [] };
+    case "reset": return defaults();
+    case "restore": return op.next;
+  }
+}
+
+type Publish = (snapshot: Snapshot, error?: string) => void;
+
+// File reads and user confirmation happen before requesting the lock.
+export async function mutatePreferences(op: Mutation, current: () => Snapshot, publish: Publish) {
+  const coordinated = hasLocks();
+  function apply() {
+    const stored = readPreferences();
+    const temporary = !coordinated || stored.status !== "ready";
+    const prior = current();
+    const base = temporary && prior.raw === stored.raw && prior.status === stored.status ? prior : stored;
+    function fail(message: string) {
+      publish(base, message);
+      return false;
+    }
+
+    if ("original" in op) {
+      if (!coordinated || stored.status === "unavailable" || op.original.status === "unavailable") {
+        return fail("Safe storage is unavailable. Nothing was replaced.");
+      }
+      const changed = op.action === "recent"
+        ? stored.status !== "ready" || op.original.status !== "ready" ||
+          JSON.stringify(stored.state.recents) !== JSON.stringify(op.original.state.recents)
+        : stored.raw !== op.original.raw;
+      if (changed) return fail("Local data changed. Review the latest settings and try again.");
+    }
+
+    const next = update(base.state, op);
+    if (!next) return fail("Couldn’t add this city. Remove a city before adding another.");
+    if (!isPreferences(next)) return fail("Invalid preferences. No changes were saved.");
+    if (temporary && !("original" in op)) {
+      publish({ ...base, state: next });
+      return true;
+    }
+
+    const raw = op.action === "reset" ? null : JSON.stringify(next);
+    try {
+      if (raw === null) window.localStorage.removeItem(storageKey);
+      else window.localStorage.setItem(storageKey, raw);
+    } catch (error) {
+      return fail(error instanceof DOMException && error.name === "QuotaExceededError"
+        ? "Couldn’t save changes. Browser storage is full. Free space and try again."
+        : "Couldn’t save changes. Check browser storage permissions and free space, then try again.");
+    }
+    publish({ state: next, raw, status: "ready" });
+    return true;
+  }
+
+  try {
+    if (!coordinated) return apply();
+    return await navigator.locks.request(preferenceLock, { mode: "exclusive" }, async () => {
+      const applied = apply();
+      // Chromium can grant the next tab's lock before its storage cache sees this write.
+      // Publish immediately, then allow one frame's worth of time for propagation.
+      if (applied && current().status === "ready") {
+        await new Promise(resolve => setTimeout(resolve, 16));
+      }
+      return applied;
+    });
+  } catch {
+    publish(readPreferences(), "Couldn’t lock local data. Changes were not saved. Try again.");
+    return false;
+  }
 }

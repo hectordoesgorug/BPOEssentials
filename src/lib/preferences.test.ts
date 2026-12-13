@@ -3,7 +3,7 @@ import { cities } from "./clock";
 import { tools } from "./tools";
 import {
   backup, defaults, isPreferences, parseBackup, readPreferences, recordVisit,
-  setFavorite, storageKey, writePreferences,
+  setFavorite, storageKey, mutatePreferences, type Mutation,
 } from "./preferences";
 
 const first = tools[0];
@@ -20,8 +20,19 @@ function storage(raw: string | null) {
     setItem: vi.fn((key: string, value: string) => { data.set(key, value); }),
     removeItem: vi.fn((key: string) => { data.delete(key); }),
   };
+  vi.stubGlobal("navigator", { locks: { request: (_name: string, _options: object, apply: () => boolean) => apply() } });
   vi.stubGlobal("window", { localStorage });
   return { data, ...localStorage };
+}
+
+async function run(op: Mutation) {
+  let snapshot = readPreferences();
+  let error: string | undefined;
+  const applied = await mutatePreferences(op, () => snapshot, (next, failure) => {
+    snapshot = next;
+    error = failure;
+  });
+  return { applied, snapshot, error };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -46,10 +57,10 @@ test("a missing key uses defaults without writing", () => {
   expect(store.setItem).not.toHaveBeenCalled();
 });
 
-test("preferences round-trip with empty cities and registered developer tool IDs", () => {
+test("preferences round-trip with empty cities and registered developer tool IDs", async () => {
   const state = { ...populated, favorites: [tools[6].id], worldClock: { cityIds: [], format: "24h" as const } };
   const store = storage(null);
-  writePreferences(readPreferences(), state, "edit");
+  await run({ action: "restore", original: readPreferences(), next: state });
   expect(readPreferences().state).toEqual(state);
   const exported = backup(state);
   expect(parseBackup(JSON.stringify(exported))).toEqual(state);
@@ -63,7 +74,7 @@ test.each([
   { recents: [{ ...recent, lastVisited: "2026-02-30T00:00:00Z" }] },
   { recents: [{ ...recent, lastVisited: "2026-02-13T00:00:00" }] },
   { recents: [{ ...recent, input: "private" }] },
-  { recents: [recent, { toolId: second.id, lastVisited: "2027-01-01T00:00:00Z" }] },
+  { recents: [{ ...recent, lastVisited: "2027-01-01T00:00:00.1234Z" }] },
   { recents: Array(21).fill(recent) }, { worldClock: { format: "12h" } },
   { worldClock: { cityIds: ["manila", "manila"], format: "12h" } },
   { worldClock: { cityIds: cities.slice(0, 21).map(({ id }) => id), format: "24h" } },
@@ -75,42 +86,42 @@ test.each([
   expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), state }))).toThrow();
 });
 
-test.each(["{", "null", "[]", "{}", '{"schemaVersion":1}'])("preserves unreadable %s until recovery", (raw) => {
+test.each(["{", "null", "[]", "{}", '{"schemaVersion":1}'])("preserves unreadable %s until recovery", async (raw) => {
   const store = storage(raw);
   const current = readPreferences();
   expect(current.status).toBe("invalid");
-  expect(writePreferences(current, populated, "edit").state).toEqual(populated);
+  expect((await run({ action: "favorite", tool: first, selected: true })).snapshot.state.favorites).toEqual([first.id]);
   expect(store.data.get(storageKey)).toBe(raw);
-  writePreferences(current, populated, "restore");
+  await run({ action: "restore", original: current, next: populated });
   expect(readPreferences().state).toEqual(populated);
   expect(store.setItem).toHaveBeenCalledOnce();
 });
 
-test("future state is protected against ordinary writes", () => {
+test("future state is protected against ordinary writes", async () => {
   const store = storage('{"schemaVersion":2}');
   const current = readPreferences();
   expect(current.status).toBe("unsupported");
-  writePreferences(current, defaults(), "edit");
+  await run({ action: "theme", theme: "dark" });
   expect(store.setItem).not.toHaveBeenCalled();
 });
 
-test("failed validation, stale state and quota failures leave existing data intact", () => {
+test("failed validation, stale state and quota failures leave existing data intact", async () => {
   const raw = JSON.stringify(populated);
   const store = storage(raw);
   const current = readPreferences();
-  expect(() => writePreferences(current, { ...populated, favorites: ["bad"] }, "restore")).toThrow();
+  expect((await run({ action: "restore", original: current, next: { ...populated, favorites: ["bad"] } })).applied).toBe(false);
   expect(store.setItem).not.toHaveBeenCalled();
-  store.setItem.mockImplementation(() => { throw new Error("quota"); });
-  expect(() => writePreferences(current, defaults(), "restore")).toThrow("quota");
+  store.setItem.mockImplementation(() => { throw new DOMException("quota", "QuotaExceededError"); });
+  expect((await run({ action: "restore", original: current, next: defaults() })).error).toMatch(/storage is full/);
   expect(store.data.get(storageKey)).toBe(raw);
   store.data.set(storageKey, "newer");
-  expect(() => writePreferences(current, defaults(), "reset")).toThrow();
+  expect((await run({ action: "reset", original: current })).error).toMatch(/changed/);
   expect(store.data.get(storageKey)).toBe("newer");
 });
 
-test("reset removes only the app key", () => {
+test("reset removes only the app key", async () => {
   const store = storage(JSON.stringify(populated));
-  writePreferences(readPreferences(), defaults(), "reset");
+  await run({ action: "reset", original: readPreferences() });
   expect([...store.data]).toEqual([["other", "keep"]]);
   expect(readPreferences().state).toEqual(defaults());
 });
@@ -146,4 +157,33 @@ test.each([
   { state: undefined }, { extra: "secret" },
 ])("rejects an invalid envelope (%#)", (patch) => {
   expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), ...patch }))).toThrow();
+});
+
+test("v1 round trips preserve event order through clock rollback, ties and revisits", () => {
+  const at = (time: string) => new Date("2026-12-14T" + time + ":00Z");
+  const sorted = recordVisit(recordVisit(defaults(), tools[2], at("14:30")), tools[3], at("15:00"));
+  const restored = parseBackup(JSON.stringify(backup(sorted)));
+  const rolled = recordVisit(restored, tools[6], at("14:01"));
+  expect(rolled.recents).toEqual([
+    { toolId: tools[6].id, lastVisited: at("14:01").toISOString() }, ...sorted.recents,
+  ]);
+  expect(parseBackup(JSON.stringify(backup(rolled)))).toEqual(rolled);
+  const tied = recordVisit(rolled, tools[2], at("14:01"));
+  expect(tied.recents).toEqual([
+    { toolId: tools[2].id, lastVisited: at("14:01").toISOString() }, ...rolled.recents.slice(0, 2),
+  ]);
+  expect(isPreferences(tied)).toBe(true);
+});
+
+test("missing coordination never writes, even on direct recovery requests", async () => {
+  const store = storage(JSON.stringify(populated));
+  vi.stubGlobal("navigator", {});
+  const original = readPreferences();
+  expect((await run({ action: "theme", theme: "dark" })).snapshot.state.theme).toBe("dark");
+  expect((await run({ action: "reset", original })).applied).toBe(false);
+  expect((await run({ action: "recent", original })).applied).toBe(false);
+  expect((await run({ action: "restore", original, next: defaults() })).applied).toBe(false);
+  expect(store.removeItem).not.toHaveBeenCalled();
+  expect(store.setItem).not.toHaveBeenCalled();
+  expect(readPreferences()).toEqual(original);
 });

@@ -25,7 +25,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
             title={label}
             aria-label={label}
             aria-pressed={state.theme === mode}
-            onClick={() => save({ ...state, theme: mode })}
+            onClick={() => void save({ action: "theme", theme: mode })}
             className={cn(
               "flex items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-hover",
               "aria-pressed:bg-selected aria-pressed:text-accent aria-pressed:ring-1 aria-pressed:ring-accent",
