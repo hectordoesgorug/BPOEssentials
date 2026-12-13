@@ -16,7 +16,7 @@ Verify the complete shared foundation and all nine Batch 1 tools before the firs
 
 ## Batch 1 tool acceptance cases
 
-See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs, processing triggers and acceptance cases. DD019–DD021 cover extended text statistics, seven case transformations and selectable text cleaning. Verify original input preservation, Unicode and whitespace behavior, explicit copy actions and temporary-only content.
+See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs, processing triggers and acceptance cases. DD019–DD024 cover extended text statistics, seven case transformations, selectable text cleaning, customizable world clocks, caption presets and hashtag organization. Verify original input preservation, Unicode and whitespace behavior, explicit copy actions and temporary-only text content. For World Clock, verify current-instant conversion, daylight-saving changes, date rollover, fractional offsets, background-tab resumption, unsupported zones, persisted city/format preferences and backup coverage.
 
 ## Proposed coverage
 

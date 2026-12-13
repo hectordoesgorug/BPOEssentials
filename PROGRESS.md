@@ -27,9 +27,12 @@
 - DD019: Word and Character Counter extended statistics approved.
 - DD020: Case Converter seven formats approved.
 - DD021: Text Cleaner selectable operations approved.
+- DD022: Customizable World Clock approved.
+- DD023: Caption Formatter presets and preview approved.
+- DD024: Hashtag Organizer extended organization approved.
 - Repository-wide development instructions established in AGENTS.md.
 - Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
-- Batch 1 tool specifications started; three of nine tool scopes detailed, with technical baseline conventions recorded.
+- Batch 1 tool specifications started; six of nine tool scopes detailed, with technical baseline conventions recorded.
 
 ## Current state
 
@@ -52,7 +55,7 @@
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
-| Batch 1 tool specifications | 3 of 9 scoped in detail (DD019–DD021); technical conventions subject to implementation review |
+| Batch 1 tool specifications | 6 of 9 scoped in detail (DD019–DD024); technical conventions subject to implementation review |
 | Application implementation | Not started |
 | Automated tests/builds and CI | Not started; CI planned with first runnable foundation checks |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
@@ -60,7 +63,7 @@
 
 ## Next steps
 
-1. Specify the remaining six Batch 1 tools with acceptance criteria.
+1. Specify the remaining three Batch 1 tools with acceptance criteria.
 2. Complete shared application foundation details, including backup schema and navigation placement; verify deployment configuration before connecting Vercel.
 3. Evaluate additional BPO-specific functionality for later scope decisions.
 4. Review implementation readiness and obtain authorization before starting application development.

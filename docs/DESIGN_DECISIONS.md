@@ -509,6 +509,60 @@ Provide the seven selected formats, with real-time conversion, separate original
 
 Provide selectable line trimming, repeated-space cleanup, empty-line removal, duplicate-line removal and line-break removal. Run only after an explicit Clean text action. Preserve the original input and display a separate copyable output. Keep content temporary; exclude custom regular expressions and saved presets. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
 
+## DD022 — World Clock
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Customizable world clock
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Fixed selection of major cities |
+| B | Customizable city list, local time, date, UTC offset, day/night indicator and 12/24-hour format |
+| C | B plus meeting planning and interactive time-zone comparison |
+
+### Decision
+
+Provide a customizable list of cities with automatically updated local times, dates, current UTC offsets, approximate day/night indicators and a 12/24-hour display preference. Use browser time-zone APIs and IANA identifiers, with daylight-saving adjustments according to available browser time-zone data. Remember city selections and display format locally under DD005. No external time service, meeting planner or time-zone conversion feature is required. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
+## DD023 — Caption Formatter
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Formatting presets and preview
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Basic spacing and line-break formatting |
+| B | Formatting presets, character count, separate preview and copy |
+| C | B plus AI generation and social platform publishing |
+
+### Decision
+
+Provide presets for paragraph spacing, compact lines and a single paragraph, with a separate live plain-text preview, output character count and explicit copy action. Preserve original text and keep all caption content temporary. No AI, account integration or publishing. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
+## DD024 — Hashtag Organizer
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Extended organization
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Hashtag normalization and duplicate removal |
+| B | A plus counts, alphabetical sorting and multiple output formats |
+| C | B plus saved collections, recommendations and trend analysis |
+
+### Decision
+
+Normalize hashtag prefixes and remove duplicates, with input, unique and duplicate counts, optional alphabetical sorting and space-, comma- or newline-separated outputs. Provide a separate live preview and explicit copy action. Keep content temporary and processing local. No saved collections, recommendations or trend analysis. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
 ## Pending decisions
 
-Remaining six first-release tool specifications, detailed visual specifications, placement of favorites and recents outside the homepage, backup schema and remaining per-tool data handling, external integrations and deployment configuration.
+Remaining three first-release tool specifications, detailed visual specifications, placement of favorites and recents outside the homepage, backup schema and remaining per-tool data handling, external integrations and deployment configuration.

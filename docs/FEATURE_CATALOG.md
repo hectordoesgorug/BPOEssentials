@@ -30,9 +30,9 @@ Difficulty: Low. First-release scope approved (DD007). See [Batch 1 specificatio
 - Word and character counter (DD019 — extended statistics)
 - Case converter (DD020 — seven formats)
 - Text cleaner (DD021 — selectable operations)
-- World clock
-- Caption formatter
-- Hashtag organizer
+- World clock (DD022 — customizable cities)
+- Caption formatter (DD023 — presets and preview)
+- Hashtag organizer (DD024 — extended organization)
 - JSON formatter and validator
 - Base64 encoder/decoder
 - URL encoder/decoder
