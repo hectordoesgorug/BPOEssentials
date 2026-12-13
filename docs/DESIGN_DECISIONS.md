@@ -231,6 +231,36 @@ A possible sequence is v0.0.x for foundation previews, v0.1.0 for Batch 1, v0.2.
 
 This decision approves the first-release scope, not application implementation, dependency installation, deployment, or publication.
 
+## DD008 — Development and deployment workflow
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Preview-first deployment
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Direct production deployments from main |
+| B | Review and verify preview deployments before approved production publication |
+| C | Separate development, preview, staging and production environments |
+
+### Decision
+
+Use GitHub for version control and Vercel for preview and production deployments. Keep main production-ready once deployment is configured. Use develop as the ongoing integration branch; create short-lived feature or fix branches when their isolation is useful. Release branches are optional, not mandatory. Avoid a separate staging environment unless a concrete need arises.
+
+Review local verification, CI results and a Vercel preview before approving changes for production. Commit and push authorization remain distinct from authorization to deploy or publish. Do not allow automatic production deployment to bypass the release gate. Before connecting Vercel, verify the actual plan, preview access controls and production promotion behavior. The first public release must satisfy DD007.
+
+### Engineering practices
+
+- Prefer the simplest maintainable solution that satisfies approved requirements. Introduce abstractions, services, dependencies and infrastructure only when justified by a concrete need.
+- Introduce a lightweight GitHub Actions CI workflow during application foundation work, as soon as runnable checks exist. Use the pinned Node.js runtime and npm lockfile; run reproducible dependency installation, lint, type checking, Vitest and production build checks as applicable. Add a focused Playwright smoke suite when testable pages exist.
+- CI should validate proposed code changes before integration or publication. Start with a single straightforward workflow; expand only when needed. Do not use CI to publish production releases automatically without an approved release gate.
+- Maintain concise developer-authored documentation describing actual project behavior, technical decisions, limitations and verified results. Exclude internal coordination terminology, agent handover mechanics and unsupported claims.
+- Keep authorization and verification explicit. A successful build or preview does not itself constitute release approval.
+
+Exact workflow triggers, branch protection availability, access controls, runtime versions and Vercel configuration remain to be verified at setup. No branches, CI workflows or deployments are created by this planning decision.
+
 ## Pending decisions
 
-Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations, license, versioning and deployment policies.
+Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations, license, versioning and deployment configuration.

@@ -6,6 +6,10 @@
 
 Vitest for unit tests and Playwright for browser tests. Exact versions, configuration and test scripts are pending initialization.
 
+## Continuous integration (DD008)
+
+Introduce a lightweight GitHub Actions workflow during foundation development as soon as runnable checks exist. Use reproducible installation from the npm lockfile and the pinned Node.js runtime; run lint, type checking, unit tests and production build checks as applicable. Add focused Playwright smoke tests once pages exist. Exact commands, triggers and required check settings will be verified during setup. CI results support, but do not replace, preview acceptance and production release approval.
+
 ## First-release gate (DD007)
 
 Verify the complete shared foundation and all nine Batch 1 tools before the first public release. Tool-specific acceptance criteria, build verification, privacy, accessibility and responsive checks, and a verified deployment candidate are required before separate publication authorization.

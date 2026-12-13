@@ -41,3 +41,7 @@ Browser-first processing with selective persistence. Source and static assets re
 Centralized settings will support storage usage, manual backup export/import, clearing recents and clearing all application data. Backup schema, restore semantics and per-tool retention details remain to be specified. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 
 No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.
+
+## Engineering principles (DD008)
+
+Prefer straightforward, maintainable solutions. Introduce shared abstractions, dependencies, services and infrastructure only when required by approved functionality. Add lightweight CI with the first runnable application checks; expand verification as the application grows. See [Deployment](DEPLOYMENT.md).

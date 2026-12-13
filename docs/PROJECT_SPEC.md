@@ -19,6 +19,8 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Process user content in the browser by default, selectively persist approved data and provide centralized local data management, including manual backup and restore (DD005).
 - Adopt a modern productivity design language with Light, Dark and System themes, consistent components and accessible, compact layouts (DD006).
 - Complete the shared application foundation and all nine Batch 1 utilities before the first public release (DD007).
+- Use preview-first deployment with explicit production approval and early lightweight CI (DD008).
+- Prefer simple maintainable solutions; keep developer documentation concise, accurate and grounded in verified project state.
 
 ## Proposed audience
 

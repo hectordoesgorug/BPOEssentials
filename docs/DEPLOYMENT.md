@@ -1,19 +1,27 @@
 # Deployment
 
-**Status:** Planning only. No Vercel project or deployment is established by this repository.
+**Status:** Preview-first workflow approved (DD008). No Vercel project, CI workflow or deployment has been established.
 
-## Confirmed
+## Approved workflow
 
-Vercel will host the website; GitHub is the source repository. Next.js and Node.js LTS are approved under DD003; exact runtime and build configuration remain pending. Under DD007, the first public release requires the complete shared foundation and all nine Batch 1 tools. Earlier development previews are permitted in principle; access controls and production promotion policy remain undecided.
+GitHub is the source repository; Vercel will host the website. Next.js and Node.js LTS are approved under DD003.
 
-## Proposed workflow
+1. Develop locally and run applicable checks.
+2. Commit and push authorized changes to a non-production branch.
+3. Run CI and inspect the Vercel preview.
+4. Review functionality, test evidence and release readiness.
+5. Merge or promote only after explicit production approval; verify the production deployment.
 
-Local development and tests, GitHub commits, preview deployments for proposed changes, review and verification, and controlled production deployment from the designated production branch (candidate: main). Branching and promotion policies require approval before setup.
+Use main for approved production-ready code and develop for ongoing integration. Short-lived feature and fix branches are useful when isolation is needed; release branches are optional. Do not add a separate staging environment without a demonstrated need.
+
+The first public release requires the shared foundation and all nine Batch 1 tools (DD007). Development previews may precede publication only under appropriate access controls. Do not treat an unlisted preview URL as access protection.
+
+## Continuous integration
+
+Introduce a simple GitHub Actions workflow as soon as application foundation checks are runnable. Use the pinned Node.js runtime, npm ci, lint, type checking, unit tests and production build checks as applicable. Add focused Playwright smoke tests when pages exist. Run checks for proposed code changes and require passing results before approved integration or publication. Keep CI separate from production release authorization.
 
 ## Configuration to settle
 
-Build command, runtime version, environment variables, project and domain names, preview protection, production release gates, rollback procedures, cost limits and optional external services.
+Verify available Vercel plan features, preview access restrictions, production branch and promotion settings, GitHub branch protection availability, CI triggers, build command, runtime version, project/domain names, environment variables, rollback procedure and cost limits before enabling deployment. If automatic deployment cannot be gated appropriately, use a controlled manual production workflow. Do not connect automatic production deployment before these controls are verified.
 
-Do not store credentials in the repository. Production and preview environments should use appropriate separate configuration when external services are introduced. Do not connect automatic production deployment until deployment policy is agreed.
-
-A public domain, Vercel plan, database and external API integrations have not been selected.
+Never store credentials in the repository. Use separate preview and production configuration when external services warrant it. No public domain, Vercel plan, database or external API integration has been selected.

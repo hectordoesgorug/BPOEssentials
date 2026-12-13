@@ -5,7 +5,7 @@
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | In progress |
-| 1 | Repository/application foundation, common interface and test infrastructure | Planned |
+| 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Planned |
 | 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Planned |
 | 3 | Advanced utility feasibility and later batches | Planned |
 | 4 | Responsive layout, accessibility, interface refinement | Planned |

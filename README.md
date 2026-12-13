@@ -17,6 +17,7 @@ The initial product will be account-free, with optional browser-local persistenc
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Deployment](docs/DEPLOYMENT.md)
+- [Development guidelines](docs/DEVELOPMENT_GUIDELINES.md)
 - [Test plan](docs/TEST_PLAN.md)
 - [Progress](PROGRESS.md)
 - [Changelog](CHANGELOG.md)
