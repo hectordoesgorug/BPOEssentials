@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.3 includes the shared shell, discovery interface and local data management. Individual tools remain planned.
+**Status:** Development version 0.0.4 includes three text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
@@ -27,7 +27,8 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 - `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the shared preferences context. It displays the package version in the header or drawer.
 - `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) render available cards in saved order. `/settings` includes appearance, local data controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
-- `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. No tool routes are implemented.
+- `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. Tool cards and workspace headers share the same favorite button.
+- The three client pages under `src/app/tools/` keep original text, results and selections in memory. `src/lib/text.ts` contains deterministic calculations and transformations. `src/components/text-workspace.tsx` provides labels, editors, the input safeguard and explicit clipboard writes. Counting and conversion run on input. Cleaning runs on request.
 - `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. On hydration, a layout effect applies the validated local preference. The server cannot see browser storage.
 - `src/lib/preferences.ts` validates versioned records and backups, updates favorites and recents and isolates storage access. `src/components/preferences.tsx` shares a snapshot across routes. It records visits only when the current pathname matches an available registry entry. Prefetching and search don’t change visit history.
 - `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. A changed snapshot invalidates an open confirmation. A storage event refreshes other tabs. The pre-write check catches stale records but simultaneous writes can still be last-write-wins.

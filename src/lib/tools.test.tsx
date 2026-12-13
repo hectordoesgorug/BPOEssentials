@@ -25,9 +25,16 @@ test("the nine planned tools have unique stable IDs, routes and complete metadat
   }
 });
 
-test("no production tools or empty categories are discoverable yet", () => {
-  expect(groupTools(tools).size).toBe(0);
-  expect(groupTools(tools, "uppercase").size).toBe(0);
+test("only the three text tools are discoverable", () => {
+  const groups = groupTools(tools);
+  expect([...groups.keys()]).toEqual(["Text Tools"]);
+  expect(groups.get("Text Tools")?.map((tool) => tool.id)).toEqual([
+    "word-character-counter", "case-converter", "text-cleaner",
+  ]);
+  expect(groupTools(tools, "uppercase").get("Text Tools")?.[0].id).toBe("case-converter");
+  expect(groupTools(tools, "reading time").get("Text Tools")?.[0].id).toBe("word-character-counter");
+  expect(groupTools(tools, "world clock").size).toBe(0);
+  expect(groupTools(tools.map((tool) => ({ ...tool, available: false }))).size).toBe(0);
 });
 
 test("empty and whitespace queries preserve the available category order", () => {

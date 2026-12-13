@@ -46,6 +46,17 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
+  .text-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+  }
+  .text-action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .text-editor {
+    @apply min-h-48 w-full flex-1 resize-y rounded-xl border border-control bg-background p-3 leading-relaxed placeholder:text-muted-foreground md:min-h-72;
+  }
   .data-action {
     @apply inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-control px-4 py-2 text-sm font-medium enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto;
   }

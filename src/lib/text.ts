@@ -1,0 +1,87 @@
+// The same punctuation boundaries drive both sentence statistics and casing.
+const sentenceParts = /[^.!?…。！？]+/gu;
+
+export function countText(text: string) {
+  let characters = 0;
+  let nonWhitespace = 0;
+  let words = 0;
+  let inWord = false;
+  for (const point of text) {
+    characters++;
+    if (/\s/u.test(point)) {
+      inWord = false;
+    } else {
+      nonWhitespace++;
+      if (!inWord) words++;
+      inWord = true;
+    }
+  }
+
+  const lines = text ? text.split(/\r\n|[\r\n\u2028\u2029]/u) : [];
+  let paragraphs = 0;
+  let inParagraph = false;
+  for (const line of lines) {
+    const hasText = /\S/u.test(line);
+    if (hasText && !inParagraph) paragraphs++;
+    inParagraph = hasText;
+  }
+
+  let sentences = 0;
+  for (const [part] of text.matchAll(sentenceParts)) {
+    if (/[\p{L}\p{N}]/u.test(part)) sentences++;
+  }
+  return {
+    words, characters, nonWhitespace, lines: lines.length, paragraphs, sentences,
+    readingSeconds: Math.round(words * 60 / 200),
+    speakingSeconds: Math.round(words * 60 / 130),
+  };
+}
+
+export const formats = [
+  "Uppercase", "Lowercase", "Title Case", "Sentence case", "Toggle Case", "snake_case", "kebab-case",
+] as const;
+export type CaseFormat = typeof formats[number];
+
+function capitalize(part: string) {
+  return part.replace(/\p{Cased}/u, (letter) => letter.toUpperCase());
+}
+
+export function convertCase(text: string, format: CaseFormat): string {
+  switch (format) {
+    case "Uppercase": return text.toUpperCase();
+    case "Lowercase": return text.toLowerCase();
+    case "Title Case": return text.toLowerCase().replace(/\S+/gu, capitalize);
+    case "Sentence case": return text.toLowerCase().replace(sentenceParts, capitalize);
+    case "Toggle Case":
+      return text.replace(/\p{Cased}/gu, (letter) =>
+        /\p{Lowercase}/u.test(letter) ? letter.toUpperCase() : letter.toLowerCase());
+    case "snake_case":
+    case "kebab-case":
+      return text.trim().toLowerCase().replace(/\s+/gu, format === "snake_case" ? "_" : "-");
+  }
+}
+
+export const defaultCleaning = {
+  trim: true,
+  collapse: true,
+  blank: true,
+  duplicates: true,
+  join: false,
+};
+
+export function cleanText(text: string, options: typeof defaultCleaning): string {
+  if (!Object.values(options).some(Boolean)) return text;
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (let line of text.split(/\r\n?|\n/)) {
+    if (options.trim) line = line.trim();
+    if (options.collapse) line = line.replace(/[ \t]{2,}/g, " ");
+    if (options.blank && !line.trim()) continue;
+    if (options.duplicates) {
+      if (seen.has(line)) continue;
+      seen.add(line);
+    }
+    result.push(line);
+  }
+  return result.join(options.join ? " " : "\n");
+}

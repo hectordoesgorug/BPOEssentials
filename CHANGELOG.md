@@ -6,6 +6,9 @@ No application versions have been released.
 
 ### Added
 
+- Add Word and Character Counter, Case Converter and Text Cleaner under Text Tools in development version 0.0.4.
+- Connect all three workspaces to search, favorites and recent visits. Keep text and tool options out of saved preferences and backups.
+
 - Save appearance, favorites, recent tool visits and World Clock preferences in one validated local record in development version 0.0.3.
 - Show local usage and add JSON export, confirmed full replacement, history clearing and app-only reset in Settings. Protect unreadable records and report failed writes.
 

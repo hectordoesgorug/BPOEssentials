@@ -1,14 +1,14 @@
 # Application foundation
 
-**Status:** Version 0.0.3 implements the shell, preferences and backup workflow. Utility workspaces and the full World Clock catalog remain pending.
+**Status:** Version 0.0.4 connects the shell, preferences and backup workflow to three text workspaces. The other six tools remain pending.
 
 ## Application shell and routes
 
 - The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Current routes are `/`, `/favorites`, `/recent` and `/settings`. Future tools reserve `/tools/<stable-slug>`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
-- Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on available cards. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
+- Shared routes are `/`, `/favorites`, `/recent` and `/settings`. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
 - Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The theme persists when storage is writable. Reset returns to System.
 

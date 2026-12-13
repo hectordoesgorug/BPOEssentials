@@ -5,7 +5,7 @@ import { backup, backupLimit, defaults, storageKey, type Preferences } from "../
 const saved: Preferences = {
   ...defaults(),
   theme: "dark",
-  favorites: ["case-converter"],
+  favorites: ["caption-formatter"],
   recents: [{ toolId: "world-clock", lastVisited: "2026-12-13T06:30:00.000Z" }],
   worldClock: { cityIds: [], format: "24h" },
 };
@@ -65,7 +65,7 @@ test("backup export contains only approved data and restores after cancellation"
   expect(await raw(page)).toBe(JSON.stringify(saved));
   for (const path of ["/favorites", "/recent"]) {
     await page.goto(path);
-    await expect(page.locator('a[href^="/tools/"]')).toHaveCount(0);
+    await expect(page.getByRole("main").locator('a[href^="/tools/"]')).toHaveCount(0);
     expect(await raw(page)).toBe(JSON.stringify(saved));
   }
 });

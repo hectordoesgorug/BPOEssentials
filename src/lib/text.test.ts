@@ -1,0 +1,89 @@
+import { expect, test } from "vitest";
+import { cleanText, convertCase, countText, defaultCleaning, formats } from "./text";
+
+test("empty input has no lines or time", () => {
+  expect(Object.values(countText("")).every((value) => value === 0)).toBe(true);
+});
+
+test("Hello world acceptance statistics", () => {
+  expect(countText("Hello world.")).toEqual({
+    words: 2, characters: 12, nonWhitespace: 11, lines: 1, paragraphs: 1,
+    sentences: 1, readingSeconds: 1, speakingSeconds: 1,
+  });
+});
+
+test("blank lines separate paragraphs, CRLF counts as one break", () => {
+  expect(countText("a\n\nb")).toMatchObject({ words: 2, lines: 3, paragraphs: 2 });
+  expect(countText("a\r\n \t\rb\u2028c\u2029")).toMatchObject({ words: 3, lines: 5, paragraphs: 2 });
+  expect(countText("\r\n \t")).toMatchObject({
+    lines: 2, characters: 4, words: 0, nonWhitespace: 0, sentences: 0, paragraphs: 0,
+  });
+});
+
+test("counts code points and Unicode whitespace, without normalizing marks", () => {
+  expect(countText("é\u00a0e\u0301\t😀")).toMatchObject({ words: 3, characters: 6, nonWhitespace: 4 });
+  expect(countText("👩‍💻").characters).toBe(3);
+});
+
+test.each([
+  ["Dr. Reyes arrived... Really?! Yes", 4], ["Hello\nworld", 1], ["...?!", 0],
+  ["你好。世界！", 2], ["3.14", 2], ["One. “Two!”", 2],
+] as const)("sentence approximation for %s", (input, sentences) => {
+  expect(countText(input).sentences).toBe(sentences);
+});
+
+test("time estimates round to the nearest second for long text", () => {
+  expect(countText("word ".repeat(100000))).toMatchObject({
+    words: 100000, readingSeconds: 30000, speakingSeconds: 46154,
+  });
+  expect(countText("x ".repeat(5)).readingSeconds).toBe(2);
+});
+
+test("all seven conversion examples", () => {
+  expect(formats.map((format) => convertCase("Hello World", format))).toEqual([
+    "HELLO WORLD", "hello world", "Hello World", "Hello world", "hELLO wORLD", "hello_world", "hello-world",
+  ]);
+  for (const format of formats) expect(convertCase("", format)).toBe("");
+});
+
+test("case mappings preserve punctuation, marks and uncased scripts", () => {
+  expect(convertCase("«éCOLE»\t 123ab-Cd\n中文 abc's", "Title Case")).toBe("«École»\t 123Ab-cd\n中文 Abc's");
+  expect(convertCase("“012hI”!\n¿qué TAL? ДА. mE", "Sentence case")).toBe("“012Hi”!\n¿Qué tal? Да. Me");
+  expect(convertCase("ßẞ, éБ! 😀猫", "Toggle Case")).toBe("SSß, Éб! 😀猫");
+  expect(convertCase("straße", "Uppercase")).toBe("STRASSE");
+  expect(convertCase("İ ΟΣ", "Lowercase")).toBe("i\u0307 ος");
+  expect(convertCase("a\u0301 b", "Title Case")).toBe("A\u0301 B");
+});
+
+test("separator formats retain other punctuation", () => {
+  expect(convertCase("  HEY, \n\t You!\u00a0A-B ", "snake_case")).toBe("hey,_you!_a-b");
+  expect(convertCase(" A_\t B. ", "kebab-case")).toBe("a_-b.");
+  expect(convertCase(" \t ", "Uppercase")).toBe(" \t ");
+  expect(convertCase(" \t ", "snake_case")).toBe("");
+});
+
+const none = { trim: false, collapse: false, blank: false, duplicates: false, join: false };
+const sample = "  Hello   world  \n\nHello world\nThank you  ";
+
+test("cleaning order applies normalization before deduplication and joining", () => {
+  expect(cleanText(sample, defaultCleaning)).toBe("Hello world\nThank you");
+  expect(cleanText(sample, { ...defaultCleaning, join: true })).toBe("Hello world Thank you");
+  expect(cleanText(" A\ra\r\n A\nB\na", defaultCleaning)).toBe("A\na\nB");
+  expect(cleanText("  \t\n ", defaultCleaning)).toBe("");
+  expect(cleanText("", defaultCleaning)).toBe("");
+});
+
+test.each([
+  ["trim", "\tA   B   \r C ", "A   B\nC"],
+  ["collapse", " A \t B\tC\r\n", " A B\tC\n"],
+  ["blank", " \t\n A \r\n\u00a0\rB", " A \nB"],
+  ["duplicates", " A\nA\n A\na\nA", " A\nA\na"],
+  ["join", " a \r\n\rB\n", " a   B "],
+] as const)("cleaning option %s works independently", (key, input, output) => {
+  expect(cleanText(input, { ...none, [key]: true })).toBe(output);
+});
+
+test("no cleaning returns the exact source including CR and CRLF", () => {
+  const text = "\t X \r\n\rY\nX  ";
+  expect(cleanText(text, none)).toBe(text);
+});

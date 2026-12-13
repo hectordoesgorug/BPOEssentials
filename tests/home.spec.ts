@@ -40,18 +40,29 @@ test("the directory loads with branding, version and no unfinished links", async
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: "Tool directory" })).toBeVisible();
   await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
-  await expect(main.getByText("Tools are in development")).toBeInViewport();
+  const cards = main.getByRole("link");
+  await expect(main.getByRole("heading", { name: "Text Tools" })).toBeInViewport();
+  await expect(cards).toHaveCount(3);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
-  await search.fill("uppercase");
+  await search.fill("   UPPERCASE  ");
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute("href", "/tools/case-converter");
+  for (const term of ["Text Tools", "estimate reading", "Text Cleaner"]) {
+    await search.fill(term);
+    await expect(cards).toHaveCount(term === "Text Tools" ? 3 : 1);
+  }
+  await search.fill("world clock");
   await expect(main.getByText("No matching tools")).toBeVisible();
-  await expect(page.locator('a[href^="/tools/"]')).toHaveCount(0);
+  await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(main.getByText("Tools are in development")).toBeVisible();
+  await expect(cards).toHaveCount(3);
   const nav = await navigation(page);
+  await expect(nav.getByRole("heading", { name: "Text Tools" })).toBeVisible();
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(3);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`In development · v${version}`).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.locator('a[href^="/tools/"]')).toHaveCount(0);
+  await expect(page.locator('a[href^="/tools/"]:not([href="/tools/word-character-counter"],[href="/tools/case-converter"],[href="/tools/text-cleaner"])')).toHaveCount(0);
 });
 
 for (const [route, title, message] of [

@@ -1,0 +1,192 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { defaults, storageKey } from "../src/lib/preferences";
+
+const counter = "word-character-counter";
+const converter = "case-converter";
+const cleaner = "text-cleaner";
+const marker = "bpoPrivate793456";
+const route = (id: string) => `/tools/${id}`;
+const source = (page: Page) => page.getByLabel("Original text", { exact: true });
+const output = (page: Page) => page.getByLabel("Output", { exact: true });
+const main = (page: Page) => page.getByRole("main");
+const button = (page: Page, name: string) => main(page).getByRole("button", { name, exact: true });
+
+let errors: string[];
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.text().toLowerCase().includes(marker.toLowerCase())) {
+      errors.push(message.text());
+    }
+  });
+  page.on("request", (request) => {
+    const data = [request.url(), request.headers(), request.postData()];
+    if (JSON.stringify(data).toLowerCase().includes(marker.toLowerCase())) errors.push("Text in request");
+  });
+});
+
+test.afterEach(async ({ page }) => {
+  expect(errors).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("live statistics, Unicode, clearing and the oversized edit safeguard", async ({ page }) => {
+  await page.goto(route(counter));
+  await page.reload();
+  const values = main(page).locator("dd");
+  await source(page).fill("Hello world.");
+  await expect(values).toHaveText(["2", "12", "11", "1", "1", "1", "1 s200 words/min", "1 s130 words/min"]);
+  await source(page).fill("😀\n\ne\u0301");
+  await expect(values.nth(1)).toHaveText("5");
+  await expect(values.nth(3)).toHaveText("3");
+  await expect(values.nth(5)).toHaveText("2");
+  await source(page).fill("x".repeat(200001));
+  await expect(main(page).getByRole("alert")).toContainText("Edit rejected");
+  await expect(source(page)).toHaveValue("😀\n\ne\u0301");
+  await button(page, "Clear").press("Enter");
+  await expect(source(page)).toHaveValue("");
+  await expect(values.nth(0)).toHaveText("0");
+  await expect(main(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("all case modes update live, copy explicitly and preserve source", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(route(converter));
+  await page.reload();
+  const input = "Hello World";
+  await source(page).fill(input);
+  const selector = page.getByRole("combobox", { name: "Case format" });
+  await expect(selector.locator("option")).toHaveCount(7);
+  await expect(output(page)).toHaveJSProperty("readOnly", true);
+  const results = ["HELLO WORLD", "hello world", "Hello World", "Hello world", "hELLO wORLD", "hello_world", "hello-world"];
+  for (const [index, expected] of results.entries()) {
+    await selector.selectOption({ index });
+    await expect(output(page)).toHaveValue(expected);
+    await expect(source(page)).toHaveValue(input);
+  }
+  await button(page, "Copy Output").press("Enter");
+  await expect(page.getByText("Output copied.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello-world");
+  await expect(source(page)).toHaveValue(input);
+  await button(page, "Clear").click();
+  await expect(source(page)).toHaveValue("");
+  await expect(output(page)).toHaveValue("");
+  await expect(button(page, "Copy Output")).toBeDisabled();
+});
+
+test("clean only on request, discard stale output, handle denied copy and reset", async ({ page }) => {
+  await page.goto(route(cleaner));
+  await page.reload();
+  const input = "  Hello   world  \n\nHello world\nThank you  ";
+  const run = button(page, "Clean Text");
+  const copy = button(page, "Copy Output");
+  const join = page.getByRole("checkbox", { name: "Remove line breaks" });
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
+  await source(page).fill(input);
+  await expect(output(page)).toHaveValue("");
+  await run.press("Enter");
+  await expect(output(page)).toHaveValue("Hello world\nThank you");
+  await join.press("Space");
+  await expect(output(page)).toHaveValue("");
+  await expect(copy).toBeDisabled();
+  await run.click();
+  await expect(output(page)).toHaveValue("Hello world Thank you");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) },
+    });
+  });
+  await copy.click();
+  await expect(page.getByText(/copy it manually/)).toBeVisible();
+  await expect(output(page)).toHaveValue("Hello world Thank you");
+  await expect(source(page)).toHaveValue(input);
+  await source(page).fill("changed");
+  await expect(output(page)).toHaveValue("");
+  await expect(copy).toBeDisabled();
+  await button(page, "Clear").click();
+  await expect(join).not.toBeChecked();
+  await expect(source(page)).toHaveValue("");
+});
+
+test("real cards, workspace stars, history and deduplicated visits", async ({ page }) => {
+  await page.goto("/");
+  await button(page, "Add Case Converter to favorites").click();
+  await expect(page).toHaveURL("/");
+  await main(page).getByRole("link", { name: /Case Converter/ }).click();
+  await expect(page).toHaveURL(route(converter));
+  await button(page, "Remove Case Converter from favorites").click();
+  await page.goBack();
+  await expect(button(page, "Add Case Converter to favorites")).toBeVisible();
+  await page.goForward();
+  await button(page, "Add Case Converter to favorites").click();
+  await page.goto("/");
+  await button(page, "Remove Case Converter from favorites").click();
+  await button(page, "Add Case Converter to favorites").click();
+  await page.goto("/favorites");
+  await page.reload();
+  await expect(main(page).getByRole("link")).toHaveAttribute("href", route(converter));
+  await button(page, "Remove Case Converter from favorites").click();
+  await expect(page.getByText("No favorites yet")).toBeVisible();
+  for (const id of [counter, cleaner, counter]) {
+    await page.goto("/");
+    await main(page).locator(`a[href="${route(id)}"]`).click();
+    await expect(page).toHaveURL(route(id));
+    await expect.poll(() => page.evaluate((key) =>
+      JSON.parse(localStorage.getItem(key) ?? "{}").recents?.[0].toolId, storageKey)).toBe(id);
+  }
+  await page.goto("/recent");
+  await page.reload();
+  await expect(main(page).locator("article h3")).toHaveText([
+    "Word and Character Counter", "Text Cleaner", "Case Converter",
+  ]);
+});
+
+test("only theme and visits survive text entry, settings navigation and backup", async ({ page }) => {
+  await page.goto("/settings");
+  await button(page, "Dark").click();
+  for (const id of [counter, converter, cleaner]) {
+    await page.goto(route(id));
+    await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "dark");
+    await source(page).fill(`<b>${marker}</b>  Second word`);
+    if (id === converter) await page.getByRole("combobox").selectOption("snake_case");
+    if (id === cleaner) {
+      await page.getByRole("checkbox", { name: "Remove line breaks" }).check();
+      await button(page, "Clean Text").click();
+    }
+    await expect(main(page).locator("b")).toHaveCount(0);
+    await expect(page).toHaveURL(route(id));
+    await expect.poll(() => page.evaluate((key) =>
+      JSON.parse(localStorage.getItem(key) ?? "{}").recents?.[0].toolId, storageKey)).toBe(id);
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(/bpoprivate793456/i);
+  }
+  await page.goto("/settings");
+  const download = page.waitForEvent("download");
+  await button(page, "Export backup").click();
+  const data = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  expect(data.state).toEqual({
+    ...defaults(), theme: "dark",
+    recents: [cleaner, converter, counter].map((toolId) => ({ toolId, lastVisited: expect.any(String) })),
+  });
+  expect(JSON.stringify(data)).not.toMatch(/bpoprivate793456/i);
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)).toEqual(data.state);
+  await button(page, "Light").click();
+  await page.goto(route(converter));
+  await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "light");
+  await expect(source(page)).toHaveValue("");
+  await expect(page.getByRole("combobox")).toHaveValue("Uppercase");
+});
+
+test("unfinished tools return 404 and no visits are recorded for searches or shared routes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox").fill("uppercase");
+  await page.goto("/settings");
+  expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+  for (const slug of ["world-clock", "caption-formatter", "hashtag-organizer", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]) {
+    expect((await page.request.get(route(slug))).status()).toBe(404);
+  }
+  await page.goto("/recent");
+  await expect(main(page).getByText("No recent tools")).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+});

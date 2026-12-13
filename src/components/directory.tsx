@@ -8,9 +8,22 @@ import { History, Search, SearchX, Star } from "lucide-react";
 import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
-function ToolCard({ tool }: { tool: Tool }) {
+export function FavoriteButton({ tool, className = "" }: { tool: Tool; className?: string }) {
   const { state, save } = usePreferences();
   const favorite = state.favorites.includes(tool.id);
+  return (
+    <button
+      className={`icon-button aria-pressed:text-accent ${className}`}
+      aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
+      aria-pressed={favorite}
+      onClick={() => save(setFavorite(state, tool, !favorite))}
+    >
+      <Star size={20} fill={favorite ? "currentColor" : "none"} aria-hidden />
+    </button>
+  );
+}
+
+function ToolCard({ tool }: { tool: Tool }) {
   const Icon = tool.icon;
   return (
     <article className="panel relative hover:border-accent">
@@ -19,14 +32,7 @@ function ToolCard({ tool }: { tool: Tool }) {
         <h3 className="font-semibold">{tool.name}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
       </Link>
-      <button
-        className="icon-button absolute top-2 right-2 aria-pressed:text-accent"
-        aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
-        aria-pressed={favorite}
-        onClick={() => save(setFavorite(state, tool, !favorite))}
-      >
-        <Star size={20} fill={favorite ? "currentColor" : "none"} aria-hidden />
-      </button>
+      <FavoriteButton tool={tool} className="absolute top-2 right-2" />
     </article>
   );
 }

@@ -1,12 +1,12 @@
 # Batch 1 — Foundational utility specifications
 
-**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Technical baselines are recorded for implementation review. No implementation authorized.
+**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.4 implements DD019–DD021. DD022–DD027 remain planned.
 
 ## Shared requirements
 
 Process text locally in the browser; do not persist input or output, transmit content, or include it in URLs or logs. Keep original input unchanged. Provide accessible labeled controls, clear/reset behavior, readable validation feedback and copyable output where applicable. Do not monitor the clipboard; copying must follow an explicit action and report failures accurately. Use plain text rendering, not interpreted HTML. Bound expensive input processing if necessary based on measured performance; document any limits before release.
 
-The technical conventions and examples below establish a proposed implementation baseline within the approved feature scope. Confirm any material behavior changes before implementation.
+The three text editors reject an edit above 200,000 UTF-16 code units without truncating it or replacing the previous value. See [performance checks](TEST_PLAN.md) for the measurements. A browser textarea exposes line breaks as LF. The processing functions can also accept strings containing CR or CRLF directly. The other six specifications remain implementation baselines.
 
 ## Word and Character Counter (DD019)
 
@@ -17,6 +17,10 @@ Purpose: assess text length and approximate delivery time for written or spoken 
 - Controls: clear text.
 - Technical baseline: count words as nonempty whitespace-delimited tokens; count characters as Unicode code points, not UTF-16 code units or grapheme clusters. Treat CRLF as one line separator for line counting; a nonempty input has one line plus its line separators. Paragraphs are nonempty groups separated by blank or whitespace-only lines. Sentence count is approximate; use a documented deterministic sentence-boundary method and test punctuation and abbreviations. Clearly distinguish estimates from exact statistics.
 - Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input. Do not add keyword-frequency or readability features.
+
+Word and whitespace rules follow JavaScript `\s`, including tabs and nonbreaking spaces. Punctuation within a token doesn’t split a word. A combining mark counts separately, so precomposed é counts as one character and e followed by a combining acute accent counts as two. An emoji sequence can include multiple code points. CRLF counts as two characters and one line break in raw strings. CR, LF, U+2028 and U+2029 also separate lines. A trailing break adds a line.
+
+Sentence estimates count spans containing a Unicode letter or number between runs of `.`, `!`, `?`, `…`, `。`, `！` or `？`. Repeated marks add no empty sentences. Unpunctuated prose counts as one sentence even across lines. Punctuation alone counts as zero. Abbreviations such as Dr. and decimals can produce extra boundaries.
 
 Acceptance cases: empty input returns zero statistics; "Hello world." returns 2 words, 12 characters, 11 non-whitespace characters, 1 line, 1 sentence and 1 paragraph; "a\n\nb" returns 2 words, 3 lines and 2 paragraphs. Test CRLF, tabs, punctuation, emoji, combining marks and long input. Verify estimates, live updates, clear behavior and absence of persistent content.
 
@@ -30,6 +34,8 @@ Purpose: convert text casing without altering the source text.
 - Technical baseline: use Unicode-aware case mapping where supported. Title case capitalizes the first cased letter of each word and lowercases other letters; sentence case lowercases the input then capitalizes the first cased letter at the start or after a sentence boundary. These are mechanical transformations, not editorial or grammar correction. Toggle case swaps cased letters and preserves uncased characters. For snake_case and kebab-case, trim outer whitespace, lowercase and replace internal whitespace runs with underscores or hyphens; retain other punctuation. Preserve original whitespace and punctuation for other modes. Document boundary behavior and Unicode limitations.
 - No camelCase, PascalCase or additional formats initially.
 
+Title Case treats each non-whitespace run as a word. Apostrophes and hyphens stay inside a word. Sentence case uses the counter’s punctuation boundaries. Both lowercase the entire string before capitalizing the first cased character in each span. Toggle Case converts lowercase characters to uppercase and other cased characters to lowercase. Mappings follow JavaScript Unicode rules without locale-specific overrides. They may expand characters (ß to SS) and need not be reversible.
+
 Acceptance cases: "Hello World" produces "HELLO WORLD", "hello world", "Hello World", "Hello world", "hELLO wORLD", "hello_world" and "hello-world" respectively. Verify empty input, repeated spaces, newlines, punctuation, accented letters, non-Latin scripts and multi-code-point case mappings. Confirm original input is unchanged and copying does not alter either value.
 
 ## Text Cleaner (DD021)
@@ -41,6 +47,8 @@ Purpose: clean pasted text through explicitly selected operations.
 - Processing: run on explicit Clean text action. Apply selected operations in the order listed. Preserve the first occurrence and order when removing duplicate lines; compare exact lines after earlier selected cleaning operations. Preserve source input and show separate output. No automatic reprocessing; make stale output apparent after input or selection changes.
 - Technical baseline: normalize CRLF/CR to LF for line-based operations. Default selection follows the concept preview: first four options enabled and line-break removal disabled. Make all selections visible and editable before processing.
 - Controls: Clean text, copy output and clear/reset. No regex editor, custom rules or saved presets.
+
+Collapse replaces each run of at least two ASCII spaces or tabs with one space. A single tab stays intact. Trim and blank-line detection use JavaScript whitespace rules. Any selected operation normalizes CRLF and CR to LF. With none selected the function returns its exact input. Editing the source or any option clears the output and disables copying until the next nonempty result. Clear resets all five options to their defaults.
 
 Acceptance cases: with first four options selected, input "  Hello   world  \n\nHello world\nThank you  " produces "Hello world\nThank you". Enabling line-break removal additionally produces "Hello world Thank you". Test individual operations, combinations, case-sensitive duplicate detection, blank inputs, mixed newline conventions, unchanged original input, stale-output feedback and no persistence. With no operation selected, return the original input unchanged.
 

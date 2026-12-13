@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented; implementation review and authorization remain pending. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
+**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. The first three text tools are implemented in 0.0.4. The remaining six are unavailable. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -27,9 +27,9 @@ The 33 initial candidates are distributed across four batches. Batch 1 is approv
 
 Difficulty: Low. First-release scope approved (DD007). See [Batch 1 specifications](BATCH_1_SPEC.md) for approved tool-level scope and technical baselines.
 
-- Word and character counter (DD019 — extended statistics)
-- Case converter (DD020 — seven formats)
-- Text cleaner (DD021 — selectable operations)
+- Word and Character Counter (DD019 — extended statistics, implemented)
+- Case Converter (DD020 — seven formats, implemented)
+- Text Cleaner (DD021 — selectable operations, implemented)
 - World clock (DD022 — customizable cities)
 - Caption formatter (DD023 — presets and preview)
 - Hashtag organizer (DD024 — extended organization)

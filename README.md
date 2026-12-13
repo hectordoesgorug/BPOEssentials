@@ -2,12 +2,22 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.3 includes the application shell and browser-local preferences. The directory is empty. The nine planned utilities have yet to be implemented. There is no public deployment.
+**Status:** Development version 0.0.4 includes three of the nine planned utilities. There is no public deployment.
+
+## Text Tools
+
+| Tool | Route | Behavior |
+| --- | --- | --- |
+| Word and Character Counter | `/tools/word-character-counter` | Live counts and reading and speaking estimates |
+| Case Converter | `/tools/case-converter` | Live conversion in seven formats with a separate output |
+| Text Cleaner | `/tools/text-cleaner` | Choose operations and select **Clean Text**. Editing the source or options clears the previous result. |
+
+Text stays in the browser. The app doesn’t save drafts, outputs or tool options. Edits over 200,000 UTF-16 units are rejected in full. Some emoji use multiple units. **Copy Output** writes only on request. If the browser blocks it, select the output and copy manually. See the [text conventions](docs/BATCH_1_SPEC.md) for counting and conversion details.
 
 ## Using the shell
 
 - Search the directory at `/` by tool name, description, category or keyword. Only available tools appear.
-- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Both stay empty until tools are available. Use the star on a tool card to add or remove a favorite. Opening an available tool records its ID and last visit time.
+- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Use the star on a tool card or workspace to add or remove a favorite. Opening an available tool records its ID and last visit time.
 - Choose System, Light or Dark in Settings (`/settings`). System follows your device’s appearance. The selection survives reload when storage is available.
 
 ## Local data

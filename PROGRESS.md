@@ -56,8 +56,14 @@
 
 - Added versioned local preferences, favorites, visit history, backup and confirmed recovery in 0.0.3. All nine tools remain unavailable.
 - On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `e4b88b0` passed clean installation, lint, type checking and production build. Vitest passed 48 tests. Chromium headless shell 160.0.8195.19 passed 42 tests across three viewports. No tests failed or were skipped.
-- An isolated Chromium fixture with two available tools and stand-in links exercised favorite toggles and visit ordering. Production utility navigation remains unverified until tools exist.
-- Reviewed desktop and mobile Settings renders in both themes with synthetic data. Visual acceptance, hosted checks for 0.0.3 and other browser and device checks remain pending.
+- An isolated Chromium fixture with two available tools and stand-in links exercised favorite toggles and visit ordering. Production utility navigation was still pending at that point.
+- Reviewed desktop and mobile Settings renders in both themes with synthetic data. [GitHub Actions run 49113006054](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49113006054) subsequently passed for `84de8d0c3cfe8c91b4afee74c43dad6ac09ff8ec`.
+
+## 2026-12-13 — Foundational text utilities
+
+- Added Word and Character Counter, Case Converter and Text Cleaner in 0.0.4. Verified search, favorites and recent visits with the actual routes. The six remaining utilities return 404.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `84de8d0` passed clean installation, lint, type checking and production build. Vitest passed 69 tests. Chromium headless shell 160.0.8195.19 passed 60 tests across three viewports. No tests failed or were skipped.
+- Reviewed desktop and mobile renders. [Large-input measurements](docs/TEST_PLAN.md) informed the 200,000 UTF-16 unit editor limit. Hosted checks, visual acceptance and other browser and device checks remain pending.
 
 ## Current state
 
@@ -74,21 +80,21 @@
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Nine unavailable Batch 1 records |
+| Tool registry | Three available Text Tools and six unavailable records |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Current major browsers (DD015); verification pending |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Shell and local data management implemented. Utilities pending |
-| Automated tests/builds and CI | Hosted checks passed through 0.0.2. Local checks passed for 0.0.3, hosted CI pending |
+| Application implementation | Shell, local data and three text tools implemented |
+| Automated tests/builds and CI | Hosted checks passed through 0.0.3. Local checks passed for 0.0.4, hosted CI pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review Settings, backup and recovery with disposable data.
-2. Verify hosted checks for 0.0.3 after an authorized commit and push.
+1. Review the three text workspaces with synthetic input on desktop and mobile.
+2. Verify hosted checks for 0.0.4 after an authorized commit and push.
 3. Review later foundation details, branding and tool conventions at the relevant milestones.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

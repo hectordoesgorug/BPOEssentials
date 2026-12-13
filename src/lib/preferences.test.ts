@@ -5,8 +5,8 @@ import {
   setFavorite, storageKey, writePreferences,
 } from "./preferences";
 
-const first = { ...tools[0], available: true };
-const second = { ...tools[1], available: true };
+const first = tools[0];
+const second = tools[1];
 const date = new Date("2026-12-13T09:10:11.123Z");
 const recent = { toolId: first.id, lastVisited: date.toISOString() };
 const populated = recordVisit(setFavorite(defaults(), first, true), second, date);
@@ -38,7 +38,7 @@ test("a missing key uses defaults without writing", () => {
 });
 
 test("preferences round-trip with empty cities and registered but unavailable IDs", () => {
-  const state = { ...populated, worldClock: { cityIds: [], format: "24h" as const } };
+  const state = { ...populated, favorites: [tools[3].id], worldClock: { cityIds: [], format: "24h" as const } };
   const store = storage(null);
   writePreferences(readPreferences(), state, "edit");
   expect(readPreferences().state).toEqual(state);
@@ -107,7 +107,7 @@ test("reset removes only the app key", () => {
 
 test("favorites are available-only, idempotent and removable", () => {
   const state = defaults();
-  expect(setFavorite(state, tools[0], true)).toBe(state);
+  expect(setFavorite(state, tools[3], true)).toBe(state);
   const added = setFavorite(state, first, true);
   expect(added.favorites).toEqual([first.id]);
   expect(setFavorite(added, first, true)).toBe(added);
@@ -115,7 +115,7 @@ test("favorites are available-only, idempotent and removable", () => {
 });
 
 test("only available visits are recorded and revisits move to the top", () => {
-  expect(recordVisit(populated, tools[0])).toBe(populated);
+  expect(recordVisit(populated, tools[3])).toBe(populated);
   const state = recordVisit(populated, first, date);
   expect(state.recents.map((item) => item.toolId)).toEqual([first.id, second.id]);
   const later = new Date(date.getTime() + 1);

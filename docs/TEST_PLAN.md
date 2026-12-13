@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** The shell and local data checks below run locally. Later acceptance cases describe planned coverage.
+**Status:** The shell, local data and text utility checks below run locally. Later acceptance cases describe planned coverage.
 
 ## Approved test tooling (DD003)
 
@@ -25,6 +25,23 @@ Unit tests also cover schema validation, empty selections, corrupt and future re
 Playwright starts the production server on 127.0.0.1:3100. Keep the port free and rebuild before testing changes. Chromium runs at 1280×800, 768×1024 and 360×740. Coverage includes branding, version, empty states, search, direct routes, refresh, history, navigation, keyboard focus, drawer dismissal, overflow, 404 recovery and browser errors. Appearance checks cover device changes, explicit overrides, navigation, reload and browser storage. Review the artwork, contrast and keyboard experience separately before acceptance.
 
 Chromium uses isolated profiles and synthetic data to test export contents, restore and cancellation, malformed and oversized files, confirmed clearing, unrelated keys and changes from another tab. Simulated blocked storage, quota and removal errors check recovery paths. Real browser quotas, private browsing policies and interactions with released tools still need separate testing.
+
+## Text tools
+
+Vitest covers the [transformation conventions](BATCH_1_SPEC.md), including code points, sentence boundaries, mixed line endings, multiline cleanup and unchanged input when no operations are selected. Chromium exercises actual routes, card and workspace stars, visit ordering, search, stale output, keyboard controls, permitted clipboard writes and simulated denial. A synthetic marker checks observed page requests, console output, URLs, local and session storage and downloaded backups. These checks cover the exercised browser paths only.
+
+### Performance checks
+
+On Windows 11, a repeated ASCII sample with spaces, tabs and line breaks was inserted into the production build in headless Chromium 160.0.8195.19. Timing ran from assigning the textarea value and dispatching input through two animation frames, with an extra frame and button click for cleaning. The repeated lines produced short cleaned output. These single observations include browser layout and are not performance guarantees.
+
+| Input length | Counter | Toggle Case | Default cleaner |
+| --- | --- | --- | --- |
+| 100,000 | 51 ms | 85 ms | 55 ms |
+| 200,000 | 96 ms | 172 ms | 85 ms |
+| 500,000 | 216 ms | 438 ms | 199 ms |
+| 1,000,000 | 502 ms | 907 ms | 414 ms |
+
+The larger samples were measured before adding the 200,000 UTF-16 unit safeguard. At the limit, verify that the text is accepted. Above it, verify that the previous value remains intact and the warning is visible. Recheck on physical phones before release.
 
 ## Continuous integration (DD008)
 
