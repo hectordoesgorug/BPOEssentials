@@ -14,6 +14,10 @@ Introduce a lightweight GitHub Actions workflow during foundation development as
 
 Verify the complete shared foundation and all nine Batch 1 tools before the first public release. Tool-specific acceptance criteria, build verification, privacy, accessibility and responsive checks, and a verified deployment candidate are required before separate publication authorization.
 
+## Batch 1 tool acceptance cases
+
+See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs, processing triggers and acceptance cases. DD019–DD021 cover extended text statistics, seven case transformations and selectable text cleaning. Verify original input preservation, Unicode and whitespace behavior, explicit copy actions and temporary-only content.
+
 ## Proposed coverage
 
 | Area | Verification |

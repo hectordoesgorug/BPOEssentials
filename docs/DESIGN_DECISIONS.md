@@ -455,6 +455,60 @@ Use immediate processing for lightweight operations where appropriate and explic
 
 Illustrative candidates include real-time word counting and case conversion, automatically updated world clocks, and explicit text cleaning, JSON formatting, image compression and PDF merging. These examples are provisional until the individual tool requirements are approved. This decision does not approve new tools or implementation.
 
+## DD019 — Word and Character Counter
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Extended statistics
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Word and character counts only |
+| B | Extended statistics, including lines, sentences, paragraphs and estimated reading/speaking time |
+| C | Extended statistics with keyword frequency and readability analysis |
+
+### Decision
+
+Provide live word, character, non-whitespace character, line, sentence and paragraph counts and estimated reading and speaking times. Keep input temporary and label time estimates. Keyword-frequency and readability analysis are not included. See [Batch 1 tool specifications](BATCH_1_SPEC.md) for technical baseline and acceptance cases.
+
+## DD020 — Case Converter
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Seven case formats
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Uppercase, lowercase, title case and sentence case |
+| B | A plus toggle case, snake_case and kebab-case |
+| C | B plus camelCase, PascalCase and other developer formats |
+
+### Decision
+
+Provide the seven selected formats, with real-time conversion, separate original input and output, copy output and clear controls. Keep both input and output temporary. Do not include additional developer formats initially. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
+## DD021 — Text Cleaner
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Selectable cleaning operations
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Fixed whitespace cleaning |
+| B | Selectable cleaning operations |
+| C | Regular expressions, custom rules and saved presets |
+
+### Decision
+
+Provide selectable line trimming, repeated-space cleanup, empty-line removal, duplicate-line removal and line-break removal. Run only after an explicit Clean text action. Preserve the original input and display a separate copyable output. Keep content temporary; exclude custom regular expressions and saved presets. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
 ## Pending decisions
 
-Detailed first-release tool requirements, detailed visual specifications, placement of favorites and recents outside the homepage, backup schema and per-tool data handling, external integrations and deployment configuration.
+Remaining six first-release tool specifications, detailed visual specifications, placement of favorites and recents outside the homepage, backup schema and remaining per-tool data handling, external integrations and deployment configuration.

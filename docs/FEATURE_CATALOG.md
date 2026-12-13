@@ -25,11 +25,11 @@ The 33 initial candidates are distributed across four batches. Batch 1 is approv
 
 ### Batch 1 — Foundational utilities (9)
 
-Difficulty: Low. First-release scope approved (DD007); detailed requirements pending.
+Difficulty: Low. First-release scope approved (DD007). See [Batch 1 specifications](BATCH_1_SPEC.md) for approved tool-level scope and technical baselines.
 
-- Word and character counter
-- Case converter
-- Text cleaner
+- Word and character counter (DD019 — extended statistics)
+- Case converter (DD020 — seven formats)
+- Text cleaner (DD021 — selectable operations)
 - World clock
 - Caption formatter
 - Hashtag organizer
