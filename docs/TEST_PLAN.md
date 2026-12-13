@@ -1,0 +1,20 @@
+# Test plan
+
+**Status:** Preliminary. No application tests or builds have been executed.
+
+## Proposed coverage
+
+| Area | Verification |
+| --- | --- |
+| Tool logic | Unit tests for valid, invalid, boundary and precision cases; documented expected values |
+| Interface | Input validation, reset behavior, keyboard navigation, copy/export where applicable |
+| Persistence | Approved local storage, reload behavior, deletion, unavailable storage and data migration where relevant |
+| Time calculations | Time zones, daylight saving transitions, overnight shifts and date boundaries where relevant |
+| Compensation/metrics | Explicit formulas, units, rounding, assumptions and independently checked sample cases |
+| Responsive design | Desktop and mobile viewport checks |
+| Accessibility | Semantic controls, focus, contrast, labels and keyboard operation |
+| Security and privacy | No exposed secrets, unnecessary collection or unsafe handling of untrusted inputs |
+| Browser compatibility | Agreed browser matrix; feature availability and graceful degradation |
+| Deployment | Build verification, preview smoke tests and production release checks |
+
+The framework, supported browsers and exact acceptance criteria remain open. Each approved tool requires specific test cases before implementation. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.

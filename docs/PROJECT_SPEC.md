@@ -1,0 +1,31 @@
+# Project specification
+
+**Status:** Working draft — 2026-12-13.
+
+## Purpose
+
+Provide practical browser-based tools for BPO professionals, virtual assistants and remote workers through an independently designed application.
+
+## Confirmed scope principles
+
+- Project name: BPO Essentials.
+- Independently implement practical utilities and introduce additional BPO-specific functionality.
+- Initial account-free utility toolkit, with optional local persistence (DD001).
+- Cloud accounts, cloud databases and synchronization are not initial requirements.
+- GitHub is the source repository; Vercel is the deployment platform.
+
+## Proposed audience
+
+BPO employees, customer service representatives, virtual assistants, freelancers, remote workers, team leaders and applicants. Audience prioritization remains open.
+
+## Requirements and success criteria
+
+Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. The candidate inventory must be reviewed and approved before MVP coverage can be measured.
+
+## Out of initial scope
+
+Mandatory registration, personal cloud workspaces and synchronized user records are deferred under DD001. No individual tool or technical stack is approved by this document.
+
+## Open decisions
+
+Feature inventory; MVP scope; audience priority; framework and dependencies; data retention per tool; interface and navigation; external APIs; license; release criteria.
