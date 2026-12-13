@@ -563,6 +563,60 @@ Provide presets for paragraph spacing, compact lines and a single paragraph, wit
 
 Normalize hashtag prefixes and remove duplicates, with input, unique and duplicate counts, optional alphabetical sorting and space-, comma- or newline-separated outputs. Provide a separate live preview and explicit copy action. Keep content temporary and processing local. No saved collections, recommendations or trend analysis. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
 
+## DD025 — JSON Formatter and Validator
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Extended formatting
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Formatting and syntax validation |
+| B | A plus minification, configurable indentation and error feedback |
+| C | B plus tree editing, JSON Schema validation and document comparison |
+
+### Decision
+
+Provide explicit Format, Minify and Validate actions with two-space, four-space or tab indentation for formatting. Report invalid JSON syntax clearly. Preserve the original input and show separate copyable output. Formatting and minification must preserve numeric precision and duplicate object members rather than silently rewriting them through ordinary JavaScript object serialization. Keep content temporary. No tree editor, schema validation or document comparison. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
+## DD026 — Base64 Encoder/Decoder
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — UTF-8 text only
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | UTF-8 text encoding and decoding |
+| B | A plus Base64URL and bounded file processing |
+| C | B plus batch processing and binary inspection |
+
+### Decision
+
+Support standard Base64 encoding and decoding of UTF-8 text, with separate input and output, validation, explicit copy and clear controls. Identify Base64 as encoding, not encryption. Reject invalid Base64 or decoded bytes that are not valid UTF-8 rather than silently substituting characters. Keep content temporary. Defer Base64URL, file processing, batch operations and binary inspection. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
+## DD027 — URL Encoder/Decoder
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — URL components and complete URIs
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | URL-component encoding and decoding |
+| B | Component and complete URI modes |
+| C | B plus URL builder, query editor and parser |
+
+### Decision
+
+Provide encoding and decoding in component and complete URI modes with distinct explanations, separate live output, copy and clear controls and malformed-input feedback. Use standard browser URI functions with their documented semantics. Treat all content as text; never navigate to, inspect or request the supplied URL. Keep content temporary. No URL builder, query editor or parser. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
+
 ## Pending decisions
 
-Remaining three first-release tool specifications, detailed visual specifications, placement of favorites and recents outside the homepage, backup schema and remaining per-tool data handling, external integrations and deployment configuration.
+Detailed shared foundation and visual specifications, placement of favorites and recents outside the homepage, backup schema, external integrations and deployment configuration.

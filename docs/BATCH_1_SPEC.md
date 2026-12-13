@@ -1,6 +1,6 @@
 # Batch 1 — Foundational utility specifications
 
-**Status:** Six tool scopes approved (DD019–DD024). Remaining three specifications pending. No implementation authorized.
+**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Technical baselines are recorded for implementation review. No implementation authorized.
 
 ## Shared requirements
 
@@ -79,6 +79,38 @@ Purpose: normalize and organize user-provided hashtags for reuse.
 
 Acceptance cases: "#BPO #RemoteWork #bpo, CustomerService" yields 4 candidates, 3 unique and 1 duplicate, with default output "#BPO #RemoteWork #CustomerService". Verify sorting, separator changes, repeated prefix hashes, empty and hash-only tokens, mixed case, Unicode, source preservation, copying and no persistence.
 
-## Remaining tools
+## JSON Formatter and Validator (DD025)
 
-JSON Formatter and Validator, Base64 Encoder/Decoder and URL Encoder/Decoder remain to be specified.
+Purpose: format, compact and check JSON documents without changing their meaning or silently losing original values.
+
+- Input: multiline JSON text. Actions: Format, Minify and Validate. Formatting indentation: two spaces (default), four spaces or tabs. Separate original input, output, status, explicit copy and clear/reset controls.
+- Accept JSON values permitted by the JSON grammar, including top-level strings, numbers, booleans and null. Reject comments, trailing commas, missing values, malformed strings and other syntax errors. Distinguish an empty input from valid JSON. Report actionable syntax errors, including location when available.
+- Technical baseline: validate the JSON grammar and perform token-preserving whitespace transformations outside strings. Preserve number lexemes, string escape sequences, object-member order, duplicate object members and array order. Do not rely on a JSON.parse/JSON.stringify round trip for formatting or minification, since it may round large numbers or discard duplicate members. Duplicate names may be reported as an interoperability warning, not silently removed. Select the simplest suitable implementation or compatible dependency after review; no custom general-purpose parser framework is required.
+- Only process after an explicit action. Clear or visibly invalidate stale results on input/indentation changes; Validate reports status without generating a transformed document. Keep all document content and per-use options temporary. No JSON Schema validation, tree editor or comparison.
+
+Acceptance cases: format and minify an object with nested arrays; preserve the exact numeric token 9007199254740993 and both occurrences in {"a":1,"a":2}; preserve whitespace and escaped quotes inside strings; accept null and true; reject trailing commas, comments, incomplete strings and empty input. Verify indentation settings, invalid-input feedback, stale-result behavior, copy and no persistence. Test depth and input-size limits if needed.
+
+## Base64 Encoder/Decoder (DD026)
+
+Purpose: convert UTF-8 text to and from standard Base64.
+
+- Input: plain text in Encode or Decode mode. Separate output, explicit copy and clear/reset controls; explain that encoding is not encryption.
+- Technical baseline: use UTF-8 bytes for encoding and strict UTF-8 decoding. Use the standard Base64 alphabet (+ and /), with canonical padding when needed. For decoding, allow ASCII whitespace between encoded characters, validate alphabet, length, padding and unused pad bits; reject malformed or noncanonical encoded content and invalid UTF-8. An empty input is empty output. Do not silently replace malformed UTF-16 input during encoding; report an error if an unpaired surrogate is encountered.
+- Use lightweight live conversion as a proposed default; if measured performance requires a bounded input or explicit trigger, document the limit or seek review of material changes. Do not replace user input on mode changes. Clear stale output on invalid input. Keep content temporary.
+- No Base64URL, files, arbitrary binary output or batch processing initially.
+
+Acceptance cases: "Hello, BPO!" encodes as "SGVsbG8sIEJQTyE=" and decodes back unchanged; test UTF-8 round trips with Filipino text, accents and emoji; verify blank input, invalid alphabet, invalid padding, noncanonical pad bits, and invalid UTF-8 (e.g. "/w=="). Verify explicit copy, original input preservation and no persistence.
+
+## URL Encoder/Decoder (DD027)
+
+Purpose: encode or decode text according to URI component or complete URI semantics.
+
+- Input: plain text with Encode/Decode and Component/Complete URI selections. Display a separate live output and explanation of the selected mode. Provide copy and clear/reset controls.
+- Technical baseline: use encodeURIComponent/decodeURIComponent for Component and encodeURI/decodeURI for Complete URI. Component mode escapes structural delimiters as appropriate for a component; Complete URI preserves the structural characters defined by the browser API, and decoding preserves reserved encoded delimiters as defined by decodeURI. These are transformations, not URL validation or form encoding. Spaces become %20, and plus signs are not interpreted as spaces on decoding. Default to Component/Encode.
+- Show an explicit error for malformed percent escapes, invalid UTF-8 sequences or invalid surrogate inputs when the API rejects them. Do not modify input on mode changes, recursively decode results, auto-link input, navigate, fetch or inspect any URL. Keep content and per-use options temporary.
+
+Acceptance cases: component encoding of "customer service & support" yields "customer%20service%20%26%20support"; decoding restores the original. Complete URI encoding of "https://example.com/a b?q=x&y=z" preserves URI structure and encodes the space. Test component versus complete URI treatment of %2F and %26, literal plus signs, Unicode, malformed % escapes, invalid UTF-8, empty input, clear, explicit copy and no network or persistent content.
+
+## Scope completion
+
+All nine first-release utilities now have approved feature scopes and technical baselines. Review baseline conventions, shared foundation requirements and acceptance cases before implementation. Later-batch tools remain outside first-release scope.
