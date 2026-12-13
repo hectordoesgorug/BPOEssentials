@@ -28,6 +28,9 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Use a centralized typed tool registry for navigation and discovery (DD013).
 - Use versioned JSON backups with validated, confirmed full replacement of supported application data on restore (DD014).
 - Target current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers (DD015).
+- Use a standard searchable, categorized homepage directory without personalized homepage sections or widgets; keep favorites and recents accessible elsewhere (DD016).
+- Search tool names, descriptions, categories and predefined keywords with lightweight case-insensitive registry filtering (DD017).
+- Select automatic or explicit processing according to individual tool requirements (DD018).
 
 ## Proposed audience
 

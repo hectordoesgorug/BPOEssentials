@@ -19,12 +19,12 @@ Verify the complete shared foundation and all nine Batch 1 tools before the firs
 | Area | Verification |
 | --- | --- |
 | Tool logic | Unit tests for valid, invalid, boundary and precision cases; documented expected values |
-| Interface | Input validation, reset behavior, keyboard navigation, copy/export where applicable |
+| Interface | Input validation, tool-specific automatic or explicit processing triggers, reset behavior, keyboard navigation, copy/export where applicable |
 | Persistence | Approved local storage, reload/reset/deletion, versioned JSON export, validated full-replacement restore, malformed and incompatible backup rejection, failed writes and preservation of existing/unrelated data; verify temporary content is excluded; test quota errors and migrations where relevant |
 | Time calculations | Time zones, daylight saving transitions, overnight shifts and date boundaries where relevant |
 | Compensation/metrics | Explicit formulas, units, rounding, assumptions and independently checked sample cases |
 | Responsive design | Desktop and mobile viewport checks; collapsible navigation, usable workspace and unobstructed controls |
-| Navigation | Registry ID and route uniqueness/consistency, search and categories, direct tool URLs, refresh, back/forward, favorites and recents, and absence of unfinished tools from production discovery |
+| Navigation | Registry ID and route uniqueness/consistency, standard categorized homepage without personalized sections, case-insensitive search of names/descriptions/categories/keywords, direct tool URLs, refresh, back/forward, favorites and recents outside the homepage, and absence of unfinished tools from production discovery |
 | Accessibility | Semantic controls, focus, contrast, labels, keyboard operation and reduced-motion support |
 | Visual consistency | Light, Dark and System themes, theme persistence, readable spacing, component states and contrast across themes |
 | Security and privacy | No exposed secrets, unnecessary collection, application analytics or telemetry, unapproved external transmission, sensitive content in logs/URLs, automatic clipboard monitoring or unsafe handling of untrusted inputs |

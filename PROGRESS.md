@@ -21,6 +21,9 @@
 - DD013: Centralized typed tool registry approved.
 - DD014: Versioned JSON backups and validated full-replacement restoration approved.
 - DD015: Current major desktop and mobile browsers selected.
+- DD016: Standard categorized homepage directory approved; favorites and recents remain available elsewhere.
+- DD017: Case-insensitive registry keyword search approved.
+- DD018: Tool-dependent automatic or explicit processing approved.
 - Repository-wide development instructions established in AGENTS.md.
 - Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
 - Planning documentation initialized; detailed Batch 1 tool requirements remain pending.
@@ -43,6 +46,9 @@
 | Tool registry | Centralized typed registry approved (DD013) |
 | Backup and restore | Versioned JSON and full replacement approved (DD014); schema pending |
 | Browser compatibility | Current major browsers (DD015); verification pending |
+| Homepage | Standard directory (DD016) |
+| Tool search | Keyword-based registry filtering (DD017) |
+| Processing | Tool-dependent triggers (DD018); individual specifications pending |
 | Application implementation | Not started |
 | Automated tests/builds and CI | Not started; CI planned with first runnable foundation checks |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
@@ -50,7 +56,7 @@
 
 ## Next steps
 
-1. Settle remaining foundational decisions; verify deployment configuration before connecting Vercel.
-2. Specify shared application functionality and all nine Batch 1 tools with acceptance criteria.
+1. Specify all nine Batch 1 tools with acceptance criteria.
+2. Complete shared application foundation details, including backup schema and navigation placement; verify deployment configuration before connecting Vercel.
 3. Evaluate additional BPO-specific functionality for later scope decisions.
 4. Review implementation readiness and obtain authorization before starting application development.

@@ -399,6 +399,62 @@ Target current stable Chrome, Edge, Firefox and Safari on relevant desktop and m
 
 Initially focus automated browser smoke tests on essential Chromium workflows; expand Firefox and WebKit coverage where appropriate. Verify supported browser behavior before release, documenting browser versions, actual checks and any tool-specific limitations. Playwright WebKit automation is not proof of testing in actual Safari.
 
+## DD016 — Homepage organization
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — Standard directory
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Searchable categorized tool directory without personalized homepage sections |
+| B | Directory with favorites and recently used homepage sections |
+| C | Customizable productivity dashboard with widgets |
+
+### Decision
+
+Use a straightforward homepage with tool search and a categorized directory of available tools. Do not add personalized homepage sections, dashboard widgets or drag-and-drop customization. Favorites and recently used tools remain approved under DD004 and DD005 and must remain accessible through shared navigation or dedicated views; only their placement on the homepage is excluded. Exact placement outside the homepage remains to be specified.
+
+## DD017 — Tool search
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Keyword-based search
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Search tool names only |
+| B | Search names, descriptions, categories and predefined keywords |
+| C | Advanced fuzzy search with suggestions and relevance scoring |
+
+### Decision
+
+Use lightweight, case-insensitive filtering of available tools against their names, descriptions, categories and predefined keywords in the centralized typed registry (DD013). Extend registry metadata to include descriptions and keywords. For example, uppercase should match Case Converter via its keywords. No external search service, dedicated search engine or additional search dependency is required. Unfinished tools must not appear in production search results.
+
+## DD018 — Tool processing behavior
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option C — Tool-dependent processing
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | All tools process inputs automatically |
+| B | All tools require an explicit processing action |
+| C | Select automatic or explicit processing according to each tool |
+
+### Decision
+
+Use immediate processing for lightweight operations where appropriate and explicit user actions for heavier tasks. Avoid unnecessary computation, especially for large files and expensive transformations. Each tool specification must define its processing trigger, validation, output behavior and relevant limits.
+
+Illustrative candidates include real-time word counting and case conversion, automatically updated world clocks, and explicit text cleaning, JSON formatting, image compression and PDF merging. These examples are provisional until the individual tool requirements are approved. This decision does not approve new tools or implementation.
+
 ## Pending decisions
 
-Detailed first-release tool requirements, detailed visual specifications, backup schema and per-tool data handling, external integrations and deployment configuration.
+Detailed first-release tool requirements, detailed visual specifications, placement of favorites and recents outside the homepage, backup schema and per-tool data handling, external integrations and deployment configuration.

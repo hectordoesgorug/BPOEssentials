@@ -28,11 +28,11 @@ Shared application shell and navigation, independent tool modules, reusable UI c
 
 ## Tool registry (DD013)
 
-Use a simple typed TypeScript registry for stable tool IDs, names, routes, categories, icons and availability. Derive navigation, directory, search and favorites/recents lookups from this source. Keep tool modules independent; no dynamic plugin framework. Verify unique identifiers and routes, and exclude unfinished tools from production discovery.
+Use a simple typed TypeScript registry for stable tool IDs, names, descriptions, routes, categories, icons, predefined search keywords and availability. Derive navigation, directory, search and favorites/recents lookups from this source. Keep tool modules independent; no dynamic plugin framework. Verify unique identifiers and routes, and exclude unfinished tools from production discovery.
 
 ## Approved layout direction (DD004)
 
-Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a categorized searchable home directory, favorites, recently used tools, dedicated tool routes and centralized settings. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
+Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a standard categorized home directory with search, favorites and recently used tools outside the homepage, dedicated tool routes and centralized settings. DD016 excludes personalized homepage sections and dashboard widgets; it does not remove favorites or recents. Their placement outside the homepage remains to be specified. DD017 uses case-insensitive registry filtering across names, descriptions, categories and predefined keywords, without external search services or extra search dependencies. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
 
 ## Design language (DD006)
 
@@ -57,3 +57,7 @@ Deliver a conventional responsive website. PWA installability, application-manag
 ## Browser compatibility (DD015)
 
 Target current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers. Use standard web APIs, detect missing capabilities and document tool-specific limitations. Avoid legacy compatibility layers without an approved need.
+
+## Tool processing (DD018)
+
+Select immediate processing or an explicit action per tool. Use lightweight automatic updates where suitable; require deliberate actions for heavier processing. Define triggers, validation, outputs and relevant resource limits in individual tool specifications.
