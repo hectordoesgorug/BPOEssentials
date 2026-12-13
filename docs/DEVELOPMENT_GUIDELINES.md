@@ -1,13 +1,9 @@
 # Development guidelines
 
-## Keep the implementation simple
+[AGENTS.md](../AGENTS.md) contains the repository-wide development instructions. Follow it together with the approved design decisions and relevant technical documentation.
 
-Implement approved requirements with the simplest maintainable approach. Reuse components where duplication is meaningful; avoid speculative abstractions, unnecessary dependencies, additional environments and infrastructure without a demonstrated need. Reassess complexity when requirements change.
+Keep implementation simple, modular and limited to approved requirements. Introduce dependencies, abstractions and infrastructure only when justified.
 
-## Verification and release controls
+Use the [preview-first workflow](DEPLOYMENT.md), with lightweight CI from the first runnable foundation checks. Record actual verification results and limitations; keep integration and publication distinct.
 
-Follow the preview-first workflow in [Deployment](DEPLOYMENT.md). Introduce CI with runnable foundation checks, then expand coverage as new functionality warrants it. Record actual verification results and limitations. Do not conflate implementation, testing, integration and publication.
-
-## Documentation
-
-Use concise, neutral developer-facing language. Record requirements, decisions, implementation details, limitations and evidence where they are useful. Avoid internal coordination labels, handover mechanics, invented first-hand accounts and repetitive status prose. Keep authoritative planning documents aligned with accepted decisions; distinguish planned, implemented, verified and released work.
+Write concise, accurate developer-facing documentation. Preserve technical history and verification provenance, and keep authoritative records aligned with accepted decisions.

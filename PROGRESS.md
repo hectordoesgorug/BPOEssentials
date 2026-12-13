@@ -14,6 +14,7 @@
 - DD006: Modern productivity design language and shared theme direction approved.
 - DD007: Application foundation plus all nine Batch 1 utilities approved as the first public release scope.
 - DD008: Preview-first deployment, lightweight development workflow and early CI approved.
+- Repository-wide development instructions established in AGENTS.md.
 - Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
 - Planning documentation initialized; detailed Batch 1 tool requirements remain pending.
 
