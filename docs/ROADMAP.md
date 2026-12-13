@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. Initialization is under way. Later milestones require separate authorization.
+**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. Initialization is complete and the shell is ready for visual review. Later milestones require separate authorization.
 
 | Phase | Scope | Status |
 | --- | --- | --- |

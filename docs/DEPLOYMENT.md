@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Preview-first workflow approved (DD008). The CI workflow is prepared locally. Hosted checks, Vercel setup and deployment remain unverified.
+**Status:** Preview-first workflow approved (DD008). [GitHub Actions run 49109579688](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49109579688) passed for the initial application at `41a8f0a`. Hosted verification for 0.0.2 is pending. Vercel is unconfigured.
 
 ## Approved workflow
 

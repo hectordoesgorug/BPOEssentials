@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** The initialization checks below run locally. Later acceptance cases describe planned coverage.
+**Status:** The shell checks below run locally. Later acceptance cases describe planned coverage.
 
 ## Approved test tooling (DD003)
 
@@ -18,11 +18,13 @@ npm run test:e2e
 
 On Ubuntu CI, use `npx playwright install --with-deps --only-shell chromium` for system libraries and the headless shell.
 
-Vitest checks Tailwind class overrides and responsive variants. Playwright starts the production server on 127.0.0.1:3100. At 1280×800 and 360×740 it checks HTTP status, title, heading, version, description, tool availability message, horizontal overflow and browser errors. Keep port 3100 free and rebuild before testing changes.
+Vitest checks Tailwind class overrides, registry metadata, unique IDs and routes, availability, grouping and search. Test-only fixtures render populated categories and links, including an uppercase keyword match for Case Converter.
+
+Playwright starts the production server on 127.0.0.1:3100. Keep the port free and rebuild before testing changes. Chromium runs at 1280×800, 768×1024 and 360×740. Coverage includes branding, version, empty states, search, direct routes, refresh, history, navigation, keyboard focus, drawer dismissal, overflow, 404 recovery and browser errors. Appearance checks cover device changes, explicit overrides, navigation, reload and browser storage. Review the artwork, contrast and keyboard experience separately before acceptance.
 
 ## Continuous integration (DD008)
 
-The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. Hosted execution and branch protection still need verification. CI results support, but do not replace, preview acceptance and production release approval.
+The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. Branch protection remains unverified. CI results support, but do not replace, preview acceptance and production release approval.
 
 ## First-release gate (DD007)
 

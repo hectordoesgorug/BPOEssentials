@@ -1,16 +1,16 @@
 # Application foundation
 
-**Status:** Shared foundation scope approved through DD030. The following technical defaults form the implementation baseline, subject to review at the relevant milestone. No application implementation or deployment is authorized by this document.
+**Status:** Version 0.0.2 implements the shell and shared routes. Persistent state, backup and data management below describe planned behavior.
 
 ## Application shell and routes
 
-- Use the approved Next.js and TypeScript stack; prefer the App Router and conventional project layout. Establish the actual layout and compatible dependency versions during initialization.
+- The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Proposed route conventions: /, /favorites, /recent, /settings and /tools/<stable-slug>. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
-- Search matches names, descriptions, categories and predefined keywords case-insensitively. Favorites can be toggled on available tool cards or pages. Recently Used records actual tool visits, not searches or text inputs.
+- Current routes are `/`, `/favorites`, `/recent` and `/settings`. Future tools reserve `/tools/<stable-slug>`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Search matches names, descriptions, categories and predefined keywords case-insensitively. Favorites and Recently Used currently show empty states. Future favorite controls will appear on available cards or tool pages. Only actual tool visits will count toward Recently Used.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
-- Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. Develop an original logo, wordmark and favicon; actual artwork and accent tokens are reviewed during shell work.
+- Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The current theme is temporary and resets to System on reload.
 
 ## Batch 1 persistent state
 
@@ -44,4 +44,4 @@ Verify responsive shell, keyboard navigation and focus, direct tool routes, sear
 
 ## Initialization boundary
 
-The first implementation milestone establishes the runnable application, compatible pinned Node.js LTS and dependencies, npm lockfile, TypeScript configuration, a minimal framework page, project checks and lightweight GitHub Actions CI. Later milestones implement the shell, persistence and individual tools. Keep unfinished utilities out of public navigation. No Vercel connection or public deployment before approved setup and release controls.
+The first implementation milestone establishes the runnable application, compatible pinned Node.js LTS and dependencies, npm lockfile, TypeScript configuration, a minimal framework page, project checks and lightweight GitHub Actions CI. The shell follows initialization. Persistence and individual tools remain separate milestones. Keep unfinished utilities out of public navigation. No Vercel connection or public deployment before approved setup and release controls.

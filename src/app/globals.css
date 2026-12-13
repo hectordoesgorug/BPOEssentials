@@ -1,13 +1,62 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #171717;
-  --muted-foreground: #525252;
+  color-scheme: light dark;
+  --background: light-dark(#f6f8fa, #101517);
+  --surface: light-dark(#ffffff, #181e21);
+  --foreground: light-dark(#17232e, #f3f6f7);
+  --muted-foreground: light-dark(#546474, #acbac4);
+  --border: light-dark(#dee5e9, #303b41);
+  --control: light-dark(#84939e, #748791);
+  --accent: light-dark(#086e65, #70e3cc);
+  --selected: light-dark(#def4ef, #123c37);
+  --hover: light-dark(#eef2f5, #263036);
+  --focus: light-dark(#06746b, #86f2de);
+  --error: light-dark(#ad2530, #ff999e);
+  --success: light-dark(#167342, #8ce6b3);
 }
+
+:root:has([data-theme="light"]) { color-scheme: light; }
+:root:has([data-theme="dark"]) { color-scheme: dark; }
+body:has(dialog[open]) { overflow: hidden; }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-selected: var(--selected);
+  --color-hover: var(--hover);
+  --color-error: var(--error);
+  --color-success: var(--success);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.125rem); font-weight: 700; letter-spacing: -0.035em; }
+  svg.lucide { flex-shrink: 0; stroke-width: 1.8; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  .icon-button {
+    @apply grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground;
+  }
+  .wordmark {
+    @apply inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight whitespace-nowrap;
+  }
+  .wordmark::before {
+    content: "";
+    background: url("/mark.svg") center / contain no-repeat;
+    @apply size-9;
+  }
+  .page-intro { @apply mt-1 mb-7 text-[0.975rem] leading-6 text-muted-foreground; }
+  .panel { @apply rounded-2xl border bg-surface; }
 }

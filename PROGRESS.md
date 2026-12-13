@@ -44,7 +44,13 @@
 
 - Added the development landing page, pinned dependencies, local checks and a GitHub Actions workflow for version 0.0.1.
 - Verified the working tree based on `beac71e` on Windows 11 with Node.js 26.13.0 and npm 11.20.0. Clean installation, lint, type checking, production build and development startup passed.
-- Vitest passed one test. Chromium headless shell 160.0.8195.19 passed both production smoke tests (desktop and mobile viewport). No failures or skips. Hosted CI and other browsers remain unverified.
+- Vitest passed one test. Chromium headless shell 160.0.8195.19 passed both production smoke tests (desktop and mobile viewport). No failures or skips. [GitHub Actions run 49109579688](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49109579688) subsequently passed for `41a8f0abbc30601f94eddbc4c89b385348385a52`. Other browsers remain unverified.
+
+## 2026-12-13 — Application shell
+
+- Added responsive navigation, the searchable directory, temporary appearance controls and original branding for development version 0.0.2. All nine tools are registered but unavailable.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `41a8f0a` passed clean installation, lint, type checking and production build. Vitest passed 9 tests. Chromium headless shell 160.0.8195.19 passed 21 tests across three viewports with no failures or skips on the final run.
+- Reviewed local desktop and mobile renders. Visual acceptance, hosted checks for this revision and testing on other browsers and devices remain pending.
 
 ## Current state
 
@@ -54,28 +60,28 @@
 | First-release scope | Foundation and nine Batch 1 tools approved (DD007) |
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
-| Layout and navigation | Adaptive workspace and separate Favorites/Recently Used navigation approved (DD004, DD028) |
+| Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
 | Data storage and privacy | Selective persistence and Batch 1 localStorage-only approved (DD005, DD029) |
-| Visual identity | Modern productivity, original logo/wordmark/favicon scope approved (DD006, DD030); artwork and tokens pending |
+| Visual identity | SVG mark, wordmark, favicon and theme tokens ready for review |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Centralized typed registry approved (DD013) |
+| Tool registry | Nine unavailable Batch 1 records |
 | Backup and restore | Versioned JSON and full replacement approved (DD014); technical schema baseline documented |
 | Browser compatibility | Current major browsers (DD015); verification pending |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Temporary development page only |
-| Automated tests/builds and CI | Local checks passed, hosted CI pending |
+| Application implementation | Shell and shared routes implemented. Persistence and utilities pending |
+| Automated tests/builds and CI | 0.0.1 hosted checks passed. 0.0.2 local checks passed, hosted CI pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review the initialization changes and local results.
-2. Verify hosted CI after authorized integration branch setup, commit and push.
+1. Review the shell, artwork and appearance across screen sizes.
+2. Verify hosted checks for 0.0.2 after an authorized commit and push.
 3. Review later foundation details, branding and tool conventions at the relevant milestones.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

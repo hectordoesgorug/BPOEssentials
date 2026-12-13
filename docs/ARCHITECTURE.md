@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.1 implements the root page and tooling. The shared shell, storage and tools remain planned.
+**Status:** Development version 0.0.2 includes the shared shell and discovery interface. Storage and individual tools remain planned.
 
 ## Confirmed constraints
 
@@ -25,7 +25,10 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 ## Current structure
 
-- `src/app/layout.tsx` loads `globals.css`. The static root page in `src/app/page.tsx` displays the project description, version and development status.
+- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the temporary theme. It displays the package version in the header or drawer.
+- `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) share an empty-state component. `/settings` displays appearance controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
+- `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. No tool routes are implemented.
+- `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. Reloading resets the selection to System.
 - `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
 - Vitest tests live beside source files. Playwright tests live in `tests/`. The [CI workflow](../.github/workflows/ci.yml) runs both.
 - [Third-party notices](../public/third-party-notices.txt) cover the direct runtime packages and shadcn/ui. Preserve package licenses and review bundled assets and native dependencies again before distribution.
@@ -40,11 +43,11 @@ Use a simple typed TypeScript registry for stable tool IDs, names, descriptions,
 
 ## Approved layout direction (DD004)
 
-Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a standard categorized home directory with search, favorites and recently used tools outside the homepage, dedicated tool routes and centralized settings. DD016 excludes personalized homepage sections and dashboard widgets; it does not remove favorites or recents. DD028 places Favorites and Recently Used in separate sidebar entries and the mobile navigation drawer. DD017 uses case-insensitive registry filtering across names, descriptions, categories and predefined keywords, without external search services or extra search dependencies. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
+Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a standard categorized home directory with search, favorites and recently used tools outside the homepage, dedicated tool routes and centralized settings. DD016 excludes personalized homepage sections and dashboard widgets; it does not remove favorites or recents. DD028 places Favorites and Recently Used in separate sidebar entries and the mobile navigation drawer. DD017 uses case-insensitive registry filtering across names, descriptions, categories and predefined keywords, without external search services or extra search dependencies. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. At 56rem and above the sidebar can collapse to labeled icons. Narrower layouts use a native modal dialog. The drawer closes on navigation, Escape or a switch to desktop width.
 
 ## Design language (DD006)
 
-Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. DD030 requires an original logo, wordmark and favicon; exact artwork, tokens and component designs remain pending.
+Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. The original teal mark in `public/mark.svg` doubles as the favicon. A system-font wordmark accompanies it in the shell. The mark and semantic colors in `src/app/globals.css` await visual acceptance.
 
 ## Data and privacy (DD005)
 

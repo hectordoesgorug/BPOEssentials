@@ -2,9 +2,15 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.1 serves a temporary landing page. The utilities and public deployment are still pending.
+**Status:** Development version 0.0.2 includes the application shell. The directory is empty. The nine planned utilities have yet to be implemented. There is no public deployment.
 
-The project aims to provide independently implemented practical utilities with its own interface, branding and architecture.
+## Using the shell
+
+- Search the directory at `/` by tool name, description, category or keyword. Only available tools appear.
+- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Both show empty states. This version doesn’t save favorites or track visits.
+- Choose System, Light or Dark in Settings (`/settings`). The selection applies across pages until reload. System follows your device’s appearance.
+
+## First release
 
 The initial product will be account-free, with optional browser-local persistence. Cloud synchronization and accounts are deferred unless justified by future requirements. The first public release will include the shared application foundation and nine foundational utilities (Batch 1).
 
