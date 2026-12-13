@@ -4,7 +4,7 @@
 
 ## Confirmed
 
-Vercel will host the website; GitHub is the source repository.
+Vercel will host the website; GitHub is the source repository. Next.js and Node.js LTS are approved under DD003; exact runtime and build configuration remain pending.
 
 ## Proposed workflow
 
@@ -12,7 +12,7 @@ Local development and tests, GitHub commits, preview deployments for proposed ch
 
 ## Configuration to settle
 
-Framework/build command, runtime version, environment variables, project and domain names, preview protection, production release gates, rollback procedures, cost limits and optional external services.
+Build command, runtime version, environment variables, project and domain names, preview protection, production release gates, rollback procedures, cost limits and optional external services.
 
 Do not store credentials in the repository. Production and preview environments should use appropriate separate configuration when external services are introduced. Do not connect automatic production deployment until deployment policy is agreed.
 

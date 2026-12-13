@@ -2,6 +2,10 @@
 
 **Status:** Preliminary. No application tests or builds have been executed.
 
+## Approved test tooling (DD003)
+
+Vitest for unit tests and Playwright for browser tests. Exact versions, configuration and test scripts are pending initialization.
+
 ## Proposed coverage
 
 | Area | Verification |
@@ -17,4 +21,4 @@
 | Browser compatibility | Agreed browser matrix; feature availability and graceful degradation |
 | Deployment | Build verification, preview smoke tests and production release checks |
 
-The framework, supported browsers and exact acceptance criteria remain open. Each approved tool requires specific test cases before implementation. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
+Supported browsers and exact acceptance criteria remain open. Each approved tool requires specific test cases before implementation. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.

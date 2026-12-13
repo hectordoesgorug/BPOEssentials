@@ -1,14 +1,14 @@
 # Architecture
 
-**Status:** Preliminary proposal. No application architecture or dependency versions have been finalized.
+**Status:** Technology stack accepted (DD003); detailed architecture and dependency versions remain pending.
 
 ## Confirmed constraints
 
 GitHub source control, Vercel hosting, independently implemented tools and DD001 account-free initial operation with optional local persistence.
 
-## Proposed stack
+## Approved stack (DD003)
 
-| Layer | Candidate |
+| Layer | Selection |
 | --- | --- |
 | Framework | Next.js |
 | Language | TypeScript |
@@ -16,11 +16,11 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 | Styling | Tailwind CSS |
 | Components | shadcn/ui |
 | Icons | Lucide |
-| Runtime/package management | Node.js / npm |
+| Runtime/package management | Node.js LTS / npm |
 | Unit tests | Vitest |
 | Browser tests | Playwright |
 
-Evaluate suitability, version compatibility and alternatives before approval.
+Exact versions and compatibility must be verified during authorized initialization. Pin the supported Node.js runtime, commit the npm lockfile and review dependency licenses. No initial authentication or cloud user-record database.
 
 ## Proposed modular structure
 

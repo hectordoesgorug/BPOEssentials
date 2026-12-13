@@ -68,6 +68,35 @@ Develop and verify tools incrementally, starting with low-complexity functionali
 - A batch may be released independently once verified and separately authorized. No release numbering or deployment policy is established here.
 - Batch assignments are provisional until individual tool requirements and dependencies are reviewed. This decision does not approve any individual tool for implementation.
 
+## DD003 — Technology stack
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Next.js and TypeScript with the supporting stack below.
+
+### Alternatives
+
+| Approach | Trade-offs |
+| --- | --- |
+| Next.js + TypeScript | Integrated frontend and optional server functionality; additional framework conventions and client/server boundaries |
+| React + Vite + TypeScript | Simpler client-focused foundation; backend functionality would need separate architectural choices |
+
+### Decision
+
+Use Next.js, TypeScript, React, Tailwind CSS, shadcn/ui and Lucide. Use Node.js LTS and npm for development, Vitest for unit tests and Playwright for browser tests. GitHub and Vercel remain the source and hosting platforms. No authentication system or cloud user-record database is required initially (DD001).
+
+### Rationale
+
+Support an account-free, browser-first toolkit with a path to justified server functionality while using a consistent component and testing ecosystem.
+
+### Consequences
+
+- Keep client and server responsibilities explicit; do not introduce server processing unnecessarily.
+- Select compatible stable versions and a supported Node.js LTS version at initialization; pin the runtime and commit the npm lockfile.
+- Review dependency licenses and deployment compatibility before installation.
+- Use reusable accessible components, separate testable tool logic from UI, and verify production builds.
+- The exact versions, routing conventions, tool specifications, deployment policy and license remain open. This decision does not authorize application implementation or dependency installation.
+
 ## Pending decisions
 
-Feature selection, first-release scope, technology stack, navigation, visual identity, data handling, external integrations, license and deployment policies.
+Feature selection, first-release scope, navigation, visual identity, data handling, external integrations, license and deployment policies.

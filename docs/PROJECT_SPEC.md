@@ -14,6 +14,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Cloud accounts, cloud databases and synchronization are not initial requirements.
 - GitHub is the source repository; Vercel is the deployment platform.
 - Deliver approved tools incrementally in difficulty-based batches, deferring complex or uncertain functionality (DD002).
+- Use the technology stack accepted in DD003; exact dependency versions remain pending.
 
 ## Proposed audience
 
@@ -25,8 +26,8 @@ Detailed tool behavior, validated formulas, data handling, responsive layout, ac
 
 ## Out of initial scope
 
-Mandatory registration, personal cloud workspaces and synchronized user records are deferred under DD001. No individual tool or technical stack is approved by this document.
+Mandatory registration, personal cloud workspaces and synchronized user records are deferred under DD001. No individual tool is approved by this document.
 
 ## Open decisions
 
-Feature inventory; MVP scope; audience priority; framework and dependencies; data retention per tool; interface and navigation; external APIs; license; release criteria.
+Feature inventory; MVP scope; audience priority; dependency versions; data retention per tool; interface and navigation; external APIs; license; release criteria.
