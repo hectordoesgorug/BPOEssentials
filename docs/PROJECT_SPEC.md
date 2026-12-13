@@ -49,4 +49,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-Implementation review of technical baselines; subsequent feature selection; final artwork and design tokens; supported city catalog; browser verification and deployment configuration. External integrations require separate approval.
+Implementation review of technical baselines; subsequent feature selection; final artwork and design tokens; browser verification and deployment configuration. External integrations require separate approval.

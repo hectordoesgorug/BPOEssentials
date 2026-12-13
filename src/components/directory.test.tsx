@@ -15,7 +15,7 @@ vi.mock("../lib/tools", async (original) => {
 
 function render(state: Preferences, list: "favorites" | "recents") {
   return renderToStaticMarkup(
-    <PreferencesContext value={{ state, snapshot: null, error: "", save: () => false }}>
+    <PreferencesContext value={{ state, snapshot: null, error: "", save: () => false, saveClock: () => false }}>
       <SavedTools list={list} />
     </PreferencesContext>,
   );

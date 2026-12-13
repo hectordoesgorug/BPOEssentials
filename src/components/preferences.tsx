@@ -50,7 +50,12 @@ export function useLocalPreferences(path: string) {
     visit(path);
   }, [path, ready]);
 
-  return { state: snapshot?.state ?? defaults(), snapshot, error, save };
+  const state = snapshot?.state ?? defaults();
+  function saveClock(worldClock: Preferences["worldClock"]) {
+    return save({ ...state, worldClock });
+  }
+
+  return { state, snapshot, error, save, saveClock };
 }
 
 export const PreferencesContext = createContext<ReturnType<typeof useLocalPreferences> | null>(null);

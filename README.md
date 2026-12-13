@@ -2,17 +2,22 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.4 includes three of the nine planned utilities. There is no public deployment.
+**Status:** Development version 0.0.5 includes six of the nine planned utilities. There is no public deployment.
 
-## Text Tools
+## Available tools
 
 | Tool | Route | Behavior |
 | --- | --- | --- |
 | Word and Character Counter | `/tools/word-character-counter` | Live counts and reading and speaking estimates |
 | Case Converter | `/tools/case-converter` | Live conversion in seven formats with a separate output |
 | Text Cleaner | `/tools/text-cleaner` | Choose operations and select **Clean Text**. Editing the source or options clears the previous result. |
+| World Clock | `/tools/world-clock` | Filter 30 cities by name and select **Add City**. Keep up to 20 clocks in order and choose 12-hour or 24-hour time. |
+| Caption Formatter | `/tools/caption-formatter` | Preview three spacing presets and count output characters |
+| Hashtag Organizer | `/tools/hashtag-organizer` | Remove duplicates, optionally sort and choose spaces, commas or line breaks |
 
-Text stays in the browser. The app doesn’t save drafts, outputs or tool options. Edits over 200,000 UTF-16 units are rejected in full. Some emoji use multiple units. **Copy Output** writes only on request. If the browser blocks it, select the output and copy manually. See the [text conventions](docs/BATCH_1_SPEC.md) for counting and conversion details.
+World Clock starts with Manila, New York, London and Sydney in 12-hour time. It uses your device clock and browser time zone data. Day and night use fixed local hours. You can remove all cities and keep the list empty.
+
+Text stays in the browser. The app doesn’t save drafts, outputs or text formatting options. Edits over 200,000 UTF-16 units are rejected in full. Some emoji use multiple units. **Copy Output** writes only on request. If the browser blocks it, select the output and copy manually. See the [text conventions](docs/BATCH_1_SPEC.md) for counting and conversion details.
 
 ## Using the shell
 

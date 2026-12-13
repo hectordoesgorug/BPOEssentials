@@ -42,7 +42,7 @@ test("the directory loads with branding, version and no unfinished links", async
   await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
   const cards = main.getByRole("link");
   await expect(main.getByRole("heading", { name: "Text Tools" })).toBeInViewport();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(6);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
   await search.fill("   UPPERCASE  ");
@@ -52,17 +52,22 @@ test("the directory loads with branding, version and no unfinished links", async
     await search.fill(term);
     await expect(cards).toHaveCount(term === "Text Tools" ? 3 : 1);
   }
-  await search.fill("world clock");
+  for (const name of ["World Clock", "Caption Formatter", "Hashtag Organizer"]) {
+    await search.fill(name);
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText(name);
+  }
+  await search.fill("json");
   await expect(main.getByText("No matching tools")).toBeVisible();
   await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(6);
   const nav = await navigation(page);
   await expect(nav.getByRole("heading", { name: "Text Tools" })).toBeVisible();
-  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(3);
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(6);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`In development · v${version}`).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.locator('a[href^="/tools/"]:not([href="/tools/word-character-counter"],[href="/tools/case-converter"],[href="/tools/text-cleaner"])')).toHaveCount(0);
+  await expect(page.locator('a[href^="/tools/"]:not([href="/tools/word-character-counter"],[href="/tools/case-converter"],[href="/tools/text-cleaner"],[href="/tools/world-clock"],[href="/tools/caption-formatter"],[href="/tools/hashtag-organizer"])')).toHaveCount(0);
 });
 
 for (const [route, title, message] of [

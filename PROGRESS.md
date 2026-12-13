@@ -63,7 +63,14 @@
 
 - Added Word and Character Counter, Case Converter and Text Cleaner in 0.0.4. Verified search, favorites and recent visits with the actual routes. The six remaining utilities return 404.
 - On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `84de8d0` passed clean installation, lint, type checking and production build. Vitest passed 69 tests. Chromium headless shell 160.0.8195.19 passed 60 tests across three viewports. No tests failed or were skipped.
-- Reviewed desktop and mobile renders. [Large-input measurements](docs/TEST_PLAN.md) informed the 200,000 UTF-16 unit editor limit. Hosted checks, visual acceptance and other browser and device checks remain pending.
+- Reviewed desktop and mobile renders. [Large-input measurements](docs/TEST_PLAN.md) informed the 200,000 UTF-16 unit editor limit. [GitHub Actions run 49114841386](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49114841386) subsequently passed for `0dd81acb98e9156d1a2544e2a1387e15c8eb1064`.
+
+## 2026-12-13 — World Clock and social media tools
+
+- Added World Clock, Caption Formatter and Hashtag Organizer in 0.0.5. Six tools now appear in the directory. The three developer routes still return 404.
+- Version 1 preferences and backups accept up to 20 ordered selections from 30 cities. Caption and hashtag content and options stay temporary. Synthetic markers were absent from observed requests, console messages, URLs, browser storage and exported backups.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `0dd81ac` passed lint, type checking, production build and dependency checks. npm audit reported zero vulnerabilities. Vitest passed 91 tests. Chromium headless shell 160.0.8195.19 passed 28 tests at each of three viewport sizes, 84 in total. No failures or skips.
+- Reviewed light and dark layouts at desktop, tablet and mobile widths. [Performance checks](docs/TEST_PLAN.md) cover both new editors at the input limit. Clipboard denial, storage failures and tab resumption used simulations. Firefox, WebKit, actual Safari, physical devices, full accessibility and final visual acceptance remain open.
 
 ## Current state
 
@@ -80,21 +87,21 @@
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Three available Text Tools and six unavailable records |
+| Tool registry | Six available tools across three categories and three unavailable developer tools |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Current major browsers (DD015); verification pending |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Shell, local data and three text tools implemented |
-| Automated tests/builds and CI | Hosted checks passed through 0.0.3. Local checks passed for 0.0.4, hosted CI pending |
+| Application implementation | Shell, local data and six tools implemented |
+| Automated tests/builds and CI | Hosted checks passed through 0.0.4. Local checks passed for 0.0.5, hosted CI pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review the three text workspaces with synthetic input on desktop and mobile.
-2. Verify hosted checks for 0.0.4 after an authorized commit and push.
-3. Review later foundation details, branding and tool conventions at the relevant milestones.
+1. Review World Clock and the social media tools on desktop and mobile.
+2. Verify hosted checks for 0.0.5 after an authorized commit and push.
+3. M6 covers JSON formatting and validation, Base64 and URL encoding and decoding. Implementation needs separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

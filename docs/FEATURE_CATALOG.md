@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. The first three text tools are implemented in 0.0.4. The remaining six are unavailable. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
+**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. Version 0.0.5 implements six tools. The three developer tools remain unavailable. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -30,9 +30,9 @@ Difficulty: Low. First-release scope approved (DD007). See [Batch 1 specificatio
 - Word and Character Counter (DD019 — extended statistics, implemented)
 - Case Converter (DD020 — seven formats, implemented)
 - Text Cleaner (DD021 — selectable operations, implemented)
-- World clock (DD022 — customizable cities)
-- Caption formatter (DD023 — presets and preview)
-- Hashtag organizer (DD024 — extended organization)
+- World Clock (DD022 — customizable cities, implemented)
+- Caption Formatter (DD023 — presets and preview, implemented)
+- Hashtag Organizer (DD024 — extended organization, implemented)
 - JSON formatter and validator (DD025 — extended formatting)
 - Base64 encoder/decoder (DD026 — UTF-8 text only)
 - URL encoder/decoder (DD027 — component and complete URI modes)

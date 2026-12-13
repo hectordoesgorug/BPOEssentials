@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { cities } from "./clock";
 import { tools } from "./tools";
 import {
   backup, defaults, isPreferences, parseBackup, readPreferences, recordVisit,
@@ -25,6 +26,14 @@ function storage(raw: string | null) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+test("version 1 accepts all catalog IDs in order up to twenty and preserves legacy selections", () => {
+  const ids = cities.map(({ id }) => id).reverse();
+  for (const cityIds of [["manila", "new-york", "london", "sydney"], ids.slice(0, 20), ids.slice(20)]) {
+    const state = { ...populated, worldClock: { cityIds, format: "12h" as const } };
+    expect(parseBackup(JSON.stringify({ ...backup(defaults()), state }))).toEqual(state);
+  }
+});
+
 test("a missing key uses defaults without writing", () => {
   const store = storage(null);
   expect(readPreferences()).toEqual({
@@ -38,7 +47,7 @@ test("a missing key uses defaults without writing", () => {
 });
 
 test("preferences round-trip with empty cities and registered but unavailable IDs", () => {
-  const state = { ...populated, favorites: [tools[3].id], worldClock: { cityIds: [], format: "24h" as const } };
+  const state = { ...populated, favorites: [tools[6].id], worldClock: { cityIds: [], format: "24h" as const } };
   const store = storage(null);
   writePreferences(readPreferences(), state, "edit");
   expect(readPreferences().state).toEqual(state);
@@ -57,6 +66,7 @@ test.each([
   { recents: [recent, { toolId: second.id, lastVisited: "2027-01-01T00:00:00Z" }] },
   { recents: Array(21).fill(recent) }, { worldClock: { format: "12h" } },
   { worldClock: { cityIds: ["manila", "manila"], format: "12h" } },
+  { worldClock: { cityIds: cities.slice(0, 21).map(({ id }) => id), format: "24h" } },
   { worldClock: { cityIds: ["unknown"], format: "24h" } },
   { worldClock: { cityIds: [], format: "unknown" } }, { input: "<script>" },
 ])("rejects invalid state and nested backup data (%#)", (patch) => {
@@ -107,7 +117,7 @@ test("reset removes only the app key", () => {
 
 test("favorites are available-only, idempotent and removable", () => {
   const state = defaults();
-  expect(setFavorite(state, tools[3], true)).toBe(state);
+  expect(setFavorite(state, tools[6], true)).toBe(state);
   const added = setFavorite(state, first, true);
   expect(added.favorites).toEqual([first.id]);
   expect(setFavorite(added, first, true)).toBe(added);
@@ -115,7 +125,7 @@ test("favorites are available-only, idempotent and removable", () => {
 });
 
 test("only available visits are recorded and revisits move to the top", () => {
-  expect(recordVisit(populated, tools[3])).toBe(populated);
+  expect(recordVisit(populated, tools[6])).toBe(populated);
   const state = recordVisit(populated, first, date);
   expect(state.recents.map((item) => item.toolId)).toEqual([first.id, second.id]);
   const later = new Date(date.getTime() + 1);

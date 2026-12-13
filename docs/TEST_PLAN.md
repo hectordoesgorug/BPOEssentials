@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** The shell, local data and text utility checks below run locally. Later acceptance cases describe planned coverage.
+**Status:** The shell, local data, World Clock and text utility checks below run locally. Later acceptance cases describe planned coverage.
 
 ## Approved test tooling (DD003)
 
@@ -26,9 +26,13 @@ Playwright starts the production server on 127.0.0.1:3100. Keep the port free an
 
 Chromium uses isolated profiles and synthetic data to test export contents, restore and cancellation, malformed and oversized files, confirmed clearing, unrelated keys and changes from another tab. Simulated blocked storage, quota and removal errors check recovery paths. Real browser quotas, private browsing policies and interactions with released tools still need separate testing.
 
+## World Clock
+
+Fixed instants cover the four default cities, midnight, noon, day boundaries, date rollover, seasonal offsets and fractional hours. Vitest and Chromium check all 30 zones. Chromium exercises filtering, the 20-city limit, empty selections, restored order and format, reset, failed writes and cross-tab changes. A simulated unsupported zone checks the per-city fallback. A controlled clock and visibility event exercise resumption and an interval check covers navigation away. Real device suspension still needs review.
+
 ## Text tools
 
-Vitest covers the [transformation conventions](BATCH_1_SPEC.md), including code points, sentence boundaries, mixed line endings, multiline cleanup and unchanged input when no operations are selected. Chromium exercises actual routes, card and workspace stars, visit ordering, search, stale output, keyboard controls, permitted clipboard writes and simulated denial. A synthetic marker checks observed page requests, console output, URLs, local and session storage and downloaded backups. These checks cover the exercised browser paths only.
+Vitest covers the [transformation conventions](BATCH_1_SPEC.md), including code points, sentence boundaries, mixed line endings, multiline cleanup, caption presets, hashtag normalization, deterministic sorting, separators and unchanged input when no operations are selected. Chromium exercises actual routes, card and workspace stars, visit ordering, search, stale output, keyboard controls, permitted clipboard writes and simulated denial. A synthetic marker checks observed page requests, console output, URLs, local and session storage and downloaded backups. These checks cover the exercised browser paths only.
 
 ### Performance checks
 
@@ -42,6 +46,16 @@ On Windows 11, a repeated ASCII sample with spaces, tabs and line breaks was ins
 | 1,000,000 | 502 ms | 907 ms | 414 ms |
 
 The larger samples were measured before adding the 200,000 UTF-16 unit safeguard. At the limit, verify that the text is accepted. Above it, verify that the previous value remains intact and the warning is visible. Recheck on physical phones before release.
+
+In 0.0.5, the same two-frame measurement at 200,000 UTF-16 units used repeated multiline captions with blank lines and descending numbered tags with sorting enabled. Both editors accepted the full input. Chromium rejected 200,001 units without replacing the prior text.
+
+| Chromium viewport | Preserve paragraph spacing | Sorted hashtags |
+| --- | --- | --- |
+| 1280×800 | 189 ms | 71 ms |
+| 768×1024 | 226 ms | 83 ms |
+| 360×740 | 161 ms | 88 ms |
+
+These are single Windows desktop measurements with viewport emulation. Physical mobile performance remains unverified.
 
 ## Continuous integration (DD008)
 

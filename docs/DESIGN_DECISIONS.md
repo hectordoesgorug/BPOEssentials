@@ -673,4 +673,4 @@ Develop an original logo, wordmark and favicon for BPO Essentials, consistent wi
 
 ## Pending details
 
-Verify technical baseline conventions during the relevant implementation milestone. See [Architecture](ARCHITECTURE.md) for dependency versions. Final branding assets and design tokens, supported city catalog, browser verification and deployment configuration remain pending. Later-batch scope and external integrations require separate approval. No implementation, dependency installation or deployment is authorized by these decisions.
+Verify technical baseline conventions during the relevant implementation milestone. See [Architecture](ARCHITECTURE.md) for dependency versions. Final branding assets and design tokens, browser verification and deployment configuration remain pending. Later-batch scope and external integrations require separate approval. No implementation, dependency installation or deployment is authorized by these decisions.

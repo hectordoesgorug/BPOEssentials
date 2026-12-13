@@ -1,8 +1,10 @@
+import { cities, cityLimit } from "./clock";
 import { tools, type Tool } from "./tools";
 
 export const storageKey = "bpo-essentials:state";
 export const backupLimit = 1024 * 1024;
-const cityIds = ["manila", "new-york", "london", "sydney"];
+const cityIds = cities.map((city) => city.id);
+const defaultCityIds = ["manila", "new-york", "london", "sydney"];
 const maxRecents = 20;
 const toolIds = tools.map((tool) => tool.id);
 
@@ -20,7 +22,7 @@ export function defaults(): Preferences {
     theme: "system",
     favorites: [],
     recents: [],
-    worldClock: { cityIds: [...cityIds], format: "12h" },
+    worldClock: { cityIds: [...defaultCityIds], format: "12h" },
   };
 }
 
@@ -48,7 +50,7 @@ export function isPreferences(value: unknown): value is Preferences {
   if (schemaVersion !== 1 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
       !uniqueIds(favorites, toolIds, toolIds.length) ||
       !fields(worldClock, ["cityIds", "format"]) ||
-      !uniqueIds(worldClock.cityIds, cityIds, 20) ||
+      !uniqueIds(worldClock.cityIds, cityIds, cityLimit) ||
       (worldClock.format !== "12h" && worldClock.format !== "24h") ||
       !Array.isArray(recents) || recents.length > maxRecents) return false;
 

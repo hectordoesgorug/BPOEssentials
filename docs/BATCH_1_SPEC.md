@@ -1,12 +1,12 @@
 # Batch 1 — Foundational utility specifications
 
-**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.4 implements DD019–DD021. DD022–DD027 remain planned.
+**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.5 implements DD019–DD024. DD025–DD027 remain planned.
 
 ## Shared requirements
 
 Process text locally in the browser; do not persist input or output, transmit content, or include it in URLs or logs. Keep original input unchanged. Provide accessible labeled controls, clear/reset behavior, readable validation feedback and copyable output where applicable. Do not monitor the clipboard; copying must follow an explicit action and report failures accurately. Use plain text rendering, not interpreted HTML. Bound expensive input processing if necessary based on measured performance; document any limits before release.
 
-The three text editors reject an edit above 200,000 UTF-16 code units without truncating it or replacing the previous value. See [performance checks](TEST_PLAN.md) for the measurements. A browser textarea exposes line breaks as LF. The processing functions can also accept strings containing CR or CRLF directly. The other six specifications remain implementation baselines.
+The five text editors reject an edit above 200,000 UTF-16 code units without truncating it or replacing the previous value. See [performance checks](TEST_PLAN.md) for the measurements. A browser textarea exposes line breaks as LF. The processing functions can also accept strings containing CR or CRLF directly. DD025–DD027 describe planned behavior.
 
 ## Word and Character Counter (DD019)
 
@@ -59,8 +59,12 @@ Purpose: check local times across work locations without a network time service.
 - Display each selected city's name, local time, local calendar date, current UTC offset and day/night indicator. Allow adding and removing cities from a small bundled list of named locations mapped to IANA time-zone identifiers, and switching between 12- and 24-hour display.
 - Update automatically from the device clock, using browser time-zone APIs for the same current instant across all cities. Recalculate from the current instant after a suspended or backgrounded tab resumes; do not accumulate timer drift. DST and historical offset accuracy depend on the browser's time-zone data. Display an explicit error or limitation for an unsupported zone.
 - Technical baseline: start with Manila, New York, London and Sydney as illustrated in the approved concept; use Asia/Manila, America/New_York, Europe/London and Australia/Sydney. Prevent duplicate city entries. Use a fixed local-hour day/night convention (06:00–17:59 day, otherwise night), explicitly described as approximate rather than a sunrise/sunset calculation. Display current offsets including fractional-hour offsets.
-- Persist selected city identifiers and the time-format preference locally. Include these supported preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. No other clock content or history is stored. The foundation baseline proposes 12-hour default and a maximum of 20 cities; finalize the supported bundled city catalog and limits during the World Clock milestone.
+- Persist selected city identifiers and the time-format preference locally. Include these supported preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. No other clock content or history is stored. The default is 12-hour time. Select up to 20 cities.
 - No meeting planner, conversion of arbitrary dates/times, geolocation permissions or external time service. Time accuracy depends on the device clock.
+
+The [bundled catalog](../src/lib/clock.ts) maps 30 stable IDs to IANA zones. Filter by city name and add cities in display order. Each clock shows seconds. Midnight in 24-hour mode is `00:00:00`.
+
+Supported cities include Manila, Singapore, Hong Kong, Tokyo, Seoul, Taipei, Kuala Lumpur, Bangkok, Jakarta, Mumbai, Kathmandu, Dubai, London, Dublin, Paris, Berlin, Amsterdam, Madrid, Johannesburg, New York, Chicago, Denver, Los Angeles, Toronto, Vancouver, Mexico City, São Paulo, Perth, Sydney and Auckland.
 
 Acceptance cases: at 2026-12-13T12:30:00Z, Manila displays 20:30 UTC+08:00, New York 07:30 UTC-05:00, London 12:30 UTC+00:00 and Sydney 23:30 UTC+11:00, all on December 13. Test date rollover, 12-hour noon/midnight, fractional offsets, summer/winter DST, unsupported identifiers, duplicate prevention, persistence and reload, reset, and resumption after backgrounding.
 
@@ -82,7 +86,7 @@ Purpose: normalize and organize user-provided hashtags for reuse.
 - Input: plain text, with candidate tags separated by whitespace or commas. Normalize leading hash characters to exactly one hash in output. Ignore empty tokens and hash-only tokens.
 - Remove duplicates using case-insensitive comparison, retaining the first occurrence's original spelling and order unless sorting is selected. Show candidate count after normalization and exclusion of empty tokens, unique count and duplicate count (candidate minus unique).
 - Optional alphabetical sorting; output separators are single space, comma followed by space, or LF. Update output and counts automatically. Provide clear/reset and explicit copy controls.
-- Technical baseline: default to unsorted space-separated output. Apply Unicode-aware lowercase comparison, use a deterministic documented alphabetical order, preserve non-prefix characters, and render output as plain text. Do not claim universal platform hashtag validity; define treatment of invalid or unsupported characters in implementation review rather than silently dropping substantive text.
+- Technical baseline: default to unsorted space-separated output. Apply Unicode-aware lowercase comparison, sort lowercase keys lexicographically by UTF-16 code units and render output as plain text. Only leading ASCII hashes are stripped before adding one hash. Internal hashes, punctuation, emoji and non-ASCII hash symbols stay intact. The tool does not check platform rules.
 - Keep input, output and per-use selections temporary. No stored collections, recommendations, trend analysis or platform requests.
 
 Acceptance cases: "#BPO #RemoteWork #bpo, CustomerService" yields 4 candidates, 3 unique and 1 duplicate, with default output "#BPO #RemoteWork #CustomerService". Verify sorting, separator changes, repeated prefix hashes, empty and hash-only tokens, mixed case, Unicode, source preservation, copying and no persistence.

@@ -5,8 +5,8 @@ import { backup, backupLimit, defaults, storageKey, type Preferences } from "../
 const saved: Preferences = {
   ...defaults(),
   theme: "dark",
-  favorites: ["caption-formatter"],
-  recents: [{ toolId: "world-clock", lastVisited: "2026-12-13T06:30:00.000Z" }],
+  favorites: ["json-formatter-validator"],
+  recents: [{ toolId: "base64-encoder-decoder", lastVisited: "2026-12-13T06:30:00.000Z" }],
   worldClock: { cityIds: [], format: "24h" },
 };
 
@@ -70,9 +70,33 @@ test("backup export contains only approved data and restores after cancellation"
   }
 });
 
+test("restored clock preferences keep their order until confirmed reset", async ({ page }) => {
+  await seed(page);
+  const state = { ...saved, worldClock: { cityIds: ["dubai", "tokyo", "manila"], format: "24h" as const } };
+  await selectFile(page, JSON.stringify(backup(state)));
+  await confirm(page, "Replace local data").click();
+  await expect(page.getByText("Backup restored.")).toBeVisible();
+  expect(await raw(page)).toBe(JSON.stringify(state));
+  await page.goto("/tools/world-clock");
+  const names = page.locator("main article h2");
+  const format = page.getByRole("combobox", { name: "Time format" });
+  await expect(names).toHaveText(["Dubai", "Tokyo", "Manila"]);
+  await expect(format).toHaveValue("24h");
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Clear All Data" }).click();
+  await confirm(page, "Clear All Data").click();
+  await expect(page.getByText(/About 0 bytes/)).toBeVisible();
+  await page.goto("/tools/world-clock");
+  await expect(names).toHaveText(["Manila", "New York", "London", "Sydney"]);
+  await expect(format).toHaveValue("12h");
+});
+
 test("invalid and oversized files never reach confirmation", async ({ page }) => {
   await seed(page);
   for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 3 }),
+    ...[["unknown"], ["tokyo", "tokyo"]].map((cityIds) => JSON.stringify({
+      ...backup(saved), state: { ...saved, worldClock: { cityIds, format: "24h" } },
+    })),
     JSON.stringify({ ...backup(saved), state: { ...saved, favorites: ["unknown"] } })]) {
     await selectFile(page, text);
     await expect(page.getByText(/Cannot read this backup/)).toBeVisible();

@@ -53,7 +53,7 @@ export const tools: readonly Tool[] = [
     route: "/tools/world-clock",
     icon: Globe,
     keywords: ["time zone", "offset"],
-    available: false,
+    available: true,
   },
   {
     id: "caption-formatter",
@@ -63,7 +63,7 @@ export const tools: readonly Tool[] = [
     route: "/tools/caption-formatter",
     icon: Captions,
     keywords: ["posts", "line breaks"],
-    available: false,
+    available: true,
   },
   {
     id: "hashtag-organizer",
@@ -73,7 +73,7 @@ export const tools: readonly Tool[] = [
     route: "/tools/hashtag-organizer",
     icon: Hash,
     keywords: ["social", "deduplicate"],
-    available: false,
+    available: true,
   },
   {
     id: "json-formatter-validator",

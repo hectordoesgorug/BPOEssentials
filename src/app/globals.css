@@ -46,6 +46,9 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
+  .tool-field {
+    @apply min-h-11 max-w-full rounded-lg border border-control bg-surface px-3 font-normal;
+  }
   .text-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));

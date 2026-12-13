@@ -146,10 +146,15 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
 test("only theme and visits survive text entry, settings navigation and backup", async ({ page }) => {
   await page.goto("/settings");
   await button(page, "Dark").click();
-  for (const id of [counter, converter, cleaner]) {
+  for (const id of [counter, converter, cleaner, "caption-formatter", "hashtag-organizer"]) {
     await page.goto(route(id));
     await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "dark");
     await source(page).fill(`<b>${marker}</b>  Second word`);
+    if (id === "caption-formatter") await page.getByRole("combobox").selectOption("Single paragraph");
+    if (id === "hashtag-organizer") {
+      await page.getByRole("checkbox").check();
+      await page.getByRole("combobox").selectOption("Comma");
+    }
     if (id === converter) await page.getByRole("combobox").selectOption("snake_case");
     if (id === cleaner) {
       await page.getByRole("checkbox", { name: "Remove line breaks" }).check();
@@ -167,7 +172,7 @@ test("only theme and visits survive text entry, settings navigation and backup",
   const data = JSON.parse(await readFile(await (await download).path(), "utf8"));
   expect(data.state).toEqual({
     ...defaults(), theme: "dark",
-    recents: [cleaner, converter, counter].map((toolId) => ({ toolId, lastVisited: expect.any(String) })),
+    recents: ["hashtag-organizer", "caption-formatter", cleaner, converter, counter].map((toolId) => ({ toolId, lastVisited: expect.any(String) })),
   });
   expect(JSON.stringify(data)).not.toMatch(/bpoprivate793456/i);
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)).toEqual(data.state);
@@ -178,12 +183,82 @@ test("only theme and visits survive text entry, settings navigation and backup",
   await expect(page.getByRole("combobox")).toHaveValue("Uppercase");
 });
 
+for (const id of ["caption-formatter", "hashtag-organizer"]) {
+  test(id + " updates live, preserves input, handles copy and resets", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-write"]);
+    await page.goto(route(id));
+    const caption = id === "caption-formatter";
+    const input = caption ? "Hello\n\n\nWorld" : "#BPO #RemoteWork #bpo, CustomerService";
+    const select = page.getByRole("combobox");
+    const copy = button(page, "Copy Output");
+    const sort = page.getByRole("checkbox");
+    const counts = main(page).locator("dd");
+    await expect(copy).toBeDisabled();
+    await source(page).fill(input);
+    if (caption) {
+      await expect(output(page)).toHaveValue("Hello\n\nWorld");
+      await expect(page.getByText("Output characters 12")).toBeVisible();
+      await select.selectOption("Compact lines");
+      await expect(output(page)).toHaveValue("Hello\nWorld");
+      await select.selectOption("Single paragraph");
+      await expect(page.getByText("Output characters 11")).toBeVisible();
+    } else {
+      await expect(output(page)).toHaveValue("#BPO #RemoteWork #CustomerService");
+      await expect(counts).toHaveText(["4", "3", "1"]);
+      await sort.press("Space");
+      await expect(output(page)).toHaveValue("#BPO #CustomerService #RemoteWork");
+      await select.selectOption("Comma");
+      await expect(output(page)).toHaveValue("#BPO, #CustomerService, #RemoteWork");
+      await select.selectOption("New line");
+      await expect(counts).toHaveText(["4", "3", "1"]);
+    }
+    const expected = caption ? "Hello World" : "#BPO\n#CustomerService\n#RemoteWork";
+    await expect(output(page)).toHaveValue(expected);
+    await copy.press("Enter");
+    await expect(page.getByText("Output copied.")).toBeVisible();
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    }));
+    await copy.click();
+    await expect(page.getByText(/copy it manually/)).toBeVisible();
+    await source(page).fill("x".repeat(200001));
+    await expect(main(page).getByRole("alert")).toContainText("Edit rejected");
+    await expect(source(page)).toHaveValue(input);
+    await expect(output(page)).toHaveValue(expected);
+    await button(page, "Clear").click();
+    await expect(select).toHaveValue(caption ? "Preserve paragraph spacing" : "Space");
+    await expect(source(page)).toHaveValue("");
+    await expect(output(page)).toHaveValue("");
+    await expect(copy).toBeDisabled();
+    if (caption) await expect(page.getByText("Output characters 0")).toBeVisible();
+    else {
+      await expect(sort).not.toBeChecked();
+      await expect(counts).toHaveText(["0", "0", "0"]);
+    }
+  });
+}
+
+test("new workspaces appear in favorites and recent visits", async ({ page }) => {
+  const names = ["World Clock", "Caption Formatter", "Hashtag Organizer"];
+  for (const name of names) {
+    await page.goto("/");
+    await main(page).getByRole("link", { name: new RegExp(name) }).click();
+    await expect(main(page).getByRole("heading", { level: 1 })).toHaveText(name);
+    await button(page, "Add " + name + " to favorites").click();
+    await expect(button(page, "Remove " + name + " from favorites")).toBeVisible();
+  }
+  await page.goto("/favorites");
+  await expect(main(page).locator("article h3")).toHaveText(names);
+  await page.goto("/recent");
+  await expect(main(page).locator("article h3")).toHaveText([...names].reverse());
+});
+
 test("unfinished tools return 404 and no visits are recorded for searches or shared routes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("uppercase");
   await page.goto("/settings");
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
-  for (const slug of ["world-clock", "caption-formatter", "hashtag-organizer", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]) {
+  for (const slug of ["json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]) {
     expect((await page.request.get(route(slug))).status()).toBe(404);
   }
   await page.goto("/recent");
