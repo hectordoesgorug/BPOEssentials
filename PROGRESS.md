@@ -12,15 +12,16 @@
 - DD004: Adaptive workspace layout and navigation direction approved.
 - DD005: Selective persistence, browser-first processing and centralized local data management approved.
 - DD006: Modern productivity design language and shared theme direction approved.
-- Provisional four-batch queue for all 33 initial candidates documented; individual tool approval remains pending.
-- Planning documentation initialized; individual tool requirements remain unapproved.
+- DD007: Application foundation plus all nine Batch 1 utilities approved as the first public release scope.
+- Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
+- Planning documentation initialized; detailed Batch 1 tool requirements remain pending.
 
 ## Current state
 
 | Area | Status |
 | --- | --- |
 | Initial feature inventory | 33 candidate tools identified; detailed requirements pending |
-| MVP feature selection | Pending |
+| First-release scope | Foundation and nine Batch 1 tools approved (DD007) |
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | Approved (DD003); exact versions pending |
 | Layout and navigation | Adaptive workspace approved (DD004); detailed design pending |
@@ -34,7 +35,7 @@
 
 ## Next steps
 
-1. Review the initial feature inventory and scope.
-2. Evaluate candidate tools and additional BPO-specific functionality individually.
-3. Approve MVP scope and remaining design constraints.
-4. Review implementation readiness before starting application development.
+1. Settle deployment, versioning, licensing and remaining foundational decisions.
+2. Specify shared application functionality and all nine Batch 1 tools with acceptance criteria.
+3. Evaluate additional BPO-specific functionality for later scope decisions.
+4. Review implementation readiness and obtain authorization before starting application development.

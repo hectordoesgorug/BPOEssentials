@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Brainstorming only. No individual tools have been approved for MVP implementation. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
+**Status:** Batch 1 scope approved for the first public release (DD007); detailed tool specifications and implementation authorization remain pending. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -21,11 +21,11 @@ Candidate status progression: proposed → approved or deferred → specified �
 
 ## Provisional difficulty-based implementation queue (DD002)
 
-The 33 initial candidates are distributed across four proposed batches. Difficulty is relative and may change after scope and dependency review. These assignments are not implementation authorization.
+The 33 initial candidates are distributed across four batches. Batch 1 is approved for the first public release under DD007; Batches 2–4 remain provisional. Difficulty is relative and may change after scope and dependency review. These assignments are not implementation authorization.
 
 ### Batch 1 — Foundational utilities (9)
 
-Difficulty: Low.
+Difficulty: Low. First-release scope approved (DD007); detailed requirements pending.
 
 - Word and character counter
 - Case converter

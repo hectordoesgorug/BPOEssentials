@@ -195,6 +195,42 @@ Adopt a modern productivity design language. Support Light, Dark and System them
 - Conceptual color palettes and wireframes are illustrative only. Exact accent colors, typography, logo, density, breakpoints and component details remain pending.
 - No implementation or dependency installation is authorized by this decision.
 
+## DD007 — First-release scope
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Application foundation and Batch 1
+
+### Alternatives
+
+| Option | First public release | Initial utilities |
+| --- | --- | --- |
+| A | Application foundation only | 0 |
+| B | Application foundation and Batch 1 | 9 |
+| C | Application foundation and Batches 1–2 | 16 |
+
+### Decision
+
+Complete the shared application foundation and all nine Batch 1 utilities before the first public release. Development previews may precede that release, subject to separately approved deployment controls. Do not publish an empty application shell as the first public release.
+
+### Required foundation
+
+Responsive application shell, categorized navigation, dedicated tool routes, tool search, favorites, recently used tools, Light/Dark/System themes, settings, local data management, manual backup and restore, and automated test infrastructure. DD001–DD006 continue to govern the design.
+
+### First-release utilities
+
+Word and character counter; case converter; text cleaner; world clock; caption formatter; hashtag organizer; JSON formatter and validator; Base64 encoder/decoder; URL encoder/decoder.
+
+### Release readiness
+
+Complete tool-specific requirements and acceptance criteria before implementing each utility. Verify functionality, build, responsive layout, accessibility, local data handling and privacy. Complete release documentation and verify the deployment candidate before separate authorization to publish. Later batches are not first-release requirements. Additional tools require explicit scope approval before inclusion.
+
+### Provisional versioning
+
+A possible sequence is v0.0.x for foundation previews, v0.1.0 for Batch 1, v0.2.0 for Batch 2, v0.3.0 for Batch 3, v0.4.0 onward for advanced/additional utilities, and v1.0.0 after a comprehensive stable-release review. Version assignments are not finalized by this decision.
+
+This decision approves the first-release scope, not application implementation, dependency installation, deployment, or publication.
+
 ## Pending decisions
 
-Feature selection, first-release scope, detailed visual specifications, detailed per-tool data handling, external integrations, license and deployment policies.
+Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations, license, versioning and deployment policies.

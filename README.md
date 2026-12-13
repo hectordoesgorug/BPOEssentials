@@ -6,7 +6,7 @@ A planned modular web-based toolkit for BPO professionals, virtual assistants an
 
 The project aims to provide independently implemented practical utilities with its own interface, branding and architecture.
 
-The initial product will be account-free, with optional browser-local persistence. Cloud synchronization and accounts are deferred unless justified by future requirements.
+The initial product will be account-free, with optional browser-local persistence. Cloud synchronization and accounts are deferred unless justified by future requirements. The first public release will include the shared application foundation and nine foundational utilities (Batch 1).
 
 ## Planning documentation
 

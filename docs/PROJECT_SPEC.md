@@ -18,6 +18,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Use an adaptive workspace with responsive navigation, a searchable categorized directory, dedicated tool pages, favorites, recently used tools and centralized settings (DD004).
 - Process user content in the browser by default, selectively persist approved data and provide centralized local data management, including manual backup and restore (DD005).
 - Adopt a modern productivity design language with Light, Dark and System themes, consistent components and accessible, compact layouts (DD006).
+- Complete the shared application foundation and all nine Batch 1 utilities before the first public release (DD007).
 
 ## Proposed audience
 
@@ -25,12 +26,12 @@ BPO employees, customer service representatives, virtual assistants, freelancers
 
 ## Requirements and success criteria
 
-Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. The candidate inventory must be reviewed and approved before MVP coverage can be measured.
+Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007.
 
 ## Out of initial scope
 
-Mandatory registration, personal cloud workspaces and synchronized user records are deferred under DD001. No individual tool is approved by this document.
+Mandatory registration, personal cloud workspaces and synchronized user records are deferred under DD001. Batches 2–4 and additional tools are not required for the first public release; Batch 1 requirements must be detailed before implementation.
 
 ## Open decisions
 
-Feature inventory; MVP scope; audience priority; dependency versions; data retention per tool; detailed interface design, branding and design tokens; external APIs; license; release criteria.
+Detailed Batch 1 tool requirements; subsequent feature selection; audience priority; dependency versions; data retention per tool; detailed interface design, branding and design tokens; external APIs; license; versioning and release criteria.

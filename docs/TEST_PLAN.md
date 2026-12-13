@@ -6,6 +6,10 @@
 
 Vitest for unit tests and Playwright for browser tests. Exact versions, configuration and test scripts are pending initialization.
 
+## First-release gate (DD007)
+
+Verify the complete shared foundation and all nine Batch 1 tools before the first public release. Tool-specific acceptance criteria, build verification, privacy, accessibility and responsive checks, and a verified deployment candidate are required before separate publication authorization.
+
 ## Proposed coverage
 
 | Area | Verification |

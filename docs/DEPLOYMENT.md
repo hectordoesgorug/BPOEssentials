@@ -4,7 +4,7 @@
 
 ## Confirmed
 
-Vercel will host the website; GitHub is the source repository. Next.js and Node.js LTS are approved under DD003; exact runtime and build configuration remain pending.
+Vercel will host the website; GitHub is the source repository. Next.js and Node.js LTS are approved under DD003; exact runtime and build configuration remain pending. Under DD007, the first public release requires the complete shared foundation and all nine Batch 1 tools. Earlier development previews are permitted in principle; access controls and production promotion policy remain undecided.
 
 ## Proposed workflow
 

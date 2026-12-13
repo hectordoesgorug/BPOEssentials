@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** Proposed development sequence; no delivery dates or implementation commitments.
+**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. No delivery dates or implementation authorization.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -15,6 +15,12 @@
 
 After the common application foundation, development proceeds through difficulty-based batches. The provisional four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
 
+## First public release (DD007)
+
+The application foundation and all nine Batch 1 tools are required before the first public release. Development previews may precede public availability, subject to approved deployment controls. Subsequent batches are not release blockers.
+
+Provisional version sequence: v0.0.x foundation previews; v0.1.0 Batch 1; v0.2.0 Batch 2; v0.3.0 Batch 3; v0.4.0 onward advanced/additional utilities; v1.0.0 following a stable-release readiness review. Version numbering remains subject to separate approval.
+
 ## Phase 0 exit criteria
 
-Reviewed feature inventory; approved MVP scope; settled blocking design decisions; agreed technical stack; per-tool requirements and proportionate acceptance criteria; explicit implementation authorization.
+Reviewed feature inventory; approved first-release scope (DD007); settled blocking design decisions; agreed technical stack; Batch 1 tool requirements and proportionate acceptance criteria; explicit implementation authorization.
