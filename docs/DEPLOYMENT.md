@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** Preview-first workflow approved (DD008). No Vercel project, CI workflow or deployment has been established.
+**Status:** Preview-first workflow approved (DD008). The CI workflow is prepared locally. Hosted checks, Vercel setup and deployment remain unverified.
 
 ## Approved workflow
 
@@ -18,7 +18,7 @@ The first public release requires the shared foundation and all nine Batch 1 too
 
 ## Continuous integration
 
-Introduce a simple GitHub Actions workflow as soon as application foundation checks are runnable. Use the pinned Node.js runtime, npm ci, lint, type checking, unit tests and production build checks as applicable. Add focused Playwright smoke tests when pages exist. Run checks for proposed code changes and require passing results before approved integration or publication. Keep CI separate from production release authorization.
+The [GitHub Actions workflow](../.github/workflows/ci.yml) runs the [local checks](TEST_PLAN.md) on pushes and pull requests targeting develop or main. It has read-only repository access and no deployment step. Run checks for proposed code changes and require passing results before approved integration or publication. Keep CI separate from production release authorization.
 
 ## Versioning and releases (DD010)
 

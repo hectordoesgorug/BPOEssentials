@@ -1,14 +1,28 @@
 # Test plan
 
-**Status:** Preliminary. No application tests or builds have been executed.
+**Status:** The initialization checks below run locally. Later acceptance cases describe planned coverage.
 
 ## Approved test tooling (DD003)
 
-Vitest for unit tests and Playwright for browser tests. Exact versions, configuration and test scripts are pending initialization.
+Use the [pinned runtime](../README.md#development) from the repository root. On Windows, run
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium --only-shell
+npm run test:e2e
+```
+
+On Ubuntu CI, use `npx playwright install --with-deps --only-shell chromium` for system libraries and the headless shell.
+
+Vitest checks Tailwind class overrides and responsive variants. Playwright starts the production server on 127.0.0.1:3100. At 1280×800 and 360×740 it checks HTTP status, title, heading, version, description, tool availability message, horizontal overflow and browser errors. Keep port 3100 free and rebuild before testing changes.
 
 ## Continuous integration (DD008)
 
-Introduce a lightweight GitHub Actions workflow during foundation development as soon as runnable checks exist. Use reproducible installation from the npm lockfile and the pinned Node.js runtime; run lint, type checking, unit tests and production build checks as applicable. Add focused Playwright smoke tests once pages exist. Exact commands, triggers and required check settings will be verified during setup. CI results support, but do not replace, preview acceptance and production release approval.
+The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. Hosted execution and branch protection still need verification. CI results support, but do not replace, preview acceptance and production release approval.
 
 ## First-release gate (DD007)
 

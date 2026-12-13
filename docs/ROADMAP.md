@@ -1,11 +1,11 @@
 # Roadmap
 
-**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. No delivery dates or implementation authorization.
+**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. Initialization is under way. Later milestones require separate authorization.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | In progress |
-| 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Planned |
+| 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | In progress |
 | 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Planned |
 | 3 | Advanced utility feasibility and later batches | Planned |
 | 4 | Responsive layout, accessibility, interface refinement | Planned |

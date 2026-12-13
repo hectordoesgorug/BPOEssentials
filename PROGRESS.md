@@ -40,6 +40,12 @@
 - Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
 - All nine Batch 1 tool scopes and shared foundation direction approved; technical baselines recorded for implementation review.
 
+## 2026-12-13 — Project initialization
+
+- Added the development landing page, pinned dependencies, local checks and a GitHub Actions workflow for version 0.0.1.
+- Verified the working tree based on `beac71e` on Windows 11 with Node.js 26.13.0 and npm 11.20.0. Clean installation, lint, type checking, production build and development startup passed.
+- Vitest passed one test. Chromium headless shell 160.0.8195.19 passed both production smoke tests (desktop and mobile viewport). No failures or skips. Hosted CI and other browsers remain unverified.
+
 ## Current state
 
 | Area | Status |
@@ -47,7 +53,7 @@
 | Initial feature inventory | 33 candidate tools identified; detailed requirements pending |
 | First-release scope | Foundation and nine Batch 1 tools approved (DD007) |
 | Release strategy | Incremental, difficulty-based batches (DD002) |
-| Technology stack | Approved (DD003); exact versions pending |
+| Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Adaptive workspace and separate Favorites/Recently Used navigation approved (DD004, DD028) |
 | Data storage and privacy | Selective persistence and Batch 1 localStorage-only approved (DD005, DD029) |
 | Visual identity | Modern productivity, original logo/wordmark/favicon scope approved (DD006, DD030); artwork and tokens pending |
@@ -62,14 +68,14 @@
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Not started |
-| Automated tests/builds and CI | Not started; CI planned with first runnable foundation checks |
+| Application implementation | Temporary development page only |
+| Automated tests/builds and CI | Local checks passed, hosted CI pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review readiness and authorize the initial M1 implementation milestone separately.
-2. Verify runtime and dependency compatibility; initialize project and CI under M1 authorization.
+1. Review the initialization changes and local results.
+2. Verify hosted CI after authorized integration branch setup, commit and push.
 3. Review later foundation details, branding and tool conventions at the relevant milestones.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

@@ -14,7 +14,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Cloud accounts, cloud databases and synchronization are not initial requirements.
 - GitHub is the source repository; Vercel is the deployment platform.
 - Deliver approved tools incrementally in difficulty-based batches, deferring complex or uncertain functionality (DD002).
-- Use the technology stack accepted in DD003; exact dependency versions remain pending.
+- Use the technology stack accepted in DD003; see [Architecture](ARCHITECTURE.md) for the selected versions.
 - Use an adaptive workspace with responsive navigation, a searchable categorized directory, dedicated tool pages, favorites, recently used tools and centralized settings (DD004).
 - Process user content in the browser by default, selectively persist approved data and provide centralized local data management, including manual backup and restore (DD005).
 - Adopt a modern productivity design language with Light, Dark and System themes, consistent components and accessible, compact layouts (DD006).
@@ -49,4 +49,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-Implementation review of technical baselines; subsequent feature selection; dependency versions; final artwork and design tokens; supported city catalog; browser verification and deployment configuration. External integrations require separate approval.
+Implementation review of technical baselines; subsequent feature selection; final artwork and design tokens; supported city catalog; browser verification and deployment configuration. External integrations require separate approval.

@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Technology stack accepted (DD003); detailed architecture and dependency versions remain pending.
+**Status:** Development version 0.0.1 implements the root page and tooling. The shared shell, storage and tools remain planned.
 
 ## Confirmed constraints
 
@@ -10,17 +10,25 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 | Layer | Selection |
 | --- | --- |
-| Framework | Next.js |
-| Language | TypeScript |
-| UI | React |
-| Styling | Tailwind CSS |
-| Components | shadcn/ui |
-| Icons | Lucide |
-| Runtime/package management | Node.js LTS / npm |
-| Unit tests | Vitest |
-| Browser tests | Playwright |
+| Framework | Next.js 16.5.1 (App Router) |
+| Language | TypeScript 6.0.3 (strict) |
+| UI | React and React DOM 19.3.1 |
+| Styling | Tailwind CSS and its PostCSS plugin 4.3.5, PostCSS 8.5.35 |
+| Components | Manual shadcn/ui configuration, clsx 2.1.1 and tailwind-merge 3.7.3 |
+| Icons | lucide-react 1.91.0 |
+| Runtime/package management | Node.js 26.13.0 LTS, npm 11.20.0, cross-env 10.1.0 |
+| Lint | ESLint 10.17.0, @eslint/js 10.0.1, typescript-eslint 8.75.0, Next.js plugin 16.5.1 and React Hooks plugin 7.1.1 |
+| Unit tests | Vitest 5.1.2 |
+| Browser tests | Playwright 1.66.0 |
 
-Exact versions and compatibility must be verified during authorized initialization. Pin the supported Node.js runtime, commit the npm lockfile and review dependency licenses. No initial authentication or cloud user-record database.
+[package.json](../package.json) pins direct dependencies and supplies the displayed version. [package-lock.json](../package-lock.json) records the resolved dependency tree. The TypeScript lint parser requires TypeScript below 6.1. The Next.js plugin runs directly because several plugins in the full Next.js preset still require ESLint 9 or earlier.
+
+## Current structure
+
+- `src/app/layout.tsx` loads `globals.css`. The static root page in `src/app/page.tsx` displays the project description, version and development status.
+- `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
+- Vitest tests live beside source files. Playwright tests live in `tests/`. The [CI workflow](../.github/workflows/ci.yml) runs both.
+- [Third-party notices](../public/third-party-notices.txt) cover the direct runtime packages and shadcn/ui. Preserve package licenses and review bundled assets and native dependencies again before distribution.
 
 ## Proposed modular structure
 
