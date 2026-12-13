@@ -281,6 +281,66 @@ License the original project source code and documentation under MIT. Include th
 
 Third-party dependencies, fonts, assets and models retain their own licenses and notices. Review compatibility and comply with applicable attribution and distribution obligations before integration. Do not assume the repository license supersedes third-party terms.
 
+## DD010 — Versioning and release management
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — Semantic Versioning
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Semantic Versioning |
+| B | Calendar Versioning |
+| C | Continuous deployment without formal version numbers |
+
+### Decision
+
+Use Semantic Versioning, with development releases in the 0.x series and v1.0.0 following a stable-release readiness review. Maintain the application version in package.json and expose it in About or Settings. Maintain CHANGELOG.md, vX.Y.Z Git tags and GitHub Releases for public milestone releases. Keep version metadata consistent with the deployed revision.
+
+The initial milestone targets are v0.0.x for foundation previews, v0.1.0 for the first public release (Batch 1), v0.2.0 for Batch 2, v0.3.0 for Batch 3 and v0.4.0 onward for advanced and additional utilities. These are planning targets, not fixed assignments. Stable release readiness does not require every advanced candidate.
+
+### Release controls
+
+Require applicable CI checks, Vercel preview verification and explicit production authorization under DD008. Record the released version and corresponding source revision. Use Vercel deployment history for rollback where supported; verify the rollback procedure and any data compatibility implications before production setup. No downloadable release artifacts, automatic version bumping or release bots are required. Tagging, publication and deployment require separate authorization.
+
+## DD011 — Progressive Web App support
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option C — Defer PWA support
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Conventional website only |
+| B | Installable PWA with essential offline functionality at first release |
+| C | Conventional website initially; evaluate PWA support in a later milestone |
+
+### Decision
+
+Release a conventional responsive website first. Defer application-managed service workers, installability, offline caching and PWA update management to a separately specified milestone. Browser-first processing under DD005 does not imply that the application can be loaded without a network connection. Do not advertise installability or guaranteed offline operation at launch.
+
+## DD012 — Analytics and telemetry
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — No application analytics or telemetry initially
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | No application analytics or telemetry |
+| B | Privacy-conscious aggregate traffic analytics |
+| C | Detailed usage and per-tool analytics |
+
+### Decision
+
+Do not integrate application analytics, tracking scripts, usage reporting or external error-reporting telemetry initially. Local favorites and recently used tool identifiers remain supported under DD004 and DD005 and must not be transmitted as usage analytics. Hosting infrastructure may maintain operational logs; this policy does not guarantee the absence of provider logs. Avoid exposing user content in URLs, logs or outbound requests. Any future analytics or telemetry requires a separate decision and privacy review.
+
 ## Pending decisions
 
-Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations, versioning and deployment configuration.
+Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations and deployment configuration.

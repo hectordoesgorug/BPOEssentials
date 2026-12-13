@@ -27,8 +27,8 @@ Verify the complete shared foundation and all nine Batch 1 tools before the firs
 | Navigation | Tool search and categories, direct tool URLs, refresh, back/forward, favorites and recents, and absence of unfinished tools from production discovery |
 | Accessibility | Semantic controls, focus, contrast, labels, keyboard operation and reduced-motion support |
 | Visual consistency | Light, Dark and System themes, theme persistence, readable spacing, component states and contrast across themes |
-| Security and privacy | No exposed secrets, unnecessary collection, unapproved external transmission, sensitive content in logs/URLs, automatic clipboard monitoring or unsafe handling of untrusted inputs |
+| Security and privacy | No exposed secrets, unnecessary collection, application analytics or telemetry, unapproved external transmission, sensitive content in logs/URLs, automatic clipboard monitoring or unsafe handling of untrusted inputs |
 | Browser compatibility | Agreed browser matrix; feature availability and graceful degradation |
-| Deployment | Build verification, preview smoke tests and production release checks |
+| Deployment | Build verification, preview smoke tests, consistent version metadata and production release checks; offline/PWA tests deferred until that milestone |
 
 Supported browsers and exact acceptance criteria remain open. Each approved tool requires specific test cases before implementation. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.

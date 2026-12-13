@@ -1,6 +1,6 @@
 # Feature discovery
 
-**Status:** Candidate inventory — 2026-12-13. Not approved for implementation.
+**Status:** Initial inventory — 2026-12-13. Batch 1 scope approved under DD007; detailed requirements and implementation authorization remain pending. Later batches remain candidates.
 
 ## Initial utility baseline
 
@@ -68,7 +68,7 @@ Total: 33 candidate tools. Individual behavior, limitations and acceptance crite
 
 ## Additional platform candidates
 
-Tool search, favorites, light/dark themes, optional installable web app and offline capability, local data management, backup/import and clear-data controls. These are proposals; offline coverage and privacy guarantees require verification.
+Tool search, favorites, theme options, local data management, backup/import and clear-data controls are part of the approved foundation. Installable web app and offline capability are deferred (DD011). Application analytics and telemetry are excluded initially (DD012).
 
 ## Feasibility considerations
 

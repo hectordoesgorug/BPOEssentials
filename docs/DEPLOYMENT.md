@@ -20,6 +20,14 @@ The first public release requires the shared foundation and all nine Batch 1 too
 
 Introduce a simple GitHub Actions workflow as soon as application foundation checks are runnable. Use the pinned Node.js runtime, npm ci, lint, type checking, unit tests and production build checks as applicable. Add focused Playwright smoke tests when pages exist. Run checks for proposed code changes and require passing results before approved integration or publication. Keep CI separate from production release authorization.
 
+## Versioning and releases (DD010)
+
+Use Semantic Versioning with package.json as the application version source, a visible About or Settings version, CHANGELOG.md, vX.Y.Z tags and GitHub Releases for public milestones. Record the source revision for each deployment release. Require CI, preview verification and explicit production approval before publishing. Verify Vercel rollback support and data compatibility before production setup. No automated release bots or downloadable artifacts are required.
+
+## Initial delivery and privacy (DD011–DD012)
+
+Do not enable application analytics, usage telemetry or external error reporting. Review hosting logs and avoid sending user content through URLs or logs. Provider operational logs may still exist. PWA support, application-managed service workers and offline caching are deferred.
+
 ## Configuration to settle
 
 Verify available Vercel plan features, preview access restrictions, production branch and promotion settings, GitHub branch protection availability, CI triggers, build command, runtime version, project/domain names, environment variables, rollback procedure and cost limits before enabling deployment. If automatic deployment cannot be gated appropriately, use a controlled manual production workflow. Do not connect automatic production deployment before these controls are verified.

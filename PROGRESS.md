@@ -15,6 +15,9 @@
 - DD007: Application foundation plus all nine Batch 1 utilities approved as the first public release scope.
 - DD008: Preview-first deployment, lightweight development workflow and early CI approved.
 - DD009: MIT License adopted; root LICENSE added.
+- DD010: Semantic Versioning and lightweight milestone release management approved.
+- DD011: PWA and offline support deferred.
+- DD012: No application analytics or telemetry initially.
 - Repository-wide development instructions established in AGENTS.md.
 - Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
 - Planning documentation initialized; detailed Batch 1 tool requirements remain pending.
@@ -31,6 +34,9 @@
 | Data storage and privacy | Selective persistence approved (DD005); per-tool retention and backup details pending |
 | Visual identity | Modern productivity approved (DD006); detailed design tokens and branding pending |
 | License | MIT (DD009) |
+| Versioning | SemVer (DD010); no application versions released |
+| PWA support | Deferred (DD011) |
+| Application analytics | Excluded initially (DD012) |
 | Application implementation | Not started |
 | Automated tests/builds and CI | Not started; CI planned with first runnable foundation checks |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
@@ -38,7 +44,7 @@
 
 ## Next steps
 
-1. Settle versioning and remaining foundational decisions; verify deployment configuration before connecting Vercel.
+1. Settle remaining foundational decisions; verify deployment configuration before connecting Vercel.
 2. Specify shared application functionality and all nine Batch 1 tools with acceptance criteria.
 3. Evaluate additional BPO-specific functionality for later scope decisions.
 4. Review implementation readiness and obtain authorization before starting application development.

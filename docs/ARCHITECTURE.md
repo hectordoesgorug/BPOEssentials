@@ -45,3 +45,7 @@ No initial cloud user-record database or authentication (DD001). External proces
 ## Engineering principles (DD008)
 
 Prefer straightforward, maintainable solutions. Introduce shared abstractions, dependencies, services and infrastructure only when required by approved functionality. Add lightweight CI with the first runnable application checks; expand verification as the application grows. See [Deployment](DEPLOYMENT.md).
+
+## Initial delivery and telemetry (DD011–DD012)
+
+Deliver a conventional responsive website. PWA installability, application-managed service workers, offline caching and update management are deferred. Client-side processing is not a guarantee of offline availability. Do not add application analytics, tracking scripts, usage telemetry or external error reporting initially. Local recents remain local; provider operational logs may exist.

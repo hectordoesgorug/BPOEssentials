@@ -19,7 +19,7 @@ After the common application foundation, development proceeds through difficulty
 
 The application foundation and all nine Batch 1 tools are required before the first public release. Development previews may precede public availability, subject to approved deployment controls. Subsequent batches are not release blockers.
 
-Provisional version sequence: v0.0.x foundation previews; v0.1.0 Batch 1; v0.2.0 Batch 2; v0.3.0 Batch 3; v0.4.0 onward advanced/additional utilities; v1.0.0 following a stable-release readiness review. Version numbering remains subject to separate approval.
+SemVer milestone targets (DD010): v0.0.x foundation previews; v0.1.0 Batch 1; v0.2.0 Batch 2; v0.3.0 Batch 3; v0.4.0 onward advanced/additional utilities; v1.0.0 following a stable-release readiness review. These targets may be adjusted as scope and readiness evolve. PWA support is deferred to a separately specified milestone (DD011); it is not a first-release blocker. Application analytics and telemetry are excluded initially (DD012).
 
 ## Phase 0 exit criteria
 

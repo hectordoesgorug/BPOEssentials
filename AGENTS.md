@@ -13,7 +13,7 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 - Prefer the simplest maintainable solution that satisfies approved requirements. Avoid speculative abstractions, redundant services, unnecessary dependencies and unrelated refactoring.
 - Keep tools modular. Separate testable calculations, transformations and validation from presentation; reuse components where meaningful.
 - Use existing conventions and dependencies where practical. Explain and obtain applicable authorization for new dependencies, infrastructure or consequential architectural changes.
-- Implement only approved scope. Do not introduce later-batch features, accounts, cloud storage, telemetry or external processing preemptively.
+- Implement only approved scope. Do not introduce later-batch features, accounts, cloud storage, PWA service workers, offline caching, telemetry or external processing preemptively. Follow DD011 and DD012.
 - Preserve existing behavior, unrelated changes, user data and branding. Treat uncommitted work as protected.
 - Keep accessibility, responsiveness, correctness and performance in view without overengineering.
 
@@ -52,6 +52,8 @@ Before editing, inspect branch, HEAD, working-tree status, relevant files, tests
 Follow the preview-first workflow in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Use develop for ongoing integration and main for approved production-ready code once deployment is configured. Use short-lived feature or fix branches when useful; release branches are optional.
 
 Do not stage, commit, push, merge, rebase, reset, rewrite history, discard changes, delete protected files, install dependencies, change credentials or permissions, create tags/releases, connect deployment services, deploy or publish without explicit authorization for the relevant action. Inspection or editing approval does not grant these permissions. Check actual deployment side effects before authorized Git operations. Do not bypass CI or the production approval gate.
+
+Follow DD010: use SemVer, maintain package.json version and CHANGELOG.md, keep the displayed version consistent with release metadata, and use vX.Y.Z tags and GitHub Releases for authorized public milestones. Do not automate publication without approval.
 
 ## Licensing
 
