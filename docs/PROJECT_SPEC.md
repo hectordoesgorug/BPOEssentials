@@ -13,6 +13,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Initial account-free utility toolkit, with optional local persistence (DD001).
 - Cloud accounts, cloud databases and synchronization are not initial requirements.
 - GitHub is the source repository; Vercel is the deployment platform.
+- Deliver approved tools incrementally in difficulty-based batches, deferring complex or uncertain functionality (DD002).
 
 ## Proposed audience
 

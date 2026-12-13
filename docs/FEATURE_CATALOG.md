@@ -18,3 +18,70 @@
 For each candidate, record purpose, user need and rationale, priority, inputs and outputs, formulas and assumptions, validation, privacy, persistence, dependencies, accessibility and acceptance tests. Compensation and performance metrics require documented definitions and accuracy checks. Technical diagnostics must account for browser limitations and permissions.
 
 Candidate status progression: proposed → approved or deferred → specified → implemented → verified → released. These are separate states.
+
+## Provisional difficulty-based implementation queue (DD002)
+
+The 33 initial candidates are distributed across four proposed batches. Difficulty is relative and may change after scope and dependency review. These assignments are not implementation authorization.
+
+### Batch 1 — Foundational utilities (9)
+
+Difficulty: Low.
+
+- Word and character counter
+- Case converter
+- Text cleaner
+- World clock
+- Caption formatter
+- Hashtag organizer
+- JSON formatter and validator
+- Base64 encoder/decoder
+- URL encoder/decoder
+
+Considerations: Mostly deterministic text operations and basic browser time APIs; scope Base64 to text and bounded file handling.
+
+### Batch 2 — Daily work utilities (7)
+
+Difficulty: Moderate.
+
+- Time zone converter
+- Work hours calculator
+- Email templates
+- Focus timer
+- Daily checklist
+- Notes
+- Bulk file renamer
+
+Considerations: Time/date edge cases, saved records, timer lifecycle and safe batch export. No silent filesystem overwrite.
+
+### Batch 3 — File and design utilities (10)
+
+Difficulty: Moderate to high.
+
+- Image compressor
+- Image resizer
+- Image format converter
+- Font browser and preview
+- Image color analysis
+- PDF merger
+- PDF splitter
+- PDF signature placement
+- PDF-to-image converter
+- Invoice generator
+
+Considerations: Browser file processing, export quality, memory limits, dependency licenses and rendering. Signature placement is visual, not cryptographic.
+
+### Batch 4 — Advanced utilities (7)
+
+Difficulty: High or uncertain.
+
+- Image-to-text (OCR)
+- Background remover
+- Website palette extractor
+- PDF compressor
+- PDF editor
+- PDF-to-Word converter
+- Grammar checker
+
+Considerations: Feasibility gates for model size, accuracy, conversion fidelity, cross-origin restrictions, privacy, security and hosting cost.
+
+Additional BPO-specific candidates will be assigned to these or later batches once approved. Shared navigation, accessibility, theme, storage and test foundations are prerequisites where applicable, rather than separate utility counts.
