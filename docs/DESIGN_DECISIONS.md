@@ -341,6 +341,64 @@ Release a conventional responsive website first. Defer application-managed servi
 
 Do not integrate application analytics, tracking scripts, usage reporting or external error-reporting telemetry initially. Local favorites and recently used tool identifiers remain supported under DD004 and DD005 and must not be transmitted as usage analytics. Hosting infrastructure may maintain operational logs; this policy does not guarantee the absence of provider logs. Avoid exposing user content in URLs, logs or outbound requests. Any future analytics or telemetry requires a separate decision and privacy review.
 
+## DD013 — Tool organization and registration
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Centralized typed tool registry
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Maintain tool listings and navigation independently |
+| B | Centralized typed registry shared by navigation, discovery and favorites |
+| C | Dynamic plugin discovery and loading system |
+
+### Decision
+
+Use a small, typed TypeScript registry as the source of truth for tool identifiers, display names, routes, categories, icons and availability. Derive the homepage directory, navigation, search and favorite/recents lookups from it. Keep individual tool implementations independent. Expose only completed, approved tools in production discovery; registry metadata must not be treated as a security boundary. Validate uniqueness and route consistency. Do not introduce a dynamic plugin architecture.
+
+## DD014 — Backup and restore
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — Validated full replacement
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Replace existing application data after validation and confirmation |
+| B | Merge imported records |
+| C | Offer both replacement and merge |
+
+### Decision
+
+Export supported persistent application data as a versioned JSON file. Include supported preferences and saved records; exclude temporary inputs, uploaded files and transient conversion outputs under DD005.
+
+Restore replaces supported application data, not unrelated browser/site data. Validate the complete backup before modifying existing records. Reject malformed, incompatible or unsupported backups and request explicit confirmation before replacement. Handle write failures without silently discarding existing data; choose a proportionate transactional or recovery mechanism appropriate to the storage backend. Do not implement merge or conflict-resolution workflows initially. Define the precise schema, bounds, compatibility and failure handling before implementation. Inform users that backups may contain personal or confidential data.
+
+## DD015 — Browser compatibility
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Current major browsers
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Chrome and Edge only |
+| B | Current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers |
+| C | Extended compatibility with legacy browser versions |
+
+### Decision
+
+Target current stable Chrome, Edge, Firefox and Safari on relevant desktop and mobile platforms. Use standard web APIs where practical. Detect unsupported capabilities and provide clear limitations or graceful degradation. Do not add speculative compatibility layers for legacy browsers.
+
+Initially focus automated browser smoke tests on essential Chromium workflows; expand Firefox and WebKit coverage where appropriate. Verify supported browser behavior before release, documenting browser versions, actual checks and any tool-specific limitations. Playwright WebKit automation is not proof of testing in actual Safari.
+
 ## Pending decisions
 
-Detailed first-release tool requirements, detailed visual specifications, detailed per-tool data handling, external integrations and deployment configuration.
+Detailed first-release tool requirements, detailed visual specifications, backup schema and per-tool data handling, external integrations and deployment configuration.

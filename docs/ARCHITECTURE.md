@@ -26,6 +26,10 @@ Exact versions and compatibility must be verified during authorized initializati
 
 Shared application shell and navigation, independent tool modules, reusable UI components, pure calculation/validation logic where practical, and shared preferences/storage services only as needed. Keep browser-only and server-only responsibilities explicit.
 
+## Tool registry (DD013)
+
+Use a simple typed TypeScript registry for stable tool IDs, names, routes, categories, icons and availability. Derive navigation, directory, search and favorites/recents lookups from this source. Keep tool modules independent; no dynamic plugin framework. Verify unique identifiers and routes, and exclude unfinished tools from production discovery.
+
 ## Approved layout direction (DD004)
 
 Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a categorized searchable home directory, favorites, recently used tools, dedicated tool routes and centralized settings. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
@@ -38,7 +42,7 @@ Modern productivity styling with a neutral foundation and distinctive accents; L
 
 Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use localStorage for small preferences and IndexedDB for larger structured records as needed. Retain favorites, clock locations, preferences and recent tool identifiers/timestamps; retain notes, checklists and custom templates as intended by their workflows. Do not monitor clipboard content automatically.
 
-Centralized settings will support storage usage, manual backup export/import, clearing recents and clearing all application data. Backup schema, restore semantics and per-tool retention details remain to be specified. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
+Centralized settings will support storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. Exact backup schema, bounds, recovery mechanism and per-tool retention details remain to be specified. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 
 No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.
 
@@ -49,3 +53,7 @@ Prefer straightforward, maintainable solutions. Introduce shared abstractions, d
 ## Initial delivery and telemetry (DD011–DD012)
 
 Deliver a conventional responsive website. PWA installability, application-managed service workers, offline caching and update management are deferred. Client-side processing is not a guarantee of offline availability. Do not add application analytics, tracking scripts, usage telemetry or external error reporting initially. Local recents remain local; provider operational logs may exist.
+
+## Browser compatibility (DD015)
+
+Target current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers. Use standard web APIs, detect missing capabilities and document tool-specific limitations. Avoid legacy compatibility layers without an approved need.

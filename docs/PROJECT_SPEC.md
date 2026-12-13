@@ -25,6 +25,9 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Use Semantic Versioning and lightweight milestone release records (DD010).
 - Launch as a conventional responsive website; defer PWA and offline support (DD011).
 - Do not introduce application analytics or telemetry initially (DD012).
+- Use a centralized typed tool registry for navigation and discovery (DD013).
+- Use versioned JSON backups with validated, confirmed full replacement of supported application data on restore (DD014).
+- Target current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers (DD015).
 
 ## Proposed audience
 

@@ -18,6 +18,9 @@
 - DD010: Semantic Versioning and lightweight milestone release management approved.
 - DD011: PWA and offline support deferred.
 - DD012: No application analytics or telemetry initially.
+- DD013: Centralized typed tool registry approved.
+- DD014: Versioned JSON backups and validated full-replacement restoration approved.
+- DD015: Current major desktop and mobile browsers selected.
 - Repository-wide development instructions established in AGENTS.md.
 - Four-batch queue for all 33 initial candidates documented; Batches 2–4 remain provisional.
 - Planning documentation initialized; detailed Batch 1 tool requirements remain pending.
@@ -31,12 +34,15 @@
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | Approved (DD003); exact versions pending |
 | Layout and navigation | Adaptive workspace approved (DD004); detailed design pending |
-| Data storage and privacy | Selective persistence approved (DD005); per-tool retention and backup details pending |
+| Data storage and privacy | Selective persistence approved (DD005); per-tool retention and backup schema pending |
 | Visual identity | Modern productivity approved (DD006); detailed design tokens and branding pending |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
+| Tool registry | Centralized typed registry approved (DD013) |
+| Backup and restore | Versioned JSON and full replacement approved (DD014); schema pending |
+| Browser compatibility | Current major browsers (DD015); verification pending |
 | Application implementation | Not started |
 | Automated tests/builds and CI | Not started; CI planned with first runnable foundation checks |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |

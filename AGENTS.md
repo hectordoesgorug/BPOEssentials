@@ -23,7 +23,8 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 - Keep a consistent adaptive application shell, categorized discovery, accessible navigation, dedicated tool routes and shared settings.
 - Use semantic controls, meaningful labels, keyboard interaction, visible focus, readable contrast and reduced-motion support. Preserve usability on desktop and mobile.
 - Maintain Light, Dark and System themes using shared design tokens and components. Do not invent final branding or visual specifications that remain unapproved.
-- Do not expose unfinished tools as nonfunctional production placeholders.
+- Use the centralized typed tool registry (DD013) for discovery and navigation; keep stable IDs and routes consistent. Do not expose unfinished tools as nonfunctional production placeholders.
+- Target current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers (DD015). Detect missing capabilities; avoid speculative legacy support.
 - Validate inputs and outputs at appropriate logic boundaries. Handle invalid, empty, oversized and unsupported inputs, time-zone boundaries, precision and resource failures where relevant.
 
 ## Privacy, security and data integrity
@@ -31,7 +32,7 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 - Process user content in the browser by default. Do not transmit user inputs, uploaded files or generated content to external services without an approved exception.
 - Follow DD005: persist only approved preferences and records. Do not automatically save arbitrary tool inputs, files or conversion results. Recents retain only tool identifiers and usage timestamps. Never monitor clipboard contents automatically.
 - Use localStorage for small preferences and IndexedDB for larger records when justified. Handle unavailable storage, quota limits, schema changes and failed writes without silently losing existing records.
-- Treat imported backups, uploaded documents, URLs and other external inputs as untrusted. Validate before processing or restoring; prevent injection, unsafe file handling and unintended overwrites. Confirm destructive actions.
+- Treat imported backups, uploaded documents, URLs and other external inputs as untrusted. Follow DD014: versioned JSON backups, complete validation before confirmed full replacement, no merge, no transient content, and preservation of existing data on failure. Prevent injection, unsafe file handling and unintended overwrites; confirm destructive actions.
 - Never commit credentials, API keys, confidential client data or real private fixtures. Keep server secrets out of client bundles, public configuration, logs and URLs.
 - Keep test data isolated. Do not modify or delete real user data without explicit authorization. Do not claim browser storage is encrypted, fully private or a cloud backup without supporting evidence.
 
@@ -42,7 +43,7 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 - Run proportionate focused checks during development and the full applicable suite before reporting completion. Verify relevant failure paths, regression cases, responsive layouts, accessibility, persistence and privacy boundaries.
 - Do not skip, remove or weaken valid tests merely to obtain a passing result. Do not report nonexistent scripts or unexecuted checks as successful.
 - Documentation-only changes require review of the diff and relevant links; application builds or tests are not required solely because Markdown changed.
-- Report actual commands and outcomes, CI status when available, failures, skips and unavailable checks. Distinguish local results, CI results, manually reported browser tests and historical evidence.
+- Report actual commands and outcomes, CI status when available, failures, skips and unavailable checks. Distinguish local results, CI results, manually reported browser tests and historical evidence. Do not equate Playwright WebKit with actual Safari verification.
 - CI is a validation gate, not independent authorization to publish. Keep the initial workflow simple.
 
 ## Repository workflow and authorization

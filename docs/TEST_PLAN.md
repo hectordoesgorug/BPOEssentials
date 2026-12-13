@@ -20,15 +20,15 @@ Verify the complete shared foundation and all nine Batch 1 tools before the firs
 | --- | --- |
 | Tool logic | Unit tests for valid, invalid, boundary and precision cases; documented expected values |
 | Interface | Input validation, reset behavior, keyboard navigation, copy/export where applicable |
-| Persistence | Approved local storage, reload behavior, reset and deletion, backup export/import, unavailable storage, quota errors and schema migration where relevant; verify temporary content is not automatically persisted |
+| Persistence | Approved local storage, reload/reset/deletion, versioned JSON export, validated full-replacement restore, malformed and incompatible backup rejection, failed writes and preservation of existing/unrelated data; verify temporary content is excluded; test quota errors and migrations where relevant |
 | Time calculations | Time zones, daylight saving transitions, overnight shifts and date boundaries where relevant |
 | Compensation/metrics | Explicit formulas, units, rounding, assumptions and independently checked sample cases |
 | Responsive design | Desktop and mobile viewport checks; collapsible navigation, usable workspace and unobstructed controls |
-| Navigation | Tool search and categories, direct tool URLs, refresh, back/forward, favorites and recents, and absence of unfinished tools from production discovery |
+| Navigation | Registry ID and route uniqueness/consistency, search and categories, direct tool URLs, refresh, back/forward, favorites and recents, and absence of unfinished tools from production discovery |
 | Accessibility | Semantic controls, focus, contrast, labels, keyboard operation and reduced-motion support |
 | Visual consistency | Light, Dark and System themes, theme persistence, readable spacing, component states and contrast across themes |
 | Security and privacy | No exposed secrets, unnecessary collection, application analytics or telemetry, unapproved external transmission, sensitive content in logs/URLs, automatic clipboard monitoring or unsafe handling of untrusted inputs |
-| Browser compatibility | Agreed browser matrix; feature availability and graceful degradation |
+| Browser compatibility | Current stable Chrome, Edge, Firefox and Safari including relevant mobile browsers; feature availability, disclosed limitations and graceful degradation |
 | Deployment | Build verification, preview smoke tests, consistent version metadata and production release checks; offline/PWA tests deferred until that milestone |
 
-Supported browsers and exact acceptance criteria remain open. Each approved tool requires specific test cases before implementation. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
+Initial automated smoke coverage focuses on Chromium, expanding Firefox and WebKit coverage as appropriate. Record actual browser/platform versions and verification gaps; Playwright WebKit does not establish actual Safari verification. Exact tool-specific acceptance criteria remain open. Each approved tool requires specific test cases before implementation. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
