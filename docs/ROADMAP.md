@@ -21,6 +21,22 @@ The application foundation and all nine Batch 1 tools are required before the fi
 
 SemVer milestone targets (DD010): v0.0.x foundation previews; v0.1.0 Batch 1; v0.2.0 Batch 2; v0.3.0 Batch 3; v0.4.0 onward advanced/additional utilities; v1.0.0 following a stable-release readiness review. These targets may be adjusted as scope and readiness evolve. PWA support is deferred to a separately specified milestone (DD011); it is not a first-release blocker. Application analytics and telemetry are excluded initially (DD012).
 
+## First-release implementation milestones
+
+| Milestone | Scope |
+| --- | --- |
+| M0 | Planning, specifications and readiness review |
+| M1 | Project initialization, dependency configuration and early CI |
+| M2 | Application shell, navigation, themes and branding |
+| M3 | Preferences, favorites, recents, backup and restore |
+| M4 | Word Counter, Case Converter and Text Cleaner |
+| M5 | World Clock, Caption Formatter and Hashtag Organizer |
+| M6 | JSON Formatter, Base64 and URL Encoder/Decoder |
+| M7 | Integration testing, polishing and release readiness |
+| M8 | Separately authorized first public release |
+
+Sequence is provisional; each milestone has a bounded scope and verification before proceeding. M1 does not authorize production deployment.
+
 ## Phase 0 exit criteria
 
 Reviewed feature inventory; approved first-release scope (DD007); settled blocking design decisions; agreed technical stack; Batch 1 tool requirements and proportionate acceptance criteria; explicit implementation authorization.

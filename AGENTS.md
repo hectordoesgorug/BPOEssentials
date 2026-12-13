@@ -20,9 +20,9 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 ## Web architecture and interface
 
 - Follow [architecture](docs/ARCHITECTURE.md) and the accepted design decisions. Keep browser and server responsibilities explicit; avoid unnecessary server processing.
-- Keep a consistent adaptive application shell, standard categorized homepage directory, accessible navigation, dedicated tool routes and shared settings. Follow DD016: favorites and recents remain supported outside the homepage; no personalized homepage sections or dashboard widgets.
+- Keep a consistent adaptive application shell, standard categorized homepage directory, accessible navigation, dedicated tool routes and shared settings. Follow DD016 and DD028: separate Favorites and Recently Used entries in sidebar and mobile navigation; no personalized homepage sections or dashboard widgets.
 - Use semantic controls, meaningful labels, keyboard interaction, visible focus, readable contrast and reduced-motion support. Preserve usability on desktop and mobile.
-- Maintain Light, Dark and System themes using shared design tokens and components. Do not invent final branding or visual specifications that remain unapproved.
+- Maintain Light, Dark and System themes using shared design tokens and components. Follow DD030: original logo, wordmark and favicon; review actual artwork and design tokens before adoption.
 - Use the centralized typed tool registry (DD013) for discovery and navigation; keep stable IDs and routes consistent. Follow DD017: case-insensitive search of names, descriptions, categories and keywords without a separate search dependency. Do not expose unfinished tools as nonfunctional production placeholders.
 - Target current stable Chrome, Edge, Firefox and Safari, including relevant mobile browsers (DD015). Detect missing capabilities; avoid speculative legacy support.
 - Follow DD018: use the approved per-tool processing trigger; avoid unnecessary expensive automatic computation.
@@ -32,8 +32,8 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 
 - Process user content in the browser by default. Do not transmit user inputs, uploaded files or generated content to external services without an approved exception.
 - Follow DD005: persist only approved preferences and records. Do not automatically save arbitrary tool inputs, files or conversion results. Recents retain only tool identifiers and usage timestamps. Never monitor clipboard contents automatically.
-- Use localStorage for small preferences and IndexedDB for larger records when justified. Handle unavailable storage, quota limits, schema changes and failed writes without silently losing existing records.
-- Treat imported backups, uploaded documents, URLs and other external inputs as untrusted. Follow DD014: versioned JSON backups, complete validation before confirmed full replacement, no merge, no transient content, and preservation of existing data on failure. Prevent injection, unsafe file handling and unintended overwrites; confirm destructive actions.
+- Follow DD029: Batch 1 uses one versioned application-specific localStorage record; defer IndexedDB until justified by later requirements. Handle unavailable storage, quota limits, schema changes and failed writes without silently losing existing records.
+- Treat imported backups, uploaded documents, URLs and other external inputs as untrusted. Follow DD014: versioned JSON backups, complete validation before confirmed full replacement, no merge, no transient content, and preservation of existing data on failure. Prevent injection, unsafe file handling and unintended overwrites; confirm destructive actions. Follow the foundation specification; never clear unrelated site storage.
 - Never commit credentials, API keys, confidential client data or real private fixtures. Keep server secrets out of client bundles, public configuration, logs and URLs.
 - Keep test data isolated. Do not modify or delete real user data without explicit authorization. Do not claim browser storage is encrypted, fully private or a cloud backup without supporting evidence.
 

@@ -617,6 +617,60 @@ Support standard Base64 encoding and decoding of UTF-8 text, with separate input
 
 Provide encoding and decoding in component and complete URI modes with distinct explanations, separate live output, copy and clear controls and malformed-input feedback. Use standard browser URI functions with their documented semantics. Treat all content as text; never navigate to, inspect or request the supplied URL. Keep content temporary. No URL builder, query editor or parser. See [Batch 1 tool specifications](BATCH_1_SPEC.md).
 
-## Pending decisions
+## DD028 — Navigation placement
 
-Detailed shared foundation and visual specifications, placement of favorites and recents outside the homepage, backup schema, external integrations and deployment configuration.
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — Separate sidebar sections
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Separate Favorites and Recently Used entries in shared navigation |
+| B | Dedicated Quick Access page containing both |
+| C | Header shortcuts and popovers |
+
+### Decision
+
+Provide separate Favorites and Recently Used entries in desktop sidebar navigation and the mobile navigation drawer. Keep the homepage a standard searchable categorized directory as required by DD016. No personalized dashboard or quick-access popovers are required.
+
+## DD029 — Initial storage architecture
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option A — localStorage only for Batch 1
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | localStorage exclusively for Batch 1; introduce IndexedDB when justified |
+| B | Establish localStorage and IndexedDB immediately |
+| C | Comprehensive multi-backend storage abstraction |
+
+### Decision
+
+Persist only theme preference, favorite tool IDs, recently used tool IDs and timestamps, World Clock city selections and clock display format in a small versioned application-specific localStorage record. Keep temporary tool content in browser memory. Use the versioned JSON backup and validated full-replacement restore policy in DD014. Do not introduce IndexedDB, a database or a generic multi-backend storage abstraction for Batch 1. See [Foundation specification](FOUNDATION_SPEC.md) for the technical baseline.
+
+## DD030 — Branding and interface identity
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Selected:** Option B — Custom logo and wordmark
+
+### Alternatives
+
+| Option | Approach |
+| --- | --- |
+| A | Text-based identity with a simple icon |
+| B | Original logo, wordmark and favicon |
+| C | Comprehensive brand system with extensive assets and guidelines |
+
+### Decision
+
+Develop an original logo, wordmark and favicon for BPO Essentials, consistent with DD006. Keep the identity recognizable, legible at small sizes and suitable for both light and dark themes. Do not introduce a comprehensive brand system or extensive decorative assets. The illustrative concepts are not approved final artwork; review the actual design before adoption.
+
+## Pending details
+
+Verify technical baseline conventions during the relevant implementation milestone. Exact dependency versions, final branding assets and design tokens, supported city catalog, browser verification and deployment configuration remain pending. Later-batch scope and external integrations require separate approval. No implementation, dependency installation or deployment is authorized by these decisions.

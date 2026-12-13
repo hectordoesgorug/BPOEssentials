@@ -31,6 +31,9 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Use a standard searchable, categorized homepage directory without personalized homepage sections or widgets; keep favorites and recents accessible elsewhere (DD016).
 - Search tool names, descriptions, categories and predefined keywords with lightweight case-insensitive registry filtering (DD017).
 - Select automatic or explicit processing according to individual tool requirements (DD018).
+- Provide separate Favorites and Recently Used navigation entries on desktop and mobile (DD028).
+- Use localStorage only for Batch 1 persistent state (DD029).
+- Develop an original logo, wordmark and favicon without a comprehensive brand system (DD030).
 
 ## Proposed audience
 
@@ -38,7 +41,7 @@ BPO employees, customer service representatives, virtual assistants, freelancers
 
 ## Requirements and success criteria
 
-Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007. Tool-specific approved scope and technical baselines are recorded in [Batch 1 specifications](BATCH_1_SPEC.md).
+Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007. Tool-specific approved scope and technical baselines are recorded in [Batch 1 specifications](BATCH_1_SPEC.md). Shared technical baselines are recorded in [Foundation specification](FOUNDATION_SPEC.md).
 
 ## Out of initial scope
 
@@ -46,4 +49,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-Detailed Batch 1 tool requirements; subsequent feature selection; audience priority; dependency versions; data retention per tool; detailed interface design, branding and design tokens; external APIs; detailed release criteria and deployment configuration.
+Implementation review of technical baselines; subsequent feature selection; dependency versions; final artwork and design tokens; supported city catalog; browser verification and deployment configuration. External integrations require separate approval.

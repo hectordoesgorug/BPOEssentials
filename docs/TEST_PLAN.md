@@ -14,6 +14,10 @@ Introduce a lightweight GitHub Actions workflow during foundation development as
 
 Verify the complete shared foundation and all nine Batch 1 tools before the first public release. Tool-specific acceptance criteria, build verification, privacy, accessibility and responsive checks, and a verified deployment candidate are required before separate publication authorization.
 
+## Foundation acceptance cases
+
+See [Foundation specification](FOUNDATION_SPEC.md) for navigation, theme, localStorage, backup and reset acceptance cases. Verify a single-record full replacement, failed writes preserving the previous record, confirmation cancellation, no mutation of unrelated storage keys and exclusion of temporary content. Verify separate Favorites and Recently Used views, responsive navigation and original branding across themes.
+
 ## Batch 1 tool acceptance cases
 
 See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs, processing triggers and acceptance cases. DD019–DD027 cover all nine approved first-release tools: extended text statistics, seven case transformations, selectable text cleaning, customizable world clocks, caption presets, hashtag organization, extended JSON formatting, UTF-8 Base64 and component/complete URI transformation. Verify original input preservation, Unicode and whitespace behavior, explicit copy actions and temporary-only text content. For World Clock, verify current-instant conversion, daylight-saving changes, date rollover, fractional offsets, background-tab resumption, unsupported zones, persisted city/format preferences and backup coverage. For JSON, verify token preservation, large numbers, duplicate object members, valid top-level values and syntax errors. For Base64 and URI tools, verify Unicode round trips, malformed data rejection, correct encoding semantics, original input preservation and absence of network requests.

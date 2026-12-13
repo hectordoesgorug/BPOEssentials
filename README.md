@@ -15,6 +15,8 @@ The initial product will be account-free, with optional browser-local persistenc
 - [Feature discovery](docs/FEATURE_DISCOVERY.md)
 - [Feature catalog](docs/FEATURE_CATALOG.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Foundation specification](docs/FOUNDATION_SPEC.md)
+- [Batch 1 tool specifications](docs/BATCH_1_SPEC.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Repository development instructions](AGENTS.md)
