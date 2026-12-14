@@ -39,7 +39,7 @@ test("backup export contains only approved data and restores after cancellation"
   await page.goto("/");
   await page.getByRole("searchbox").fill("secret query");
   await page.goto("/settings");
-  await expect(page.getByText(/bytes stored/)).toContainText(String(Buffer.byteLength(JSON.stringify(saved))));
+  await expect(page.getByText(/bytes stored/)).toContainText(String(Buffer.byteLength(JSON.stringify({state: saved, templates: [], checklists: [], notes: []}))));
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const file = await download;
@@ -102,7 +102,7 @@ test("invalid and oversized files never reach confirmation", async ({ page }) =>
     expect(await raw(page)).toBe(JSON.stringify(saved));
   }
   await selectFile(page, " ".repeat(backupLimit + 1));
-  await expect(page.getByText(/exceeds the 1 MiB/)).toBeVisible();
+  await expect(page.getByText(/exceeds the 12 MiB/)).toBeVisible();
   expect(await raw(page)).toBe(JSON.stringify(saved));
 });
 

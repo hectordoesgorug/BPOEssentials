@@ -1,0 +1,165 @@
+"use client";
+import { createContext, useContext, useRef, useState, useEffect, useLayoutEffect, useEffectEvent, type ReactNode } from "react";
+import { fresh, type Note } from "@/lib/records";
+import { countText } from "@/lib/text";
+import { usePreferences } from "./preferences";
+import { Panel, Copy, download } from "./workbench";
+
+type Edit = { note: Note; generation: number };
+function useEditor(path: string) {
+  const { snapshot, save } = usePreferences();
+  const [selected, select] = useState(""), [draft, show] = useState<Edit>();
+  const [status, report] = useState("");
+  const current = useRef<Edit | undefined>(undefined);
+  const busy = useRef(false);
+  const failed = useRef(false);
+  const timeout = useRef<number | undefined>(undefined);
+
+  async function flush() {
+    const submitted = current.current;
+    if (!submitted || busy.current) return;
+    clearTimeout(timeout.current);
+    busy.current = true;
+    report("Saving…");
+    let revision = 0;
+    const ok = await save({
+      action: "record", store: "notes", item: submitted.note, generation: submitted.generation,
+      committed: r => { revision = r; }
+    });
+    busy.current = false;
+    failed.current = !ok;
+    if (!ok) {
+      report("Save failed or conflicting edit. Your draft is still here.");
+      return;
+    }
+    if (current.current === submitted) {
+      current.current = undefined;
+      show(undefined);
+      report("Saved");
+    } else if (current.current) {
+      // Rebase only our own newer keystrokes on the revision just committed.
+      current.current = { ...current.current, note: { ...current.current.note, revision } };
+      show(current.current);
+      void flush();
+    }
+  }
+  function edit(note: Note, immediate = false) {
+    const next = { note, generation: draft?.generation ?? snapshot?.generation ?? 0 };
+    failed.current = false;
+    current.current = next;
+    show(next);
+    select(note.id);
+    report("Unsaved");
+    clearTimeout(timeout.current);
+    if (immediate) void flush();
+    else timeout.current = window.setTimeout(flush, 500);
+  }
+  const leave = useEffectEvent(() => { if (!failed.current && path !== "/tools/notes") void flush(); });
+  useLayoutEffect(() => { leave(); }, [path]);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (current.current) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      clearTimeout(timeout.current);
+    };
+  }, []);
+  function close() {
+    if (busy.current) return;
+    if (current.current && !confirm("Discard the unsaved draft?")) return;
+    clearTimeout(timeout.current);
+    current.current = undefined;
+    show(undefined);
+    select("");
+    report("");
+  }
+  return { selected, select, draft, edit, status, flush, close, report };
+}
+const Context = createContext<ReturnType<typeof useEditor> | null>(null);
+export function NotesProvider({ path, children }: { path: string; children: ReactNode }) {
+  const editor = useEditor(path);
+  return <Context value={editor}>{children}</Context>;
+}
+export function Notes() {
+  const { snapshot, save, pending } = usePreferences();
+  const { selected, select, draft, edit, status, flush, close, report } = useContext(Context)!;
+  const [q, search] = useState(""), [sort, order] = useState("updatedAt");
+  const rows = snapshot?.records?.notes ?? [];
+  const note = draft?.note ?? rows.find(n => n.id === selected);
+  const visible = rows.filter(n => (n.title + " " + n.body).toLowerCase().includes(q.toLowerCase())).sort((a, b) =>
+    Number(b.pinned) - Number(a.pinned) || (sort === "title" ? a.title.localeCompare(b.title) :
+      sort === "createdAt" ? Date.parse(b.createdAt) - Date.parse(a.createdAt) : Date.parse(b.updatedAt) - Date.parse(a.updatedAt)) || a.id.localeCompare(b.id));
+  const counts = countText(note?.body ?? "");
+  const durable = snapshot?.status === "ready";
+  async function remove(item: Note) {
+    if (confirm("Delete this note?") && await save({ action: "record", store: "notes", item, remove: true, generation: snapshot?.generation ?? 0 })) close();
+  }
+  return <>
+    <p className="page-intro">Notes and backups are private workplace data. This app does not encrypt them. Avoid confidential client details on shared devices.</p>
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className={note ? "hidden md:block" : ""}>
+        <Panel>
+          <button
+            className="primary"
+            disabled={!durable || !!draft}
+            onClick={() => edit({ ...fresh(), title: "", body: "", pinned: false }, true)}>New note</button>
+          <label>Search notes<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
+          <label>Sort by
+            <select value={sort} onChange={e => order(e.target.value)}>
+              <option value="updatedAt">Last modified</option>
+              <option value="createdAt">Created</option>
+              <option value="title">Title</option>
+            </select>
+          </label>
+          {!visible.length && <small>{!snapshot ? "Loading notes…" : !durable ? "Storage unavailable." : "No notes found."}</small>}
+          {visible.map(n => <button
+            key={n.id}
+            disabled={!!draft}
+            aria-pressed={n.id === selected}
+            className="text-left"
+            onClick={() => {
+              select(n.id);
+              report("");
+            }}>
+            {n.pinned ? "Pinned · " : ""}{n.title || "Untitled"}<br />
+            <small>{n.body.slice(0, 60)}</small>
+          </button>)}
+        </Panel>
+      </div>
+      {note && <Panel>
+        <div className="actions">
+          <button disabled={!!pending} onClick={close}>Back to notes</button>
+          <button aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
+            {note.pinned ? "Unpin" : "Pin"}
+          </button>
+        </div>
+        <label>Note title
+          <input maxLength={200} value={note.title} onChange={e => edit({ ...note, title: e.target.value })} />
+        </label>
+        <label>Note body
+          <textarea className="h-72" maxLength={200000} value={note.body} onChange={e => edit({ ...note, body: e.target.value })} />
+        </label>
+        <small>{counts.words} words · {counts.characters} characters<br />Created
+          {new Date(note.createdAt).toLocaleString()}<br />Modified
+          {new Date(note.updatedAt).toLocaleString()}
+        </small>
+        <p role="status">{status}</p>
+        <div className="actions">
+          {draft && <button disabled={!!pending} onClick={() => flush()}>Save now</button>}
+          <Copy value={note.body} label="Copy note" />
+          <button
+            onClick={() => {
+              try { download("note-" + note.id + ".txt", note.body, "text/plain"); } catch { report("Download failed. Copy the note instead."); }
+            }}>Export .txt</button>
+          <button disabled={!!draft || !durable} onClick={() => edit({ ...note, ...fresh() }, true)}>Duplicate</button>
+          <button className="text-error" disabled={!!draft || !durable || !!pending} onClick={() => remove(note)}>Delete note</button>
+        </div>
+      </Panel>}
+    </div>
+  </>;
+}

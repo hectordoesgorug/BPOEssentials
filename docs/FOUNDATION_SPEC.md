@@ -1,13 +1,13 @@
 # Application foundation
 
-**Status:** Version 0.1.0 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
+**Status:** The local 0.2.0 build extends the released 0.1.0 foundation with [Batch 2 storage](#batch-2-storage-and-backup).
 
 ## Application shell and routes
 
 - The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version and development label. Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version. The development label was removed in 0.1.1. See [all tool routes](../README.md#new-tools-in-020). Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
 - Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
 - Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
@@ -18,6 +18,8 @@
 Keep controls that need a snapshot disabled through reload, including browsers that restore form state. Capture the trigger before opening a dialog even if pointer activation leaves it unfocused.
 
 ## Batch 1 persistent state
+
+The following single-record and backup rules describe 0.1.0.
 
 The app stores one preference record with a durable revision in [IndexedDB](ARCHITECTURE.md). Browser storage is scoped to the site origin and browser profile; it is not a secure vault or cross-device sync.
 
@@ -52,14 +54,63 @@ Reserve space above the page heading for loading and pending work. Show updates 
 - Theme control, visible application version, local data usage (approximate UTF-8 bytes of the JSON preference payload, excluding database metadata and legacy storage), backup export, restore, clear recent tools and clear all application data.
 - Disable export during outstanding changes. Read committed preferences again before download, or identify temporary values explicitly. Exclude the internal revision.
 - Manual export: a JSON envelope with format identifier bpo-essentials-backup, integer backupVersion 1, exportedAt UTC ISO 8601 timestamp and state containing the supported versioned record above. The download uses `bpo-essentials-backup-YYYY-MM-DD.json` with the UTC export date. Exclude temporary content. Inform users that backups may contain private information.
-- Restore: accept a user-selected JSON file, check the 1 MiB limit before reading UTF-8 data, parse and validate the entire supported schema and bounds before asking for replacement confirmation. Reject malformed, incompatible or unsupported data. Do not merge.
+- Restore in 0.1.0: accept a user-selected JSON file, check the 1 MiB limit before reading UTF-8 data, parse and validate the entire supported schema and bounds before asking for replacement confirmation. Reject malformed, incompatible or unsupported data. Do not merge.
 - Recheck the confirmed source, revision and record inside the write transaction. A stale restore or reset needs new confirmation. Check only the ordered visit list including timestamps for Clear Recently Used and preserve other preferences. Never replay rejected changes automatically.
 - Restore replaces all preferences. Clear All Data commits defaults with a new revision, then separately attempts removal of the application’s legacy key. Report incomplete cleanup if removal fails. A failed cleanup cannot undo the committed reset or cause automatic reimport. Never clear unrelated keys or databases. Removing browser data manually can remove initialization metadata. No secure erasure guarantee applies.
 
 ## Foundation acceptance checks
 
-Verify responsive shell, keyboard navigation and focus, direct tool routes, search, favorite toggles, recent ordering/deduplication and absence of unfinished tools from production discovery. Verify System theme behavior and persistence of explicit theme preferences. Verify IndexedDB initialization, legacy migration, valid reload, intentionally empty lists, unavailable storage, malformed state, quota/write failures, valid backup round trip, invalid/incompatible backup rejection before mutation, confirmation cancellation, clearing recents and application-only reset. Verify no text content in persistent state, outbound requests or backups.
+Verify responsive shell, keyboard navigation and focus, direct tool routes, search, favorite toggles, recent ordering/deduplication and absence of unfinished tools from production discovery. Verify System theme behavior and persistence of explicit theme preferences. Verify IndexedDB initialization, legacy migration, valid reload, intentionally empty lists, unavailable storage, malformed state, quota/write failures, valid backup round trip, invalid/incompatible backup rejection before mutation, confirmation cancellation, clearing recents and application-only reset. Verify no transient Batch 1 text content in persistent state, outbound requests or backups.
 
 ## Initialization boundary
 
 The first implementation milestone establishes the runnable application, compatible pinned Node.js LTS and dependencies, npm lockfile, TypeScript configuration, a minimal framework page, project checks and lightweight GitHub Actions CI. The shell follows initialization. Persistence and individual tools remain separate milestones. Keep unfinished utilities out of public navigation. No Vercel connection or public deployment before approved setup and release controls.
+
+## Batch 2 storage and backup
+
+[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section applies from 0.1.1 onward. [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. Record fields below describe the development build.
+
+### Records
+
+Open `bpo-essentials` at database version 2. Retain `preferences` key `state` with its positive safe integer revision. Make this revision cover every committed mutation, including collection changes. Keep a replacement generation in the same wrapper, initially zero, advanced on restore and Clear All Data. Neither counter belongs in a backup. Never wrap counters on overflow.
+
+Preference schema 2 retains theme, ordered favorites, recents and World Clock exactly as above, accepting the expanded registry for favorites and recents. Require these additional groups and use their defaults for fresh installs and v1 imports.
+
+| Group | Saved fields and initial values |
+| --- | --- |
+| converter | source (null initially), ordered destinations (empty), format (12h or 24h, initially 12h) |
+| planner | ordered locations (empty, first is reference), each with working weekdays and start/end, intervalMinutes (15, 30 or 60, initially 30), durationMinutes (1–1,440, initially 30) |
+| workingDays | excludedWeekdays (Saturday and Sunday initially, at most six) |
+| timer | countdown, focus, shortBreak, longBreak and workplace durations of 1–180 minutes (defaults 15, 25, 5, 15, 15), sound and autoTransition booleans (false) |
+
+Use unique location keys per tool, up to 20 total. Prefix city IDs with `city:` and IANA names with `zone:`. Allow up to 100 characters after the prefix. Validate city membership and zone support. Report unsupported imported zones before replacement. Preserve existing selections if local zone support changes. Weekdays are distinct ISO integers 1–7. Require at least one workday for a planner location. Use 24-hour HH:mm strings and [utility rules](BATCH_2_SPEC.md) for windows, timer ranges and template syntax.
+
+Add three object stores keyed by `id`. Each record contains an immutable random UUID, createdAt and updatedAt UTC timestamps using the version 1 timestamp syntax, and a local revision assigned from the global revision on write. Use revisions for conflicts even if the clock moves backward. Duplicate with fresh identifiers and timestamps. Export identity and timestamps, excluding local revisions. Reject duplicate IDs within a store. All fields required. Use strict types, exact keys, nonblank names and well-formed Unicode. Lengths below count UTF-16 units.
+
+| Store | Additional fields | Limits and field lengths |
+| --- | --- | --- |
+| templates | title, category, body (custom definitions only) | 250 records, nonblank body 20,000, 50 distinct placeholders, title 120 and category 60 |
+| checklists | name, ordered tasks with unique UUID, text and completed boolean, dailyEnabled boolean, resetTime, lastReset (null when disabled, otherwise local date and UTC instant of last processed boundary) | 100 lists, 200 tasks per list, name 120 and nonblank task text 500 |
+| notes | title, body, pinned boolean | 500 notes, body 200,000, title 200, both strings may be empty |
+
+Limit combined persistent data to **10 MiB (10,485,760 bytes)** across preferences and all saved collections. Individual maxima remain subject to this budget. Measure the UTF-8 bytes of compact serialized JSON after escaping, including keys and separators. Exclude the backup envelope and internal database metadata from the persistent payload. Before committing changes or importing, verify the resulting payload fits and can produce a valid, reimportable backup. Never truncate or automatically delete records to free space. Report approximate serialized usage for preferences and all three collections, excluding internal metadata and database overhead. Origin quota can fail sooner.
+
+### Upgrade and recovery
+
+1. During the [IndexedDB upgrade](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB), create missing stores and read the existing preference key in the version change transaction. Validate against the original v1 schema and original nine IDs before extending. Preserve all existing values, including empty arrays and visit order. Add defaults, advance revision and initialize empty collections. Never replace a present malformed record with defaults.
+2. For a fresh database or genuinely absent v1 key, follow DD032 legacy initialization once. Validate legacy v1 before conversion. Keep the legacy copy until confirmed cleanup. Abort on inaccessible legacy data, malformed state, unknown schema, unexpected stores or failed writes. Preserve the prior database and source. Offer guidance to reopen the compatible build for confirmed recovery or retry after resolving the problem. Never delete the database to unblock an upgrade.
+3. Verify committed state by independent reread, accounting for later revisions. A failed verification requires a fresh read before editing. A subsequent v2 open must not repeat migration. Close connections on version change, warn users to close old tabs and reload, and abort a delayed upgrade after reporting it blocked. If unavailable, allow clearly temporary work with copy/export of drafts where possible. Disable durable actions and full backups without a reliable snapshot. A separately identified temporary preference download includes no saved collections. Rolling back production leaves the local IndexedDB version unchanged. Older builds may be unable to open the upgraded database. Version 0.1.0 has no v2 backup compatibility guarantee. Never automatically downgrade or delete an incompatible database. Preserve a pre-upgrade backup for rollback. A v1 backup cannot recover records created after upgrade. For a rollback, retain a v2 export for a compatible build.
+
+### Writes and conflicting edits
+
+Use one read/write transaction over preferences and affected stores, including all stores needed for limits. Recheck generation, expected record revision or absence, capacity and validated new data inside that transaction. Apply independent preference edits to the latest state. For saved records reject stale updates, deletes and accidental recreation after removal. Serialize automatic reset with checklist edits. Advance the global revision once per committed mutation. Broadcast only that revision after transaction completion. Reread on notification, focus, visibility change and page restoration. A missed notification must never permit a stale write.
+
+Autosave notes after 500 ms idle and flush pending edits before internal navigation where possible. Preserve unsaved edits if a write fails. Show pending until completion, then saved only for the exact submitted edit. On conflict, quota error, lost connection or abort, keep the last durable data and unsaved local draft distinct. Explain the failure and offer reload after confirmation, retry after review or saving a separate copy as applicable. Never replay stale writes. Warn before departure while dirty and before discarding any local draft. An abrupt shutdown may lose uncommitted edits.
+
+### Backup version 2 and clearing
+
+- Warn that backups include private user-created content. IndexedDB supplies no inherent application-level encryption or access control. Export only on request after pending edits settle. Read all stores in one consistent transaction. Validate the snapshot. Do not present a partial export as complete.
+- Keep the existing filename and format identifier. Require exactly `format`, `backupVersion` (2), `exportedAt` (UTC), `state` (schema 2), `templates`, `checklists` and `notes` (arrays). Include only the fields above. Exclude built-ins, internal counters, uncommitted drafts, placeholder values, generated responses, active timer state, clipboard data, transient inputs, calculations, selected meeting slots and history beyond approved recents. Include committed note text, template definitions and checklist state.
+- Check the **12 MiB (12,582,912 bytes)** import limit before reading either supported version. Count actual file bytes including envelope and whitespace. Measure exports in UTF-8 bytes and require every generated file to pass the same format and size checks on reimport. Decode strict UTF-8 and validate the entire JSON envelope, fields, IDs, timestamps, types, bounds, uniqueness and relationships before any mutation. Reject unsupported versions and missing v2 collections. For v1 use the original schema, preserve its preferences, add new defaults and initialize all three collections empty. No merge.
+- Show current and incoming record counts before explicit full replacement. For v1 prominently warn that newer settings revert to defaults and **all current saved records will be removed**. Allow cancellation and backup first. Recheck the confirmed revision and generation in one transaction covering all four stores. If stale, require fresh confirmation. Clear collections, insert validated records with fresh local revisions and replace preferences atomically. Abort the whole transaction on any failure. Refresh views after commit and reject pending writes from the previous generation.
+- Clear All Data requires the same confirmation and atomic replacement with defaults and empty collections. Retain initialization metadata, then attempt legacy cleanup and report any failure separately. Leave downloads and unrelated site data alone. Clear Recently Used compares and clears only the visit list. See [planned storage tests](TEST_PLAN.md#batch-2-acceptance-plan).

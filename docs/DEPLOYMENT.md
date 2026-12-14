@@ -1,10 +1,20 @@
 # Deployment
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) went live on December 14, 2026. The GitHub tag and Release are pending.
+**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) went live on December 14, 2026. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026.
+
+## Batch 2 release preparation
+
+The 0.2.0-rc.1 [CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965) passed on `develop` at `8dfa6bf23610f5ef4278424342c415094f2db619`. The reported protected preview matched that revision. Authenticated access succeeded and anonymous access was denied. Production remained on v0.1.0 with automatic production domain assignment disabled. See [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for the scope of acceptance.
+
+Version 0.2.0 is prepared locally. After authorization to commit and push to `develop`, require fresh CI and check the final protected preview for the exact revision, displayed version, 19 routes and access controls. Follow the [approved workflow](#approved-workflow) for the pull request, merge, staged production checks and explicit promotion approval. Review [database recovery](#database-compatibility-during-rollback) before promotion.
+
+After promotion, verify the public version, routes and headers. Obtain separate authorization for the annotated `v0.2.0` tag and GitHub Release against the verified production commit. Reconcile the deployment ID, revision, CI, tag, release links and publication date in the release records.
 
 ## First public release
 
-[Pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged `develop` at `d85c13d` into `main`. The published merge commit [563ad77eba3133c05cb1f88ff893e33aeb2f78c2](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) has the same tracked contents. Target this exact commit for `v0.1.0`, even after documentation changes land.
+[Pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged `develop` at `d85c13d` into `main`. The published merge commit [563ad77eba3133c05cb1f88ff893e33aeb2f78c2](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) has the same tracked contents. The annotated tag `v0.1.0` resolves to this commit.
+
+The later documentation-only merge `c12e8c7` synchronized `main` and `develop`. Its staged deployment `dpl_485i8AnmjrWHTR3KmNFEtCYTbxge` remained unpromoted at synchronization. [Development CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49294500283), [PR checks](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49296366563), [post-merge CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49297270267) and [final synchronization](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49298509436) passed.
 
 GitHub ruleset `Protect main` (ID `29476574`) was configured and verified under [DD040](DESIGN_DECISIONS.md#dd040--github-branch-safeguards). CI passed on [develop](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49286590966), [the pull request](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49289509937) and [main after merging](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49290160295).
 
@@ -37,6 +47,10 @@ Use one Vercel project with the standard Next.js integration, the existing GitHu
 
 The first public release requires the shared foundation and all nine Batch 1 tools (DD007). Development previews may precede publication only under appropriate access controls. Do not treat an unlisted preview URL as access protection.
 
+### Database compatibility during rollback
+
+Once the [Batch 2 migration](FOUNDATION_SPEC.md#batch-2-storage-and-backup) runs, rolling back production leaves each browser’s IndexedDB at version 2. The tagged 0.1.0 build reported unavailable storage in the [local rollback exercise](TEST_PLAN.md#release-candidate-verification). Returning to a compatible build on the same origin restored access. If this happens, stop editing in the older app, keep site data intact and return to a compatible build. Changes made in temporary storage will not migrate. Version 0.1.0 cannot import v2 backups. Check the recovery build against upgraded profiles before promotion. Retain a pre-upgrade v1 backup and preserve newer records in a v2 export for a compatible build. Never automatically downgrade or delete a database to recover access.
+
 ## Continuous integration
 
 The [GitHub Actions workflow](../.github/workflows/ci.yml) runs the [local checks](TEST_PLAN.md) on pushes and pull requests targeting develop or main. It has read-only repository access and no deployment step. Run checks for proposed code changes and require passing results before approved integration or publication. Keep CI separate from production release authorization.
@@ -62,9 +76,9 @@ Do not enable application analytics, usage telemetry or external error reporting
 
 | Area | Evidence | Remaining work |
 | --- | --- | --- |
-| Application | [Protected preview acceptance](TEST_PLAN.md#protected-preview-and-device-acceptance) passed for the foundation and all nine tools. | Verify the exact candidate and its displayed version. |
-| Privacy and accessibility | Synthetic data checks and owner review passed within the recorded scope. A saved appearance may apply after first paint. | Review provider log access and retention. Keep claims within [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations). |
+| Application | [Protected preview acceptance](TEST_PLAN.md#protected-preview-and-device-acceptance) passed for the foundation and all nine original tools. [Candidate review](TEST_PLAN.md#owner-acceptance) covered the ten additions. | Verify the final 0.2.0 revision and its displayed version. |
+| Privacy and accessibility | Synthetic data checks and owner review passed within the recorded scope. A saved appearance may apply after first paint. | Review provider log access and retention. Retain [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations) and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) limitations. |
 | Security | Sampled preview and [public responses](TEST_PLAN.md#public-production-inspection) matched the configured policy. Inline scripts remain allowed. | Check the staged candidate before promotion and the public domain afterward. Review domain scope before changing HSTS. |
 | Distribution | [Browser-hosted assessment](../THIRD_PARTY_NOTICES.md) accepted with limitations. | Reassess before distributing server binaries. |
-| GitHub | DD040 verified. All three release CI runs passed. | Require fresh CI for subsequent revisions. |
+| GitHub | DD040 verified. All three 0.1.0 release CI runs passed. | Require fresh CI for subsequent revisions. |
 | Production | Git-triggered staging and manual promotion verified. | Verify the recovery target and preference compatibility. Keep each new production build staged until separately approved. |

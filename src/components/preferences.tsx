@@ -108,7 +108,7 @@ export function useLocalPreferences(path: string) {
     const db = database.current;
     const prior = current.current;
     if (!prior) return false;
-    const user = op.action !== "visit";
+    const user = op.action !== "visit" && op.action !== "daily";
     const protect = user && prior.status !== "unavailable" && (prior.status === "ready" || "original" in op);
     if (protect && ++departures.current === 1) window.addEventListener("beforeunload", warnOnDeparture);
     if (user) setManual(count => count + 1);
@@ -126,6 +126,7 @@ export function useLocalPreferences(path: string) {
             return false;
           }
           if (user) setError("");
+          if (op.action === "record") op.committed?.(base.revision);
           try {
             channel.current?.postMessage(base.revision);
           } catch {
@@ -142,6 +143,11 @@ export function useLocalPreferences(path: string) {
           }
           return true;
         }
+      }
+      if (op.action === "daily") return false;
+      if (op.action === "record") {
+        setError("Cannot save this record. Check storage and retry.");
+        return false;
       }
       if ("original" in op) return false;
       const state = update(base.state, op);

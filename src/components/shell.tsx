@@ -1,5 +1,8 @@
 "use client";
 
+import { TimerProvider, TimerBadge } from "./timer";
+import { NotesProvider } from "./notes";
+import { ChecklistResets } from "./checklists";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
@@ -83,6 +86,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <PreferencesContext value={preferences}>
+      <TimerProvider><NotesProvider path={path}><ChecklistResets />
       <div data-theme={preferences.state.theme} className="flex min-h-dvh flex-col">
         <a href="#content" className="sr-only focus:not-sr-only focus:bg-surface focus:p-3">
           Skip to content
@@ -111,7 +115,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Toggle size={20} aria-hidden />
           </button>
           <div className="ml-auto flex flex-wrap items-center gap-3">
-            <span className="version-label hidden text-sm text-muted-foreground sm:inline">In development · v{version}</span>
+            <span className="version-label hidden text-sm text-muted-foreground sm:inline">v{version}</span>
+            <TimerBadge />
             <ThemePicker compact />
             <Link aria-label="Settings" href="/settings" className="icon-button sm:hidden">
               <Settings size={21} aria-hidden />
@@ -121,7 +126,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
         <div className="flex flex-1">
           <aside id="sidebar" className={cn(
-            "hidden shrink-0 border-r bg-surface min-[56rem]:flex",
+            "hidden sticky top-0 h-dvh overflow-y-auto shrink-0 border-r bg-surface min-[56rem]:flex",
             compact ? "w-18" : "w-[min(15rem,34vw)]",
           )}>
             <Navigation compact={compact} />
@@ -148,10 +153,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <Navigation close={closeDrawer} />
-            <p className="px-6 pb-5 text-sm text-muted-foreground">In development · v{version}</p>
+            <p className="px-6 pb-5 text-sm text-muted-foreground">v{version}</p>
           </div>
         </dialog>
       </div>
+    </NotesProvider></TimerProvider>
     </PreferencesContext>
   );
 }

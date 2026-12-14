@@ -134,6 +134,8 @@
 
 [Version 0.1.0](https://bpo-essentials.vercel.app/) went live after [pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged at `563ad77`. Development, pull request and post-merge CI passed. The [approved production build](docs/DEPLOYMENT.md#first-public-release) was promoted without a rebuild. The owner confirmed public access and continued protection of previews and generated deployment URLs.
 
+The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. The tag points to `563ad77eba3133c05cb1f88ff893e33aeb2f78c2`. Both remote branches subsequently reached the documentation-only merge `c12e8c7`.
+
 ### Release review findings
 
 | Finding | Disposition |
@@ -145,35 +147,49 @@
 | M7-F011 | Mobile performance accepted functionally. No quantitative phone benchmarks were recorded. |
 | M7-F015 | Closed with a [clipboard verification limitation](docs/TEST_PLAN.md#protected-preview-and-device-acceptance). No application change warranted. |
 
+## 2026-12-15 — Batch 2 specification
+
+[DD042–DD054](docs/DESIGN_DECISIONS.md#dd042--revised-batch-2-scope) were approved on December 14. [DD055–DD057](docs/DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) finalized storage safeguards, calculation conventions and runtime behavior on December 15. M9 specifies [ten utilities](docs/BATCH_2_SPEC.md) and the [storage upgrade](docs/FOUNDATION_SPEC.md#batch-2-storage-and-backup).
+
+## 2026-12-15 — Batch 2 development build
+
+Version 0.1.1 implements the ten utilities, removes the development label and upgrades IndexedDB and JSON backups to version 2. The release remains at 0.1.0. See [local verification](docs/TEST_PLAN.md#batch-2-local-verification) for coverage and open checks.
+
+## 2026-12-15 — Batch 2 release candidate
+
+[CI passed for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) on develop. Candidate 0.2.0-rc.1 added interface corrections and regression tests. See [verification](docs/TEST_PLAN.md#release-candidate-verification) for migration, timing measurements and remaining checks. Production remains at 0.1.0.
+
+## 2026-12-15 — Version 0.2.0 prepared locally
+
+[CI passed for 8dfa6bf](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965). The protected preview matched the candidate commit. Desktop manual acceptance covered all ten additions and the Android visual review was satisfactory. [DD058](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) records the deferred checks. The final version changes package metadata and documentation only. [Local checks](docs/TEST_PLAN.md#final-020-verification) cover the prepared build. Production remains on v0.1.0.
+
 ## Current state
 
 | Area | Status |
 | --- | --- |
-| Initial feature inventory | 33 candidate tools identified; detailed requirements pending |
+| Initial feature inventory | 33 historical candidates. [Revised inventory](docs/FEATURE_CATALOG.md) includes 37 batched and 3 unassigned tools |
 | First-release scope | Foundation and nine Batch 1 tools approved (DD007) |
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | One IndexedDB record for preferences and tool history with one-time legacy migration (DD005, DD031–DD033) |
+| Data storage and privacy | One preference record and separate template, checklist and note stores (DD053 and DD055) |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Nine available tools across four categories |
+| Tool registry | 19 tools across seven categories in 0.2.0 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
-| Browser compatibility | Windows automation recorded (DD015). Android accepted. Native macOS and iOS Safari untested |
+| Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Local regression passed. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
+| Application implementation | Batch 1 released, Batch 2 prepared for release |
+| Automated tests/builds and CI | Candidate CI passed. The final 0.2.0 revision needs fresh CI and preview checks. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
-| Releases | Website 0.1.0 published. GitHub tag and Release pending. |
+| Releases | Website, annotated tag and GitHub Release published for 0.1.0. |
 
 ## Next steps
 
-1. After approval, tag the published merge commit `563ad77eba3133c05cb1f88ff893e33aeb2f78c2` as `v0.1.0` and publish the GitHub Release.
-2. Fast-forward `develop` to the published merge before integrating documentation updates. Follow the [pull request workflow](docs/DEPLOYMENT.md#approved-workflow) and leave subsequent production builds staged until approved.
-3. Address the remaining `In development` label in a maintenance update.
+Follow the [0.2.0 release workflow](docs/DEPLOYMENT.md#batch-2-release-preparation) after authorization. Keep production promotion, tagging and GitHub publication subject to separate approvals.

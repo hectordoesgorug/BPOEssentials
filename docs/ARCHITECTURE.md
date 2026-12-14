@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Version 0.1.0 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
+**Status:** The local 0.2.0 build adds ten tools and saved records to the nine-tool public release.
 
 ## Confirmed constraints
 
@@ -58,7 +58,9 @@ Modern productivity styling with a neutral foundation and distinctive accents; L
 
 ## Data and privacy (DD005)
 
-Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Keep one record in IndexedDB (DD031–DD033). Never monitor clipboard content automatically.
+Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Version 0.1.0 keeps one preference record in IndexedDB (DD031–DD033). Never monitor clipboard content automatically.
+
+The following single-store design describes 0.1.0. See [Batch 2 integration](#batch-2-integration) for the current development build.
 
 The database `bpo-essentials` at version 1 contains the `preferences` object store. Its out-of-line key `state` holds `{ revision, state }`. The positive revision marks initialization and increments with every committed write, including reset. Only the nested state belongs to the version 1 preference schema. Database version, revision, preference schema and backup version are independent.
 
@@ -71,6 +73,16 @@ The legacy localStorage key is consulted on first initialization or to recheck a
 Settings supports storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 
 No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.
+
+## Batch 2 integration
+
+The [ten additional tools](BATCH_2_SPEC.md) use the same registry, route metadata, discovery, favorite controls and path-based visits. Three new categories join the existing four. The shell owns the timer, note draft and daily reset checks across routes. Records remain local. Navigation uses registry metadata and IDs.
+
+[IndexedDB version 2](FOUNDATION_SPEC.md#batch-2-storage-and-backup) adds templates, checklists and notes. The preference service reads all stores in a single transaction and keeps a shared in-memory snapshot. Each mutation checks the serialized byte budget and writes the affected rows plus the global revision. Editors submit the record revision. Restore and reset advance the replacement generation. The shell broadcasts only revision numbers. Full snapshot reads and validation trade simplicity for extra work near 10 MiB. Measure repeated edits at that size on mobile before release.
+
+The time tools reuse World Clock’s city catalog and `Intl.DateTimeFormat` support. World Clock formats a known instant. The converter must resolve a wall time to zero, one or multiple instants. Feature-detect [Temporal.ZonedDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime). Compare earlier and later resolutions by round-tripping the requested fields. Without Temporal, the converter scans plausible UTC minutes using cached Intl formatters (±14 hours for 2000–2099), matching exact local fields and deduplicating instants. The planner enumerates actual minutes for the reference date and looks up cumulative unavailable minutes to test the full duration at each start. Zone options load after hydration because server and browser lists can differ. See [local checks](TEST_PLAN.md#batch-2-local-verification) for the two resolution paths. Browser zone data may differ. Never parse source wall time in the device zone. Compare both paths against the [M10 verification cases](TEST_PLAN.md#batch-2-acceptance-plan). If browser-native results are unreliable, report reproducible failures and dependency alternatives with licensing implications. Obtain approval before introducing any dependency.
+
+Keep the active timer in the client shell above route pages. Render a shared indicator, complete an expired phase once on return, start any automatic successor at that point without replaying missed cycles and release listeners, audio resources and callbacks on disposal. [Background throttling](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) prevents guaranteed on-time alerts. Use native browser facilities for sound and local downloads. Verify clipboard, audio activation and calendar import on actual devices. No new dependency is assumed.
 
 ## Engineering principles (DD008)
 

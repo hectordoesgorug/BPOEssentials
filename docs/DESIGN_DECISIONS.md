@@ -779,6 +779,168 @@ The [acceptance results](TEST_PLAN.md) support the first browser-hosted release 
 
 Limit compatibility, privacy, accessibility and performance claims to the tested environments and observed behavior.
 
+## DD042 — Revised Batch 2 scope
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B, modified — Revised Batch 2 scope
+
+Approve ten utilities in the [revised catalog](FEATURE_CATALOG.md), including Meeting Planner. Expand Email Templates into Communication Templates and Focus Timer into Focus & Break Timer. Defer Bulk File Renamer to provisional Batch 3. This replaces the provisional seven-tool grouping under DD002 and preserves DD007 and the nine released tools.
+
+## DD043 — Time Zone Converter
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Time Zone Converter
+
+Convert one editable local date and time to multiple destinations automatically. Resolve repeated times explicitly and flag gaps. Save only locations and display preferences. DD022 remains a current-time display.
+
+## DD044 — Meeting Planner
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Meeting Planner
+
+Compare local working schedules across locations and find slots that fit the entire meeting. Support overnight schedules, summary copying and local iCalendar export. Save locations and scheduling preferences only.
+
+## DD045 — Work Hours Calculator
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Work Hours Calculator
+
+Calculate single and multiple shifts, breaks, regular time and overtime using local clock arithmetic. Exclude payroll and saved attendance.
+
+## DD046 — Date and Working Days Calculator
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Date and Working Days Calculator
+
+Compare dates and shift dates by calendar or working days with manual holidays. Save only preferred excluded weekdays.
+
+## DD047 — Communication Templates
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Communication Templates
+
+Provide original or licensed built-ins and editable custom templates across communication channels. Store custom definitions only. Keep substitutions and generated replies temporary.
+
+## DD048 — Phonetic Alphabet
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Phonetic Alphabet
+
+Offer a searchable ICAO/NATO reference and automatic plain-text spelling with ordinary English digit names. Keep conversions temporary.
+
+## DD049 — Focus & Break Timer
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Focus & Break Timer
+
+Run one timestamp-based timer per tab across app navigation with countdown, Pomodoro and workplace break modes. Store preferences only.
+
+## DD050 — Daily Checklist
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Daily Checklist
+
+Save reusable lists, ordered tasks, completion and reset settings. Support manual reset and optional daily reset for overnight workers without retaining history.
+
+## DD051 — Notes
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Notes
+
+Autosave intentionally created plain-text notes and metadata. Support search, pinning, sorting, copying and text export. Preserve failed edits and confirm deletion.
+
+## DD052 — Performance Metrics Calculator
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Performance Metrics Calculator
+
+Provide sixteen transparent calculations in one utility with defined populations, units and validation. Explain employer differences. Keep all figures temporary.
+
+## DD053 — Persistent tool data and backup compatibility
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Persistent tool data and backup compatibility
+
+Extend DD005, DD014 and DD031–DD033. Keep one preference record and separate saved templates, checklists and notes in the same database. Export version 2, accept valid version 1 backups and confirm atomic full replacement. See the [foundation proposal](FOUNDATION_SPEC.md#batch-2-storage-and-backup).
+
+## DD054 — Single implementation milestone
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Single implementation milestone
+
+Group storage and all ten utilities in M10. Separate specification, integration verification and release in the [roadmap](ROADMAP.md). Keep DD010’s 0.2.0 target and DD036–DD040 release controls.
+
+## DD055 — Storage limits and compatibility safeguards
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Storage limits and compatibility safeguards
+
+Allow 250 custom templates with 20,000 UTF-16 units and 50 distinct placeholders per body, 100 checklists with 200 tasks each and 500 notes with 200,000 UTF-16 units per body. Autosave notes after 500 ms idle. Flush pending edits before internal navigation where possible and preserve unsaved edits on failure.
+
+All records share a 10 MiB persistent data budget. Measure serialized UTF-8 bytes and ensure every generated backup fits the supported import format and 12 MiB file limit. Never evict records for space or let stale tabs recreate deletions or overwrite restored data.
+
+Preserve valid 0.1.0 preferences on database upgrade from v1 to v2. Import valid v1 backups. A deployment rollback leaves IndexedDB upgraded. Older clients may fail to open it and 0.1.0 cannot be relied on to import v2 backups. Never automatically downgrade or delete an incompatible database. See [storage and recovery](FOUNDATION_SPEC.md#batch-2-storage-and-backup).
+
+## DD056 — Explicit calculation conventions and limits
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Explicit calculation conventions and limits
+
+Apply the [Batch 2 calculation rules](BATCH_2_SPEC.md). Preserve internal precision and round only for display, with ties away from zero.
+
+- Both time-zone tools support 20 locations total per tool and dates in 2000–2099. Meetings last 1–1,440 minutes. Overnight work belongs to the starting weekday.
+- Allow 100 shifts of up to 24 hours each. Apply the regular threshold independently, defaulting to 8 hours per shift. Infer overnight only for an earlier undated end. Require explicit dates for 24 hours. Deduct only unpaid breaks and reject impossible break totals.
+- Use dates in 1900–2199, steps within ±100,000 days and up to 1,000 holiday entries. Reject reversed differences. Include the start and optionally the end. Arithmetic starts at day zero and counts subsequent or preceding eligible days. Exclude a holiday only once, even on an excluded weekday.
+- Limit phonetic input to 20,000 UTF-16 units. Keep all sixteen DD052 formulas and show their denominators without employer presets. Accept up to 1 billion per count field and display metrics to two decimal places. Count at most one successful conversion per eligible opportunity and reject rates above 100%.
+
+## DD057 — Runtime behavior and browser-native feasibility
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Runtime behavior and browser-native feasibility
+
+Reuse World Clock’s cities and Intl.DateTimeFormat. Evaluate native Temporal and a bounded Intl fallback against the [M10 verification requirements](TEST_PLAN.md#batch-2-acceptance-plan). If reliability falls short, report evidence and alternatives for approval before adding any dependency.
+
+- Allow 1–180 minutes per timer phase. After suspension, complete an expired phase once and start any automatic successor on return. Never credit missed cycles. Explain delayed or blocked alerts.
+- Use each checklist’s device-local reset time. Catch up once after missed periods without reconstructing history. Recalculate on zone changes and prevent duplicate resets during repeated hours or travel.
+- Use named plain-text placeholders. Repeated names share a field and missing values stay identifiable in previews. Never evaluate expressions, execute templates or render HTML.
+
+## DD058 — Release acceptance limitations
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Complete Android and visual acceptance, and defer unavailable verification.
+
+Accept the reported desktop and Android visual results for 0.2.0 preparation. The [protected preview](DEPLOYMENT.md#batch-2-release-preparation) matched `8dfa6bf` (0.2.0-rc.1). Authenticated access succeeded and anonymous access was denied. Production still served v0.1.0 with automatic production domain assignment disabled.
+
+The directory offered 19 utilities in seven categories. Desktop manual acceptance exercised all ten new utilities successfully. The review confirmed distinct repeated times and timetable reflow in Meeting Planner, aligned Performance Metrics inputs, persistence of custom templates, checklists and notes across reloads, and timer continuity during internal navigation. It covered Light, Dark and System appearance, actual Chrome zoom at 200% and inspection of the accessibility tree. Android visual acceptance was reported satisfactory. No reproducible application defect emerged during these checks.
+
+Defer the following checks and keep them separate from the [automated and manual evidence](TEST_PLAN.md#owner-acceptance).
+
+- Native Safari on macOS and iOS.
+- Import into an actual calendar client.
+- Genuine browser quota exhaustion.
+- Spoken screen-reader output.
+- Physical-device suspension and background timer alerts.
+- Android functional scenarios outside the reported visual review.
+
+The decision accepts these verification gaps for release preparation. The exact final revision still requires CI, protected preview verification and the [approved publication workflow](DEPLOYMENT.md#approved-workflow).
+
 ## Pending details
 
-The first release verified Git-triggered staging and manual promotion under DD036–DD039. The GitHub tag and Release still require approval. Later batches, external integrations and subsequent production promotions require separate approval.
+The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. External integrations and future promotions require separate approval.

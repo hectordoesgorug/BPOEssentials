@@ -1,8 +1,37 @@
 # Changelog
 
+## 0.2.0 — Prepared for release
+
+The public site remains on v0.1.0. Version 0.2.0 adds ten utilities, bringing the directory to 19 tools across seven categories.
+
+- **Time and scheduling** — Time Zone Converter and Meeting Planner use browser-native time-zone calculations. Choose between repeated times by UTC offset and download a meeting as an iCalendar file. Work Hours Calculator totals shifts, breaks and overtime. Date and Working Days Calculator handles weekends and holidays.
+- **Communication** — Use named placeholders in Communication Templates without saving the values entered. Phonetic Alphabet spells letters and digits.
+- **Productivity** — Focus & Break Timer continues across internal navigation. Daily Checklist supports scheduled resets. Notes autosaves plain text and exports individual notes.
+- **Performance** — Performance Metrics Calculator provides 16 calculators with formulas, units, validation and interpretation.
+- **Interface and accessibility** — The timetable keeps start controls readable on narrow screens and distinguishes repeated times for keyboard users. Metric fields stay aligned when labels wrap. The shell and Settings retain the version without the development label.
+
+### Upgrading from 0.1.0
+
+Export a version 1 backup before upgrading. IndexedDB version 2 preserves valid preferences and adds local storage for custom templates, checklists and notes. Version 2 backups include these records. Importing a version 1 backup replaces current data, removes saved collections and resets newer settings after confirmation.
+
+A [website rollback](docs/DEPLOYMENT.md#database-compatibility-during-rollback) leaves the database at version 2. Keep site data intact and return to a compatible build to recover access. Version 0.1.0 cannot open the upgraded database or import version 2 backups.
+
+[DD058](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) records the limits of Android visual coverage and outstanding native Safari, calendar import, quota exhaustion, spoken screen-reader and background timer checks.
+
+## 0.2.0-rc.1 — Release candidate
+
+- Keep Meeting Planner start buttons readable on narrow screens and include the UTC offset to distinguish repeated times.
+- Align Performance Metrics inputs when labels wrap. See [candidate verification](docs/TEST_PLAN.md#release-candidate-verification).
+
+## 0.1.1 — Unreleased
+
+- Add [ten utilities](docs/BATCH_2_SPEC.md) for scheduling, communication, productivity and performance metrics. The directory now contains 19 tools across seven categories.
+- Migrate valid preferences to IndexedDB version 2. Store custom templates, checklists and notes locally. Export version 2 backups and accept version 1 with a replacement warning. [Review rollback limitations](docs/DEPLOYMENT.md#database-compatibility-during-rollback) before changing versions.
+- Keep the active timer and pending note edits across internal navigation. Remove the development label from the shell and Settings while keeping the version visible.
+
 ## [0.1.0](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) — 2026-12-14
 
-First public release of [BPO Essentials](https://bpo-essentials.vercel.app/). The website includes the searchable tool directory, all nine Batch 1 utilities, local preferences and JSON backup and restore. The development label remains visible in this build.
+[GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) and first public release of [BPO Essentials](https://bpo-essentials.vercel.app/). The website includes the searchable tool directory, all nine Batch 1 utilities, local preferences and JSON backup and restore. The development label remains visible in this build.
 
 ### Development history
 

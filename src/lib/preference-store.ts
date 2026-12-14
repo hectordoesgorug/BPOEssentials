@@ -1,5 +1,7 @@
+import { bytes, empty, fields, serialized, storageLimit, stores, validRecords, type Collections, type Item } from "./records";
+import { resetDue } from "./productivity";
 import {
-  defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
+  migrate, defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
   type Mutation, type Preferences, type Snapshot,
 } from "./preferences";
 
@@ -8,15 +10,31 @@ const key = "state";
 
 export function openPreferences(disconnected: (message: string) => void): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 1);
+    const request = indexedDB.open("bpo-essentials", 2);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
       reject(new Error("Database opening is blocked. Close other app tabs and reload."));
     };
-    request.onupgradeneeded = () => {
-      if (blocked) request.transaction?.abort();
-      else request.result.createObjectStore(storeName);
+    request.onupgradeneeded = event => {
+      const tx = request.transaction!;
+      if (blocked) return tx.abort();
+      const db = request.result;
+      if (event.oldVersion === 0) db.createObjectStore(storeName);
+      if (db.objectStoreNames.length !== 1 || !db.objectStoreNames.contains(storeName)) return tx.abort();
+      for (const name of stores) db.createObjectStore(name, { keyPath: "id" });
+      if (!event.oldVersion) return;
+      const store = tx.objectStore(storeName);
+      const read = store.openCursor(key);
+      read.onsuccess = () => {
+        const value = read.result?.value;
+        const initial = read.result ? null : legacy();
+        const state = read.result ? migrate(value?.state) : initial?.state;
+        const revision = read.result ? value?.revision + 1 : 1;
+        if (!state || !Number.isSafeInteger(revision) || revision < 1 ||
+            (read.result ? !fields(value,["state","revision"]) || revision < 2 : initial?.status !== "ready")) return tx.abort();
+        store.put({ revision, state, generation: 0 }, key);
+      };
     };
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
@@ -32,22 +50,22 @@ export function openPreferences(disconnected: (message: string) => void): Promis
   });
 }
 
-function committed(state: Preferences, revision: number): Snapshot {
-  return { state, revision, status: "ready", source: "database", raw: JSON.stringify(state) };
+function committed(state: Preferences, revision: number, records: Collections, generation: number): Snapshot {
+  return { state, revision, records, generation, status: "ready", source: "database", raw: serialized(state, records) };
 }
 
-function decode(value: unknown): Snapshot {
-  const entry = value as { revision?: number; state?: Preferences } | null;
+function decode(value: unknown, records: Collections): Snapshot {
+  const entry = value as { generation?: number; revision?: number; state?: Preferences } | null;
   const revision = typeof entry?.revision === "number" && Number.isSafeInteger(entry.revision) && entry.revision > 0
     ? entry.revision : 0;
   if (revision &&
-      entry && Object.keys(entry).length === 2 && isPreferences(entry.state)) {
-    return committed(entry.state, revision);
+      entry && Object.keys(entry).length === 3 && Number.isSafeInteger(entry.generation) && entry.generation! >= 0 && isPreferences(entry.state) && validRecords(records,true)) {
+    return committed(entry.state, revision, records, entry.generation!);
   }
   const version = entry?.state?.schemaVersion;
   return {
-    state: defaults(), revision, source: "database", raw: JSON.stringify(value) ?? "undefined",
-    status: Number.isInteger(version) && version !== 1 ? "unsupported" : "invalid",
+    state: defaults(), revision, source: "database", raw: JSON.stringify({value,records}),
+    status: Number.isInteger(version) && version !== 2 ? "unsupported" : "invalid",
   };
 }
 
@@ -65,21 +83,28 @@ type Result = { snapshot: Snapshot; written: boolean; error?: string };
 // Keep every dependent write in the request callback while the transaction is active.
 export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutation): Promise<Result> {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, action === "read" ? "readonly" : "readwrite");
+    const tx = db.transaction([storeName,...stores], action === "read" ? "readonly" : "readwrite");
     const store = tx.objectStore(storeName);
     let result: Result;
     let failure: unknown;
     tx.onabort = () => reject(failure ?? tx.error ?? new Error("Transaction aborted. Check site storage and try again."));
     tx.oncomplete = () => resolve(result);
+    // Queue collection reads before the cursor so its callback sees one coherent snapshot.
+    const records = empty();
+    for (const name of stores) {
+      const all = tx.objectStore(name).getAll();
+      all.onsuccess = () => { records[name] = all.result; };
+    }
     const request = store.openCursor(key);
     request.onsuccess = () => {
       try {
         const cursor = request.result;
         const checkLegacy = action === "initialize" ||
           (typeof action !== "string" && "original" in action && action.original.source === "legacy");
-        const current = cursor ? decode(cursor.value) : checkLegacy ? legacy() :
+        const current = cursor ? decode(cursor.value, records) : checkLegacy ? legacy() :
           unavailable("The preference record is missing. Reload to check storage.");
         result = { snapshot: current, written: false };
+        if (!cursor && stores.some(name => records[name].length)) throw Error("Missing preferences. Existing records were preserved.");
         if (action === "read" || (action === "initialize" && (cursor || current.status !== "ready"))) return;
         let next: Preferences | null = current.state;
         if (typeof action !== "string") {
@@ -99,8 +124,55 @@ export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutati
           result.error = "Invalid preferences. No changes were saved.";
           return;
         }
-        store.put({ revision, state: next }, key);
-        result = { snapshot: committed(next, revision), written: true };
+        let generation = current.generation ?? 0;
+        if (typeof action !== "string") {
+          if (action.action === "restore" || action.action === "reset") {
+            generation++;
+            for (const name of stores) {
+              const target = tx.objectStore(name);
+              target.clear();
+              const rows = action.action === "restore" ? action.records?.[name] ?? [] : [];
+              const replaced: Item[] = records[name];
+              replaced.splice(0, replaced.length, ...rows.map(row => ({ ...row, revision })));
+              for (const row of records[name]) target.add(row);
+            }
+          } else if (action.action === "daily") {
+            // Evaluate against the latest committed tasks. Concurrent wake-ups are idempotent.
+            const now = new Date();
+            let changed = false;
+            records.checklists = records.checklists.map(list => {
+              const due = resetDue(list,now);
+              if (due === list) return list;
+              changed = true;
+              const saved = {...due, revision, updatedAt: now.toISOString()};
+              tx.objectStore("checklists").put(saved);
+              return saved;
+            });
+            if (!changed) return;
+          } else if (action.action === "record") {
+            const { store: name, item, remove } = action;
+            const rows: Item[] = records[name];
+            const index = rows.findIndex(row => row.id === item.id);
+            if (generation !== action.generation || (index < 0 ? item.revision !== 0 || remove : rows[index].revision !== item.revision)) {
+              result.error = "Record changed or was deleted. Review the latest copy before saving.";
+              return;
+            }
+            const target = tx.objectStore(name);
+            if (remove) {
+              rows.splice(index,1);
+              target.delete(item.id);
+            } else {
+              const saved = { ...item, revision, updatedAt: new Date().toISOString() };
+              rows[index < 0 ? rows.length : index] = saved;
+              target.put(saved);
+            }
+          }
+        }
+        if (!validRecords(records,true) || !Number.isSafeInteger(generation)) throw Error("Invalid record or collection limit reached.");
+        const snapshot = committed(next, revision, records, generation);
+        if (bytes(snapshot.raw!) > storageLimit) throw Error("10 MiB storage limit reached. Export and free space first.");
+        store.put({ revision, state: next, generation }, key);
+        result = { snapshot, written: true };
       } catch (error) {
         failure = error;
         tx.abort();
@@ -111,7 +183,7 @@ export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutati
 
 export async function initialize(db: IDBDatabase) {
   const initial = await transact(db, "initialize");
-  if (!initial.written) return initial.snapshot;
+  if (initial.snapshot.status !== "ready") return initial.snapshot;
   const { snapshot } = await transact(db, "read");
   // A second tab may already have committed a later revision.
   if (snapshot.status !== "ready" || snapshot.revision < initial.snapshot.revision ||
