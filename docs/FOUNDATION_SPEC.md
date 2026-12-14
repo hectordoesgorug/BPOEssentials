@@ -1,6 +1,6 @@
 # Application foundation
 
-**Status:** Unpublished version 0.1.0 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
+**Status:** Version 0.1.0 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
 
 ## Application shell and routes
 

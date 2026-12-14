@@ -756,12 +756,12 @@ Require owner approval for the exact staged deployment before manual promotion a
 ## DD040 — GitHub branch safeguards
 
 - **Date:** 2026-12-14
-- **Status:** Accepted, configuration pending
+- **Status:** Accepted, configured and verified on 2026-12-14
 - **Selected:** Option A — Protect main
 
 Use one active GitHub ruleset named `Protect main` targeting only `main`. Require a pull request and a successful `checks` job from GitHub Actions. Set required approving reviews to zero so the single maintainer can merge after CI passes. Block force pushes and restrict deletion. Allow no routine bypasses and leave the merge queue disabled. Keep `develop` unrestricted.
 
-Verify enforcement before integration. See the [deployment workflow](DEPLOYMENT.md).
+GitHub ruleset `Protect main` (ID `29476574`) was verified for [pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1). See the [deployment record](DEPLOYMENT.md#first-public-release).
 
 ## DD041 — First-release verification limitations
 
@@ -781,4 +781,4 @@ Limit compatibility, privacy, accessibility and performance claims to the tested
 
 ## Pending details
 
-Verify branch safeguards and Git-triggered production staging. Later batches, external integrations and publication require separate approval.
+The first release verified Git-triggered staging and manual promotion under DD036–DD039. The GitHub tag and Release still require approval. Later batches, external integrations and subsequent production promotions require separate approval.

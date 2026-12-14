@@ -1,12 +1,24 @@
 # Deployment
 
-**Status:** Version 0.1.0 is unpublished. The protected preview runs 0.0.10. Branch safeguards and Git-triggered production staging remain open.
+**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) went live on December 14, 2026. The GitHub tag and Release are pending.
+
+## First public release
+
+[Pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged `develop` at `d85c13d` into `main`. The published merge commit [563ad77eba3133c05cb1f88ff893e33aeb2f78c2](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) has the same tracked contents. Target this exact commit for `v0.1.0`, even after documentation changes land.
+
+GitHub ruleset `Protect main` (ID `29476574`) was configured and verified under [DD040](DESIGN_DECISIONS.md#dd040--github-branch-safeguards). CI passed on [develop](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49286590966), [the pull request](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49289509937) and [main after merging](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49290160295).
+
+The merge triggered staged production deployment `dpl_qjRJh5qs5N6E5YrM9VEZtBK1ADUc`. Manual promotion assigned the permanent domain to that exact build without rebuilding. Standard Protection remains enabled. The owner confirmed anonymous production access and protection of previews and generated deployment URLs. The sampled log inspection returned no runtime errors. No paid features were enabled.
+
+The project API still reported `live: false` during the [public inspection](TEST_PLAN.md#public-production-inspection). The alias lookup identified the approved deployment, the deployment API reported `READY` at the published commit and the permanent domain served the application anonymously. Use the domain mapping and direct responses to verify availability.
 
 ## Hosted evidence
 
 The Vercel Hobby project `bpo-essentials` is connected to [BPOEssentials](https://github.com/hectordoesgorug/BPOEssentials). Production tracks `main`. Automatic production domain assignment, Web Analytics and Speed Insights are disabled. The dashboard requires manual promotion.
 
-On 2026-12-14, all 92 uploaded source files for [the protected preview](https://bpo-essentials-zfogb0ppp-hectordoesgorug.vercel.app/) (`dpl_J5EXUv49oBgeC8NMWXvdUvM6FPd4`) matched [079f191](https://github.com/hectordoesgorug/BPOEssentials/commit/079f191fd6fd0b45225359f01a090e1f32579b8c). Owner access succeeded. Anonymous preview access was denied. An anonymous request to [the permanent domain](https://bpo-essentials.vercel.app/) returned HTTP 404 with `DEPLOYMENT_NOT_FOUND`.
+### Pre-launch preview
+
+Before publication on 2026-12-14, all 92 uploaded source files for [the protected preview](https://bpo-essentials-zfogb0ppp-hectordoesgorug.vercel.app/) (`dpl_J5EXUv49oBgeC8NMWXvdUvM6FPd4`) matched [079f191](https://github.com/hectordoesgorug/BPOEssentials/commit/079f191fd6fd0b45225359f01a090e1f32579b8c). Owner access succeeded. Anonymous preview access was denied. An anonymous request to [the permanent domain](https://bpo-essentials.vercel.app/) returned HTTP 404 with `DEPLOYMENT_NOT_FOUND`.
 
 The build succeeded with Node.js 26.15.0 and npm 11.21.3. Vercel selects the Node.js major version. npm warned that the build environment differed from the exact local pins of 26.13.0 and 11.20.0.
 
@@ -16,12 +28,12 @@ The build succeeded with Node.js 26.15.0 and npm 11.21.3. Vercel selects the Nod
 
 ## Approved workflow
 
-Use one Vercel project with the standard Next.js integration, the existing GitHub Actions workflow and a Vercel-provided domain. Keep hosting free. Confirm continued Hobby eligibility before launch. Stop for review if the intended use no longer qualifies. No paid services or custom deployment pipelines are approved. See [DD034–DD039](DESIGN_DECISIONS.md#dd034--hosting-plan).
+Use one Vercel project with the standard Next.js integration, the existing GitHub Actions workflow and a Vercel-provided domain. Keep hosting free. Check continued Hobby eligibility if the intended use changes. Stop for review if the intended use no longer qualifies. No paid services or custom deployment pipelines are approved. See [DD034–DD039](DESIGN_DECISIONS.md#dd034--hosting-plan).
 
-1. Use `develop` for integration. Configure and verify [Protect main](DESIGN_DECISIONS.md#dd040--github-branch-safeguards) before merging. Run CI and review the protected preview of the exact revision.
-2. Merge into `main` by approved pull request after `checks` passes. Check CI again on the merged commit. Verify that Git triggered a protected, staged production build of that commit. Before first launch, confirm the permanent domain still serves no application content. Stop if either check fails.
+1. Use `develop` for integration. Keep [Protect main](DESIGN_DECISIONS.md#dd040--github-branch-safeguards) enforced. Run CI and review the protected preview of the exact revision.
+2. Merge into `main` by approved pull request after `checks` passes. Check CI again on the merged commit. Verify that Git triggered a protected, staged production build of that commit. Confirm the permanent domain still serves the previously approved build. Stop if either check fails.
 3. Obtain explicit owner approval for the verified deployment ID, commit and version. [Promote the staged production build](https://vercel.com/docs/deployments/promoting-a-deployment) manually. Promoting a preview instead would rebuild it.
-4. At the first authorized launch, expose only the approved production domains. Verify public access there and confirm previews still require owner authentication. Record the release and its rollback target.
+4. After promotion, verify the permanent domain serves the approved deployment and previews remain protected. Record the release and its rollback target.
 
 The first public release requires the shared foundation and all nine Batch 1 tools (DD007). Development previews may precede publication only under appropriate access controls. Do not treat an unlisted preview URL as access protection.
 
@@ -31,7 +43,7 @@ The [GitHub Actions workflow](../.github/workflows/ci.yml) runs the [local check
 
 ## Versioning and releases (DD010)
 
-Use Semantic Versioning with package.json as the application version source, a visible About or Settings version, CHANGELOG.md, vX.Y.Z tags and GitHub Releases for public milestones. Record the source revision for each deployment release. Require CI, preview verification and explicit production approval before publishing. Verify Vercel rollback support and data compatibility before production setup. No automated release bots or downloadable artifacts are required.
+Use Semantic Versioning with package.json as the application version source, a visible About or Settings version, CHANGELOG.md, vX.Y.Z tags and GitHub Releases for public milestones. Record the source revision for each deployment release. Require CI, preview verification and explicit production approval before publishing. Verify Vercel rollback support and data compatibility before each promotion. No automated release bots or downloadable artifacts are required.
 
 ## Initial delivery and privacy (DD011–DD012)
 
@@ -52,7 +64,7 @@ Do not enable application analytics, usage telemetry or external error reporting
 | --- | --- | --- |
 | Application | [Protected preview acceptance](TEST_PLAN.md#protected-preview-and-device-acceptance) passed for the foundation and all nine tools. | Verify the exact candidate and its displayed version. |
 | Privacy and accessibility | Synthetic data checks and owner review passed within the recorded scope. A saved appearance may apply after first paint. | Review provider log access and retention. Keep claims within [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations). |
-| Security | Sampled preview responses matched the [configured policy](ARCHITECTURE.md). Inline scripts remain allowed. | Verify HTTPS, redirects, headers, error pages, assets and source maps on staged production. Review domain scope before changing HSTS. |
+| Security | Sampled preview and [public responses](TEST_PLAN.md#public-production-inspection) matched the configured policy. Inline scripts remain allowed. | Check the staged candidate before promotion and the public domain afterward. Review domain scope before changing HSTS. |
 | Distribution | [Browser-hosted assessment](../THIRD_PARTY_NOTICES.md) accepted with limitations. | Reassess before distributing server binaries. |
-| GitHub | The `checks` job passed at `079f191`. Inspection found no classic branch protection or rulesets. | Configure and verify DD040. Require fresh CI for the release revision. |
-| Production | Branch tracking and manual promotion settings verified. | Verify the Git trigger, rollback authority, recovery target and preference compatibility. Obtain separate publication approval. |
+| GitHub | DD040 verified. All three release CI runs passed. | Require fresh CI for subsequent revisions. |
+| Production | Git-triggered staging and manual promotion verified. | Verify the recovery target and preference compatibility. Keep each new production build staged until separately approved. |

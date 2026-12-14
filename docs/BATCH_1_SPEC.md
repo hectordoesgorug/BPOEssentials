@@ -1,6 +1,6 @@
 # Batch 1 — Foundational utility specifications
 
-**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.6 implements DD019–DD027. Batch 1 has passed acceptance. Public release remains pending.
+**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.6 implements DD019–DD027. Batch 1 shipped in the first public release, 0.1.0.
 
 ## Shared requirements
 
