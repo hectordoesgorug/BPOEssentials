@@ -6,6 +6,7 @@ No application versions have been released.
 
 ### Changed
 
+- Disable the drawer and sidebar toggles until the shell can handle keyboard and pointer input.
 - Add local license texts and a source link to Settings in development version 0.0.10. Expand third-party notices to cover framework bundles, polyfills and server packages.
 - Restrict framing, referrers, content types and browser capabilities. Limit production resource origins while allowing inline scripts and styles for static pages.
 - Prevent Firefox from restoring stale control states during preference loading and preserve the return target for confirmation dialogs in WebKit. Keep drawer and license links in keyboard order.

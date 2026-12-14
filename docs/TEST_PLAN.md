@@ -123,6 +123,14 @@ The first Firefox desktop pass had 75 passes and two failures. One browser close
 
 170 Vitest passes plus 803 browser passes in the matrix and 9 subsequent focused Firefox passes. No failed or skipped checks in these successful runs. The complete Firefox run preceded the last link traversal change. The focused run verified that change at all three sizes.
 
+### Navigation readiness
+
+At `774196a`, Firefox passed 230 tests and failed one tablet check. Enter on Open navigation left the drawer closed. Ten isolated repetitions passed. The trace did not establish the cause. With scripts held back, both instrumented attempts delivered the click before React attached its handler. Neither called `showModal()`. The initial route effect ran later on an already closed drawer.
+
+Check the server-rendered toggles with JavaScript disabled. With scripts enabled, wait for the visible toggle to become enabled, then press Enter. Verify focus on Close navigation, Tab to Home, Escape back to the opener and closure at desktop width. Navigation must remain usable while IndexedDB is still opening.
+
+After the correction, both delayed-script Firefox checks started with a disabled button and opened the drawer on Enter once enabled. The keyboard test passed five tablet repetitions with one worker and five repetitions per viewport with three workers. The full Firefox and Chromium suites each passed 234 tests, including the new initial-state check at three sizes. WebKit passed all 24 cases in `tests/home.spec.ts`. These local runs had no failures or skips.
+
 ### Desktop performance in 0.0.10
 
 Windows 11, Core i5-10300H, headless Chromium 160.0.8195.19, 1280×800, local production build. Three repetitions per case. Times show median / worst milliseconds from a synthetic input event through two animation frames, including an additional click and two frames for Clean Text and Format. Inputs used repeated multiline ASCII, descending tags, numeric JSON arrays or repeated 界. Frame timing includes layout and scheduling. It does not isolate computation or physical display latency.

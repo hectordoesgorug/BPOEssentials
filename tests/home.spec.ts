@@ -90,6 +90,16 @@ for (const [route, title, message] of [
   });
 }
 
+test.describe("before hydration", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("navigation toggles start disabled", async ({ page }, info) => {
+    await page.goto("/");
+    const name = info.project.name === "desktop" ? "Collapse sidebar" : "Open navigation";
+    await expect(page.getByRole("button", { name })).toBeDisabled();
+  });
+});
+
 test("keyboard navigation works in the compact sidebar or modal drawer", async ({ page }, info) => {
   await page.goto("/");
   const desktop = info.project.name === "desktop";
@@ -98,11 +108,14 @@ test("keyboard navigation works in the compact sidebar or modal drawer", async (
   const expandedWidth = desktop ? await width() : 0;
   const dialog = page.getByRole("dialog");
   if (desktop) {
-    await page.getByRole("button", { name: "Collapse sidebar" }).press("Enter");
+    const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+    await expect(collapse).toBeEnabled();
+    await collapse.press("Enter");
     await expect.poll(width).toBeLessThan(expandedWidth);
     await expect(page.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
   } else {
     const open = page.getByRole("button", { name: "Open navigation" });
+    await expect(open).toBeEnabled();
     await open.press("Enter");
     await expect(dialog.getByRole("button", { name: "Close navigation" })).toBeFocused();
     await page.keyboard.press("Tab");

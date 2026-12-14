@@ -118,6 +118,12 @@
 - Local lint, type checking, build and 170 Vitest cases passed. Chromium, Firefox and WebKit each passed 231 cases. Installed Chrome and Edge each passed 55. After the final keyboard adjustment, nine focused Firefox checks passed. No skips in these successful runs.
 - Resolve server and native distribution questions, physical browser acceptance, assistive technology checks, owner review and hosted verification before release. [Hosting controls](docs/DEPLOYMENT.md) remain unconfigured.
 
+## 2026-12-14 — Navigation readiness and hosting decisions
+
+- [Run 49230449578](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49230449578) passed for 0.0.10 at `774196a` with 170 Vitest and 231 Chromium Playwright tests. This result predates the navigation correction.
+- The drawer and sidebar toggles now wait for the shell to initialize independently of preference loading. See the [Firefox regression evidence](docs/TEST_PLAN.md#navigation-readiness).
+- [DD034–DD039](docs/DESIGN_DECISIONS.md#dd034--hosting-plan) approve zero-cost hosting on Hobby subject to intended-use eligibility, owner-only previews and manual production promotion. No project has been configured.
+
 ## Current state
 
 | Area | Status |
@@ -141,13 +147,13 @@
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8 and 0.0.9. Hosted checks for 0.0.10 are pending |
-| Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
+| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8 through 0.0.10 at `774196a`. Navigation correction awaits CI |
+| Vercel setup and deployment | [Workflow approved](docs/DEPLOYMENT.md) under DD008 and DD034–DD039. Setup pending |
 | Releases | None |
 
 ## Next steps
 
 1. Review reflow, keyboard focus, appearance timing and remaining browser limitations.
-2. Verify hosted checks for 0.0.10 after an authorized commit and push.
+2. Verify hosted checks for the navigation correction after an authorized commit and push.
 3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

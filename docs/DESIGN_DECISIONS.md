@@ -2,6 +2,8 @@
 
 This log records accepted design decisions, alternatives, rationale and consequences. Proposals are not binding until approved. Superseded decisions should remain visible with a reference to their replacement.
 
+**Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
+
 ## DD001 — Product direction
 
 - **Date:** 2026-12-13
@@ -702,6 +704,54 @@ Initialize defaults or migrate validated version 1 preferences only when the aut
 ### Decision
 
 Show pending work promptly, distinguish temporary changes and failures, and coordinate backup export with committed state. Keep ordinary client navigation available. Request departure protection only during outstanding user-initiated persistent changes. Automatic visits must never cause a departure warning. Browser prompts are conditional and forced termination can interrupt work.
+
+## DD034 — Hosting plan
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Hobby, subject to eligibility
+
+Confirm that the intended use qualifies under [Vercel’s terms](https://vercel.com/legal/terms) before setup. Free access and an MIT license alone do not establish eligibility. Reassess if the project’s use changes.
+
+## DD035 — Hosting budget
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Zero-cost hosting
+
+Stay within the included allowances. If eligibility or capacity becomes a problem, review the options before making any paid commitment.
+
+## DD036 — Deployment workflow
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — Controlled initialization followed by Git-integrated staged production
+
+Use one project, standard Next.js hosting, the existing branches and GitHub Actions. Avoid extra services and custom deployment pipelines. Verify protection and manual promotion before connecting Git. See the [deployment procedure](DEPLOYMENT.md).
+
+## DD037 — Preview access
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Owner-only Vercel Authentication
+
+Protect all deployments during setup, including production domains. Keep previews restricted after launch. The application remains account-free.
+
+## DD038 — Initial domain
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — Vercel-provided domain initially
+
+Defer a custom domain. A change of origin leaves preferences behind. Use version 1 backup and restore to transfer them.
+
+## DD039 — Production approval
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Explicit approval of the verified staged production deployment
+
+Require owner approval for the exact staged deployment before manual promotion and public access. Record the version, commit and deployment ID. A successful build, CI run or merge does not grant publication approval.
 
 ## Pending details
 

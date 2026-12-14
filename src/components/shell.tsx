@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { History, House, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X } from "lucide-react";
 import { version } from "../../package.json";
 import { groupTools, tools } from "@/lib/tools";
-import { cn } from "@/lib/utils";
+import { cn, controlledButton } from "@/lib/utils";
 import { ThemePicker } from "./theme";
 import { PreferencesContext, StorageNotice, useLocalPreferences } from "./preferences";
 
@@ -68,21 +68,18 @@ function Brand() {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [compact, setCompact] = useState(false);
-  const drawer = useRef<HTMLDialogElement>(null);
+  const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
   const preferences = useLocalPreferences(path);
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose;
 
-  function closeDrawer() {
-    drawer.current?.close();
-  }
-
-  useEffect(closeDrawer, [path]);
+  const closeDrawer = useCallback(() => drawer?.close(), [drawer]);
+  useLayoutEffect(closeDrawer, [closeDrawer, path]);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 56rem)");
     desktop.addEventListener("change", closeDrawer);
     return () => desktop.removeEventListener("change", closeDrawer);
-  }, []);
+  }, [closeDrawer]);
 
   return (
     <PreferencesContext value={preferences}>
@@ -93,15 +90,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="flex min-h-16 flex-wrap items-center gap-2 border-b bg-surface px-[min(3vw,1.25rem)] py-2 sm:min-h-18">
           <button
             aria-label="Open navigation"
+            {...controlledButton}
+            disabled={!drawer}
             aria-haspopup="dialog"
             className="icon-button min-[56rem]:hidden"
-            onClick={() => drawer.current?.showModal()}
+            onClick={() => drawer?.showModal()}
           >
             <Menu size={22} aria-hidden />
           </button>
           <Link href="/" aria-label="BPO Essentials home" className="flex min-w-0 flex-1 sm:flex-none"><Brand /></Link>
           <button
             aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+            {...controlledButton}
+            disabled={!drawer}
             aria-expanded={!compact}
             aria-controls="sidebar"
             className="icon-button ml-1 hidden min-[56rem]:grid"
@@ -132,7 +133,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
 
         <dialog
-          ref={drawer}
+          ref={setDrawer}
           aria-label="Navigation"
           className="m-0 h-dvh max-h-none w-80 max-w-[90vw] bg-surface text-foreground backdrop:bg-black/45"
           onClick={(event) => {
