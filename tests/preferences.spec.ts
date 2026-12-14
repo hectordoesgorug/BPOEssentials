@@ -1,6 +1,7 @@
+import { abortWrite, hold, read, ready, record, seedLegacy } from "./storage";
 import { test, expect, type Page } from "@playwright/test";
 import { cities } from "../src/lib/clock";
-import { backup, defaults, preferenceLock, storageKey, type Preferences } from "../src/lib/preferences";
+import { backup, defaults, type Preferences } from "../src/lib/preferences";
 
 const star = (page: Page, index = 0) => page.locator("main article button").nth(index);
 const button = (page: Page, name: string) => page.locator("main").getByRole("button", { name, exact: true });
@@ -10,30 +11,10 @@ const second = "case-converter";
 const saved = { ...defaults(), theme: "dark" as const, favorites: [second],
   recents: [{ toolId: "world-clock", lastVisited: "2099-01-01T00:00:00.000Z" }] };
 
-async function read(page: Page): Promise<Preferences | null> {
-  return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? "null"), storageKey);
-}
-
 async function seed(page: Page, state: Preferences) {
-  await page.goto("/");
-  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify(state)]);
+  await seedLegacy(page, JSON.stringify(state));
   await page.goto("/settings");
-  await expect(button(page, "Restore backup")).toBeEnabled();
-}
-
-// Hold the real lock until every intended write is queued, including the first one.
-async function hold(page: Page) {
-  await page.evaluate(name => new Promise<void>(resolve => {
-    void navigator.locks.request(name, () => new Promise<void>(release => {
-      window.addEventListener("release-preferences", () => release(), { once: true });
-      resolve();
-    }));
-  }), preferenceLock);
-  return async (count: number, release = true) => {
-    await expect.poll(() => page.evaluate(async name => (await navigator.locks.query()).pending
-      ?.filter(lock => lock.name === name && lock.mode === "exclusive").length, preferenceLock)).toBe(count);
-    if (release) await page.evaluate(() => window.dispatchEvent(new Event("release-preferences")));
-  };
+  await ready(page);
 }
 
 test("queued favorites retain independent additions and deduplicate identical selections", async ({ page, context }) => {
@@ -43,8 +24,8 @@ test("queued favorites retain independent additions and deduplicate identical se
   await Promise.all([star(page).click(), star(other, 1).click()]);
   await star(other).click();
   await queue(3, false);
-  expect(await read(page)).toBeNull();
-  await expect(page.getByText(/Waiting to update/)).toBeVisible();
+  await expect(star(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByText(/Updating preferences/)).toBeVisible();
   await queue(3);
   for (const tab of [page, other]) {
     await expect(star(tab)).toHaveAttribute("aria-pressed", "true");
@@ -112,13 +93,14 @@ for (const count of [0, 19]) {
 }
 
 async function upload(page: Page) {
+  await expect(button(page, "Restore backup")).toBeEnabled();
   await page.locator('input[type="file"]').setInputFiles({
     name: "saved.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup(saved))),
   });
 }
 
 for (const restore of [true, false]) {
-  test(`${restore ? "restore" : "reset"} checks confirmation inside the lock and subsequent edits use fresh data`, async ({ page, context }) => {
+  test(`${restore ? "restore" : "reset"} checks confirmation inside the transaction and subsequent edits use fresh data`, async ({ page, context }) => {
     await seed(page, { ...defaults(), theme: "light", favorites: ["text-cleaner"] });
     const other = await context.newPage();
     await other.goto("/");
@@ -154,11 +136,12 @@ test("concurrent visits invalidate a history confirmation, unrelated edits survi
   const right = await context.newPage();
   const clear = () => button(page, "Clear Recently Used").click();
   const accept = () => confirm(page, "Clear Recently Used").click();
+  await Promise.all([left.goto("/"), right.goto("/")]);
   await clear();
   const queue = await hold(page);
-  await left.goto("/tools/" + first);
+  await left.locator('main a[href="/tools/' + first + '"]').click();
   await queue(1, false);
-  await right.goto("/tools/" + second);
+  await right.locator('main a[href="/tools/' + second + '"]').click();
   await queue(2, false);
   await accept();
   await queue(3);
@@ -202,39 +185,26 @@ test("future backup, clock rollback, ties and a revisit keep actual UTC times in
 
 test("newly unreadable data is protected when a queued edit finally executes", async ({ page }) => {
   await seed(page, saved);
-  const queue = await hold(page);
+  const queue = await hold(page, true);
   await button(page, "Light").click();
   await queue(1, false);
-  await page.evaluate(key => localStorage.setItem(key, "{"), storageKey);
   await queue(1);
   await expect(page.getByText(/Saved data is unreadable/)).toBeVisible();
   await expect(button(page, "Light")).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe("{");
+  expect(await record(page)).toBe("{");
   await upload(page);
   await confirm(page, "Replace local data").click();
   await expect(page.getByText("Backup restored.")).toBeVisible();
   expect(await read(page)).toEqual(saved);
 });
 
-test("missing locks allow temporary edits only, rejected locks surface failure across storage events", async ({ page, context }) => {
+test("request success followed by abort leaves committed data intact across notifications", async ({ page, context }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await seed(page, saved);
-  await page.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined, configurable: true }));
-  await page.reload();
-  await expect(page.getByText(/Web Locks are unavailable/)).toBeVisible();
-  await expect(button(page, "Dark")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Light").click();
-  await expect(button(page, "Light")).toHaveAttribute("aria-pressed", "true");
-  for (const action of ["Restore backup", "Clear All Data", "Clear Recently Used"]) {
-    await expect(button(page, action)).toBeDisabled();
-  }
-  expect(await read(page)).toEqual(saved);
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "locks", { value: { request: () => Promise.reject(new Error("blocked")) } });
-  });
+  await abortWrite(page);
   await button(page, "System").click();
-  const warning = page.getByText(/Couldn’t lock local data/);
+  const warning = page.getByText(/Couldn’t save changes/);
   await expect(warning).toBeVisible();
   await expect(button(page, "Dark")).toHaveAttribute("aria-pressed", "true");
   expect(await read(page)).toEqual(saved);

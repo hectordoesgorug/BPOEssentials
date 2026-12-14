@@ -1,3 +1,4 @@
+import { abortWrite, read, ready, seedLegacy } from "./storage";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { backup, backupLimit, defaults, storageKey, type Preferences } from "../src/lib/preferences";
@@ -11,15 +12,11 @@ const saved: Preferences = {
 };
 
 async function raw(page: Page) {
-  return page.evaluate((key) => localStorage.getItem(key), storageKey);
+  return JSON.stringify(await read(page));
 }
 
 async function seed(page: Page, value = JSON.stringify(saved)) {
-  await page.goto("/");
-  await page.evaluate(([key, json]) => {
-    localStorage.setItem(key, json);
-    localStorage.setItem("unrelated", "private");
-  }, [storageKey, value]);
+  await seedLegacy(page, value);
   await page.goto("/settings");
 }
 
@@ -86,7 +83,7 @@ test("restored clock preferences keep their order until confirmed reset", async 
   await page.goto("/settings");
   await page.getByRole("button", { name: "Clear All Data" }).click();
   await confirm(page, "Clear All Data").click();
-  await expect(page.getByText(/About 0 bytes/)).toBeVisible();
+  await expect(page.getByText("Local data cleared.")).toBeVisible();
   await page.goto("/tools/world-clock");
   await expect(names).toHaveText(["Manila", "New York", "London", "Sydney"]);
   await expect(format).toHaveValue("12h");
@@ -126,17 +123,16 @@ test("clear operations require confirmation and preserve unrelated data", async 
   await reset.click();
   await confirm(page, "Clear All Data").press("Enter");
   await expect(mode(page, "System")).toHaveAttribute("aria-pressed", "true");
-  expect(await raw(page)).toBeNull();
+  expect(await read(page)).toEqual(defaults());
+  expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("unrelated"))).toBe("private");
-  await expect(page.getByText(/About 0 bytes/)).toBeVisible();
+  await expect(page.getByText("Local data cleared.")).toBeVisible();
 });
 
-test("failed replacement and removal preserve the previous state", async ({ page }) => {
+test("failed replacement and reset preserve the previous state", async ({ page }) => {
   await seed(page);
-  await page.evaluate(() => {
-    Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
-    Storage.prototype.removeItem = () => { throw new DOMException("Denied", "SecurityError"); };
-  });
+  await ready(page);
+  await abortWrite(page);
   await selectFile(page, JSON.stringify(backup(defaults())));
   await confirm(page, "Replace local data").click();
   await expect(page.getByText(/Nothing was replaced/)).toBeVisible();
@@ -154,17 +150,21 @@ test("unreadable records survive ordinary edits and allow confirmed recovery", a
   await expect(page.getByText(/Saved data is unreadable/)).toBeVisible();
   await mode(page, "Light").click();
   await expect(mode(page, "Light")).toHaveAttribute("aria-pressed", "true");
-  expect(await raw(page)).toBe("{");
+  expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe("{");
   await selectFile(page);
   await confirm(page, "Replace local data").click();
   await expect(page.getByText(/Saved data is unreadable/)).toHaveCount(0);
   expect(await raw(page)).toBe(JSON.stringify(saved));
+});
+
+test("unsupported legacy records survive until confirmed reset", async ({ page }) => {
   await seed(page, '{"schemaVersion":42}');
   await expect(page.getByText(/unsupported version/)).toBeVisible();
   await page.getByRole("button", { name: "Clear All Data" }).click();
   await confirm(page, "Clear All Data").click();
   await expect(page.getByText("Local data cleared.")).toBeVisible();
-  expect(await raw(page)).toBeNull();
+  expect(await read(page)).toEqual(defaults());
+  expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBeNull();
 });
 
 test("blocked storage permits temporary use without promising a save", async ({ page }) => {
@@ -183,7 +183,7 @@ test("blocked storage permits temporary use without promising a save", async ({ 
   await expect(mode(page, "System")).toHaveAttribute("aria-pressed", "true");
 });
 
-test("storage events synchronize tabs and invalidate stale confirmations", async ({ page, context }) => {
+test("commit notifications synchronize tabs and invalidate stale confirmations", async ({ page, context }) => {
   await seed(page);
   const other = await context.newPage();
   await other.goto("/settings");

@@ -31,7 +31,7 @@ function ClockFace({ zone, instant, format }: {
 }
 
 function ClockGrid() {
-  const { state: { worldClock }, save } = usePreferences();
+  const { state: { worldClock }, save, snapshot } = usePreferences();
   const { cityIds, format } = worldClock;
   const [instant, setInstant] = useState<Date | null>(null);
 
@@ -57,7 +57,7 @@ function ClockGrid() {
           <article key={id} className="panel p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">{city.name}</h2>
-              <button className="icon-button -my-2 -mr-2" aria-label={`Remove ${city.name}`}
+              <button className="icon-button -my-2 -mr-2" disabled={!snapshot} aria-label={`Remove ${city.name}`}
                 onClick={() => void save({ action: "city", id, selected: false })}>
                 <X size={19} aria-hidden />
               </button>
@@ -71,7 +71,7 @@ function ClockGrid() {
 }
 
 export default function WorldClock() {
-  const { state: { worldClock }, save } = usePreferences();
+  const { state: { worldClock }, save, snapshot } = usePreferences();
   const { cityIds, format } = worldClock;
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
@@ -99,7 +99,7 @@ export default function WorldClock() {
             </select>
           </label>
           <button className="text-action bg-accent text-surface enabled:hover:underline"
-            disabled={adding || full || !selected} onClick={async () => {
+            disabled={!snapshot || adding || full || !selected} onClick={async () => {
               setAdding(true);
               if (await save({ action: "city", id: selected.id, selected: true })) {
                 setQuery("");
@@ -111,7 +111,7 @@ export default function WorldClock() {
           </button>
           <label className="grid gap-2 font-medium">
             Time format
-            <select className="tool-field" value={format} onChange={(event) =>
+            <select className="tool-field" disabled={!snapshot} value={format} onChange={(event) =>
               void save({ action: "format", format: event.target.value === "24h" ? "24h" : "12h" })}>
               <option value="12h">12-hour</option>
               <option value="24h">24-hour</option>

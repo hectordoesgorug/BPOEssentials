@@ -32,7 +32,7 @@ Provide practical browser-based tools for BPO professionals, virtual assistants 
 - Search tool names, descriptions, categories and predefined keywords with lightweight case-insensitive registry filtering (DD017).
 - Select automatic or explicit processing according to individual tool requirements (DD018).
 - Provide separate Favorites and Recently Used navigation entries on desktop and mobile (DD028).
-- Use localStorage only for Batch 1 persistent state (DD029).
+- Store preferences in one native IndexedDB record and apply each change in a read/write transaction (DD031, superseding DD029). Import valid legacy preferences once and preserve recovery options (DD032). Report pending and failed operations and guard user-requested saves during navigation (DD033).
 - Develop an original logo, wordmark and favicon without a comprehensive brand system (DD030).
 
 ## Proposed audience

@@ -20,19 +20,19 @@ On Ubuntu CI, use `npx playwright install --with-deps --only-shell chromium` for
 
 Vitest checks Tailwind class overrides, registry metadata, unique IDs and routes, availability, grouping and search. Test-only fixtures render populated categories and links, including an uppercase keyword match for Case Converter.
 
-Unit tests also cover schema validation, empty selections, corrupt and future records, failed writes, app-only reset, favorite controls, visit ordering and limits, and backup round trips. Fixtures supply available tools without changing the production registry.
+Unit tests also cover schema validation, empty selections, corrupt and future legacy records, revision and history comparisons, reset defaults, favorite controls, visit ordering and limits, and backup round trips. Fixtures supply available tools without changing the production registry.
 
 Playwright starts the production server on 127.0.0.1:3100. Keep the port free and rebuild before testing changes. Chromium runs at 1280×800, 768×1024 and 360×740. Coverage includes branding, version, empty states, search, direct routes, refresh, history, navigation, keyboard focus, drawer dismissal, overflow, 404 recovery and browser errors. Appearance checks cover device changes, explicit overrides, navigation, reload and browser storage. Review the artwork, contrast and keyboard experience separately before acceptance.
 
 Chromium uses isolated profiles and synthetic data to test export contents, restore and cancellation, malformed and oversized files, confirmed clearing, unrelated keys and changes from another tab. Simulated blocked storage, quota and removal errors check recovery paths. Real browser quotas, private browsing policies and interactions with released tools still need separate testing.
 
-### Concurrent preferences and clock changes in 0.0.7
+### Transactional preferences in 0.0.8
 
-[Browser regressions](../tests/preferences.spec.ts) hold the native preference lock, check the count of queued exclusive requests and release them in controlled order. Verify both tabs and the saved record for independent and duplicate favorites, appearance conflicts, navigation during a pending edit, competing city and format changes and the last city slot. Queue edits on both sides of restore and reset. Check that changed history cancels clearing and unrelated changes survive. Simulate missing and rejected locks and invalid data arriving while queued.
+[Concurrency tests](../tests/preferences.spec.ts) hold a native read/write transaction open with a chain of requests while initiating edits in other tabs. Release the transaction once the intended operations are pending. Check both tabs and independent reads for unique favorites, competing appearance choices, concurrent visits, city additions, format changes and last-slot contention. Queue ordinary edits before and after restore and reset. Reject stale history confirmation while preserving unrelated edits. Abort after a successful put to verify that only transaction completion counts.
 
-Restore a version 1 backup with a future visit. Use fixed device times to test rollback, ties, revisits and display order after reload. Unit tests cover both descending and mixed timestamp order and reject malformed timestamps.
+[Migration and lifecycle tests](../tests/migration.spec.ts) exercise simultaneous initialization, retained legacy values, blocked or interrupted storage, incompatible records, confirmed cleanup, notification fallback, rapid selections and version changes. Dismiss a real departure prompt during a held write and verify the listener is removed after completion. Force closure separately and accept only an intact previous or committed record. Check revision-only notifications and export contents.
 
-For a separate timing check, start two tabs with empty favorites, schedule different star clicks at the same deadline and inspect both records and alerts after each trial. Repeat under load with city additions and a format change. See [project progress](../PROGRESS.md) for results.
+The appearance and backup regression checks the saved Dark and Light choices through independent IndexedDB reads before each hard navigation. Keep destination appearance, workspace defaults, synthetic content checks and backup assertions. Use the mobile, desktop and tablet projects and repeat with two workers. Keep future, mixed and equal timestamp histories in event order.
 
 ## World Clock
 
@@ -95,7 +95,7 @@ Verify the complete shared foundation and all nine Batch 1 tools before the firs
 
 ## Foundation acceptance cases
 
-See [Foundation specification](FOUNDATION_SPEC.md) for navigation, theme, localStorage, backup and reset acceptance cases. Verify a single-record full replacement, failed writes preserving the previous record, confirmation cancellation, no mutation of unrelated storage keys and exclusion of temporary content. Verify separate Favorites and Recently Used views, responsive navigation and original branding across themes.
+See [Foundation specification](FOUNDATION_SPEC.md) for navigation, theme, IndexedDB, migration, backup and reset acceptance cases. Verify a single-record full replacement, failed writes preserving the previous record, confirmation cancellation, no mutation of unrelated storage keys and exclusion of temporary content. Verify separate Favorites and Recently Used views, responsive navigation and original branding across themes.
 
 ## Batch 1 tool acceptance cases
 

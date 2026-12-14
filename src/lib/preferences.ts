@@ -101,31 +101,31 @@ export function parseBackup(text: string): Preferences {
 
 export type Snapshot = {
   state: Preferences;
-  raw: string | null;
   status: "ready" | "unavailable" | "invalid" | "unsupported";
+  source: "database" | "legacy" | "memory";
+  revision: number;
+  raw: string | null;
+  reason?: string;
 };
 
-export function readPreferences(): Snapshot {
-  let raw: string | null;
-  try {
-    raw = window.localStorage.getItem(storageKey);
-  } catch {
-    return { state: defaults(), raw: null, status: "unavailable" };
-  }
-  if (raw === null) return { state: defaults(), raw, status: "ready" };
+export function unavailable(reason: string, state = defaults()): Snapshot {
+  return { status: "unavailable", state, revision: 0, source: "memory", raw: null, reason };
+}
+
+export function legacySnapshot(raw: string | null): Snapshot {
+  const base = { state: defaults(), raw, revision: 0, source: "legacy" as const };
+  if (raw === null) return { ...base, status: "ready" };
   try {
     const state = JSON.parse(raw);
-    if (isPreferences(state)) return { state, raw, status: "ready" };
+    if (isPreferences(state)) return { ...base, state, status: "ready" };
     if (Number.isInteger(state?.schemaVersion) && state.schemaVersion !== 1) {
-      return { state: defaults(), raw, status: "unsupported" };
+      return { ...base, status: "unsupported" };
     }
   } catch {
     // Leave malformed records untouched for explicit recovery.
   }
-  return { state: defaults(), raw, status: "invalid" };
+  return { ...base, status: "invalid" };
 }
-
-export const preferenceLock = "bpo-essentials:preferences";
 
 export type Mutation =
   | { action: "theme"; theme: Preferences["theme"] }
@@ -136,15 +136,7 @@ export type Mutation =
   | { action: "restore"; original: Snapshot; next: Preferences }
   | { action: "recent" | "reset"; original: Snapshot };
 
-export function hasLocks() {
-  try {
-    return typeof navigator.locks?.request === "function";
-  } catch {
-    return false;
-  }
-}
-
-function update(state: Preferences, op: Mutation): Preferences | null {
+export function update(state: Preferences, op: Mutation): Preferences | null {
   const clock = state.worldClock;
   switch (op.action) {
     case "theme": return { ...state, theme: op.theme };
@@ -163,66 +155,14 @@ function update(state: Preferences, op: Mutation): Preferences | null {
   }
 }
 
-type Publish = (snapshot: Snapshot, error?: string) => void;
-
-// File reads and user confirmation happen before requesting the lock.
-export async function mutatePreferences(op: Mutation, current: () => Snapshot, publish: Publish) {
-  const coordinated = hasLocks();
-  function apply() {
-    const stored = readPreferences();
-    const temporary = !coordinated || stored.status !== "ready";
-    const prior = current();
-    const base = temporary && prior.raw === stored.raw && prior.status === stored.status ? prior : stored;
-    function fail(message: string) {
-      publish(base, message);
-      return false;
-    }
-
-    if ("original" in op) {
-      if (!coordinated || stored.status === "unavailable" || op.original.status === "unavailable") {
-        return fail("Safe storage is unavailable. Nothing was replaced.");
-      }
-      const changed = op.action === "recent"
-        ? stored.status !== "ready" || op.original.status !== "ready" ||
-          JSON.stringify(stored.state.recents) !== JSON.stringify(op.original.state.recents)
-        : stored.raw !== op.original.raw;
-      if (changed) return fail("Local data changed. Review the latest settings and try again.");
-    }
-
-    const next = update(base.state, op);
-    if (!next) return fail("Couldn’t add this city. Remove a city before adding another.");
-    if (!isPreferences(next)) return fail("Invalid preferences. No changes were saved.");
-    if (temporary && !("original" in op)) {
-      publish({ ...base, state: next });
-      return true;
-    }
-
-    const raw = op.action === "reset" ? null : JSON.stringify(next);
-    try {
-      if (raw === null) window.localStorage.removeItem(storageKey);
-      else window.localStorage.setItem(storageKey, raw);
-    } catch (error) {
-      return fail(error instanceof DOMException && error.name === "QuotaExceededError"
-        ? "Couldn’t save changes. Browser storage is full. Free space and try again."
-        : "Couldn’t save changes. Check browser storage permissions and free space, then try again.");
-    }
-    publish({ state: next, raw, status: "ready" });
-    return true;
+export function matchesConfirmation(current: Snapshot, op: Mutation) {
+  if (!("original" in op)) return true;
+  const { original } = op;
+  if (current.status === "unavailable" || original.status === "unavailable") return false;
+  if (op.action === "recent") {
+    return current.status === "ready" && original.status === "ready" &&
+      JSON.stringify(current.state.recents) === JSON.stringify(original.state.recents);
   }
-
-  try {
-    if (!coordinated) return apply();
-    return await navigator.locks.request(preferenceLock, { mode: "exclusive" }, async () => {
-      const applied = apply();
-      // Chromium can grant the next tab's lock before its storage cache sees this write.
-      // Publish immediately, then allow one frame's worth of time for propagation.
-      if (applied && current().status === "ready") {
-        await new Promise(resolve => setTimeout(resolve, 16));
-      }
-      return applied;
-    });
-  } catch {
-    publish(readPreferences(), "Couldn’t lock local data. Changes were not saved. Try again.");
-    return false;
-  }
+  return current.source === original.source && current.status === original.status &&
+    current.revision === original.revision && current.raw === original.raw;
 }

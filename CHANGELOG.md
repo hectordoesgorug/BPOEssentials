@@ -4,6 +4,11 @@ No application versions have been released.
 
 ## Unreleased
 
+### Changed
+
+- Move preferences to one IndexedDB record in development version 0.0.8. Apply concurrent edits transactionally and migrate valid older preferences once. Clear All Data also removes the retired localStorage copy after resetting preferences.
+- Show pending updates and temporary operation. Protect pending user edits during departure where supported and export a fresh committed snapshot. Keep version 1 backups compatible.
+
 ### Fixed
 
 - Coordinate preference edits across tabs in development version 0.0.7. Recheck confirmations before replacing or clearing data and show a warning when changes can only be temporary.

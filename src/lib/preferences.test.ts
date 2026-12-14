@@ -1,9 +1,9 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { cities } from "./clock";
 import { tools } from "./tools";
 import {
-  backup, defaults, isPreferences, parseBackup, readPreferences, recordVisit,
-  setFavorite, storageKey, mutatePreferences, type Mutation,
+  backup, defaults, isPreferences, parseBackup, legacySnapshot, recordVisit,
+  setFavorite, matchesConfirmation, unavailable, update,
 } from "./preferences";
 
 const first = tools[0];
@@ -11,31 +11,6 @@ const second = tools[1];
 const date = new Date("2026-12-13T09:10:11.123Z");
 const recent = { toolId: first.id, lastVisited: date.toISOString() };
 const populated = recordVisit(setFavorite(defaults(), first, true), second, date);
-
-function storage(raw: string | null) {
-  const data = new Map([["other", "keep"]]);
-  if (raw !== null) data.set(storageKey, raw);
-  const localStorage = {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: vi.fn((key: string, value: string) => { data.set(key, value); }),
-    removeItem: vi.fn((key: string) => { data.delete(key); }),
-  };
-  vi.stubGlobal("navigator", { locks: { request: (_name: string, _options: object, apply: () => boolean) => apply() } });
-  vi.stubGlobal("window", { localStorage });
-  return { data, ...localStorage };
-}
-
-async function run(op: Mutation) {
-  let snapshot = readPreferences();
-  let error: string | undefined;
-  const applied = await mutatePreferences(op, () => snapshot, (next, failure) => {
-    snapshot = next;
-    error = failure;
-  });
-  return { applied, snapshot, error };
-}
-
-afterEach(() => vi.unstubAllGlobals());
 
 test("version 1 accepts all catalog IDs in order up to twenty and preserves legacy selections", () => {
   const ids = cities.map(({ id }) => id).reverse();
@@ -46,25 +21,21 @@ test("version 1 accepts all catalog IDs in order up to twenty and preserves lega
 });
 
 test("a missing key uses defaults without writing", () => {
-  const store = storage(null);
-  expect(readPreferences()).toEqual({
+  expect(legacySnapshot(null)).toEqual({
+    source: "legacy", revision: 0,
     raw: null, status: "ready",
     state: {
       schemaVersion: 1, theme: "system", favorites: [], recents: [],
       worldClock: { cityIds: ["manila", "new-york", "london", "sydney"], format: "12h" },
     },
   });
-  expect(store.setItem).not.toHaveBeenCalled();
 });
 
-test("preferences round-trip with empty cities and registered developer tool IDs", async () => {
+test("preferences round-trip with empty cities and registered developer tool IDs", () => {
   const state = { ...populated, favorites: [tools[6].id], worldClock: { cityIds: [], format: "24h" as const } };
-  const store = storage(null);
-  await run({ action: "restore", original: readPreferences(), next: state });
-  expect(readPreferences().state).toEqual(state);
+  expect(legacySnapshot(JSON.stringify(state)).state).toEqual(state);
   const exported = backup(state);
   expect(parseBackup(JSON.stringify(exported))).toEqual(state);
-  expect(store.setItem).toHaveBeenCalledOnce();
 });
 
 test.each([
@@ -86,44 +57,32 @@ test.each([
   expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), state }))).toThrow();
 });
 
-test.each(["{", "null", "[]", "{}", '{"schemaVersion":1}'])("preserves unreadable %s until recovery", async (raw) => {
-  const store = storage(raw);
-  const current = readPreferences();
+test.each(["{", "null", "[]", "{}", '{"schemaVersion":1}'])("preserves unreadable %s until recovery", (raw) => {
+  const current = legacySnapshot(raw);
   expect(current.status).toBe("invalid");
-  expect((await run({ action: "favorite", tool: first, selected: true })).snapshot.state.favorites).toEqual([first.id]);
-  expect(store.data.get(storageKey)).toBe(raw);
-  await run({ action: "restore", original: current, next: populated });
-  expect(readPreferences().state).toEqual(populated);
-  expect(store.setItem).toHaveBeenCalledOnce();
+  expect(current.raw).toBe(raw);
+  expect(matchesConfirmation(legacySnapshot("other"), { action: "reset", original: current })).toBe(false);
 });
 
-test("future state is protected against ordinary writes", async () => {
-  const store = storage('{"schemaVersion":2}');
-  const current = readPreferences();
-  expect(current.status).toBe("unsupported");
-  await run({ action: "theme", theme: "dark" });
-  expect(store.setItem).not.toHaveBeenCalled();
+test("future schema and unavailable storage are protected", () => {
+  const original = legacySnapshot('{"schemaVersion":2}');
+  expect(original.status).toBe("unsupported");
+  expect(matchesConfirmation(unavailable("blocked"), { action: "restore", original, next: populated })).toBe(false);
 });
 
-test("failed validation, stale state and quota failures leave existing data intact", async () => {
-  const raw = JSON.stringify(populated);
-  const store = storage(raw);
-  const current = readPreferences();
-  expect((await run({ action: "restore", original: current, next: { ...populated, favorites: ["bad"] } })).applied).toBe(false);
-  expect(store.setItem).not.toHaveBeenCalled();
-  store.setItem.mockImplementation(() => { throw new DOMException("quota", "QuotaExceededError"); });
-  expect((await run({ action: "restore", original: current, next: defaults() })).error).toMatch(/storage is full/);
-  expect(store.data.get(storageKey)).toBe(raw);
-  store.data.set(storageKey, "newer");
-  expect((await run({ action: "reset", original: current })).error).toMatch(/changed/);
-  expect(store.data.get(storageKey)).toBe("newer");
+test("replacements compare revisions and history clearing checks visits independently", () => {
+  const original = { ...legacySnapshot(JSON.stringify(populated)), source: "database" as const, revision: 1 };
+  const latest = { ...original, revision: 2 };
+  expect(matchesConfirmation(latest, { action: "reset", original })).toBe(false);
+  expect(matchesConfirmation(latest, { action: "restore", original, next: defaults() })).toBe(false);
+  expect(matchesConfirmation(latest, { action: "recent", original })).toBe(true);
+  expect(matchesConfirmation({ ...latest, state: defaults() }, { action: "recent", original })).toBe(false);
 });
 
-test("reset removes only the app key", async () => {
-  const store = storage(JSON.stringify(populated));
-  await run({ action: "reset", original: readPreferences() });
-  expect([...store.data]).toEqual([["other", "keep"]]);
-  expect(readPreferences().state).toEqual(defaults());
+test("reset keeps valid initialized preferences and restore replaces everything", () => {
+  const original = legacySnapshot(JSON.stringify(populated));
+  expect(update(populated, { action: "reset", original })).toEqual(defaults());
+  expect(update(defaults(), { action: "restore", original, next: populated })).toEqual(populated);
 });
 
 test("favorites are available-only, idempotent and removable", () => {
@@ -175,15 +134,8 @@ test("v1 round trips preserve event order through clock rollback, ties and revis
   expect(isPreferences(tied)).toBe(true);
 });
 
-test("missing coordination never writes, even on direct recovery requests", async () => {
-  const store = storage(JSON.stringify(populated));
-  vi.stubGlobal("navigator", {});
-  const original = readPreferences();
-  expect((await run({ action: "theme", theme: "dark" })).snapshot.state.theme).toBe("dark");
-  expect((await run({ action: "reset", original })).applied).toBe(false);
-  expect((await run({ action: "recent", original })).applied).toBe(false);
-  expect((await run({ action: "restore", original, next: defaults() })).applied).toBe(false);
-  expect(store.removeItem).not.toHaveBeenCalled();
-  expect(store.setItem).not.toHaveBeenCalled();
-  expect(readPreferences()).toEqual(original);
+test("city selection remains idempotent at capacity", () => {
+  const full = { ...populated, worldClock: { ...populated.worldClock, cityIds: cities.slice(0, 20).map(c => c.id) } };
+  expect(update(full, { action: "city", selected: true, id: cities[0].id })).toBe(full);
+  expect(update(full, { action: "city", selected: true, id: cities[20].id })).toBeNull();
 });

@@ -153,7 +153,7 @@ Process inputs and files in the browser by default. Persist only approved prefer
 | Generated documents | Download on request; no automatic persistent application copy |
 | Clipboard | Never monitor automatically |
 
-Use localStorage for small preferences and IndexedDB for larger structured records when needed. Specify per-tool storage boundaries before implementation. Temporary data should be cleared on reset or session end; this is not a guarantee of secure erasure from browser or operating-system memory.
+The initial plan used localStorage for small preferences and reserved IndexedDB for larger records. DD031 now governs preference storage. Specify per-tool storage boundaries before implementation. Temporary data should be cleared on reset or session end; this is not a guarantee of secure erasure from browser or operating-system memory.
 
 ### Data management
 
@@ -638,7 +638,7 @@ Provide separate Favorites and Recently Used entries in desktop sidebar navigati
 ## DD029 — Initial storage architecture
 
 - **Date:** 2026-12-13
-- **Status:** Accepted
+- **Status:** Superseded by DD031 on 2026-12-14
 - **Selected:** Option A — localStorage only for Batch 1
 
 ### Alternatives
@@ -670,6 +670,38 @@ Persist only theme preference, favorite tool IDs, recently used tool IDs and tim
 ### Decision
 
 Develop an original logo, wordmark and favicon for BPO Essentials, consistent with DD006. Keep the identity recognizable, legible at small sizes and suitable for both light and dark themes. Do not introduce a comprehensive brand system or extensive decorative assets. The illustrative concepts are not approved final artwork; review the actual design before adoption.
+
+## DD031 — Transactional preference storage
+
+- **Date:** 2026-12-14
+- **Status:** Accepted, supersedes DD029
+- **Selected:** Option C — Native IndexedDB with one authoritative preference record
+
+### Decision
+
+Keep the approved preference fields in one record. Read, validate, apply the requested change and write in one native read/write transaction. Publish only after completion. Use BroadcastChannel for revision notifications and reread IndexedDB on receipt or resumption.
+
+Exclusive Web Locks still allowed stale localStorage reads across renderer processes. A delay reduced observed losses without establishing a visibility guarantee. A separate messaging protocol would have to handle interrupted writers and suspended tabs. Native transactions provide serialization without a custom lock or database dependency.
+
+## DD032 — Legacy migration and recovery
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — One-time automatic migration of valid legacy data
+
+### Decision
+
+Initialize defaults or migrate validated version 1 preferences only when the authoritative record is absent. Verify initialization by reading the committed state independently. Keep the old copy until confirmed cleanup. A reset writes defaults with a new revision so older values cannot silently return. Preserve malformed and unsupported data for explicit recovery. Keep metadata out of version 1 backups. See the [foundation specification](FOUNDATION_SPEC.md) for interruption and downgrade rules.
+
+## DD033 — Preference operation lifecycle
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — Completion-aware controls, targeted navigation safeguards and explicit feedback
+
+### Decision
+
+Show pending work promptly, distinguish temporary changes and failures, and coordinate backup export with committed state. Keep ordinary client navigation available. Request departure protection only during outstanding user-initiated persistent changes. Automatic visits must never cause a departure warning. Browser prompts are conditional and forced termination can interrupt work.
 
 ## Pending details
 

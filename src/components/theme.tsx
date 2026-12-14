@@ -8,7 +8,7 @@ const modes = { system: Monitor, light: Sun, dark: Moon };
 type Theme = keyof typeof modes;
 
 export function ThemePicker({ compact = false }: { compact?: boolean }) {
-  const { state, save } = usePreferences();
+  const { state, save, snapshot } = usePreferences();
 
   return (
     <div role="group" aria-label="Appearance" className={cn(
@@ -21,6 +21,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
         return (
           <button
             key={mode}
+            disabled={!snapshot}
             type="button"
             title={label}
             aria-label={label}

@@ -1,6 +1,7 @@
+import { read, seedLegacy } from "./storage";
 import { expect, test, type Page } from "@playwright/test";
 import { cities } from "../src/lib/clock";
-import { defaults, storageKey } from "../src/lib/preferences";
+import { defaults } from "../src/lib/preferences";
 
 const route = "/tools/world-clock";
 const names = (page: Page) => page.locator("main article h2");
@@ -34,10 +35,9 @@ test("all zones work, city order and format survive reload and synchronize acros
 });
 
 test("twenty cities, empty selection, reload, adding again and failed saves", async ({ page }) => {
-  await page.goto("/");
-  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [storageKey, JSON.stringify({
+  await seedLegacy(page, JSON.stringify({
     ...defaults(), worldClock: { cityIds: cities.slice(0, 19).map(({ id }) => id), format: "24h" },
-  })]);
+  }));
   await page.goto(route);
   await expect(names(page)).toHaveCount(19);
   await add(page).click();
@@ -52,7 +52,7 @@ test("twenty cities, empty selection, reload, adding again and failed saves", as
   await expect(page.getByText(/No cities selected/)).toBeVisible();
   await add(page).click();
   await expect(names(page)).toHaveText(["Manila"]);
-  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("quota"); }; });
+  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException("quota", "QuotaExceededError"); }; });
   await add(page).click();
   await expect(page.getByText(/Couldn’t save/)).toBeVisible();
   await expect(names(page)).toHaveText(["Manila"]);
@@ -94,7 +94,7 @@ test("clock ticks, resamples on resume and releases the interval on navigation",
     });
   });
   await page.goto(route);
-  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), storageKey)).not.toBeNull();
+  await expect.poll(async () => (await read(page))?.recents[0]?.toolId).toBe("world-clock");
   await page.clock.runFor(100);
   await expect(page.getByText("8:30:00 PM")).toBeVisible();
   await page.clock.runFor(1000);

@@ -175,8 +175,11 @@ test("appearance follows the OS, supports overrides and persists on reload", asy
   const storage = await context.storageState({ indexedDB: true });
   expect(storage.cookies).toEqual([]);
   expect(storage.origins).toHaveLength(1);
-  expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual(["bpo-essentials:state"]);
-  expect(await page.evaluate(() => indexedDB.databases())).toEqual([]);
+  expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual([]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 1 }]);
+  expect(storage.origins[0]).toMatchObject({
+    indexedDB: [{ name: "bpo-essentials", stores: [{ name: "preferences", records: [{ key: "state" }] }] }],
+  });
 });
 
 test("unknown addresses offer a route home", async ({ page }) => {

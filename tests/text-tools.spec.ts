@@ -1,6 +1,7 @@
+import { committedTheme, read, record } from "./storage";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { defaults, storageKey } from "../src/lib/preferences";
+import { defaults } from "../src/lib/preferences";
 
 const counter = "word-character-counter";
 const converter = "case-converter";
@@ -135,8 +136,7 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
     await page.goto("/");
     await main(page).locator(`a[href="${route(id)}"]`).click();
     await expect(page).toHaveURL(route(id));
-    await expect.poll(() => page.evaluate((key) =>
-      JSON.parse(localStorage.getItem(key) ?? "{}").recents?.[0].toolId, storageKey)).toBe(id);
+    await expect.poll(async () => (await read(page))?.recents[0]?.toolId).toBe(id);
   }
   await page.goto("/recent");
   await page.reload();
@@ -148,6 +148,7 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
 test("only theme and visits survive text entry, settings navigation and backup", async ({ page }) => {
   await page.goto("/settings");
   await button(page, "Dark").click();
+  await committedTheme(page, "dark");
   for (const id of [counter, converter, cleaner, "caption-formatter", "hashtag-organizer"]) {
     await page.goto(route(id));
     await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "dark");
@@ -164,8 +165,8 @@ test("only theme and visits survive text entry, settings navigation and backup",
     }
     await expect(main(page).locator("b")).toHaveCount(0);
     await expect(page).toHaveURL(route(id));
-    await expect.poll(() => page.evaluate((key) =>
-      JSON.parse(localStorage.getItem(key) ?? "{}").recents?.[0].toolId, storageKey)).toBe(id);
+    await expect.poll(async () => (await read(page))?.recents[0]?.toolId).toBe(id);
+    expect(JSON.stringify(await record(page))).not.toMatch(/bpoprivate793456/i);
     expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(/bpoprivate793456/i);
   }
   await page.goto("/settings");
@@ -177,8 +178,9 @@ test("only theme and visits survive text entry, settings navigation and backup",
     recents: ["hashtag-organizer", "caption-formatter", cleaner, converter, counter].map((toolId) => ({ toolId, lastVisited: expect.any(String) })),
   });
   expect(JSON.stringify(data)).not.toMatch(/bpoprivate793456/i);
-  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)).toEqual(data.state);
+  expect(await read(page)).toEqual(data.state);
   await button(page, "Light").click();
+  await committedTheme(page, "light");
   await page.goto(route(converter));
   await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "light");
   await expect(source(page)).toHaveValue("");
@@ -260,11 +262,11 @@ test("unknown tools return 404 and no visits are recorded for searches or shared
   await page.goto("/");
   await page.getByRole("searchbox").fill("uppercase");
   await page.goto("/settings");
-  expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+  await expect.poll(() => read(page)).toEqual(defaults());
   for (const slug of ["missing-tool", "json-formatter", "url-decoder"]) {
     expect((await page.request.get(route(slug))).status()).toBe(404);
   }
   await page.goto("/recent");
   await expect(main(page).getByText("No recent tools")).toBeVisible();
-  expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
+  await expect.poll(() => read(page)).toEqual(defaults());
 });

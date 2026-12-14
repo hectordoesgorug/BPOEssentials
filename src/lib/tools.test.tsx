@@ -61,7 +61,7 @@ test("category searches exclude unavailable tools, even with matching metadata",
 
 test("populated sections render accessible links only for matching tools", () => {
   const render = (query: string) => renderToStaticMarkup(
-    <PreferencesContext value={{ state: defaults(), snapshot: null, error: "", save: async () => false, coordinated: false, delayed: false }}>
+    <PreferencesContext value={{ state: defaults(), snapshot: null, error: "", save: async () => false, notice: "", pending: 0, forExport: async () => { throw new Error(); } }}>
       <DirectoryResults registry={fixture} query={query} />
     </PreferencesContext>,
   );

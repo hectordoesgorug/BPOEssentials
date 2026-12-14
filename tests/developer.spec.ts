@@ -1,6 +1,7 @@
+import { read, record } from "./storage";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { defaults, storageKey } from "../src/lib/preferences";
+import { defaults } from "../src/lib/preferences";
 
 const json = "/tools/json-formatter-validator";
 const base64 = "/tools/base64-encoder-decoder";
@@ -169,10 +170,9 @@ test("developer content and options stay out of storage, backups, URLs, requests
       await expect(page.locator("main a, main b")).toHaveCount(0);
     }
     await expect(page).toHaveURL(route);
-    await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}").recents?.[0].toolId,
-      storageKey)).toBe(route.slice(7));
-    expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([[storageKey], []]);
-    observed.push(await page.evaluate(() => JSON.stringify(localStorage)));
+    await expect.poll(async () => (await read(page))?.recents[0]?.toolId).toBe(route.slice(7));
+    expect(await page.evaluate(() => [Object.keys(localStorage), Object.keys(sessionStorage)])).toEqual([[], []]);
+    observed.push(JSON.stringify(await record(page)));
   }
   await page.goto("/settings");
   const download = page.waitForEvent("download");
@@ -183,6 +183,6 @@ test("developer content and options stay out of storage, backups, URLs, requests
     toolId: route.slice(7), lastVisited: expect.any(String),
   })) };
   expect(JSON.parse(data).state).toEqual(expected);
-  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey)).toEqual(expected);
+  expect(await read(page)).toEqual(expected);
   for (const secret of [marker, encoded, host]) expect(observed.join("\n")).not.toContain(secret);
 });

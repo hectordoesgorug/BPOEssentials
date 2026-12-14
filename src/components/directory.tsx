@@ -8,12 +8,13 @@ import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
 export function FavoriteButton({ tool, className = "" }: { tool: Tool; className?: string }) {
-  const { state, save } = usePreferences();
+  const { state, save, snapshot } = usePreferences();
   const favorite = state.favorites.includes(tool.id);
   return (
     <button
       className={`icon-button aria-pressed:text-accent ${className}`}
       aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
+      disabled={!snapshot}
       aria-pressed={favorite}
       onClick={() => void save({ action: "favorite", tool, selected: !favorite })}
     >

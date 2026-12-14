@@ -89,6 +89,16 @@
 - On Windows 11, lint, type checking, production build and all 170 Vitest tests passed. Chromium 160.0.8195.19 passed 45 tests at each of three viewport sizes. Chrome 158.0.8127.109 and Edge 159.0.4402.55 each passed 22 focused desktop tests. Final runs had no failures or skips. All three acquired exclusive locks on localhost. Light and Dark screenshots covered desktop and mobile widths. The dependency tree stayed unchanged and npm audit reported zero vulnerabilities.
 - Firefox, WebKit, Safari, physical devices, hosted HTTPS and release approval remain pending. Release review remains open for narrow layouts, removal focus, titles and headings, initial appearance, distribution notices, deployment approval controls, browser and device acceptance, response headers, large live outputs, user documentation and release labeling.
 
+## 2026-12-14 — Transactional preferences and migration
+
+- [Hosted checks for 0.0.7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49150526001) failed at `f7c5524`. The mobile appearance and backup test expected Light after navigation and found Dark. The other 134 browser tests passed. This reproduced locally once in 28 attempts. In 6 of 12 instrumented trials, immediate navigation interrupted the pending theme change before lock acquisition. The hosted trace alone could not establish lock timing.
+- A separate localStorage probe observed 8 stale reads in 100 cross-process trials and none in 100 same-renderer trials. Development version 0.0.8 replaces the lock and delay with [IndexedDB transactions](docs/ARCHITECTURE.md). DD031–DD033 cover serialization, one-time migration, confirmed recovery and protection of pending edits. Version 1 backups remain compatible. Recently Used preserves event order across clock changes.
+- On Windows 11, lint, type checking, production build and 170 Vitest tests passed. Chromium 160.0.8195.19 passed 64 tests per viewport at desktop, tablet and mobile widths. Installed Chrome 158.0.8127.109 and Edge 159.0.4402.55 passed 42 focused desktop tests each. Final suites had no failures or skips. The appearance test now checks each commit before navigation and passed 10 additional times per Chromium viewport with two workers. Separate tests exercised immediate departure during pending writes.
+- All three browsers supported IndexedDB and BroadcastChannel locally. In 45 loaded Chrome trials with separate renderer processes, both editing tabs and an independent reader agreed after 24 paired favorite changes, 12 favorite and theme changes, six city and format races and three races for the last city slot. The database serializes overlapping writes. These trials cover specific schedules.
+- Synthetic checks covered migration interruption before and after commit, stale confirmations, failed cleanup, transaction aborts and temporary content exclusion. Dependencies stayed unchanged and npm audit reported zero vulnerabilities.
+- Desktop and mobile screenshots covered Light and Dark, pending and failed changes, recovery and confirmation dialogs. On 15 reloads with a saved Dark preference, the theme attribute changed from System to Dark 2.7–50.2 ms after first contentful paint. This measures DOM timing, not visible flash duration. Pending feedback can briefly cover text on narrow screens. Browser prompts can be suppressed and forced closure can interrupt uncommitted work.
+- Hosted checks, Firefox, WebKit, Safari, physical devices, hosted HTTPS and the remaining release reviews are pending.
+
 ## Current state
 
 | Area | Status |
@@ -98,7 +108,7 @@
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | One validated localStorage record for preferences and tool history (DD005, DD029) |
+| Data storage and privacy | One IndexedDB record for preferences and tool history with one-time legacy migration (DD005, DD031–DD033) |
 | Visual identity | SVG mark, wordmark, favicon and theme tokens ready for review |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010); no application versions released |
@@ -112,13 +122,13 @@
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Hosted checks passed through 0.0.6. Hosted CI for 0.0.7 is pending |
+| Automated tests/builds and CI | Hosted checks passed through 0.0.6 and failed for 0.0.7. Local 0.0.8 checks passed. Hosted verification is pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review the preference changes, browser evidence and propagation limitation.
-2. Verify hosted checks for 0.0.7 after an authorized commit and push.
+1. Review the migration, transaction and navigation evidence and remaining browser limitations.
+2. Verify hosted checks for 0.0.8 after an authorized commit and push.
 3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

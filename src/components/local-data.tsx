@@ -18,7 +18,7 @@ const confirmations = {
   },
   reset: {
     title: "Clear all BPO Essentials data?",
-    detail: "This removes favorites, recent tools and World Clock preferences and resets appearance to System. Exported backups and other site data are unaffected.",
+    detail: "This removes favorites, recent tools and World Clock preferences and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
     button: "Clear All Data",
   },
 };
@@ -40,7 +40,7 @@ function download(state: Preferences) {
 }
 
 export function LocalData() {
-  const { snapshot, state, save, coordinated } = usePreferences();
+  const { snapshot, state, save, pending: outstanding, forExport, error } = usePreferences();
   const input = useRef<HTMLInputElement>(null);
   const restoreButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -52,7 +52,7 @@ export function LocalData() {
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
   const unavailable = !snapshot || snapshot.status === "unavailable";
-  const canExport = snapshot?.status === "ready" || snapshot?.status === "unavailable";
+  const busy = !!outstanding || saving || reading;
   const bytes = new TextEncoder().encode(snapshot?.raw ?? "").length;
   const confirmation = pending && confirmations[pending.action];
 
@@ -77,7 +77,9 @@ export function LocalData() {
     const applied = await save(pending);
     if (!dialog.current) return;
     setSaving(false);
-    if (applied) {
+    if (applied === "partial") {
+      setFailure("Preferences reset. Cleanup of the older copy is incomplete.");
+    } else if (applied) {
       setMessage(pending.action === "restore" ? "Backup restored."
         : pending.action === "reset" ? "Local data cleared." : "Recently Used cleared.");
     } else {
@@ -85,13 +87,17 @@ export function LocalData() {
     }
   }
 
-  function exportBackup() {
+  async function exportBackup() {
     clearFeedback();
     try {
-      download(state);
-      setMessage("Download requested. Check your browser’s downloads.");
+      const latest = await forExport();
+      if (!dialog.current) return;
+      download(latest.state);
+      setMessage(latest.status !== "ready" ? "Download requested for temporary preferences only. These values aren’t saved." :
+        error ? "Download requested for committed preferences only. Failed edits are excluded." :
+        "Download requested. Check your browser’s downloads.");
     } catch {
-      setFailure("Couldn’t start the download. Check browser permissions and try again.");
+      setFailure("Cannot export safely. Check saved data and browser permissions, then try again.");
     }
   }
 
@@ -129,30 +135,31 @@ export function LocalData() {
         <h3 className="font-semibold">Backup and restore</h3>
         <p className="mt-1 mb-4 text-sm leading-6 text-muted-foreground">
           Backups may contain private preferences and activity. Keep them safe.
-          Restore replaces all local app data with a JSON backup up to 1 MiB.
+          {snapshot && snapshot.status !== "ready" && " Export includes temporary preferences only. "}
+          Restore replaces current preferences with a JSON backup up to 1 MiB. A retired copy from older versions stays until Clear All Data.
         </p>
         <div className="flex flex-wrap gap-3">
-          <button className="data-action" disabled={!canExport || reading || saving} onClick={exportBackup}>
+          <button className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>
             <Download size={18} aria-hidden /> Export backup
           </button>
-          <input type="file" accept=".json,application/json" ref={input} hidden aria-label="Backup file"
+          <input type="file" accept=".json,application/json" ref={input} hidden aria-label="Backup file" disabled={unavailable || busy}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
               if (file) void readFile(file);
             }}
           />
-          <button ref={restoreButton} className="data-action" disabled={unavailable || !coordinated || reading || saving} onClick={() => input.current?.click()}>
+          <button ref={restoreButton} className="data-action" disabled={unavailable || busy} onClick={() => input.current?.click()}>
             <Upload size={18} aria-hidden /> {reading ? "Checking backup…" : "Restore backup"}
           </button>
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button className="data-action" disabled={saving || !coordinated || reading || snapshot?.status !== "ready" || !state.recents.length}
+        <button className="data-action" disabled={busy || snapshot?.status !== "ready" || !state.recents.length}
           onClick={() => ask({ action: "recent" })}>
           <History size={18} aria-hidden /> Clear Recently Used
         </button>
-        <button className="data-action text-error" disabled={unavailable || !coordinated || reading || saving} onClick={() => ask({ action: "reset" })}>
+        <button className="data-action text-error" disabled={unavailable || busy} onClick={() => ask({ action: "reset" })}>
           <Trash2 size={18} aria-hidden /> Clear All Data
         </button>
       </div>
