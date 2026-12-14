@@ -1,6 +1,6 @@
 # Application foundation
 
-**Status:** Development version 0.0.10 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
+**Status:** Unpublished version 0.1.0 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
 
 ## Application shell and routes
 
@@ -13,7 +13,7 @@
 - Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
 - Reflow the header, tool headings, settings and editor controls as space narrows or text grows. Keep the version available in Settings and allow long values to wrap. Preserve browser zoom and keyboard access.
 - When a focused removal control disappears, prefer the next remaining item, then the preceding one. Empty Favorites returns focus to its heading. Empty World Clock uses the city selector or the filter if there are no matches. Respect subsequent focus changes. Open oversized confirmations at their heading so keyboard users can review the warning. After confirmation, focus Local data while the action is disabled.
-- Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The theme persists after an IndexedDB transaction commits. Reset returns to System.
+- Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette passed owner visual review. The theme persists after an IndexedDB transaction commits. Reset returns to System.
 
 Keep controls that need a snapshot disabled through reload, including browsers that restore form state. Capture the trigger before opening a dialog even if pointer activation leaves it unfocused.
 

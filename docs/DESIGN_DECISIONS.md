@@ -753,6 +753,32 @@ Defer a custom domain. A change of origin leaves preferences behind. Use version
 
 Require owner approval for the exact staged deployment before manual promotion and public access. Record the version, commit and deployment ID. A successful build, CI run or merge does not grant publication approval.
 
+## DD040 — GitHub branch safeguards
+
+- **Date:** 2026-12-14
+- **Status:** Accepted, configuration pending
+- **Selected:** Option A — Protect main
+
+Use one active GitHub ruleset named `Protect main` targeting only `main`. Require a pull request and a successful `checks` job from GitHub Actions. Set required approving reviews to zero so the single maintainer can merge after CI passes. Block force pushes and restrict deletion. Allow no routine bypasses and leave the merge queue disabled. Keep `develop` unrestricted.
+
+Verify enforcement before integration. See the [deployment workflow](DEPLOYMENT.md).
+
+## DD041 — First-release verification limitations
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Accept the documented limitations for 0.1.0
+
+The [acceptance results](TEST_PLAN.md) support the first browser-hosted release within these limits.
+
+- Native Safari on macOS and iOS remains untested. Playwright WebKit covers a separate environment.
+- The owner accepted Android performance functionally without recording the Chrome version or quantitative timings.
+- Clipboard interference under automation remains unexplained. Ordinary narrow-window copies succeeded, but exact native readback at maximum size was not verified.
+- The exact hosted native runtime inventory and the original llhttp WebAssembly compilation revision remain unavailable. Reassess [distribution terms](../THIRD_PARTY_NOTICES.md) before shipping server packages.
+- Vercel selected different Node.js and npm versions from the [development pins](ARCHITECTURE.md). Record actual versions for each production candidate.
+
+Limit compatibility, privacy, accessibility and performance claims to the tested environments and observed behavior.
+
 ## Pending details
 
-Verify technical baseline conventions during the relevant implementation milestone. See [Architecture](ARCHITECTURE.md) for dependency versions. Final branding assets and design tokens, browser verification and deployment configuration remain pending. Later-batch scope and external integrations require separate approval. No implementation, dependency installation or deployment is authorized by these decisions.
+Verify branch safeguards and Git-triggered production staging. Later batches, external integrations and publication require separate approval.

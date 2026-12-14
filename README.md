@@ -2,7 +2,7 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.10 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
+**Release status** — Version 0.1.0 is in preparation. The shared foundation and all nine Batch 1 tools have passed acceptance on the protected preview. No version has been published.
 
 ## Available tools
 
@@ -58,11 +58,11 @@ If saved data is unreadable or from an unsupported version, ordinary edits leave
 
 ## Browser compatibility
 
-We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover Chromium, installed Chrome and Edge, Playwright Firefox and WebKit. [Test results and limitations](docs/TEST_PLAN.md) distinguish automated viewport checks from native Safari and physical Android and iOS acceptance, which remain open. Browser restrictions can prevent clipboard access or persistent storage. An internet connection may be needed to load pages. Offline use is not guaranteed.
+We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover Chromium, installed Chrome and Edge, Playwright Firefox and WebKit. The owner tested Chrome on a Poco X6 running Android 16. Native Safari on macOS and iOS remains untested. See [test results and limitations](docs/TEST_PLAN.md). Browser restrictions can prevent clipboard access or persistent storage. An internet connection may be needed to load pages. Offline use is not guaranteed.
 
 ## First release
 
-The initial product will be account-free, with optional browser-local persistence. Cloud synchronization and accounts are deferred unless justified by future requirements. The first public release will include the shared application foundation and nine foundational utilities (Batch 1).
+The application requires no account. It stores preferences locally when browser storage is available. The [release workflow](docs/DEPLOYMENT.md) requires a verified staged production build and separate approval before public access.
 
 ## Planning documentation
 

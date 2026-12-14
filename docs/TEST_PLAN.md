@@ -1,6 +1,20 @@
 # Test plan
 
-**Status:** The shell, local data, World Clock and text utility checks below run locally. Later acceptance cases describe planned coverage.
+**Status:** The 0.1.0 candidate passed local regression checks. Hosted and owner acceptance evidence applies to the preceding 0.0.10 preview.
+
+## Local release preparation for 0.1.0
+
+The local run on 2026-12-14 used the existing Windows installation with Node.js 26.13.0 and npm 11.20.0. No dependency versions changed.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd run lint` and `npm.cmd run typecheck` | Both passed |
+| `npm.cmd test` | 170 passed in 9 files |
+| `npm.cmd run build` | Next.js 16.5.1 generated 16 static pages, including all nine tool routes |
+| `npm.cmd run test:e2e -- --reporter=dot` with `TEST_BROWSER=chromium` | 234 passed across desktop, tablet and mobile viewports in 1.9 minutes |
+| `npm.cmd audit` | 0 reported vulnerabilities |
+
+Neither test suite recorded failures or skips. Node warned during Playwright that `FORCE_COLOR` overrides `NO_COLOR`. The warning concerns console formatting. Hosted CI for this revision is pending.
 
 ## Approved test tooling (DD003)
 
@@ -61,7 +75,7 @@ On Windows 11, a repeated ASCII sample with spaces, tabs and line breaks was ins
 | 500,000 | 216 ms | 438 ms | 199 ms |
 | 1,000,000 | 502 ms | 907 ms | 414 ms |
 
-The larger samples were measured before adding the 200,000 UTF-16 unit safeguard. At the limit, verify that the text is accepted. Above it, verify that the previous value remains intact and the warning is visible. Recheck on physical phones before release.
+The larger samples were measured before adding the 200,000 UTF-16 unit safeguard. At the limit, verify that the text is accepted. Above it, verify that the previous value remains intact and the warning is visible. See [device acceptance](#protected-preview-and-device-acceptance) for the subsequent phone checks.
 
 In 0.0.5, the same two-frame measurement at 200,000 UTF-16 units used repeated multiline captions with blank lines and descending numbered tags with sorting enabled. Both editors accepted the full input. Chromium rejected 200,001 units without replacing the prior text.
 
@@ -71,7 +85,7 @@ In 0.0.5, the same two-frame measurement at 200,000 UTF-16 units used repeated m
 | 768×1024 | 226 ms | 83 ms |
 | 360×740 | 161 ms | 88 ms |
 
-These are single Windows desktop measurements with viewport emulation. Physical mobile performance remains unverified.
+These are single Windows desktop measurements with viewport emulation. These runs did not measure physical mobile performance.
 
 ### Developer tools in 0.0.6
 
@@ -118,7 +132,7 @@ The first Firefox desktop pass had 75 passes and two failures. One browser close
 | Playwright Firefox 162.0 | Full suite at three sizes, then focused navigation and distribution checks after final link changes | 231 passed, then 9 passed |
 | Playwright WebKit 27.2 | Full suite at three sizes | 231 passed |
 | Native Safari on macOS | No native environment | Blocked |
-| Android Chrome on Poco X6 | No USB ADB transport available | Blocked |
+| Android Chrome on Poco X6 | No USB ADB transport during automation | Later passed owner acceptance |
 | iOS Safari | No iOS device available | Blocked |
 
 170 Vitest passes plus 803 browser passes in the matrix and 9 subsequent focused Firefox passes. No failed or skipped checks in these successful runs. The complete Firefox run preceded the last link traversal change. The focused run verified that change at all three sizes.
@@ -162,9 +176,19 @@ Use Tab and Enter on the Settings links. Check the development version, both loc
 
 Both `npm audit --json` and `npm audit --omit=dev --json` reported zero vulnerabilities on 2026-12-14. Review [Next.js advisories](https://github.com/vercel/next.js/security/advisories) and [React advisories](https://github.com/react/react/security/advisories) again for the candidate. Next.js 16.5.1 is above the 16.4.5 fix for [response injection](https://github.com/vercel/next.js/security/advisories/GHSA-pc58-hwjq-p385) and 16.4.1 fix for [image optimization](https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw). The [RSC advisory](https://github.com/react/react/security/advisories/GHSA-xqc2-xf4c-x3h3) lists 19.3.1 among fixed server packages. The installed React version alone cannot establish the status of Next's bundled canary. Its upstream history includes the [mainline transport change](https://github.com/react/react/pull/37846) corresponding to the [stable change](https://github.com/react/react/pull/37845). Recheck the server artifact before release.
 
-### Native browser acceptance
+### Protected preview and device acceptance
 
-Treat each missing target as a proposed public release blocker pending explicit owner review. Use current stable Chrome on the Poco X6, Safari on an iPhone and Safari on macOS. Record device, OS, browser version, exact revision, secure origin, orientation, steps, outcomes, redacted screenshots and timings. Use a fresh test profile or private session and synthetic data only. Private sessions can lose data on closure. Use an isolated regular profile for restart persistence.
+On the [protected 0.0.10 preview](DEPLOYMENT.md#hosted-evidence) at `079f191`, all nine tools passed representative checks in Windows Chrome 158.0.8127.109. Search, navigation, preference persistence, backup export, cancelled and confirmed restoration, invalid backup rejection and transient editor clearing passed. The backup and sampled URLs contained no test marker. Settled URL and Base64 transformations produced no new observed requests. This sample did not cover all network traffic or provider logs.
+
+The inspected HTML, CSS, cached JavaScript and missing-page responses matched the configured security headers. No duplicates or overrides were observed. The missing route returned the branded 404 page and a sampled script map returned 404.
+
+The owner reported all nine acceptance categories passed on a physical Poco X6 running Android 16, including large inputs and outputs, clipboard use, accessibility and visual review. No defects were reported. Chrome version and quantitative timings were not recorded. Native Safari on macOS and iOS remains untested under [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
+
+At a narrow automated viewport, maximum URI and JSON copies showed the clipboard warning. In an ordinary narrow Chrome window, the app confirmed both copies (1,800,000 URI units and 500,000 formatted JSON units). Exact native clipboard readback at those sizes remains unverified. The automation interference remains unexplained. No application change was justified.
+
+### Native browser retest procedure
+
+For future checks, use current stable Chrome on the Poco X6, Safari on an iPhone and Safari on macOS. Record device, OS, browser version, exact revision, secure origin, orientation, steps, outcomes, redacted screenshots and timings. Use a fresh test profile or private session and synthetic data only. Private sessions can lose data on closure. Use an isolated regular profile for restart persistence.
 
 1. Open Home, search and visit all nine tools. On phones scroll, rotate, open and dismiss the drawer, focus fields with the keyboard visible and try Back, Forward and reload. Verify reachable controls, correct titles, focus return and no clipped content.
 2. Count and convert `Team 42`, clean repeated spaces, format a multiline caption and deduplicate `#one #one`. Format `{"a":1}`, reject malformed JSON and round-trip `界 +` in Base64 and URL tools. Check copy by pasting into a blank test field. Check denial feedback where possible. Reload to verify temporary text is absent.
@@ -174,7 +198,7 @@ Treat each missing target as a proposed public release blocker pending explicit 
 
 ## Continuous integration (DD008)
 
-The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. Branch protection remains unverified. CI results support, but do not replace, preview acceptance and production release approval.
+The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. The approved DD040 ruleset still needs configuration and verification. CI results support, but do not replace, preview acceptance and production release approval.
 
 ## First-release gate (DD007)
 

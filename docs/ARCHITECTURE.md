@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.10 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
+**Status:** Unpublished version 0.1.0 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
@@ -54,7 +54,7 @@ Use a shared adaptive application shell with collapsible desktop category naviga
 
 ## Design language (DD006)
 
-Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. The original teal mark in `public/mark.svg` doubles as the favicon. A system-font wordmark accompanies it in the shell. The mark and semantic colors in `src/app/globals.css` await visual acceptance.
+Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. The original teal mark in `public/mark.svg` doubles as the favicon. A system-font wordmark accompanies it in the shell. The mark and semantic colors in `src/app/globals.css` passed owner visual review.
 
 ## Data and privacy (DD005)
 

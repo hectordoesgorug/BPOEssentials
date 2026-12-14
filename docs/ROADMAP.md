@@ -1,16 +1,16 @@
 # Roadmap
 
-**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. The shell, local preferences and all nine Batch 1 utilities are implemented through M6. M7 is in progress. Version 0.0.8 introduced transactional IndexedDB preferences. Development version 0.0.9 addresses reflow, keyboard focus, browser titles and preference status. Development version 0.0.10 adds local licenses, response headers and cross-engine checks. Initial appearance can still change as preferences load. Browser acceptance and release checks remain open. Use the [readiness checklist](DEPLOYMENT.md) before hosting. At M8, change the development label only for an approved public version and synchronize package and lock versions, visible version, changelog, tag and release notes. Later milestones require separate authorization.
+**Status:** The foundation and all nine Batch 1 utilities have passed acceptance. Version 0.1.0 is in preparation. The [release checklist](DEPLOYMENT.md) covers branch safeguards, staged production verification and publication approval. Keep the development label until public release is approved. Later batches remain provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | In progress |
-| 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | In progress |
+| 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
 | 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | In progress |
 | 3 | Advanced utility feasibility and later batches | Planned |
-| 4 | Responsive layout, accessibility, interface refinement | Planned |
-| 5 | Functional, calculation, privacy, security and browser verification | Planned |
-| 6 | Release readiness, documentation and authorized production deployments | Planned |
+| 4 | Responsive layout, accessibility, interface refinement | Accepted for Batch 1 |
+| 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 limitations for Batch 1 |
+| 6 | Release readiness, documentation and authorized production deployments | In preparation |
 | 7 | Ongoing maintenance and future feature evaluation | Planned |
 
 After the common application foundation, development proceeds through difficulty-based batches. The provisional four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.

@@ -4,6 +4,8 @@ No application versions have been released.
 
 ## Unreleased
 
+Version 0.1.0 is in preparation for the first public release. It includes the shared application shell, local preferences, backup and restore, and all nine Batch 1 utilities.
+
 ### Changed
 
 - Disable the drawer and sidebar toggles until the shell can handle keyboard and pointer input.

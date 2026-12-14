@@ -1,6 +1,6 @@
 # Third-party distribution inventory
 
-BPO Essentials 0.0.10 uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) holds the copyright lines, conditions and disclaimers for the components below. Search by component name. Only identical texts share a block. The static `/licenses` page reads these files during the build. Settings links directly to each section.
+BPO Essentials 0.1.0 uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) holds the copyright lines, conditions and disclaimers for the components below. Search by component name. Only identical texts share a block. The static `/licenses` page reads these files during the build. Settings links directly to each section.
 
 ## Coverage
 
@@ -65,16 +65,24 @@ The table records materials included for attribution. Paths start under `node_mo
 | source-map 0.6.1 | server | BSD-3-Clause | `compiled/source-map/LICENSE` |
 | stacktrace-parser 0.1.10 | server | MIT | `compiled/stacktrace-parser/LICENSE` |
 | ws 8.2.3 | server | MIT | `compiled/ws/LICENSE` |
-| @edge-runtime/cookies 6.0.0 | server | MIT | [Edge Runtime](https://github.com/vercel/edge-runtime/blob/main/LICENSE.md) |
+| @edge-runtime/cookies 6.0.0 | server | MIT | [Edge Runtime](https://github.com/vercel/edge-runtime/blob/440c123a37284d6a852ce453af810ad484ecfc01/LICENSE.md) |
 | string-hash 1.1.3 | framework | CC0-1.0 | The Dark Sky Company, [dedication](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 ## Review before distribution
 
 Preserve copyright, permission and warranty text for MIT and ISC, and the conditions and endorsement restrictions for BSD. Keep Apache 2.0 text, applicable attribution and NOTICE material, and identify modified files if applicable. Keep embedded notices such as those in @img/colour. Preserve the supplied license where it gives no individual copyright line.
 
-The local Windows server installation includes `@img/sharp-win32-x64` 0.35.6 (Apache-2.0 AND LGPL-3.0-or-later) with libvips 8.18.8. The app uses no image optimization component and sends no native binaries to browsers. Before approving distribution, inspect the actual hosting artifact, platform package, codec list in `versions.json`, license files, source availability and any relinking requirements. Do not assume the Windows install describes the host.
+### Browser-hosted distribution
 
-Also verify nested framework dependencies, including the origin of `compiled/image-detector`, the cookies license against its pinned revision, Apache NOTICE files and the precise llhttp WebAssembly revision under the MSW ClientRequest bundle. The [upstream llhttp license](https://github.com/nodejs/llhttp/blob/main/LICENSE) below is retained separately for this server binary pending that check. These open items require review before redistribution.
+The engineering review accepted the current hosting model with [DD041 limitations](docs/DESIGN_DECISIONS.md#dd041--first-release-verification-limitations). This assessment does not provide formal legal clearance.
+
+- The [Next.js build task](https://github.com/vercel/next.js/blob/v16.5.1/packages/next/taskfile.js) compiles `image-detector` from `image-size/dist/detector.js`. The existing image-size 1.2.1 notice covers it. The cookies 6.0.0 license matched the pinned Edge Runtime revision linked above.
+- The eight package archives inspected contained no separate NOTICE file. Existing Apache attribution was adequate for the material reviewed. Preserve applicable notices when updating packages.
+- No browser redistribution of Sharp, libvips or native codecs was identified. The Windows installation includes `@img/sharp-win32-x64` 0.35.6 (Apache-2.0 AND LGPL-3.0-or-later) with libvips 8.18.8. Build dependencies and local server traces cannot establish hosted runtime contents. Vercel listed function identifiers but returned 404 for the packaged function. Exact native inventory and the split between packaged and provider-supplied components remain unknown.
+
+Reopen the native review before distributing downloadable server bundles, containers or self-hosted packages. Check the target binaries, codecs in `versions.json`, licenses, corresponding source and any relinking obligations.
+
+The llhttp WebAssembly file in Next.js matches the [MSW Interceptors 0.45.9 binary](https://github.com/mswjs/interceptors/tree/v0.45.9/src/interceptors/http/http-parser/llhttp) introduced in [PR 781](https://github.com/mswjs/interceptors/pull/781). The original compilation revision and hosted inclusion remain unverified. Retain the [upstream llhttp license](https://github.com/nodejs/llhttp/blob/main/LICENSE) below.
 
 ```text
 MIT License

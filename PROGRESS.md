@@ -116,13 +116,30 @@
 - Development version 0.0.10 adds local license sections and an explicit source link in Settings, expands the [notice inventory](THIRD_PARTY_NOTICES.md) and applies [response restrictions](docs/ARCHITECTURE.md). Package versions for dependencies and CI configuration are unchanged.
 - Fixed Firefox reload state while preferences load and WebKit dialog focus and link traversal. The [test plan](docs/TEST_PLAN.md) records browser coverage, local measurement methods and remaining hardware checks. The initial appearance limitation remains.
 - Local lint, type checking, build and 170 Vitest cases passed. Chromium, Firefox and WebKit each passed 231 cases. Installed Chrome and Edge each passed 55. After the final keyboard adjustment, nine focused Firefox checks passed. No skips in these successful runs.
-- Resolve server and native distribution questions, physical browser acceptance, assistive technology checks, owner review and hosted verification before release. [Hosting controls](docs/DEPLOYMENT.md) remain unconfigured.
+- At this review, server and native distribution questions, physical browser acceptance, assistive technology checks, owner review and hosted verification were still open. [Hosting controls](docs/DEPLOYMENT.md) had yet to be configured.
 
 ## 2026-12-14 — Navigation readiness and hosting decisions
 
 - [Run 49230449578](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49230449578) passed for 0.0.10 at `774196a` with 170 Vitest and 231 Chromium Playwright tests. This result predates the navigation correction.
 - The drawer and sidebar toggles now wait for the shell to initialize independently of preference loading. See the [Firefox regression evidence](docs/TEST_PLAN.md#navigation-readiness).
-- [DD034–DD039](docs/DESIGN_DECISIONS.md#dd034--hosting-plan) approve zero-cost hosting on Hobby subject to intended-use eligibility, owner-only previews and manual production promotion. No project has been configured.
+- [DD034–DD039](docs/DESIGN_DECISIONS.md#dd034--hosting-plan) approve zero-cost hosting on Hobby subject to intended-use eligibility, owner-only previews and manual production promotion. The project was still unconfigured at that decision.
+
+## 2026-12-14 — First public release preparation
+
+- [CI run 49246992854](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49246992854) passed at `079f191`. The [protected 0.0.10 deployment](docs/DEPLOYMENT.md#hosted-evidence) matched that revision. Hosted functionality, physical Android and owner visual acceptance passed.
+- Version 0.1.0 is unpublished. The [local regression run](docs/TEST_PLAN.md#local-release-preparation-for-010) passed with 170 Vitest and 234 Chromium tests. Hosted CI and production verification of the release revision are pending.
+- [DD040 and DD041](docs/DESIGN_DECISIONS.md#dd040--github-branch-safeguards) record the approved branch safeguards and accepted verification limitations.
+
+### Release review findings
+
+| Finding | Disposition |
+| --- | --- |
+| M7-F007 | Accepted for [browser-hosted distribution](THIRD_PARTY_NOTICES.md) with native inventory and llhttp provenance limitations. |
+| M7-F008 | Open until repository safeguards and Git-triggered staged production are verified. |
+| M7-F009 | Physical Android acceptance complete. Native Safari coverage gaps accepted. |
+| M7-F010 | Resolved within the sampled hosted response checks. Verify the staged production responses separately. |
+| M7-F011 | Mobile performance accepted functionally. No quantitative phone benchmarks were recorded. |
+| M7-F015 | Closed with a [clipboard verification limitation](docs/TEST_PLAN.md#protected-preview-and-device-acceptance). No application change warranted. |
 
 ## Current state
 
@@ -134,26 +151,25 @@
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
 | Data storage and privacy | One IndexedDB record for preferences and tool history with one-time legacy migration (DD005, DD031–DD033) |
-| Visual identity | SVG mark, wordmark, favicon and theme tokens ready for review |
+| Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
 | Tool registry | Nine available tools across four categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
-| Browser compatibility | Windows automation recorded (DD015). Native Safari and physical Android and iOS checks pending |
+| Browser compatibility | Windows automation recorded (DD015). Android accepted. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8 through 0.0.10 at `774196a`. Navigation correction awaits CI |
-| Vercel setup and deployment | [Workflow approved](docs/DEPLOYMENT.md) under DD008 and DD034–DD039. Setup pending |
+| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8 through 0.0.10 at `774196a`. Navigation correction passed at `079f191` |
+| Vercel setup and deployment | [Protected preview](docs/DEPLOYMENT.md) verified. Git integration connected. Production staging pending |
 | Releases | None |
 
 ## Next steps
 
-1. Review reflow, keyboard focus, appearance timing and remaining browser limitations.
-2. Verify hosted checks for the navigation correction after an authorized commit and push.
-3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
-4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.
+1. Configure and verify `Protect main`. Keep `develop` unrestricted.
+2. After approval, verify CI and the protected preview for the 0.1.0 revision before merging by pull request.
+3. Verify the merged revision, CI and protected staged production deployment. Obtain separate approval for promotion, public access, tagging and release.

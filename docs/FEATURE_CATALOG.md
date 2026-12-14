@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. Version 0.0.6 implements all nine utilities. Release verification remains pending. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
+**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. Version 0.0.6 implements all nine utilities. Batch 1 has passed acceptance. Public release remains pending. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
 
 | Candidate category | Example candidates |
 | --- | --- |
