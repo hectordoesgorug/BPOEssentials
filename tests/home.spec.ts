@@ -1,21 +1,204 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { version } from "../package.json";
 
-test("the development page loads without errors and fits the viewport", async ({ page }) => {
-  const errors: string[] = [];
+let errors: string[];
+
+test.beforeEach(async ({ page, baseURL }) => {
+  errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() !== "error") return;
+    // Chromium reports the deliberate missing document as a console resource error.
+    if (message.location().url === new URL("/missing-page", baseURL).href &&
+        message.text() === "Failed to load resource: the server responded with a status of 404 (Not Found)") return;
+    errors.push(message.text());
   });
+});
 
+test.afterEach(() => {
+  expect(errors).toEqual([]);
+});
+
+async function checkWidth(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+}
+
+async function navigation(page: Page) {
+  const open = page.getByRole("button", { name: "Open navigation" });
+  if (await open.isVisible()) await open.click();
+  return page.getByRole("navigation", { name: "Main" });
+}
+
+test("the directory loads with branding, version and no unfinished links", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
+  await expect(page.getByRole("link", { name: "BPO Essentials home" })).toBeVisible();
+  const icon = page.locator('link[rel="icon"]');
+  await expect(icon).toHaveAttribute("href", "/mark.svg");
+  expect((await page.request.get("/mark.svg")).headers()["content-type"]).toContain("image/svg+xml");
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 1, name: "BPO Essentials" })).toBeVisible();
-  await expect(main.getByText(`In development · v${version}`)).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1, name: "Tool directory" })).toBeVisible();
   await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
-  await expect(main.getByText("Tools are not available yet.")).toBeInViewport();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  expect(errors).toEqual([]);
+  const cards = main.getByRole("link");
+  await expect(main.getByRole("heading", { name: "Text Tools" })).toBeInViewport();
+  await expect(cards).toHaveCount(9);
+  await checkWidth(page);
+  const search = page.getByRole("searchbox", { name: "Search tools" });
+  await search.fill("   UPPERCASE  ");
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute("href", "/tools/case-converter");
+  for (const term of ["Text Tools", "estimate reading", "Text Cleaner"]) {
+    await search.fill(term);
+    await expect(cards).toHaveCount(term === "Text Tools" ? 3 : 1);
+  }
+  for (const name of ["World Clock", "Caption Formatter", "Hashtag Organizer",
+    "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"]) {
+    await search.fill(name);
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText(name);
+  }
+  await search.fill("Developer Tools");
+  await expect(cards).toHaveCount(3);
+  await search.fill("nonexistent tool");
+  await expect(main.getByText("No matching tools")).toBeVisible();
+  await expect(cards).toHaveCount(0);
+  await search.clear();
+  await expect(cards).toHaveCount(9);
+  const nav = await navigation(page);
+  await expect(nav.getByRole("heading", { name: "Text Tools" })).toBeVisible();
+  await expect(nav.getByRole("heading", { name: "Developer Tools" })).toBeVisible();
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(9);
+  await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText(`In development · v${version}`).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.locator('a[href^="/tools/"]:not([href="/tools/word-character-counter"],[href="/tools/case-converter"],[href="/tools/text-cleaner"],[href="/tools/world-clock"],[href="/tools/caption-formatter"],[href="/tools/hashtag-organizer"],[href="/tools/json-formatter-validator"],[href="/tools/base64-encoder-decoder"],[href="/tools/url-encoder-decoder"])')).toHaveCount(0);
+});
+
+for (const [route, title, message] of [
+  ["/favorites", "Favorites", "No favorites yet"],
+  ["/recent", "Recently Used", "No recent tools"],
+  ["/settings", "Settings", "About BPO Essentials"],
+]) {
+  test(`${title} supports direct access, refresh and active navigation`, async ({ page }) => {
+    expect((await page.goto(route))?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(message)).toBeVisible();
+    await checkWidth(page);
+    const nav = await navigation(page);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(title);
+  });
+}
+
+test.describe("before hydration", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("navigation toggles start disabled", async ({ page }, info) => {
+    await page.goto("/");
+    const name = info.project.name === "desktop" ? "Collapse sidebar" : "Open navigation";
+    await expect(page.getByRole("button", { name })).toBeDisabled();
+  });
+});
+
+test("keyboard navigation works in the compact sidebar or modal drawer", async ({ page }, info) => {
+  await page.goto("/");
+  const desktop = info.project.name === "desktop";
+  const sidebar = page.getByRole("complementary");
+  const width = () => sidebar.evaluate((element) => element.clientWidth);
+  const expandedWidth = desktop ? await width() : 0;
+  const dialog = page.getByRole("dialog");
+  if (desktop) {
+    const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+    await expect(collapse).toBeEnabled();
+    await collapse.press("Enter");
+    await expect.poll(width).toBeLessThan(expandedWidth);
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+  } else {
+    const open = page.getByRole("button", { name: "Open navigation" });
+    await expect(open).toBeEnabled();
+    await open.press("Enter");
+    await expect(dialog.getByRole("button", { name: "Close navigation" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Home" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+  }
+
+  const nav = await navigation(page);
+  await nav.getByRole("link", { name: "Favorites" }).press("Enter");
+  await expect(page).toHaveURL("/favorites");
+  await expect(dialog).toBeHidden();
+  await (await navigation(page)).getByRole("link", { name: "Recently Used" }).click();
+  await expect(page).toHaveURL("/recent");
+  await page.goBack();
+  await expect(page.getByText("No favorites yet")).toBeVisible();
+  await page.goForward();
+  await expect(page.getByText("No recent tools")).toBeVisible();
+  if (desktop) {
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect.poll(width).toBe(expandedWidth);
+    await expect(nav.getByText("Recently Used")).toBeInViewport();
+  } else {
+    await navigation(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await checkWidth(page);
+    await expect(dialog.getByRole("button", { name: "Close navigation" })).toBeInViewport();
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.setViewportSize({ width: 950, height: 700 });
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("complementary")).toBeVisible();
+  }
+});
+
+test("appearance follows the OS, supports overrides and persists on reload", async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/settings");
+  const main = page.getByRole("main");
+  const mode = (name: string) => main.getByRole("button", { name });
+  const background = () => page.locator("body").evaluate((body) => getComputedStyle(body).backgroundColor);
+  await expect(mode("System")).toHaveAttribute("aria-pressed", "true");
+  const light = await background();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(background).not.toBe(light);
+  const dark = await background();
+  const header = page.getByRole("banner");
+  const headerLight = header.getByRole("button", { name: "Light" });
+  if (await headerLight.isVisible()) {
+    await headerLight.click();
+    await expect(mode("Light")).toHaveAttribute("aria-pressed", "true");
+  } else {
+    await mode("Light").click();
+  }
+  await expect.poll(background).toBe(light);
+  await mode("Dark").click();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(background).toBe(dark);
+  if (await headerLight.isVisible()) {
+    await expect(header.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  }
+  await mode("System").click();
+  await expect.poll(background).toBe(light);
+  await mode("Dark").click();
+  await page.getByRole("link", { name: "BPO Essentials home" }).click();
+  await expect(page).toHaveURL("/");
+  await expect.poll(background).toBe(dark);
+  await page.reload();
+  await expect.poll(background).toBe(dark);
+  const storage = await context.storageState({ indexedDB: true });
+  expect(storage.cookies).toEqual([]);
+  expect(storage.origins).toHaveLength(1);
+  expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual([]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 1 }]);
+  expect(storage.origins[0]).toMatchObject({
+    indexedDB: [{ name: "bpo-essentials", stores: [{ name: "preferences", records: [{ key: "state" }] }] }],
+  });
+});
+
+test("unknown addresses offer a route home", async ({ page }) => {
+  const response = await page.goto("/missing-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Return to the tool directory" }).click();
+  await expect(page).toHaveURL("/");
 });

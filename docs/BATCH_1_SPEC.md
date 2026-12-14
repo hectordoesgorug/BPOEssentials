@@ -1,12 +1,12 @@
 # Batch 1 — Foundational utility specifications
 
-**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Technical baselines are recorded for implementation review. No implementation authorized.
+**Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.6 implements DD019–DD027. Batch 1 has passed acceptance. Public release remains pending.
 
 ## Shared requirements
 
 Process text locally in the browser; do not persist input or output, transmit content, or include it in URLs or logs. Keep original input unchanged. Provide accessible labeled controls, clear/reset behavior, readable validation feedback and copyable output where applicable. Do not monitor the clipboard; copying must follow an explicit action and report failures accurately. Use plain text rendering, not interpreted HTML. Bound expensive input processing if necessary based on measured performance; document any limits before release.
 
-The technical conventions and examples below establish a proposed implementation baseline within the approved feature scope. Confirm any material behavior changes before implementation.
+The eight text editors reject an edit above 200,000 UTF-16 code units without truncating it or replacing the previous value. See [performance checks](TEST_PLAN.md) for the measurements. A browser textarea exposes line breaks as LF. The processing functions can also accept strings containing CR or CRLF directly.
 
 ## Word and Character Counter (DD019)
 
@@ -17,6 +17,10 @@ Purpose: assess text length and approximate delivery time for written or spoken 
 - Controls: clear text.
 - Technical baseline: count words as nonempty whitespace-delimited tokens; count characters as Unicode code points, not UTF-16 code units or grapheme clusters. Treat CRLF as one line separator for line counting; a nonempty input has one line plus its line separators. Paragraphs are nonempty groups separated by blank or whitespace-only lines. Sentence count is approximate; use a documented deterministic sentence-boundary method and test punctuation and abbreviations. Clearly distinguish estimates from exact statistics.
 - Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input. Do not add keyword-frequency or readability features.
+
+Word and whitespace rules follow JavaScript `\s`, including tabs and nonbreaking spaces. Punctuation within a token doesn’t split a word. A combining mark counts separately, so precomposed é counts as one character and e followed by a combining acute accent counts as two. An emoji sequence can include multiple code points. CRLF counts as two characters and one line break in raw strings. CR, LF, U+2028 and U+2029 also separate lines. A trailing break adds a line.
+
+Sentence estimates count spans containing a Unicode letter or number between runs of `.`, `!`, `?`, `…`, `。`, `！` or `？`. Repeated marks add no empty sentences. Unpunctuated prose counts as one sentence even across lines. Punctuation alone counts as zero. Abbreviations such as Dr. and decimals can produce extra boundaries.
 
 Acceptance cases: empty input returns zero statistics; "Hello world." returns 2 words, 12 characters, 11 non-whitespace characters, 1 line, 1 sentence and 1 paragraph; "a\n\nb" returns 2 words, 3 lines and 2 paragraphs. Test CRLF, tabs, punctuation, emoji, combining marks and long input. Verify estimates, live updates, clear behavior and absence of persistent content.
 
@@ -30,6 +34,8 @@ Purpose: convert text casing without altering the source text.
 - Technical baseline: use Unicode-aware case mapping where supported. Title case capitalizes the first cased letter of each word and lowercases other letters; sentence case lowercases the input then capitalizes the first cased letter at the start or after a sentence boundary. These are mechanical transformations, not editorial or grammar correction. Toggle case swaps cased letters and preserves uncased characters. For snake_case and kebab-case, trim outer whitespace, lowercase and replace internal whitespace runs with underscores or hyphens; retain other punctuation. Preserve original whitespace and punctuation for other modes. Document boundary behavior and Unicode limitations.
 - No camelCase, PascalCase or additional formats initially.
 
+Title Case treats each non-whitespace run as a word. Apostrophes and hyphens stay inside a word. Sentence case uses the counter’s punctuation boundaries. Both lowercase the entire string before capitalizing the first cased character in each span. Toggle Case converts lowercase characters to uppercase and other cased characters to lowercase. Mappings follow JavaScript Unicode rules without locale-specific overrides. They may expand characters (ß to SS) and need not be reversible.
+
 Acceptance cases: "Hello World" produces "HELLO WORLD", "hello world", "Hello World", "Hello world", "hELLO wORLD", "hello_world" and "hello-world" respectively. Verify empty input, repeated spaces, newlines, punctuation, accented letters, non-Latin scripts and multi-code-point case mappings. Confirm original input is unchanged and copying does not alter either value.
 
 ## Text Cleaner (DD021)
@@ -42,6 +48,8 @@ Purpose: clean pasted text through explicitly selected operations.
 - Technical baseline: normalize CRLF/CR to LF for line-based operations. Default selection follows the concept preview: first four options enabled and line-break removal disabled. Make all selections visible and editable before processing.
 - Controls: Clean text, copy output and clear/reset. No regex editor, custom rules or saved presets.
 
+Collapse replaces each run of at least two ASCII spaces or tabs with one space. A single tab stays intact. Trim and blank-line detection use JavaScript whitespace rules. Any selected operation normalizes CRLF and CR to LF. With none selected the function returns its exact input. Editing the source or any option clears the output and disables copying until the next nonempty result. Clear resets all five options to their defaults.
+
 Acceptance cases: with first four options selected, input "  Hello   world  \n\nHello world\nThank you  " produces "Hello world\nThank you". Enabling line-break removal additionally produces "Hello world Thank you". Test individual operations, combinations, case-sensitive duplicate detection, blank inputs, mixed newline conventions, unchanged original input, stale-output feedback and no persistence. With no operation selected, return the original input unchanged.
 
 ## World Clock (DD022)
@@ -51,8 +59,12 @@ Purpose: check local times across work locations without a network time service.
 - Display each selected city's name, local time, local calendar date, current UTC offset and day/night indicator. Allow adding and removing cities from a small bundled list of named locations mapped to IANA time-zone identifiers, and switching between 12- and 24-hour display.
 - Update automatically from the device clock, using browser time-zone APIs for the same current instant across all cities. Recalculate from the current instant after a suspended or backgrounded tab resumes; do not accumulate timer drift. DST and historical offset accuracy depend on the browser's time-zone data. Display an explicit error or limitation for an unsupported zone.
 - Technical baseline: start with Manila, New York, London and Sydney as illustrated in the approved concept; use Asia/Manila, America/New_York, Europe/London and Australia/Sydney. Prevent duplicate city entries. Use a fixed local-hour day/night convention (06:00–17:59 day, otherwise night), explicitly described as approximate rather than a sunrise/sunset calculation. Display current offsets including fractional-hour offsets.
-- Persist selected city identifiers and the time-format preference locally. Include these supported preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. No other clock content or history is stored. The foundation baseline proposes 12-hour default and a maximum of 20 cities; finalize the supported bundled city catalog and limits during the World Clock milestone.
+- Persist selected city identifiers and the time-format preference locally. Include these supported preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. No other clock content or history is stored. The default is 12-hour time. Select up to 20 cities.
 - No meeting planner, conversion of arbitrary dates/times, geolocation permissions or external time service. Time accuracy depends on the device clock.
+
+The [bundled catalog](../src/lib/clock.ts) maps 30 stable IDs to IANA zones. Filter by city name and add cities in display order. Each clock shows seconds. Midnight in 24-hour mode is `00:00:00`.
+
+Supported cities include Manila, Singapore, Hong Kong, Tokyo, Seoul, Taipei, Kuala Lumpur, Bangkok, Jakarta, Mumbai, Kathmandu, Dubai, London, Dublin, Paris, Berlin, Amsterdam, Madrid, Johannesburg, New York, Chicago, Denver, Los Angeles, Toronto, Vancouver, Mexico City, São Paulo, Perth, Sydney and Auckland.
 
 Acceptance cases: at 2026-12-13T12:30:00Z, Manila displays 20:30 UTC+08:00, New York 07:30 UTC-05:00, London 12:30 UTC+00:00 and Sydney 23:30 UTC+11:00, all on December 13. Test date rollover, 12-hour noon/midnight, fractional offsets, summer/winter DST, unsupported identifiers, duplicate prevention, persistence and reload, reset, and resumption after backgrounding.
 
@@ -74,7 +86,7 @@ Purpose: normalize and organize user-provided hashtags for reuse.
 - Input: plain text, with candidate tags separated by whitespace or commas. Normalize leading hash characters to exactly one hash in output. Ignore empty tokens and hash-only tokens.
 - Remove duplicates using case-insensitive comparison, retaining the first occurrence's original spelling and order unless sorting is selected. Show candidate count after normalization and exclusion of empty tokens, unique count and duplicate count (candidate minus unique).
 - Optional alphabetical sorting; output separators are single space, comma followed by space, or LF. Update output and counts automatically. Provide clear/reset and explicit copy controls.
-- Technical baseline: default to unsorted space-separated output. Apply Unicode-aware lowercase comparison, use a deterministic documented alphabetical order, preserve non-prefix characters, and render output as plain text. Do not claim universal platform hashtag validity; define treatment of invalid or unsupported characters in implementation review rather than silently dropping substantive text.
+- Technical baseline: default to unsorted space-separated output. Apply Unicode-aware lowercase comparison, sort lowercase keys lexicographically by UTF-16 code units and render output as plain text. Only leading ASCII hashes are stripped before adding one hash. Internal hashes, punctuation, emoji and non-ASCII hash symbols stay intact. The tool does not check platform rules.
 - Keep input, output and per-use selections temporary. No stored collections, recommendations, trend analysis or platform requests.
 
 Acceptance cases: "#BPO #RemoteWork #bpo, CustomerService" yields 4 candidates, 3 unique and 1 duplicate, with default output "#BPO #RemoteWork #CustomerService". Verify sorting, separator changes, repeated prefix hashes, empty and hash-only tokens, mixed case, Unicode, source preservation, copying and no persistence.
@@ -85,8 +97,10 @@ Purpose: format, compact and check JSON documents without changing their meaning
 
 - Input: multiline JSON text. Actions: Format, Minify and Validate. Formatting indentation: two spaces (default), four spaces or tabs. Separate original input, output, status, explicit copy and clear/reset controls.
 - Accept JSON values permitted by the JSON grammar, including top-level strings, numbers, booleans and null. Reject comments, trailing commas, missing values, malformed strings and other syntax errors. Distinguish an empty input from valid JSON. Report actionable syntax errors, including location when available.
-- Technical baseline: validate the JSON grammar and perform token-preserving whitespace transformations outside strings. Preserve number lexemes, string escape sequences, object-member order, duplicate object members and array order. Do not rely on a JSON.parse/JSON.stringify round trip for formatting or minification, since it may round large numbers or discard duplicate members. Duplicate names may be reported as an interoperability warning, not silently removed. Select the simplest suitable implementation or compatible dependency after review; no custom general-purpose parser framework is required.
+- Technical baseline: validate the JSON grammar and perform token-preserving whitespace transformations outside strings. Preserve number lexemes, string escape sequences, object-member order, duplicate object members and array order. Do not rely on a JSON.parse/JSON.stringify round trip for formatting or minification, since it may round large numbers or discard duplicate members. Duplicate names are preserved without a warning. Other programs may discard duplicates when reading the result.
 - Only process after an explicit action. Clear or visibly invalidate stale results on input/indentation changes; Validate reports status without generating a transformed document. Keep all document content and per-use options temporary. No JSON Schema validation, tree editor or comparison.
+
+The workspace checks syntax with `JSON.parse` and discards its return value. Syntax errors include a line and column or character position when the browser supplies a recognized location. Format and Minify scan the original tokens iteratively, leaving empty containers compact. Both stop above 128 nested containers or 500,000 output units and return a processing-limit message without partial output. Validate checks syntax alone. It clears any prior output, as do edits and indentation changes.
 
 Acceptance cases: format and minify an object with nested arrays; preserve the exact numeric token 9007199254740993 and both occurrences in {"a":1,"a":2}; preserve whitespace and escaped quotes inside strings; accept null and true; reject trailing commas, comments, incomplete strings and empty input. Verify indentation settings, invalid-input feedback, stale-result behavior, copy and no persistence. Test depth and input-size limits if needed.
 
@@ -96,8 +110,10 @@ Purpose: convert UTF-8 text to and from standard Base64.
 
 - Input: plain text in Encode or Decode mode. Separate output, explicit copy and clear/reset controls; explain that encoding is not encryption.
 - Technical baseline: use UTF-8 bytes for encoding and strict UTF-8 decoding. Use the standard Base64 alphabet (+ and /), with canonical padding when needed. For decoding, allow ASCII whitespace between encoded characters, validate alphabet, length, padding and unused pad bits; reject malformed or noncanonical encoded content and invalid UTF-8. An empty input is empty output. Do not silently replace malformed UTF-16 input during encoding; report an error if an unpaired surrogate is encountered.
-- Use lightweight live conversion as a proposed default; if measured performance requires a bounded input or explicit trigger, document the limit or seek review of material changes. Do not replace user input on mode changes. Clear stale output on invalid input. Keep content temporary.
+- Convert live in both modes. Do not replace user input on mode changes. Clear stale output on invalid input. Keep content temporary.
 - No Base64URL, files, arbitrary binary output or batch processing initially.
+
+Decode ignores only ASCII space and U+0009 through U+000D. It verifies canonical padding and re-encodes the bytes to detect nonzero unused bits. Fatal UTF-8 decoding preserves an initial U+FEFF. Encoding rejects unpaired surrogates and converts bytes in bounded chunks. At the editor limit the largest encoded output is 800,000 units.
 
 Acceptance cases: "Hello, BPO!" encodes as "SGVsbG8sIEJQTyE=" and decodes back unchanged; test UTF-8 round trips with Filipino text, accents and emoji; verify blank input, invalid alphabet, invalid padding, noncanonical pad bits, and invalid UTF-8 (e.g. "/w=="). Verify explicit copy, original input preservation and no persistence.
 
@@ -109,8 +125,10 @@ Purpose: encode or decode text according to URI component or complete URI semant
 - Technical baseline: use encodeURIComponent/decodeURIComponent for Component and encodeURI/decodeURI for Complete URI. Component mode escapes structural delimiters as appropriate for a component; Complete URI preserves the structural characters defined by the browser API, and decoding preserves reserved encoded delimiters as defined by decodeURI. These are transformations, not URL validation or form encoding. Spaces become %20, and plus signs are not interpreted as spaces on decoding. Default to Component/Encode.
 - Show an explicit error for malformed percent escapes, invalid UTF-8 sequences or invalid surrogate inputs when the API rejects them. Do not modify input on mode changes, recursively decode results, auto-link input, navigate, fetch or inspect any URL. Keep content and per-use options temporary.
 
+Both modes convert live. The maximum encoded length at the input limit is 1,800,000 units, allowing three UTF-8 bytes per UTF-16 unit and three characters per escaped byte. Decoding cannot expand the input in either converter.
+
 Acceptance cases: component encoding of "customer service & support" yields "customer%20service%20%26%20support"; decoding restores the original. Complete URI encoding of "https://example.com/a b?q=x&y=z" preserves URI structure and encodes the space. Test component versus complete URI treatment of %2F and %26, literal plus signs, Unicode, malformed % escapes, invalid UTF-8, empty input, clear, explicit copy and no network or persistent content.
 
 ## Scope completion
 
-All nine first-release utilities now have approved feature scopes and technical baselines. Review baseline conventions, shared foundation requirements and acceptance cases before implementation. Later-batch tools remain outside first-release scope.
+All nine first-release utilities are implemented. Integration, accessibility, browser and release checks remain open. Later-batch tools remain outside first-release scope.

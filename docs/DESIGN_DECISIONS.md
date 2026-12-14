@@ -2,6 +2,8 @@
 
 This log records accepted design decisions, alternatives, rationale and consequences. Proposals are not binding until approved. Superseded decisions should remain visible with a reference to their replacement.
 
+**Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
+
 ## DD001 — Product direction
 
 - **Date:** 2026-12-13
@@ -153,7 +155,7 @@ Process inputs and files in the browser by default. Persist only approved prefer
 | Generated documents | Download on request; no automatic persistent application copy |
 | Clipboard | Never monitor automatically |
 
-Use localStorage for small preferences and IndexedDB for larger structured records when needed. Specify per-tool storage boundaries before implementation. Temporary data should be cleared on reset or session end; this is not a guarantee of secure erasure from browser or operating-system memory.
+The initial plan used localStorage for small preferences and reserved IndexedDB for larger records. DD031 now governs preference storage. Specify per-tool storage boundaries before implementation. Temporary data should be cleared on reset or session end; this is not a guarantee of secure erasure from browser or operating-system memory.
 
 ### Data management
 
@@ -638,7 +640,7 @@ Provide separate Favorites and Recently Used entries in desktop sidebar navigati
 ## DD029 — Initial storage architecture
 
 - **Date:** 2026-12-13
-- **Status:** Accepted
+- **Status:** Superseded by DD031 on 2026-12-14
 - **Selected:** Option A — localStorage only for Batch 1
 
 ### Alternatives
@@ -671,6 +673,112 @@ Persist only theme preference, favorite tool IDs, recently used tool IDs and tim
 
 Develop an original logo, wordmark and favicon for BPO Essentials, consistent with DD006. Keep the identity recognizable, legible at small sizes and suitable for both light and dark themes. Do not introduce a comprehensive brand system or extensive decorative assets. The illustrative concepts are not approved final artwork; review the actual design before adoption.
 
+## DD031 — Transactional preference storage
+
+- **Date:** 2026-12-14
+- **Status:** Accepted, supersedes DD029
+- **Selected:** Option C — Native IndexedDB with one authoritative preference record
+
+### Decision
+
+Keep the approved preference fields in one record. Read, validate, apply the requested change and write in one native read/write transaction. Publish only after completion. Use BroadcastChannel for revision notifications and reread IndexedDB on receipt or resumption.
+
+Exclusive Web Locks still allowed stale localStorage reads across renderer processes. A delay reduced observed losses without establishing a visibility guarantee. A separate messaging protocol would have to handle interrupted writers and suspended tabs. Native transactions provide serialization without a custom lock or database dependency.
+
+## DD032 — Legacy migration and recovery
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — One-time automatic migration of valid legacy data
+
+### Decision
+
+Initialize defaults or migrate validated version 1 preferences only when the authoritative record is absent. Verify initialization by reading the committed state independently. Keep the old copy until confirmed cleanup. A reset writes defaults with a new revision so older values cannot silently return. Preserve malformed and unsupported data for explicit recovery. Keep metadata out of version 1 backups. See the [foundation specification](FOUNDATION_SPEC.md) for interruption and downgrade rules.
+
+## DD033 — Preference operation lifecycle
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — Completion-aware controls, targeted navigation safeguards and explicit feedback
+
+### Decision
+
+Show pending work promptly, distinguish temporary changes and failures, and coordinate backup export with committed state. Keep ordinary client navigation available. Request departure protection only during outstanding user-initiated persistent changes. Automatic visits must never cause a departure warning. Browser prompts are conditional and forced termination can interrupt work.
+
+## DD034 — Hosting plan
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Hobby, subject to eligibility
+
+Confirm that the intended use qualifies under [Vercel’s terms](https://vercel.com/legal/terms) before setup. Free access and an MIT license alone do not establish eligibility. Reassess if the project’s use changes.
+
+## DD035 — Hosting budget
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Zero-cost hosting
+
+Stay within the included allowances. If eligibility or capacity becomes a problem, review the options before making any paid commitment.
+
+## DD036 — Deployment workflow
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — Controlled initialization followed by Git-integrated staged production
+
+Use one project, standard Next.js hosting, the existing branches and GitHub Actions. Avoid extra services and custom deployment pipelines. Verify protection and manual promotion before connecting Git. See the [deployment procedure](DEPLOYMENT.md).
+
+## DD037 — Preview access
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Owner-only Vercel Authentication
+
+Protect all deployments during setup, including production domains. Keep previews restricted after launch. The application remains account-free.
+
+## DD038 — Initial domain
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option C — Vercel-provided domain initially
+
+Defer a custom domain. A change of origin leaves preferences behind. Use version 1 backup and restore to transfer them.
+
+## DD039 — Production approval
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Explicit approval of the verified staged production deployment
+
+Require owner approval for the exact staged deployment before manual promotion and public access. Record the version, commit and deployment ID. A successful build, CI run or merge does not grant publication approval.
+
+## DD040 — GitHub branch safeguards
+
+- **Date:** 2026-12-14
+- **Status:** Accepted, configuration pending
+- **Selected:** Option A — Protect main
+
+Use one active GitHub ruleset named `Protect main` targeting only `main`. Require a pull request and a successful `checks` job from GitHub Actions. Set required approving reviews to zero so the single maintainer can merge after CI passes. Block force pushes and restrict deletion. Allow no routine bypasses and leave the merge queue disabled. Keep `develop` unrestricted.
+
+Verify enforcement before integration. See the [deployment workflow](DEPLOYMENT.md).
+
+## DD041 — First-release verification limitations
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Accept the documented limitations for 0.1.0
+
+The [acceptance results](TEST_PLAN.md) support the first browser-hosted release within these limits.
+
+- Native Safari on macOS and iOS remains untested. Playwright WebKit covers a separate environment.
+- The owner accepted Android performance functionally without recording the Chrome version or quantitative timings.
+- Clipboard interference under automation remains unexplained. Ordinary narrow-window copies succeeded, but exact native readback at maximum size was not verified.
+- The exact hosted native runtime inventory and the original llhttp WebAssembly compilation revision remain unavailable. Reassess [distribution terms](../THIRD_PARTY_NOTICES.md) before shipping server packages.
+- Vercel selected different Node.js and npm versions from the [development pins](ARCHITECTURE.md). Record actual versions for each production candidate.
+
+Limit compatibility, privacy, accessibility and performance claims to the tested environments and observed behavior.
+
 ## Pending details
 
-Verify technical baseline conventions during the relevant implementation milestone. See [Architecture](ARCHITECTURE.md) for dependency versions. Final branding assets and design tokens, supported city catalog, browser verification and deployment configuration remain pending. Later-batch scope and external integrations require separate approval. No implementation, dependency installation or deployment is authorized by these decisions.
+Verify branch safeguards and Git-triggered production staging. Later batches, external integrations and publication require separate approval.

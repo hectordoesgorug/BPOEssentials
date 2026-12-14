@@ -1,13 +1,131 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #171717;
-  --muted-foreground: #525252;
+  color-scheme: light dark;
+  --background: light-dark(#f6f8fa, #101517);
+  --surface: light-dark(#ffffff, #181e21);
+  --foreground: light-dark(#17232e, #f3f6f7);
+  --muted-foreground: light-dark(#546474, #acbac4);
+  --border: light-dark(#dee5e9, #303b41);
+  --control: light-dark(#7b8b97, #748791);
+  --accent: light-dark(#086e65, #70e3cc);
+  --selected: light-dark(#def4ef, #123c37);
+  --hover: light-dark(#eef2f5, #263036);
+  --focus: light-dark(#06746b, #86f2de);
+  --error: light-dark(#ad2530, #ff999e);
+  --success: light-dark(#167342, #8ce6b3);
 }
+
+:root:has([data-theme="light"]) { color-scheme: light; }
+:root:has([data-theme="dark"]) { color-scheme: dark; }
+body:has(dialog[open]) { overflow: hidden; }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-selected: var(--selected);
+  --color-hover: var(--hover);
+  --color-error: var(--error);
+  --color-success: var(--success);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  button { cursor: pointer; }
+  body { overflow-wrap: anywhere; }
+  header, main { container-type: inline-size; }
+  select { min-width: 0; max-width: 100%; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.125rem); font-weight: 700; letter-spacing: -0.035em; }
+  svg.lucide { flex-shrink: 0; stroke-width: 1.8; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  .preference-status {
+    @apply grid min-h-8 items-center sm:min-h-12;
+    /* Reserve the same space when idle, even if the message wraps. */
+    &::before { content: "Updating preferences…"; visibility: hidden; grid-area: 1 / 1; }
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+  .clock-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); }
+  @media (width < 80rem) {
+    .clock-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13.5rem, 40%)), 1fr)); }
+  }
+  .tool-field {
+    @apply min-h-11 max-w-full rounded-lg border border-control bg-surface px-3 font-normal;
+  }
+  .text-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+  }
+  .text-action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .text-editor {
+    @apply min-h-48 w-full flex-1 resize-y rounded-xl border border-control bg-background p-3 leading-relaxed placeholder:text-muted-foreground md:min-h-72;
+  }
+  .data-action {
+    @apply inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-control px-4 py-2 text-sm font-medium enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto;
+  }
+  .icon-button {
+    @apply grid size-[clamp(44px,2.75rem,52px)] shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground;
+  }
+  .wordmark {
+    @apply inline-flex min-w-0 items-center gap-2 text-xl font-semibold tracking-tight;
+    line-height: 1.2;
+  }
+  .wordmark::before {
+    content: "";
+    background: url("/mark.svg") center / contain no-repeat;
+    @apply size-[min(2.25rem,44px)] shrink-0;
+  }
+  .page-intro { @apply mt-1 mb-7 text-[0.975rem] leading-6 text-muted-foreground; }
+  .panel { @apply rounded-2xl border bg-surface; }
+}
+
+@container (width < 36rem) {
+  header .version-label { display: none; }
+}
+@container (width < 24rem) {
+  .workspace-heading { display: grid; grid-template-columns: 1fr auto; }
+  .workspace-heading > span { justify-self: start; }
+  .workspace-heading > div { grid-column: 1 / -1; grid-row: 2; }
+  .workspace-heading > button { grid-area: 1 / 2; }
+}
+/* A native select cannot wrap the longest preset. Keep its arrow, focus and interaction. */
+@container (width < 16rem) {
+  .preset-field { display: grid; width: 100%; }
+  .preset-field select { grid-area: 1 / 1; -webkit-text-fill-color: transparent; }
+  .preset-field option { -webkit-text-fill-color: currentColor; }
+  .preset-field > span {
+    grid-area: 1 / 1;
+    display: block;
+    align-self: center;
+    pointer-events: none;
+    padding: 0.25rem 28px 0.25rem 10px;
+    font-weight: 400;
+  }
+}
+@container (width < 18rem) {
+  header .wordmark { flex-direction: column; text-align: center; margin: auto; }
+  .panel { padding: 12px; }
+  article.panel:has(> a) { padding: 0; }
+  .tool-field, .data-action, .text-action { padding-inline: 8px; }
+  .tool-field { width: 100%; }
+  dl.panel { grid-template-columns: 1fr; }
+  main .panel label { min-width: 0; }
+  .panel .text-editor { padding-inline: 8px; }
 }

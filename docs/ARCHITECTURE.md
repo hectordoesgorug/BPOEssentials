@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.1 implements the root page and tooling. The shared shell, storage and tools remain planned.
+**Status:** Unpublished version 0.1.0 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
@@ -25,10 +25,20 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 ## Current structure
 
-- `src/app/layout.tsx` loads `globals.css`. The static root page in `src/app/page.tsx` displays the project description, version and development status.
+- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the shared preferences context. The package version is always available in Settings. The header can omit it at constrained widths.
+- The root metadata template appends the product name. Server pages and the route layouts around client workspaces use `toolMetadata` to read the registry name. The home page uses the default title.
+- `src/components/use-removal-focus.ts` checks the active button when React detaches its ref. A layout effect uses the previous ID order and the remaining mounted controls to recover focus only if it fell back to the body. No completion timer or deferred focus request survives navigation.
+- `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) render available cards in saved order. `/settings` includes appearance, local data controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
+- `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. Tool cards and workspace headers share the same favorite button.
+- The eight text editing pages under `src/app/tools/` keep original text, results and selections in memory. `src/lib/text.ts` contains deterministic calculations and transformations. `src/components/text-workspace.tsx` provides labels, editors, the input safeguard and explicit clipboard writes. Counting and conversion run on input. Cleaning runs on request. Caption and hashtag previews use memoized transformations from `src/lib/social.ts`.
+- The JSON page calls `src/lib/json.ts` on explicit actions. Native parsing checks syntax. An iterative pass copies the original tokens and bounds indentation and output before joining the result. The two converters share `src/components/encoding-workspace.tsx` and memoize live conversions from `src/lib/encoding.ts`. All three use the shared text editors without adding saved fields.
+- `src/lib/clock.ts` supplies the city catalog for selection, display and preference validation. World Clock shares one device timestamp across cards and reuses an `Intl.DateTimeFormat` per zone. It samples the clock every second and on visibility changes and page restoration. The grid releases its timer and listeners on unmount.
+- `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. After hydration the shell applies the validated preference when IndexedDB initialization completes. System can paint first. The server cannot see browser storage. Rendering the shell immediately keeps navigation available during a blocked open. There is no second stored theme, artificial wait or hidden shell.
+- `src/lib/preferences.ts` validates versioned records and backups, updates favorites and recents and describes mutation intents. `src/lib/preference-store.ts` owns database operations. `src/components/preferences.tsx` shares a snapshot across routes. It records visits only when the current pathname matches an available registry entry. Prefetching and search don’t change visit history.
+- `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. File reading and confirmation finish before the app creates a transaction. See the [confirmation rules](FOUNDATION_SPEC.md#settings-and-backup).
 - `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
 - Vitest tests live beside source files. Playwright tests live in `tests/`. The [CI workflow](../.github/workflows/ci.yml) runs both.
-- [Third-party notices](../public/third-party-notices.txt) cover the direct runtime packages and shadcn/ui. Preserve package licenses and review bundled assets and native dependencies again before distribution.
+- The static `/licenses` page reads the [project license](../LICENSE) and [third-party notices](../public/third-party-notices.txt) at build time. Rebuild after changing either file. See the [distribution inventory](../THIRD_PARTY_NOTICES.md) for coverage and open questions.
 
 ## Proposed modular structure
 
@@ -40,17 +50,25 @@ Use a simple typed TypeScript registry for stable tool IDs, names, descriptions,
 
 ## Approved layout direction (DD004)
 
-Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a standard categorized home directory with search, favorites and recently used tools outside the homepage, dedicated tool routes and centralized settings. DD016 excludes personalized homepage sections and dashboard widgets; it does not remove favorites or recents. DD028 places Favorites and Recently Used in separate sidebar entries and the mobile navigation drawer. DD017 uses case-insensitive registry filtering across names, descriptions, categories and predefined keywords, without external search services or extra search dependencies. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. Exact responsive breakpoints, mobile navigation pattern, route conventions and visual styling remain to be specified.
+Use a shared adaptive application shell with collapsible desktop category navigation, responsive mobile navigation, a standard categorized home directory with search, favorites and recently used tools outside the homepage, dedicated tool routes and centralized settings. DD016 excludes personalized homepage sections and dashboard widgets; it does not remove favorites or recents. DD028 places Favorites and Recently Used in separate sidebar entries and the mobile navigation drawer. DD017 uses case-insensitive registry filtering across names, descriptions, categories and predefined keywords, without external search services or extra search dependencies. Tool workspaces adapt to available viewport space. Hide unfinished tools from production navigation and discovery. At 56rem and above the sidebar can collapse to labeled icons. Narrower layouts use a native modal dialog. The drawer closes on navigation, Escape or a switch to desktop width.
 
 ## Design language (DD006)
 
-Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. DD030 requires an original logo, wordmark and favicon; exact artwork, tokens and component designs remain pending.
+Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. The original teal mark in `public/mark.svg` doubles as the favicon. A system-font wordmark accompanies it in the shell. The mark and semantic colors in `src/app/globals.css` passed owner visual review.
 
 ## Data and privacy (DD005)
 
-Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Use one versioned application-specific localStorage record for Batch 1 (DD029); introduce IndexedDB only for justified later requirements. Retain favorites, clock locations, preferences and recent tool identifiers/timestamps; retain notes, checklists and custom templates as intended by their workflows. Do not monitor clipboard content automatically.
+Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Keep one record in IndexedDB (DD031–DD033). Never monitor clipboard content automatically.
 
-Centralized settings will support storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the proposed state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
+The database `bpo-essentials` at version 1 contains the `preferences` object store. Its out-of-line key `state` holds `{ revision, state }`. The positive revision marks initialization and increments with every committed write, including reset. Only the nested state belongs to the version 1 preference schema. Database version, revision, preference schema and backup version are independent.
+
+A native read/write transaction covers the entire store. Its cursor checks existence and reads the latest value. Within that request callback the app validates the record, checks confirmation when required, applies the requested change, validates the result and writes it. There is no asynchronous gap between the read and dependent write. Overlapping writers serialize through IndexedDB. Duplicate additions remain idempotent, capacity is checked inside the transaction and the last successful scalar selection wins. A successful request can still abort. Only transaction completion publishes the committed state.
+
+The shell owns the connection across client navigation. BroadcastChannel sends just the revision after edits. Recipients reread the database and ignore older revisions. Focus, visibility changes and page restoration refresh state if a message was missed or channels are unavailable. A version change closes the connection. Blocked opening, an unexpected closure or an unsupported database version leaves the tab in temporary mode with recovery guidance. The app never deletes a database to force it open.
+
+The legacy localStorage key is consulted on first initialization or to recheck an unresolved legacy recovery. The [foundation specification](FOUNDATION_SPEC.md) defines authority and cleanup. A storage event from an older tab can display a warning without importing its changes. The previous Web Locks implementation allowed stale cross-process reads even with serialized callbacks. Current writes use no lock or propagation timer.
+
+Settings supports storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 
 No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.
 
@@ -70,4 +88,10 @@ Target current stable Chrome, Edge, Firefox and Safari, including relevant mobil
 
 Select immediate processing or an explicit action per tool. Use lightweight automatic updates where suitable; require deliberate actions for heavier processing. Define triggers, validation, outputs and relevant resource limits in individual tool specifications.
 
-The [foundation specification](FOUNDATION_SPEC.md) defines the proposed route, navigation, state and backup conventions for implementation review.
+The [foundation specification](FOUNDATION_SPEC.md) documents the routes, navigation, state and backup formats.
+
+## Production responses
+
+[Next.js headers](../next.config.ts) apply to routes, errors and static resources. Disable framework identification, sniffing, referrers, embedding, child frames, plugins, base URL changes and event-handler attributes. Restrict forms to the same origin. Disable camera, microphone, geolocation, payment and USB access. Clipboard use still depends on browser policy and user action.
+
+Production CSP defaults to the same origin, including network connections, and permits data images. Static rendering uses inline hydration scripts and styles. Allowing inline scripts leaves an injection risk. Keep external script origins and string evaluation disabled. A stricter policy needs a separate [CSP design review](https://nextjs.org/docs/app/guides/content-security-policy) across generated documents. Development retains the structural restrictions without production resource limits. Verify HTTPS, HSTS and effective host headers separately.

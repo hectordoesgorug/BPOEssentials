@@ -2,11 +2,67 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.1 serves a temporary landing page. The utilities and public deployment are still pending.
+**Release status** — Version 0.1.0 is in preparation. The shared foundation and all nine Batch 1 tools have passed acceptance on the protected preview. No version has been published.
 
-The project aims to provide independently implemented practical utilities with its own interface, branding and architecture.
+## Available tools
 
-The initial product will be account-free, with optional browser-local persistence. Cloud synchronization and accounts are deferred unless justified by future requirements. The first public release will include the shared application foundation and nine foundational utilities (Batch 1).
+| Tool | Route | Behavior |
+| --- | --- | --- |
+| Word and Character Counter | `/tools/word-character-counter` | Live counts and reading and speaking estimates |
+| Case Converter | `/tools/case-converter` | Live conversion in seven formats with a separate output |
+| Text Cleaner | `/tools/text-cleaner` | Choose operations and select **Clean Text**. Editing the source or options clears the previous result. |
+| World Clock | `/tools/world-clock` | Filter 30 cities by name and select **Add City**. Keep up to 20 clocks in order and choose 12-hour or 24-hour time. |
+| Caption Formatter | `/tools/caption-formatter` | Preview three spacing presets and count output characters |
+| Hashtag Organizer | `/tools/hashtag-organizer` | Remove duplicates, optionally sort and choose spaces, commas or line breaks |
+| JSON Formatter and Validator | `/tools/json-formatter-validator` | Select **Format**, **Minify** or **Validate**. Validation alone clears the output. |
+| Base64 Encoder/Decoder | `/tools/base64-encoder-decoder` | Convert between UTF-8 text and standard Base64 as you type. Base64 provides no encryption. |
+| URL Encoder/Decoder | `/tools/url-encoder-decoder` | Convert a component or complete URI without visiting or validating the address. |
+
+JSON formatting and minification preserve number spelling, duplicate members and string escapes. They support up to 128 nested containers and 500,000 UTF-16 units of output. If formatting exceeds the output limit, try less indentation or **Minify**. **Validate** checks syntax independently of those limits.
+
+World Clock starts with Manila, New York, London and Sydney in 12-hour time. It uses your device clock and browser time zone data. Day and night use fixed local hours. You can remove all cities and keep the list empty.
+
+Text stays in the browser. The app doesn’t save drafts, outputs or text formatting options. Edits over 200,000 UTF-16 units are rejected in full. Some emoji use multiple units. **Copy Output** writes only on request. If the browser blocks it, select the output and copy manually. See the [text conventions](docs/BATCH_1_SPEC.md) for counting and conversion details.
+
+## Using the shell
+
+- Search the directory at `/` by tool name, description, category or keyword. Only available tools appear.
+- Use the sidebar or mobile menu to open Favorites (`/favorites`) and Recently Used (`/recent`). Use the star on a tool card or workspace to add or remove a favorite. Recently Used shows the latest visit first, even if your device clock moves backward. Each tool appears once with its actual visit time.
+- Choose System, Light or Dark in Settings (`/settings`). System follows your device’s appearance. The selection survives reload when IndexedDB is available and the change commits. System can appear briefly while preferences load.
+
+## Local data
+
+Settings estimates the size of your preference data, excluding database overhead. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt this record. Other scripts or software with access may read it.
+
+- **Export backup** requests a dated JSON download. Keep it private. Backups exclude tool content, search queries and unrelated browser data.
+- **Restore backup** checks a local JSON file up to 1 MiB before asking to replace all app data. There is no merge. Export a copy first if you want to keep the current data.
+- **Clear Recently Used** removes only visit history. **Clear All Data** resets preferences to defaults, returns to System appearance and then removes any older localStorage copy. A revision stays in IndexedDB to prevent reimport. Both require confirmation. Downloaded files remain on disk.
+
+Saving requires writable IndexedDB. If storage is unavailable, changes are temporary. You can export temporary preferences, but restore and clearing require access. Allow site storage and reload to resume saving.
+
+With larger text, the header can wrap and the version remains available in Settings. Each tool has a distinct browser tab title. When you remove a favorite from Favorites or a city from World Clock with the keyboard, focus follows the remaining items. Removing the last one returns focus to the Favorites heading or the city controls.
+
+Wait for **Updating preferences…** above the page heading to finish before reloading or leaving. Export waits until updates finish. A browser may prompt you before leaving during a manual save. Mobile browsers can omit the warning and forced closure can interrupt a save. Automatic visits never trigger it. Switching tools within the app keeps the shared preference service active.
+
+Tabs apply edits in turn. A later selection of the same setting takes precedence. If data changes during confirmation, review it and confirm again. Clearing history checks only the visit list.
+
+Tabs use BroadcastChannel to announce changes. If unavailable, another tab may show an older value until focus returns or the page reloads.
+
+### Moving between versions
+
+Close or refresh older tabs. The first launch imports valid preferences from localStorage once and keeps that copy until **Clear All Data**. New changes live in IndexedDB. Older tabs can still modify their own copy. Those edits won’t be merged. If cleanup fails after reset, the app reports it and continues using the reset values.
+
+For a downgrade, export a version 1 backup first and confirm the target build supports its tools, cities and visit order. Builds through 0.0.7 cannot read the new database. Builds through 0.0.6 may reject histories with out-of-order timestamps. Restore through the target build where compatible. Returning to 0.0.8 or later uses its existing database, so transfer later changes explicitly by backup.
+
+If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. Restore a compatible backup or confirm a reset in Settings.
+
+## Browser compatibility
+
+We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover Chromium, installed Chrome and Edge, Playwright Firefox and WebKit. The owner tested Chrome on a Poco X6 running Android 16. Native Safari on macOS and iOS remains untested. See [test results and limitations](docs/TEST_PLAN.md). Browser restrictions can prevent clipboard access or persistent storage. An internet connection may be needed to load pages. Offline use is not guaranteed.
+
+## First release
+
+The application requires no account. It stores preferences locally when browser storage is available. The [release workflow](docs/DEPLOYMENT.md) requires a verified staged production build and separate approval before public access.
 
 ## Planning documentation
 
@@ -34,6 +90,8 @@ npm ci
 npm run dev
 ```
 
+If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm` and `npx.cmd` in place of `npx`.
+
 Open [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C. No environment file or external service is required. The npm scripts set `NEXT_TELEMETRY_DISABLED=1` for Next.js without changing machine settings.
 
 | Command | Purpose |
@@ -43,10 +101,10 @@ Open [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C. No en
 | `npm test` | Run Vitest once |
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the build locally |
-| `npm run test:e2e` | Start the production build on port 3100 and run Chromium smoke tests |
+| `npm run test:e2e` | Start the production build on port 3100 and run Chromium regression tests |
 
 Run `npx playwright install chromium --only-shell` before the first browser test and rebuild after application changes. See the [test plan](docs/TEST_PLAN.md) for Linux prerequisites and CI.
 
 ## License
 
-Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. See the [third-party notices](public/third-party-notices.txt).
+Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the development version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).

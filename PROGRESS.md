@@ -44,7 +44,102 @@
 
 - Added the development landing page, pinned dependencies, local checks and a GitHub Actions workflow for version 0.0.1.
 - Verified the working tree based on `beac71e` on Windows 11 with Node.js 26.13.0 and npm 11.20.0. Clean installation, lint, type checking, production build and development startup passed.
-- Vitest passed one test. Chromium headless shell 160.0.8195.19 passed both production smoke tests (desktop and mobile viewport). No failures or skips. Hosted CI and other browsers remain unverified.
+- Vitest passed one test. Chromium headless shell 160.0.8195.19 passed both production smoke tests (desktop and mobile viewport). No failures or skips. [GitHub Actions run 49109579688](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49109579688) subsequently passed for `41a8f0abbc30601f94eddbc4c89b385348385a52`. Other browsers remain unverified.
+
+## 2026-12-13 — Application shell
+
+- Added responsive navigation, the searchable directory, temporary appearance controls and original branding for development version 0.0.2. All nine tools are registered but unavailable.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `41a8f0a` passed clean installation, lint, type checking and production build. Vitest passed 9 tests. Chromium headless shell 160.0.8195.19 passed 21 tests across three viewports with no failures or skips on the final run.
+- Reviewed local desktop and mobile renders. [GitHub Actions run 49111193388](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49111193388) subsequently passed for `e4b88b0e0eede3f44ba89cfe8096c32e9c299a58`.
+
+## 2026-12-13 — Local data management
+
+- Added versioned local preferences, favorites, visit history, backup and confirmed recovery in 0.0.3. All nine tools remain unavailable.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `e4b88b0` passed clean installation, lint, type checking and production build. Vitest passed 48 tests. Chromium headless shell 160.0.8195.19 passed 42 tests across three viewports. No tests failed or were skipped.
+- An isolated Chromium fixture with two available tools and stand-in links exercised favorite toggles and visit ordering. Production utility navigation was still pending at that point.
+- Reviewed desktop and mobile Settings renders in both themes with synthetic data. [GitHub Actions run 49113006054](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49113006054) subsequently passed for `84de8d0c3cfe8c91b4afee74c43dad6ac09ff8ec`.
+
+## 2026-12-13 — Foundational text utilities
+
+- Added Word and Character Counter, Case Converter and Text Cleaner in 0.0.4. Verified search, favorites and recent visits with the actual routes. The six remaining utilities return 404.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `84de8d0` passed clean installation, lint, type checking and production build. Vitest passed 69 tests. Chromium headless shell 160.0.8195.19 passed 60 tests across three viewports. No tests failed or were skipped.
+- Reviewed desktop and mobile renders. [Large-input measurements](docs/TEST_PLAN.md) informed the 200,000 UTF-16 unit editor limit. [GitHub Actions run 49114841386](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49114841386) subsequently passed for `0dd81acb98e9156d1a2544e2a1387e15c8eb1064`.
+
+## 2026-12-13 — World Clock and social media tools
+
+- Added World Clock, Caption Formatter and Hashtag Organizer in 0.0.5. Six tools now appear in the directory. The three developer routes still return 404.
+- Version 1 preferences and backups accept up to 20 ordered selections from 30 cities. Caption and hashtag content and options stay temporary. Synthetic markers were absent from observed requests, console messages, URLs, browser storage and exported backups.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `0dd81ac` passed lint, type checking, production build and dependency checks. npm audit reported zero vulnerabilities. Vitest passed 91 tests. Chromium headless shell 160.0.8195.19 passed 28 tests at each of three viewport sizes, 84 in total. No failures or skips.
+- Reviewed light and dark layouts at desktop, tablet and mobile widths. [Performance checks](docs/TEST_PLAN.md) cover both new editors at the input limit. Clipboard denial, storage failures and tab resumption used simulations. Firefox, WebKit, actual Safari, physical devices, full accessibility and final visual acceptance remain open.
+- [GitHub Actions run 49116780994](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49116780994) subsequently passed for `ae2893520cbb2c67951fc520d8e32e4ad59ed04e`.
+
+## 2026-12-14 — Developer tools
+
+- Added JSON Formatter and Validator, Base64 Encoder/Decoder and URL Encoder/Decoder in 0.0.6. All nine Batch 1 tools are available in four categories. The storage record and backup format remain at version 1.
+- JSON transformations preserve number tokens, duplicate members and string escapes. The [performance checks](docs/TEST_PLAN.md) cover the 128-level nesting limit, 500,000-unit JSON output limit and maximum live encoding expansion at the 200,000-unit input limit.
+- On Windows 11 with Node.js 26.13.0 and npm 11.20.0, the working tree based on `ae28935` passed lint, type checking and production build. The lockfile dependency tree is unchanged. npm audit reported zero vulnerabilities.
+- Vitest passed 168 tests. The first Chromium run had nine failures because the warning locator also matched the route announcer. After scoping it to the workspace, Chromium headless shell 160.0.8195.19 passed 35 tests per viewport, 105 total, with no failures or skips. Synthetic developer content stayed out of observed requests, logs, URLs, browser storage and backups.
+- Reviewed light and dark screenshots at desktop, tablet and mobile widths. Physical devices, additional browsers, accessibility and release readiness remain open.
+
+## 2026-12-14 — Preference integrity and recovery
+
+- [GitHub Actions run 49145658019](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49145658019) passed for 0.0.6 at `6078ccd851271d1b5b76cfb1969dd17bac28466f`. The subsequent local audit passed 273 automated checks but found silent lost updates in all 12 synchronized favorite trials and a failure after restoring future visit timestamps.
+- Development version 0.0.7 serializes application edits and rechecks destructive confirmations. Recently Used follows navigation order with actual UTC times. Version 1 stays readable. Earlier builds can reject mixed timestamp order.
+- A fresh 0.0.6 build lost one favorite in 12 of 12 synchronized trials. The final 0.0.7 build retained both in 12 of 12. The initial lock implementation still lost a city in 5 of 40 loaded Chrome trials. After adding a [short propagation delay](docs/ARCHITECTURE.md), 60 of 60 retained both cities and the format change. Browser cache timing remains a limitation.
+- On Windows 11, lint, type checking, production build and all 170 Vitest tests passed. Chromium 160.0.8195.19 passed 45 tests at each of three viewport sizes. Chrome 158.0.8127.109 and Edge 159.0.4402.55 each passed 22 focused desktop tests. Final runs had no failures or skips. All three acquired exclusive locks on localhost. Light and Dark screenshots covered desktop and mobile widths. The dependency tree stayed unchanged and npm audit reported zero vulnerabilities.
+- Firefox, WebKit, Safari, physical devices, hosted HTTPS and release approval remain pending. Release review remains open for narrow layouts, removal focus, titles and headings, initial appearance, distribution notices, deployment approval controls, browser and device acceptance, response headers, large live outputs, user documentation and release labeling.
+
+## 2026-12-14 — Transactional preferences and migration
+
+- [Hosted checks for 0.0.7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49150526001) failed at `f7c5524`. The mobile appearance and backup test expected Light after navigation and found Dark. The other 134 browser tests passed. This reproduced locally once in 28 attempts. In 6 of 12 instrumented trials, immediate navigation interrupted the pending theme change before lock acquisition. The hosted trace alone could not establish lock timing.
+- A separate localStorage probe observed 8 stale reads in 100 cross-process trials and none in 100 same-renderer trials. Development version 0.0.8 replaces the lock and delay with [IndexedDB transactions](docs/ARCHITECTURE.md). DD031–DD033 cover serialization, one-time migration, confirmed recovery and protection of pending edits. Version 1 backups remain compatible. Recently Used preserves event order across clock changes.
+- On Windows 11, lint, type checking, production build and 170 Vitest tests passed. Chromium 160.0.8195.19 passed 64 tests per viewport at desktop, tablet and mobile widths. Installed Chrome 158.0.8127.109 and Edge 159.0.4402.55 passed 42 focused desktop tests each. Final suites had no failures or skips. The appearance test now checks each commit before navigation and passed 10 additional times per Chromium viewport with two workers. Separate tests exercised immediate departure during pending writes.
+- All three browsers supported IndexedDB and BroadcastChannel locally. In 45 loaded Chrome trials with separate renderer processes, both editing tabs and an independent reader agreed after 24 paired favorite changes, 12 favorite and theme changes, six city and format races and three races for the last city slot. The database serializes overlapping writes. These trials cover specific schedules.
+- Synthetic checks covered migration interruption before and after commit, stale confirmations, failed cleanup, transaction aborts and temporary content exclusion. Dependencies stayed unchanged and npm audit reported zero vulnerabilities.
+- Desktop and mobile screenshots covered Light and Dark, pending and failed changes, recovery and confirmation dialogs. On 15 reloads with a saved Dark preference, the theme attribute changed from System to Dark 2.7–50.2 ms after first contentful paint. This measures DOM timing, not visible flash duration. Pending feedback can briefly cover text on narrow screens. Browser prompts can be suppressed and forced closure can interrupt uncommitted work.
+- Hosted checks, Firefox, WebKit, Safari, physical devices, hosted HTTPS and the remaining release reviews are pending.
+
+## 2026-12-14 — Reflow, keyboard focus and route titles
+
+- [Hosted checks for 0.0.8](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49193196573) passed at `a8b03a17660d3e3c1c58a6834eff27a46aa5dbd1` with 170 Vitest and 192 Playwright tests. The 0.0.7 failure remains in the [deployment history](docs/DEPLOYMENT.md).
+- At 200% root text, the 0.0.8 header needed 579 CSS pixels at 320 px and 968 at 640 px. Development version 0.0.9 wraps the header and stacks narrow workspace headings. Cards use available space, editor actions wrap, the caption preset can display on multiple lines and the search hint fits smaller fields. Preference updates occupy reserved space above the heading instead of covering content.
+- Keyboard focus previously fell back to the document body after removing a city or the last favorite and after a confirmed reset. Removal now follows the remaining controls by ID. Empty lists have a defined focus destination. Oversized dialogs open at the warning, ordinary dialogs start on Cancel and confirmed actions focus Local data. Saved tool cards now use level-two headings. Tools and missing pages have distinct tab titles.
+- In Chromium 160.0.8195.19, 14 pages at eight widths from 320 to 1920 px with normal and doubled root text passed 224 layout checks. Screenshots covered Light and Dark at 360, 768 and 1280 px. In a separate installed Chrome check, 400% browser zoom reduced a 1280 px World Clock viewport to 320 CSS pixels without horizontal overflow. Windows Narrator’s visible focus indicator followed keyboard removal to the preceding city and then the city selector. Spoken output was not verified.
+- The Light control border against the page background measured 2.97:1 before and 3.30:1 after adjustment. Dark remains 4.92:1. The standalone return link on the missing page now has a larger target. These checks do not establish WCAG conformance.
+- The original 0.0.8 appearance sample recorded 15 of 15 changes after first contentful paint, 2.7–50.2 ms later. In an initial 0.0.9 run overlapping other checks, 14 of 15 changes followed paint with one Chrome sample at 309.3 ms. With the regression suites finished, 16 of 17 measurable changes followed paint by 20.1–43.0 ms and one preceded paint by 15.7 ms. One other Chrome reload lacked a paint entry, so three additional Chrome samples waited for that entry. Keep System available immediately while IndexedDB opens. A saved override may still appear later. DOM timing does not measure visible flash duration.
+- Lint, type checking, the production build and 170 Vitest tests passed on Windows 11. Chromium passed 75 tests per viewport across desktop, tablet and mobile. Chrome 158.0.8127.109 and Edge 159.0.4402.55 each passed 53 focused checks. The first full run caught incorrect initial focus in three restore tests. All 501 final executions passed with no skips after correcting dialog focus. The dependency tree stayed unchanged and npm audit reported zero vulnerabilities.
+- Hosted checks for 0.0.9, broader assistive technology coverage, Firefox, WebKit, native Safari, physical devices and release review remain open.
+
+## 2026-12-14 — Distribution checks
+
+- [Run 49196931952](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49196931952) passed for 0.0.9 at `dbc45ede8c90294fff5f61265850a63448a000d3` with 170 Vitest and 225 Playwright tests.
+- Development version 0.0.10 adds local license sections and an explicit source link in Settings, expands the [notice inventory](THIRD_PARTY_NOTICES.md) and applies [response restrictions](docs/ARCHITECTURE.md). Package versions for dependencies and CI configuration are unchanged.
+- Fixed Firefox reload state while preferences load and WebKit dialog focus and link traversal. The [test plan](docs/TEST_PLAN.md) records browser coverage, local measurement methods and remaining hardware checks. The initial appearance limitation remains.
+- Local lint, type checking, build and 170 Vitest cases passed. Chromium, Firefox and WebKit each passed 231 cases. Installed Chrome and Edge each passed 55. After the final keyboard adjustment, nine focused Firefox checks passed. No skips in these successful runs.
+- At this review, server and native distribution questions, physical browser acceptance, assistive technology checks, owner review and hosted verification were still open. [Hosting controls](docs/DEPLOYMENT.md) had yet to be configured.
+
+## 2026-12-14 — Navigation readiness and hosting decisions
+
+- [Run 49230449578](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49230449578) passed for 0.0.10 at `774196a` with 170 Vitest and 231 Chromium Playwright tests. This result predates the navigation correction.
+- The drawer and sidebar toggles now wait for the shell to initialize independently of preference loading. See the [Firefox regression evidence](docs/TEST_PLAN.md#navigation-readiness).
+- [DD034–DD039](docs/DESIGN_DECISIONS.md#dd034--hosting-plan) approve zero-cost hosting on Hobby subject to intended-use eligibility, owner-only previews and manual production promotion. The project was still unconfigured at that decision.
+
+## 2026-12-14 — First public release preparation
+
+- [CI run 49246992854](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49246992854) passed at `079f191`. The [protected 0.0.10 deployment](docs/DEPLOYMENT.md#hosted-evidence) matched that revision. Hosted functionality, physical Android and owner visual acceptance passed.
+- Version 0.1.0 is unpublished. The [local regression run](docs/TEST_PLAN.md#local-release-preparation-for-010) passed with 170 Vitest and 234 Chromium tests. Hosted CI and production verification of the release revision are pending.
+- [DD040 and DD041](docs/DESIGN_DECISIONS.md#dd040--github-branch-safeguards) record the approved branch safeguards and accepted verification limitations.
+
+### Release review findings
+
+| Finding | Disposition |
+| --- | --- |
+| M7-F007 | Accepted for [browser-hosted distribution](THIRD_PARTY_NOTICES.md) with native inventory and llhttp provenance limitations. |
+| M7-F008 | Open until repository safeguards and Git-triggered staged production are verified. |
+| M7-F009 | Physical Android acceptance complete. Native Safari coverage gaps accepted. |
+| M7-F010 | Resolved within the sampled hosted response checks. Verify the staged production responses separately. |
+| M7-F011 | Mobile performance accepted functionally. No quantitative phone benchmarks were recorded. |
+| M7-F015 | Closed with a [clipboard verification limitation](docs/TEST_PLAN.md#protected-preview-and-device-acceptance). No application change warranted. |
 
 ## Current state
 
@@ -54,28 +149,27 @@
 | First-release scope | Foundation and nine Batch 1 tools approved (DD007) |
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
-| Layout and navigation | Adaptive workspace and separate Favorites/Recently Used navigation approved (DD004, DD028) |
-| Data storage and privacy | Selective persistence and Batch 1 localStorage-only approved (DD005, DD029) |
-| Visual identity | Modern productivity, original logo/wordmark/favicon scope approved (DD006, DD030); artwork and tokens pending |
+| Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
+| Data storage and privacy | One IndexedDB record for preferences and tool history with one-time legacy migration (DD005, DD031–DD033) |
+| Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010); no application versions released |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Centralized typed registry approved (DD013) |
-| Backup and restore | Versioned JSON and full replacement approved (DD014); technical schema baseline documented |
-| Browser compatibility | Current major browsers (DD015); verification pending |
+| Tool registry | Nine available tools across four categories |
+| Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
+| Browser compatibility | Windows automation recorded (DD015). Android accepted. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Temporary development page only |
-| Automated tests/builds and CI | Local checks passed, hosted CI pending |
-| Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
+| Application implementation | Shell, local data and all nine Batch 1 tools implemented |
+| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8 through 0.0.10 at `774196a`. Navigation correction passed at `079f191` |
+| Vercel setup and deployment | [Protected preview](docs/DEPLOYMENT.md) verified. Git integration connected. Production staging pending |
 | Releases | None |
 
 ## Next steps
 
-1. Review the initialization changes and local results.
-2. Verify hosted CI after authorized integration branch setup, commit and push.
-3. Review later foundation details, branding and tool conventions at the relevant milestones.
-4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.
+1. Configure and verify `Protect main`. Keep `develop` unrestricted.
+2. After approval, verify CI and the protected preview for the 0.1.0 revision before merging by pull request.
+3. Verify the merged revision, CI and protected staged production deployment. Obtain separate approval for promotion, public access, tagging and release.
