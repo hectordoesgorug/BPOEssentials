@@ -149,7 +149,11 @@ The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug
 
 ## 2026-12-15 — Batch 2 specification
 
-[DD042–DD054](docs/DESIGN_DECISIONS.md#dd042--revised-batch-2-scope) were approved on December 14. [DD055–DD057](docs/DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) finalized storage safeguards, calculation conventions and runtime behavior on December 15. M9 specifies [ten utilities](docs/BATCH_2_SPEC.md) and the [storage upgrade](docs/FOUNDATION_SPEC.md#batch-2-storage-and-backup). Implementation, migration and verification remain pending.
+[DD042–DD054](docs/DESIGN_DECISIONS.md#dd042--revised-batch-2-scope) were approved on December 14. [DD055–DD057](docs/DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) finalized storage safeguards, calculation conventions and runtime behavior on December 15. M9 specifies [ten utilities](docs/BATCH_2_SPEC.md) and the [storage upgrade](docs/FOUNDATION_SPEC.md#batch-2-storage-and-backup).
+
+## 2026-12-15 — Batch 2 development build
+
+Version 0.1.1 implements the ten utilities, removes the development label and upgrades IndexedDB and JSON backups to version 2. The release remains at 0.1.0. See [local verification](docs/TEST_PLAN.md#batch-2-local-verification) for coverage and open checks.
 
 ## Current state
 
@@ -160,24 +164,24 @@ The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | One IndexedDB record for preferences and tool history with one-time legacy migration (DD005, DD031–DD033) |
+| Data storage and privacy | One preference record and separate template, checklist and note stores (DD053 and DD055) |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Nine available tools across four categories |
+| Tool registry | 19 tools across seven categories in development |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android accepted. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Local regression passed. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
+| Application implementation | Batch 1 released, Batch 2 implemented locally |
+| Automated tests/builds and CI | See the test plan for 0.1.1. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tag and GitHub Release published for 0.1.0. |
 
 ## Next steps
 
-[M10](docs/ROADMAP.md#batch-2-milestones-dd054) awaits implementation authorization. Verify migration, backup round trips and browser-native time calculations during M10. M10 also removes the `In development` label. M11 covers verification and readiness before a separately approved M12 release.
+Review the [M10 development build](docs/ROADMAP.md#batch-2-milestones-dd054), including device and calendar-client coverage. M11 covers verification and readiness before a separately approved M12 release.

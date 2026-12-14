@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
+**Status:** See [Batch 2 local verification](#batch-2-local-verification) for unreleased 0.1.1. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
 
 ## Local release preparation for 0.1.0
 
@@ -241,9 +241,30 @@ See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs,
 
 Initial automated smoke coverage focuses on Chromium, expanding Firefox and WebKit coverage as appropriate. Record actual browser/platform versions and verification gaps; Playwright WebKit does not establish actual Safari verification. See [Batch 1](BATCH_1_SPEC.md) and [Batch 2](BATCH_2_SPEC.md) for utility acceptance cases. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
 
+## Batch 2 local verification
+
+On 2026-12-15 the 0.1.1 development build ran on Windows 11 (build 26300), Node.js 26.13.0 and npm 11.20.0. Tests used synthetic data and isolated browser profiles.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd run lint` and `npm.cmd run typecheck` | Both passed |
+| `npm.cmd test` | 202 passed in 14 files, including fixtures for all 16 metrics and invalid inputs |
+| `npm.cmd run build` | 26 static pages generated |
+| `npm.cmd run test:e2e -- --reporter=dot` | Chromium 160.0.8195.19 passed 279 tests across 1280×800, 768×1024 and 360×740 |
+
+For each of `chromium`, `firefox` and `webkit`, set `$env:TEST_BROWSER` to the engine name and run `npm.cmd run test:e2e -- batch2 upgrade --project desktop --reporter=dot --output=test-results/$env:TEST_BROWSER`. Each engine passed all 15 focused tests on the final run. There were no skips or failures in the final suites.
+
+The full Chromium run preceded a test-only change to wait for homepage readiness before searching. Earlier failures exposed a stale single-store expectation, ambiguous controls, races with persistence and a Firefox hydration mismatch. The zone selector now loads browser-specific choices after hydration. Navigation tests observe the committed visit before leaving each page.
+
+Headless Chrome 158.0.8127.109 and Edge 159.0.4402.55 opened all 19 tool pages and offered both occurrences of a repeated New York time. Separate probes in Playwright Chromium, Firefox 162.0 and WebKit 27.2 found native Temporal available. Native and forced Intl results agreed for New York’s 2026 spring gap and autumn repeat, the skipped date in Apia and Kathmandu’s fractional offset at New Year. A Node check in America/New_York confirmed checklist resets at the spring gap edge and the first autumn occurrence.
+
+IndexedDB tests cover valid, malformed, aborted and blocked upgrades. The valid fixture preserved its empty city list, theme and clock format. An explicit version 1 open then returned `VersionError`. The other fixtures kept their original version and revision. Tests exercised failed writes, version 1 replacement, version 2 round trips, stale edits after deletion or replacement, and missed daily resets in two tabs. UTF-8 fixtures with multibyte and escaped text accepted exactly 10 MiB of saved content and a 12 MiB backup, then rejected one byte more. Quota and interruption failures were injected.
+
+The calendar tests inspect downloaded UTC values, escaping, folding and line endings. Calendar-client import, physical mobile devices, native Safari, background alerts, real quota exhaustion, hosted CI for this build and owner acceptance remain open. WebKit automation covers only the tested engine.
+
 ## Batch 2 acceptance plan
 
-Planned for M10 and M11. No Batch 2 results yet. Retain Batch 1 regression coverage and [DD041 limitations](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
+Use the following criteria for regression and outstanding M11 review. Retain Batch 1 regression coverage and [DD041 limitations](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
 
 - During M10 compare native Temporal where available and the bounded Intl fallback on supported desktop and mobile browsers. Record versions, capability gaps and consistent results for the same instants across conversion, planner rows and exported events. Test nonexistent and repeated local times, fractional offsets, date boundaries, overnight schedules and meetings spanning both DST transitions. Verify elapsed duration and UTC endpoints in calendar clients. Report failures and alternatives before seeking dependency approval.
 - Verify 24 hours requires dates, paid breaks stay in net time and each shift gets its own threshold. Distinguish Friday-to-Saturday exclusive working days from Saturday-to-Sunday. Test signed arithmetic from day zero, holiday deduplication, exact rounding ties in both directions and conversions exceeding opportunities even when the displayed rate would round to 100%.

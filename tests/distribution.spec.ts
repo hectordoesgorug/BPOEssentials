@@ -35,7 +35,7 @@ test("Settings exposes local license texts and a user-initiated source link", as
   await page.goto("/settings");
   await ready(page);
   const main = page.getByRole("main");
-  await expect(main.getByText("In development · v" + version)).toBeVisible();
+  await expect(main.getByText("v" + version)).toBeVisible();
   await expect(main.getByRole("link", { name: "Source on GitHub" }))
     .toHaveAttribute("href", "https://github.com/hectordoesgorug/BPOEssentials");
   await main.getByRole("button", { name: "Clear All Data", exact: true }).focus();

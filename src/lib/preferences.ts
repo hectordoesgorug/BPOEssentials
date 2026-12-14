@@ -1,15 +1,17 @@
+import { backupLimit, bytes, fields, isUtc, empty, serialized, settings, storageLimit, validRecords, validSettings, type Collections, type Item, type Store, type Settings } from "./records";
+export { backupLimit } from "./records";
 import { cities, cityLimit } from "./clock";
 import { tools, type Tool } from "./tools";
 
 export const storageKey = "bpo-essentials:state";
-export const backupLimit = 1024 * 1024;
+
 const cityIds = cities.map((city) => city.id);
 const defaultCityIds = ["manila", "new-york", "london", "sydney"];
 const maxRecents = 20;
 const toolIds = tools.map((tool) => tool.id);
 
-export type Preferences = {
-  schemaVersion: 1;
+export type Preferences = Settings & {
+  schemaVersion: 2;
   theme: "system" | "light" | "dark";
   favorites: string[];
   recents: { toolId: string; lastVisited: string }[];
@@ -18,7 +20,7 @@ export type Preferences = {
 
 export function defaults(): Preferences {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2, ...settings(),
     theme: "system",
     favorites: [],
     recents: [],
@@ -26,28 +28,22 @@ export function defaults(): Preferences {
   };
 }
 
-function fields(value: unknown, keys: string[]): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value) &&
-    Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
-}
-
 function uniqueIds(value: unknown, known: string[], limit: number) {
   return Array.isArray(value) && value.length <= limit &&
     value.every((id) => known.includes(id)) && new Set(value).size === value.length;
 }
 
-function isUtc(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) {
-    return false;
-  }
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 19) === value.slice(0, 19);
+const originalIds = ["word-character-counter","case-converter","text-cleaner","world-clock","caption-formatter","hashtag-organizer","json-formatter-validator","base64-encoder-decoder","url-encoder-decoder"];
+export function migrate(value: unknown): Preferences | null {
+  if (!fields(value, ["schemaVersion","theme","favorites","recents","worldClock"]) || value.schemaVersion !== 1) return null;
+  const next = { ...defaults(), ...value, schemaVersion: 2 };
+  return isPreferences(next) && next.favorites.every(id => originalIds.includes(id)) &&
+    next.recents.every(r => originalIds.includes(r.toolId)) ? next : null;
 }
-
 export function isPreferences(value: unknown): value is Preferences {
-  if (!fields(value, ["schemaVersion", "theme", "favorites", "recents", "worldClock"])) return false;
+  if (!fields(value, Object.keys(defaults())) || !validSettings(value)) return false;
   const { schemaVersion, theme, favorites, recents, worldClock } = value;
-  if (schemaVersion !== 1 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
+  if (schemaVersion !== 2 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
       !uniqueIds(favorites, toolIds, toolIds.length) ||
       !fields(worldClock, ["cityIds", "format"]) ||
       !uniqueIds(worldClock.cityIds, cityIds, cityLimit) ||
@@ -79,27 +75,34 @@ export function recordVisit(state: Preferences, tool: Tool, now = new Date()): P
   return { ...state, recents: [entry, ...others].slice(0, maxRecents) };
 }
 
-export function backup(state: Preferences) {
-  if (!isPreferences(state)) throw new Error("Invalid preferences");
-  return {
-    format: "bpo-essentials-backup",
-    backupVersion: 1,
-    exportedAt: new Date().toISOString(),
-    state,
-  };
+export function backup(state: Preferences, data = empty()) {
+  const payload = serialized(state, data);
+  if (!isPreferences(state) || bytes(payload) > storageLimit || !validRecords(data,true)) throw Error("Invalid data");
+  return { format: "bpo-essentials-backup", backupVersion: 2, exportedAt: new Date().toISOString(), ...JSON.parse(payload) };
 }
 
-export function parseBackup(text: string): Preferences {
-  const data: unknown = JSON.parse(text);
-  if (!fields(data, ["format", "backupVersion", "exportedAt", "state"]) ||
-      data.format !== "bpo-essentials-backup" || data.backupVersion !== 1 ||
-      !isUtc(data.exportedAt) || !isPreferences(data.state)) {
-    throw new Error("Invalid or unsupported backup");
+export function importData(text: string): { next: Preferences; records: Collections; version: number } {
+  if (bytes(text) > backupLimit) throw Error("Backup too large");
+  const data = JSON.parse(text);
+  const keys = ["format","backupVersion","exportedAt","state"];
+  if (data?.format !== "bpo-essentials-backup" || !isUtc(data.exportedAt)) throw Error("Invalid backup");
+  if (data.backupVersion === 1 && fields(data,keys)) {
+    const next = migrate(data.state);
+    if (next) return { next, records: empty(), version: 1 };
   }
-  return data.state;
+  if (data.backupVersion === 2 && fields(data,[...keys,...Object.keys(empty())]) &&
+      isPreferences(data.state) && validRecords(data,false)) {
+    const { state, templates, notes, checklists } = data;
+    const records = { templates, notes, checklists } as Collections;
+    if (bytes(serialized(state,records)) <= storageLimit) return { next: state, records, version: 2 };
+  }
+  throw Error("Invalid or unsupported backup");
 }
+export function parseBackup(text: string) { return importData(text).next; }
 
 export type Snapshot = {
+  records?: Collections;
+  generation?: number;
   state: Preferences;
   status: "ready" | "unavailable" | "invalid" | "unsupported";
   source: "database" | "legacy" | "memory";
@@ -116,9 +119,10 @@ export function legacySnapshot(raw: string | null): Snapshot {
   const base = { state: defaults(), raw, revision: 0, source: "legacy" as const };
   if (raw === null) return { ...base, status: "ready" };
   try {
-    const state = JSON.parse(raw);
-    if (isPreferences(state)) return { ...base, state, status: "ready" };
-    if (Number.isInteger(state?.schemaVersion) && state.schemaVersion !== 1) {
+    const value = JSON.parse(raw);
+    const state = migrate(value);
+    if (state) return { ...base, state, status: "ready" };
+    if (Number.isInteger(value?.schemaVersion) && value.schemaVersion !== 1) {
       return { ...base, status: "unsupported" };
     }
   } catch {
@@ -128,17 +132,23 @@ export function legacySnapshot(raw: string | null): Snapshot {
 }
 
 export type Mutation =
+  | { action: "daily" }
+  | { action: "settings"; change: (current: Preferences) => Preferences }
+  | { action: "record"; store: Store; item: Item; remove?: boolean; generation: number; committed?: (revision: number) => void }
   | { action: "theme"; theme: Preferences["theme"] }
   | { action: "favorite"; tool: Tool; selected: boolean }
   | { action: "visit"; tool: Tool; now: Date }
   | { action: "city"; id: string; selected: boolean }
   | { action: "format"; format: Preferences["worldClock"]["format"] }
-  | { action: "restore"; original: Snapshot; next: Preferences }
+  | { action: "restore"; original: Snapshot; next: Preferences; records?: Collections }
   | { action: "recent" | "reset"; original: Snapshot };
 
 export function update(state: Preferences, op: Mutation): Preferences | null {
   const clock = state.worldClock;
   switch (op.action) {
+    case "settings": return op.change(state);
+    case "daily":
+    case "record": return state;
     case "theme": return { ...state, theme: op.theme };
     case "favorite": return setFavorite(state, op.tool, op.selected);
     case "visit": return recordVisit(state, op.tool, op.now);

@@ -10,10 +10,10 @@ const fixture = tools.map((tool) => ({
   available: ["case-converter", "text-cleaner", "world-clock"].includes(tool.id),
 }));
 
-test("the nine planned tools have unique stable IDs, routes and complete metadata", () => {
-  expect(tools).toHaveLength(9);
-  expect(new Set(tools.map((tool) => tool.id)).size).toBe(9);
-  expect(new Set(tools.map((tool) => tool.route)).size).toBe(9);
+test("the nineteen planned tools have unique stable IDs, routes and complete metadata", () => {
+  expect(tools).toHaveLength(19);
+  expect(new Set(tools.map((tool) => tool.id)).size).toBe(19);
+  expect(new Set(tools.map((tool) => tool.route)).size).toBe(19);
   for (const tool of tools) {
     expect(tool.id).toMatch(/^[a-z]+[a-z0-9-]*$/);
     expect(tool.route).toBe(`/tools/${tool.id}`);
@@ -25,9 +25,10 @@ test("the nine planned tools have unique stable IDs, routes and complete metadat
   }
 });
 
-test("nine tools are discoverable in four categories", () => {
+test("nineteen tools are discoverable in seven categories", () => {
   const groups = groupTools(tools);
-  expect([...groups.keys()]).toEqual(["Text Tools", "Time & Scheduling", "Social Media", "Developer Tools"]);
+  expect([...groups.keys()]).toEqual(["Text Tools", "Time & Scheduling", "Communication", "Productivity", "Performance Metrics", "Social Media", "Developer Tools"]);
+  expect([...groups.values()].map(group=>group.length)).toEqual([3,5,2,3,1,2,3]);
   expect(groups.get("Text Tools")?.map((tool) => tool.id)).toEqual([
     "word-character-counter", "case-converter", "text-cleaner",
   ]);

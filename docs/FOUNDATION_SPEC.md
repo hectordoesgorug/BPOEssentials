@@ -1,13 +1,13 @@
 # Application foundation
 
-**Status:** Version 0.1.0 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
+**Status:** The 0.1.1 development build extends the released 0.1.0 foundation with [Batch 2 storage](#batch-2-storage-and-backup).
 
 ## Application shell and routes
 
 - The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version and development label. Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version. The development label was removed in 0.1.1. See [all tool routes](../README.md#development-tools-in-011). Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
 - Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
 - Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
@@ -18,6 +18,8 @@
 Keep controls that need a snapshot disabled through reload, including browsers that restore form state. Capture the trigger before opening a dialog even if pointer activation leaves it unfocused.
 
 ## Batch 1 persistent state
+
+The following single-record and backup rules describe 0.1.0.
 
 The app stores one preference record with a durable revision in [IndexedDB](ARCHITECTURE.md). Browser storage is scoped to the site origin and browser profile; it is not a secure vault or cross-device sync.
 
@@ -66,9 +68,9 @@ The first implementation milestone establishes the runnable application, compati
 
 ## Batch 2 storage and backup
 
-[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section specifies future behavior. [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. The record layout is an implementation proposal.
+[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section describes 0.1.1. [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. Record fields below describe the development build.
 
-### Proposed records
+### Records
 
 Open `bpo-essentials` at database version 2. Retain `preferences` key `state` with its positive safe integer revision. Make this revision cover every committed mutation, including collection changes. Keep a replacement generation in the same wrapper, initially zero, advanced on restore and Clear All Data. Neither counter belongs in a backup. Never wrap counters on overflow.
 
@@ -81,15 +83,15 @@ Preference schema 2 retains theme, ordered favorites, recents and World Clock ex
 | workingDays | excludedWeekdays (Saturday and Sunday initially, at most six) |
 | timer | countdown, focus, shortBreak, longBreak and workplace durations of 1–180 minutes (defaults 15, 25, 5, 15, 15), sound and autoTransition booleans (false) |
 
-Use unique location keys per tool, up to 20 total. Store catalog city IDs or named IANA zones with a type discriminator, up to 100 characters. Validate city membership and zone support. Report unsupported imported zones before replacement. Preserve existing selections if local zone support changes. Weekdays are distinct ISO integers 1–7. Require at least one workday for a planner location. Use 24-hour HH:mm strings and [utility rules](BATCH_2_SPEC.md) for windows, timer ranges and template syntax.
+Use unique location keys per tool, up to 20 total. Prefix city IDs with `city:` and IANA names with `zone:`. Allow up to 100 characters after the prefix. Validate city membership and zone support. Report unsupported imported zones before replacement. Preserve existing selections if local zone support changes. Weekdays are distinct ISO integers 1–7. Require at least one workday for a planner location. Use 24-hour HH:mm strings and [utility rules](BATCH_2_SPEC.md) for windows, timer ranges and template syntax.
 
 Add three object stores keyed by `id`. Each record contains an immutable random UUID, createdAt and updatedAt UTC timestamps using the version 1 timestamp syntax, and a local revision assigned from the global revision on write. Use revisions for conflicts even if the clock moves backward. Duplicate with fresh identifiers and timestamps. Export identity and timestamps, excluding local revisions. Reject duplicate IDs within a store. All fields required. Use strict types, exact keys, nonblank names and well-formed Unicode. Lengths below count UTF-16 units.
 
-| Store | Additional fields | Limits and proposed field lengths |
+| Store | Additional fields | Limits and field lengths |
 | --- | --- | --- |
-| templates | title, category, body (custom definitions only) | 250 records, nonblank body 20,000, 50 distinct placeholders, proposed title 120 and category 60 |
-| checklists | name, ordered tasks with unique UUID, text and completed boolean, dailyEnabled boolean, resetTime, lastReset (null when disabled, otherwise local date and UTC instant of last processed boundary) | 100 lists, 200 tasks per list, proposed name 120 and nonblank task text 500 |
-| notes | title, body, pinned boolean | 500 notes, body 200,000, proposed title 200, both strings may be empty |
+| templates | title, category, body (custom definitions only) | 250 records, nonblank body 20,000, 50 distinct placeholders, title 120 and category 60 |
+| checklists | name, ordered tasks with unique UUID, text and completed boolean, dailyEnabled boolean, resetTime, lastReset (null when disabled, otherwise local date and UTC instant of last processed boundary) | 100 lists, 200 tasks per list, name 120 and nonblank task text 500 |
+| notes | title, body, pinned boolean | 500 notes, body 200,000, title 200, both strings may be empty |
 
 Limit combined persistent data to **10 MiB (10,485,760 bytes)** across preferences and all saved collections. Individual maxima remain subject to this budget. Measure the UTF-8 bytes of compact serialized JSON after escaping, including keys and separators. Exclude the backup envelope and internal database metadata from the persistent payload. Before committing changes or importing, verify the resulting payload fits and can produce a valid, reimportable backup. Never truncate or automatically delete records to free space. Report approximate serialized usage for preferences and all three collections, excluding internal metadata and database overhead. Origin quota can fail sooner.
 
@@ -97,7 +99,7 @@ Limit combined persistent data to **10 MiB (10,485,760 bytes)** across preferenc
 
 1. During the [IndexedDB upgrade](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB), create missing stores and read the existing preference key in the version change transaction. Validate against the original v1 schema and original nine IDs before extending. Preserve all existing values, including empty arrays and visit order. Add defaults, advance revision and initialize empty collections. Never replace a present malformed record with defaults.
 2. For a fresh database or genuinely absent v1 key, follow DD032 legacy initialization once. Validate legacy v1 before conversion. Keep the legacy copy until confirmed cleanup. Abort on inaccessible legacy data, malformed state, unknown schema, unexpected stores or failed writes. Preserve the prior database and source. Offer guidance to reopen the compatible build for confirmed recovery or retry after resolving the problem. Never delete the database to unblock an upgrade.
-3. Verify committed state by independent reread, accounting for later revisions. A failed verification requires a fresh read before editing. A subsequent v2 open must not repeat migration. Close connections on version change, warn users to close old tabs and reload, and abort a delayed upgrade after reporting it blocked. If unavailable, allow clearly temporary work with copy/export of drafts where possible. Disable durable actions and full backups without a reliable snapshot. Rolling back production leaves the local IndexedDB version unchanged. Older builds may be unable to open the upgraded database. Version 0.1.0 has no v2 backup compatibility guarantee. Never automatically downgrade or delete an incompatible database. Preserve a pre-upgrade backup for rollback. A v1 backup cannot recover records created after upgrade. For a rollback, retain a v2 export for a compatible build.
+3. Verify committed state by independent reread, accounting for later revisions. A failed verification requires a fresh read before editing. A subsequent v2 open must not repeat migration. Close connections on version change, warn users to close old tabs and reload, and abort a delayed upgrade after reporting it blocked. If unavailable, allow clearly temporary work with copy/export of drafts where possible. Disable durable actions and full backups without a reliable snapshot. A separately identified temporary preference download includes no saved collections. Rolling back production leaves the local IndexedDB version unchanged. Older builds may be unable to open the upgraded database. Version 0.1.0 has no v2 backup compatibility guarantee. Never automatically downgrade or delete an incompatible database. Preserve a pre-upgrade backup for rollback. A v1 backup cannot recover records created after upgrade. For a rollback, retain a v2 export for a compatible build.
 
 ### Writes and conflicting edits
 

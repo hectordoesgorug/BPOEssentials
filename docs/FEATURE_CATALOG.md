@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities are approved and specified. The brainstorming examples below do not count as inventory.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities are implemented in the unreleased 0.1.1 build. The brainstorming examples below do not count as inventory.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -43,7 +43,7 @@ Considerations: Mostly deterministic text operations and basic browser time APIs
 
 ### Batch 2 — Daily work utilities (10)
 
-[Specifications](BATCH_2_SPEC.md) approved in scope, awaiting implementation and verification. Completion brings the total to 19 tools across seven categories. The sixteen metrics share one utility.
+The [Batch 2 tools](BATCH_2_SPEC.md) bring the development build to 19 tools across seven categories. Release acceptance remains pending. The sixteen metrics share one utility.
 
 | Utility | Category | Decision |
 | --- | --- | --- |

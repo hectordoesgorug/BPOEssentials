@@ -21,7 +21,7 @@ export default function Settings() {
         <p className="my-2 text-muted-foreground">
           A browser-based toolkit for BPO professionals, virtual assistants and remote workers.
         </p>
-        <p className="text-sm font-medium text-accent">In development · v{version}</p>
+        <p className="text-sm font-medium text-accent">v{version}</p>
         <div className="mt-2 flex flex-wrap gap-x-5 text-sm text-accent underline">
           <Link tabIndex={0} className="py-3" prefetch={false} href="/licenses#project">MIT License</Link>
           <Link tabIndex={0} className="py-3" prefetch={false} href="/licenses#third-party">Third-party notices</Link>

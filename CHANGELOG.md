@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — Unreleased
+
+- Add [ten utilities](docs/BATCH_2_SPEC.md) for scheduling, communication, productivity and performance metrics. The directory now contains 19 tools across seven categories.
+- Migrate valid preferences to IndexedDB version 2. Store custom templates, checklists and notes locally. Export version 2 backups and accept version 1 with a replacement warning. [Review rollback limitations](docs/DEPLOYMENT.md#database-compatibility-during-rollback) before changing versions.
+- Keep the active timer and pending note edits across internal navigation. Remove the development label from the shell and Settings while keeping the version visible.
+
 ## [0.1.0](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) — 2026-12-14
 
 [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) and first public release of [BPO Essentials](https://bpo-essentials.vercel.app/). The website includes the searchable tool directory, all nine Batch 1 utilities, local preferences and JSON backup and restore. The development label remains visible in this build.

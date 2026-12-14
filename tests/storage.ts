@@ -5,7 +5,12 @@ export async function ready(page: Page) {
   await expect(page.locator('[data-storage="ready"][data-pending="0"]')).toBeAttached();
 }
 
+export function legacyData({theme, favorites, recents, worldClock}: Partial<Record<keyof Preferences, unknown>>) {
+  return JSON.stringify({ schemaVersion: 1, theme, favorites, recents, worldClock });
+}
+
 export async function seedLegacy(page: Page, value: string) {
+  if (value.includes('"schemaVersion":2,')) value = legacyData(JSON.parse(value));
   await page.addInitScript(([key, raw]) => {
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "yes");

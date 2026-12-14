@@ -3,13 +3,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { controlledButton } from "@/lib/utils";
 import { Download, History, Trash2, Upload } from "lucide-react";
-import { backup, backupLimit, parseBackup, type Preferences, type Snapshot } from "../lib/preferences";
+import { backup, backupLimit, importData, type Snapshot } from "../lib/preferences";
 import { usePreferences } from "./preferences";
 
 const confirmations = {
   restore: {
     title: "Replace local data?",
-    detail: "This backup will replace your appearance, favorites, recent tools and World Clock preferences. Existing data won’t be merged.",
+    detail: "This replaces all saved records and preferences. Existing data won’t be merged.",
     button: "Replace local data",
   },
   recent: {
@@ -19,16 +19,20 @@ const confirmations = {
   },
   reset: {
     title: "Clear all BPO Essentials data?",
-    detail: "This removes favorites, recent tools and World Clock preferences and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
+    detail: "This removes templates, notes, checklists, favorites, recent tools and tool settings and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
     button: "Clear All Data",
   },
 };
 
-type ConfirmationRequest = { action: "restore"; next: Preferences } | { action: "reset" | "recent" };
+type ConfirmationRequest = ({ action: "restore" } & ReturnType<typeof importData>) | { action: "reset" | "recent" };
 
-function download(state: Preferences) {
-  const data = backup(state);
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+function counts(data: Snapshot["records"]) {
+  return data ? data.templates.length + " templates, " + data.checklists.length + " checklists, " + data.notes.length + " notes" : "no saved records";
+}
+
+function download(snapshot: Snapshot) {
+  const data = backup(snapshot.state, snapshot.records);
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   try {
     const link = document.createElement("a");
@@ -107,7 +111,7 @@ export function LocalData() {
     try {
       const latest = await forExport();
       if (!dialog.current) return;
-      download(latest.state);
+      download(latest);
       setMessage(latest.status !== "ready" ? "Download requested for temporary preferences only. These values aren’t saved." :
         error ? "Download requested for committed preferences only. Failed edits are excluded." :
         "Download requested. Check your browser’s downloads.");
@@ -119,16 +123,16 @@ export function LocalData() {
   async function readFile(file: File) {
     clearFeedback();
     if (file.size > backupLimit) {
-      setFailure("This file exceeds the 1 MiB backup limit.");
+      setFailure("This file exceeds the 12 MiB backup limit.");
       return;
     }
     setReading(true);
     try {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-      const next = parseBackup(text);
-      if (dialog.current) ask({ action: "restore", next });
+      const next = importData(text);
+      if (dialog.current) ask({ action: "restore", ...next });
     } catch {
-      setFailure("Cannot read this backup. Choose a valid BPO Essentials version 1 JSON backup.");
+      setFailure("Cannot read this backup. Choose a valid BPO Essentials version 1 or 2 JSON backup.");
     } finally {
       setReading(false);
     }
@@ -149,9 +153,9 @@ export function LocalData() {
       <div className="my-5 border-y py-5">
         <h3 className="font-semibold">Backup and restore</h3>
         <p className="mt-1 mb-4 text-sm leading-6 text-muted-foreground">
-          Backups may contain private preferences and activity. Keep them safe.
+          Backups may contain private notes, tasks, templates and preferences. Keep them safe.
           {snapshot && snapshot.status !== "ready" && " Export includes temporary preferences only. "}
-          Restore replaces current preferences with a JSON backup up to 1 MiB. A retired copy from older versions stays until Clear All Data.
+          Restore replaces all saved data with a JSON backup up to 12 MiB. A retired copy from older versions stays until Clear All Data.
         </p>
         <div className="flex flex-wrap gap-3">
           <button {...controlledButton} className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>
@@ -189,7 +193,12 @@ export function LocalData() {
           setPending(null);
         }}>
         <h2 id="confirm-title" tabIndex={-1} className="text-lg font-semibold">{confirmation?.title}</h2>
-        <p id="confirm-detail" className="my-4 text-muted-foreground">{confirmation?.detail}</p>
+        <p id="confirm-detail" className="my-4 text-muted-foreground">{confirmation?.detail}
+          {pending?.action === "restore" && <>
+            <span className="block">Current: {counts(pending.original.records)}.</span>
+            <span className="block">Incoming: {counts(pending.records)}.</span>
+            {pending.version === 1 && <strong>Version 1 removes all newer saved records and resets new settings.</strong>}
+          </>}</p>
         <div className="flex flex-wrap justify-end gap-3">
           <button className="data-action" onClick={() => dialog.current?.close()}>Cancel</button>
           <button className="data-action text-error" onClick={confirm}>{confirmation?.button}</button>

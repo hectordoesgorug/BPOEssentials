@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { defaults, storageKey } from "../src/lib/preferences";
-import { abortWrite, committedTheme, hold, read, ready, record, seedLegacy } from "./storage";
+import { legacyData, abortWrite, committedTheme, hold, read, ready, record, seedLegacy } from "./storage";
 
 const saved = {
   ...defaults(), theme: "dark", favorites: ["world-clock"],
@@ -11,7 +11,7 @@ const saved = {
   ],
   worldClock: { cityIds: [], format: "24h" },
 };
-const raw = JSON.stringify(saved);
+const raw = legacyData(saved);
 const button = (page: Page, name: string) => page.locator("main").getByRole("button", { name, exact: true });
 const legacy = (page: Page) => page.evaluate(key => localStorage.getItem(key), storageKey);
 async function reset(page: Page, partial = false) {
@@ -29,7 +29,7 @@ test("first opens migrate once, retain legacy data and ignore later changes even
   await Promise.all([page.goto("/settings"), other.goto("/settings")]);
   for (const tab of [page, other]) {
     await ready(tab);
-    expect(await record(tab)).toEqual({ state: saved, revision: 1 });
+    expect(await record(tab)).toEqual({ state: saved, revision: 1, generation: 0 });
     expect(await legacy(tab)).toBe(raw);
   }
   await other.evaluate(key => localStorage.setItem(key, "{}"), storageKey);
@@ -42,7 +42,7 @@ test("first opens migrate once, retain legacy data and ignore later changes even
   await page.reload();
   await ready(page);
   expect(await legacy(page)).toBe(raw);
-  expect(await record(page)).toEqual({ state: defaults(), revision: 2 });
+  expect(await record(page)).toEqual({ state: defaults(), revision: 2, generation: 1 });
 });
 
 test("failed legacy cleanup reports partial success and cannot resurrect data", async ({ page }) => {
@@ -78,7 +78,7 @@ test("aborted migration after put success preserves the source and can initializ
   expect(await record(page)).toBeUndefined();
   await page.reload();
   await ready(page);
-  expect(await record(page)).toEqual({ state: saved, revision: 1 });
+  expect(await record(page)).toEqual({ state: saved, revision: 1, generation: 0 });
 });
 
 test("missing IndexedDB permits only temporary preferences and an explicit temporary backup", async ({ page }) => {
@@ -102,7 +102,7 @@ test("version changes disconnect the old connection and a newer database stays p
   await page.goto("/settings");
   await ready(page);
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 2);
+    const request = indexedDB.open("bpo-essentials", 3);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => { request.result.close(); resolve(); };
   }));
@@ -212,7 +212,7 @@ test("notifications contain only committed revisions, never editor text or outpu
   await page.getByLabel("Original text", { exact: true }).fill("private synthetic content");
   await button(page, "Add Case Converter to favorites").click();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, "messages"))).toEqual([2, 3]);
-  expect(Object.keys((await record(page))!).sort()).toEqual(["revision", "state"]);
+  expect(Object.keys((await record(page))!).sort()).toEqual(["generation", "revision", "state"]);
   expect(JSON.stringify(await record(page))).not.toMatch(/synthetic/i);
 });
 
@@ -230,7 +230,7 @@ test("transaction order determines the final choice and backup after rapid selec
     await button(page, "Export backup").click();
     const backup = JSON.parse(await readFile(await (await download).path(), "utf8"));
     expect(backup.state).toEqual({ ...defaults(), theme });
-    expect(Object.keys(backup).sort()).toEqual(["backupVersion", "exportedAt", "format", "state"]);
+    expect(Object.keys(backup).sort()).toEqual(["backupVersion", "checklists", "exportedAt", "format", "notes", "state", "templates"]);
   }
 });
 
@@ -238,7 +238,7 @@ test("a future authoritative schema stays protected until explicit recovery", as
   await seedLegacy(page, raw);
   await page.goto("/settings");
   await ready(page);
-  const future = { revision: 9, state: { schemaVersion: 2 } };
+  const future = { revision: 9, state: { schemaVersion: 3 } };
   await page.evaluate(data => new Promise<void>((resolve, reject) => {
     const open = indexedDB.open("bpo-essentials");
     open.onsuccess = () => {
@@ -256,7 +256,7 @@ test("a future authoritative schema stays protected until explicit recovery", as
   await expect(button(page, "Light")).toHaveAttribute("aria-pressed", "true");
   expect(await record(page)).toEqual(future);
   await reset(page);
-  expect(await record(page)).toEqual({ revision: 10, state: defaults() });
+  expect(await record(page)).toEqual({ revision: 10, generation: 1, state: defaults() });
 });
 
 test("unexpected closure preserves the last committed selection and disallows destructive actions", async ({ page }) => {
@@ -284,7 +284,7 @@ test("unexpected closure preserves the last committed selection and disallows de
 
 test("interrupted verification leaves the committed migration authoritative on reload", async ({ page }) => {
   const sorted = { ...saved, recents: [...saved.recents].reverse() };
-  await seedLegacy(page, JSON.stringify(sorted));
+  await seedLegacy(page, legacyData(sorted));
   await page.addInitScript(() => {
     const openCursor = IDBObjectStore.prototype.openCursor;
     IDBObjectStore.prototype.openCursor = function (...args) {
@@ -298,12 +298,12 @@ test("interrupted verification leaves the committed migration authoritative on r
   });
   await page.goto("/settings");
   await expect(page.getByText(/Browser storage is unavailable/)).toBeVisible();
-  expect(await record(page)).toEqual({ revision: 1, state: sorted });
-  expect(await legacy(page)).toBe(JSON.stringify(sorted));
+  expect(await record(page)).toEqual({ revision: 1, generation: 0, state: sorted });
+  expect(await legacy(page)).toBe(legacyData(sorted));
   await page.evaluate(key => localStorage.setItem(key, "{}"), storageKey);
   await page.reload();
   await ready(page);
-  expect(await record(page)).toEqual({ revision: 1, state: sorted });
+  expect(await record(page)).toEqual({ revision: 1, generation: 0, state: sorted });
   await expect(button(page, "Dark")).toHaveAttribute("aria-pressed", "true");
 });
 

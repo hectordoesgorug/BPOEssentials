@@ -1,0 +1,258 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { ready, abortWrite, read, legacyData } from "./storage";
+import { defaults } from "../src/lib/preferences";
+import { tools } from "../src/lib/tools";
+
+const main = (p: Page) => p.getByRole("main");
+const button = (p: Page, name: string) => main(p).getByRole("button", { name, exact: true });
+async function open(p: Page, id: string) {
+  await p.goto("/tools/" + id);
+  await ready(p);
+  await expect(main(p).getByRole("heading", { level: 1 })).toHaveText(tools.find(t => t.id === id)!.name);
+}
+async function exportFile(p: Page, name: string) {
+  const download = p.waitForEvent("download");
+  await button(p, name).click();
+  return readFile(await (await download).path(), "utf8");
+}
+async function backup(p: Page) {
+  await p.goto("/settings");
+  await ready(p);
+  return JSON.parse(await exportFile(p, "Export backup"));
+}
+async function importFile(p: Page, data: unknown) {
+  await p.getByLabel("Backup file").setInputFiles({ name: "sample.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+}
+test("new routes, mobile width, discovery and saved links", async ({ page }) => {
+  test.setTimeout(60000);
+  const errors: string[] = [];
+  page.on("pageerror", e => errors.push(e.message));
+  for (const tool of tools.slice(4, 14)) {
+    await open(page, tool.id);
+    await expect.poll(async () => (await read(page))?.recents[0]?.toolId).toBe(tool.id);
+    await expect(main(page).getByRole("button", { name: "Add " + tool.name + " to favorites" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tool.name).toBe(true);
+  }
+  await button(page, "Add Performance Metrics Calculator to favorites").click();
+  await ready(page);
+  await page.goto("/favorites");
+  await expect(main(page).getByRole("link", { name: /Performance Metrics Calculator/ })).toBeVisible();
+  await page.goto("/recent");
+  await expect(main(page).locator("article")).toHaveCount(10);
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("searchbox").fill("Pomodoro");
+  await expect(main(page).locator("article")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+test("convert gap and repeated times, plan a DST meeting and download", async ({ page }) => {
+  await open(page, "time-zone-converter");
+  await page.getByLabel("Choose source").selectOption("city:new-york");
+  const destination = page.getByLabel("Add destination");
+  await destination.selectOption(await destination.locator("option").filter({ hasText: /Kat[h]?mandu/ }).first().getAttribute("value") as string);
+  await page.getByLabel("Date", { exact: true }).fill("2026-03-08");
+  await page.getByLabel("Source time").fill("02:30");
+  await expect(page.getByText(/does not exist/)).toBeVisible();
+  await page.getByLabel("Date", { exact: true }).fill("2026-11-01");
+  await page.getByLabel("Source time").fill("01:30");
+  await page.getByLabel(/Repeated time/).selectOption({ index: 2 });
+  await expect(main(page).getByText(/difference.*10:45/)).toBeVisible();
+  await open(page, "meeting-planner");
+  await page.getByLabel("Reference location").selectOption("city:new-york");
+  await page.getByLabel("Add participant").selectOption("city:london");
+  await ready(page);
+  await page.getByLabel("Date", { exact: true }).fill("2026-03-08");
+  await expect(page.locator("tbody tr")).toHaveCount(46);
+  await page.locator("tbody button").nth(3).click();
+  const ics = await exportFile(page, "Export .ics");
+  expect(ics).toContain("DTSTART:20260308T063000Z");
+  expect(ics).toContain("DTEND:20260308T070000Z");
+  expect(JSON.stringify(await backup(page))).not.toContain("2026-03-08");
+});
+test("shift, holiday and negative NPS calculations", async ({ page }) => {
+  await open(page, "work-hours-calculator");
+  await page.getByLabel("Start time").fill("22:00");
+  await page.getByLabel("End time").fill("07:00");
+  await page.getByLabel("Unpaid break").fill("30");
+  await button(page, "Calculate").click();
+  await expect(page.locator("output")).toContainText("Overtime 0h 30m");
+  await open(page, "date-working-days-calculator");
+  await page.getByLabel("Mode").selectOption("Working Days");
+  await page.getByLabel("Start date").fill("2026-01-05");
+  await page.getByLabel("Days (negative").fill("-1");
+  await page.getByLabel("Holidays").fill("2026-01-02");
+  await button(page, "Calculate").click();
+  await expect(page.locator("output")).toContainText("2026-01-01");
+  await open(page, "performance-metrics-calculator");
+  await main(page).getByRole("combobox", { name: "Metric", exact: true }).selectOption("6");
+  for (const [i, value] of ["2", "1", "5"].entries()) await main(page).locator("input").nth(i).fill(value);
+  await button(page, "Calculate").click();
+  await expect(page.locator("output")).toContainText("-37.50 points");
+});
+test("templates and spelling keep literal values temporary", async ({ page }) => {
+  const marker = "temporary-XY91234";
+  const requests: string[] = [];
+  page.on("request", r => requests.push(r.url(), r.postData() ?? ""));
+  await open(page, "communication-templates");
+  await button(page, "Duplicate").click();
+  await page.getByLabel("Template body").fill("<script>bad()</script>{{customer}} {{customer}}");
+  await button(page, "Save template").click();
+  await page.getByLabel("customer", { exact: true }).fill(marker);
+  await expect(page.locator("output")).toContainText(marker + " " + marker);
+  await expect(main(page).locator("script")).toHaveCount(0);
+  await open(page, "phonetic-alphabet");
+  await page.getByLabel("Text to spell").fill("Aj 2!");
+  await expect(page.locator("output")).toHaveText("Alfa Juliett [space] Two !");
+  await page.getByLabel("Text to spell").fill(marker);
+  const data = await backup(page);
+  expect(data.templates).toHaveLength(1);
+  expect(JSON.stringify([data, requests, await page.context().storageState({ indexedDB: true })])).not.toContain(marker);
+});
+test("timer stays in the shell and expires once", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "focus-break-timer");
+  await button(page, "Pomodoro").click();
+  await page.getByLabel("Start next").click();
+  await expect(page.getByLabel("Start next")).toBeChecked();
+  await ready(page);
+  await button(page, "Start").click();
+  await page.getByRole("link", { name: "BPO Essentials home" }).click();
+  await expect(page.getByRole("heading", { name: "Tool directory" })).toBeVisible();
+  await page.clock.fastForward(3600000);
+  await page.locator("header").getByRole("link", { name: /Short break/ }).click();
+  await expect(main(page).getByText("1 of 4 focus sessions complete")).toBeVisible();
+  await button(page, "Pause").click();
+  await expect(button(page, "Resume")).toBeVisible();
+  await page.reload();
+  await expect(button(page, "Start")).toBeVisible();
+});
+test("notes autosave, export, conflict and failed edit retention", async ({ page, context }) => {
+  await open(page, "notes");
+  await button(page, "New note").click();
+  await page.getByLabel("Note title").fill("Meeting");
+  await page.getByLabel("Note body").fill("<b>synthetic</b>");
+  await expect(main(page).getByText("Saved", { exact: true })).toBeVisible();
+  expect(await exportFile(page, "Export .txt")).toBe("<b>synthetic</b>");
+  const other = await context.newPage();
+  await open(other, "notes");
+  await main(other).getByRole("button", { name: /Meeting/ }).click();
+  await other.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(...args) {
+      if (this.name === "notes") {
+        IDBObjectStore.prototype.put = put;
+        throw new DOMException("Quota", "QuotaExceededError");
+      }
+      return put.apply(this, args);
+    };
+  });
+  await other.getByLabel("Note body").fill("retain draft");
+  await expect(other.getByText(/Save failed or conflicting/)).toBeVisible();
+  await expect(other.getByLabel("Note body")).toHaveValue("retain draft");
+  await expect(other.getByText(/Browser storage is full/)).toBeVisible();
+  await page.getByLabel("Note body").fill("newer content");
+  await expect(main(page).getByText("Saved", { exact: true })).toBeVisible();
+  await button(other, "Save now").click();
+  await expect(other.getByText(/Record changed or was deleted/)).toBeVisible();
+  await expect(other.getByLabel("Note body")).toHaveValue("retain draft");
+  await other.close();
+  await abortWrite(page);
+  await page.getByLabel("Note body").fill("another change");
+  await expect(page.getByText(/Save failed or conflicting/)).toBeVisible();
+  await page.getByRole("link", { name: "BPO Essentials home" }).click();
+  await main(page).locator('a[href="/tools/notes"]').click();
+  await expect(page.getByLabel("Note body")).toHaveValue("another change");
+});
+test("saved checklist, transactional restore, legacy replacement and clear", async ({ page }) => {
+  await open(page, "daily-checklist");
+  await page.getByLabel("Checklist name").fill("Start");
+  await button(page, "Create list").click();
+  await page.getByLabel("New task").fill("Read email");
+  await button(page, "Add task").click();
+  await page.getByRole("checkbox", { name: "Read email" }).click();
+  await expect(page.getByRole("checkbox", { name: "Read email" })).toBeChecked();
+  await expect(page.getByText(/1 of 1 complete/)).toBeVisible();
+  const file = await backup(page);
+  expect(file.backupVersion).toBe(2);
+  expect(file.checklists[0].tasks[0].completed).toBe(true);
+  const legacy = { format: file.format, backupVersion: 1, state: JSON.parse(legacyData(defaults())), exportedAt: file.exportedAt };
+  await importFile(page, legacy);
+  await expect(page.getByText(/Version 1 removes/)).toBeVisible();
+  await button(page, "Replace local data").click();
+  await expect(page.getByText("Backup restored.")).toBeVisible();
+  expect((await backup(page)).checklists).toEqual([]);
+  await importFile(page, file);
+  await button(page, "Replace local data").click();
+  await expect(page.getByText("Backup restored.")).toBeVisible();
+  expect((await backup(page)).checklists).toEqual(file.checklists);
+  await abortWrite(page);
+  await importFile(page, legacy);
+  await button(page, "Replace local data").click();
+  await expect(page.getByText(/Nothing was replaced/)).toBeVisible();
+  expect((await backup(page)).checklists).toEqual(file.checklists);
+  await button(page, "Clear All Data").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Clear All Data" }).click();
+  await expect(page.getByText("Local data cleared.")).toBeVisible();
+  expect((await backup(page)).checklists).toEqual([]);
+  expect(await read(page)).toEqual(defaults());
+});
+
+for (const action of ["delete", "restore", "reset"]) test("stale note cannot undo " + action, async ({ page, context }) => {
+  await open(page, "notes");
+  await button(page, "New note").click();
+  await page.getByLabel("Note title").fill("Original");
+  await expect(main(page).getByText("Saved", { exact: true })).toBeVisible();
+  const stale = await context.newPage();
+  await stale.addInitScript(() => Object.defineProperty(window, "BroadcastChannel", { value: undefined }));
+  await open(stale, "notes");
+  await main(stale).getByRole("button", { name: /Original/ }).click();
+  await stale.clock.install();
+  await stale.clock.pauseAt(new Date(Date.now() + 10000));
+  await stale.getByLabel("Note body").fill("unsaved draft");
+  if (action === "delete") {
+    page.once("dialog", d => d.accept());
+    await button(page, "Delete note").click();
+    await expect(page.getByLabel("Note body")).toHaveCount(0);
+  } else {
+    const file = await backup(page);
+    if (action === "restore") {
+      file.notes[0].body = "replacement";
+      await importFile(page, file);
+      await button(page, "Replace local data").click();
+      await expect(page.getByText("Backup restored.")).toBeVisible();
+    } else {
+      await button(page, "Clear All Data").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Clear All Data" }).click();
+      await expect(page.getByText("Local data cleared.")).toBeVisible();
+    }
+  }
+  await stale.clock.fastForward(501);
+  await expect(stale.getByText(/Record changed or was deleted/)).toBeVisible();
+  await expect(stale.getByLabel("Note body")).toHaveValue("unsaved draft");
+  const records = (await backup(page)).notes;
+  expect(records.map((n: { body: string }) => n.body)).toEqual(action === "restore" ? ["replacement"] : []);
+});
+
+test("missed checklist resets apply once across two tabs", async ({ page, context }) => {
+  await open(page, "daily-checklist");
+  await page.getByLabel("Checklist name").fill("Daily");
+  await button(page, "Create list").click();
+  await page.getByLabel("New task").fill("Sample");
+  await button(page, "Add task").click();
+  await page.getByRole("checkbox", { name: "Sample" }).click();
+  await expect(page.getByRole("checkbox", { name: "Sample" })).toBeChecked();
+  const data = await backup(page);
+  Object.assign(data.checklists[0], { dailyEnabled: true, lastReset: { date: "2020-01-01", instant: "2020-01-01T04:00:00Z" } });
+  const second = await context.newPage();
+  await open(second, "daily-checklist");
+  await ready(page);
+  await importFile(page, data);
+  await button(page, "Replace local data").click();
+  await expect(page.getByText("Backup restored.")).toBeVisible();
+  await expect(second.getByRole("checkbox", { name: "Sample" })).not.toBeChecked();
+  await second.getByRole("checkbox", { name: "Sample" }).click();
+  await expect(second.getByRole("checkbox", { name: "Sample" })).toBeChecked();
+  await second.reload();
+  await expect(second.getByRole("checkbox", { name: "Sample" })).toBeChecked();
+});
