@@ -153,15 +153,19 @@ The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug
 
 ## 2026-12-15 — Batch 2 development build
 
-Version 0.1.1 implements the ten utilities, removes the development label and upgrades IndexedDB and JSON backups to version 2. The release remains at 0.1.0. See [local verification](docs/TEST_PLAN.md#batch-2-local-verification) for coverage and open checks.
+Version 0.1.1 implements the ten utilities, removes the development label and upgrades IndexedDB and JSON backups to version 2. Production still served 0.1.0 at that stage. See [local verification](docs/TEST_PLAN.md#batch-2-local-verification) for coverage and open checks.
 
 ## 2026-12-15 — Batch 2 release candidate
 
-[CI passed for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) on develop. Candidate 0.2.0-rc.1 added interface corrections and regression tests. See [verification](docs/TEST_PLAN.md#release-candidate-verification) for migration, timing measurements and remaining checks. Production remains at 0.1.0.
+[CI passed for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) on develop. Candidate 0.2.0-rc.1 added interface corrections and regression tests. See [verification](docs/TEST_PLAN.md#release-candidate-verification) for migration, timing measurements and remaining checks. Production still served 0.1.0 during candidate review.
 
 ## 2026-12-15 — Version 0.2.0 prepared locally
 
-[CI passed for 8dfa6bf](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965). The protected preview matched the candidate commit. Desktop manual acceptance covered all ten additions and the Android visual review was satisfactory. [DD058](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) records the deferred checks. The final version changes package metadata and documentation only. [Local checks](docs/TEST_PLAN.md#final-020-verification) cover the prepared build. Production remains on v0.1.0.
+[CI passed for 8dfa6bf](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965). The protected preview matched the candidate commit. Desktop manual acceptance covered all ten additions and the Android visual review was satisfactory. [DD058](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) records the deferred checks. The final version changes package metadata and documentation only. [Local checks](docs/TEST_PLAN.md#final-020-verification) cover the prepared build. Production still served v0.1.0 during preparation.
+
+## 2026-12-15 — Version 0.2.0 published
+
+M12 publication is complete. [Production](https://bpo-essentials.vercel.app/) serves 19 utilities across seven categories. Post-merge CI and public acceptance passed. The annotated tag and [GitHub Release v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) identify the [published build](docs/DEPLOYMENT.md#batch-2-publication). GitHub published the release at 07:16:58 PHT. The [DD058 limitations](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) remain in effect.
 
 ## Current state
 
@@ -185,11 +189,11 @@ Version 0.1.1 implements the ten utilities, removes the development label and up
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batch 1 released, Batch 2 prepared for release |
-| Automated tests/builds and CI | Candidate CI passed. The final 0.2.0 revision needs fresh CI and preview checks. |
+| Application implementation | Batches 1 and 2 released |
+| Automated tests/builds and CI | CI passed on develop, the pull request and the published merge commit. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
-| Releases | Website, annotated tag and GitHub Release published for 0.1.0. |
+| Releases | Website, annotated tags and GitHub Releases published for 0.1.0 and 0.2.0. |
 
 ## Next steps
 
-Follow the [0.2.0 release workflow](docs/DEPLOYMENT.md#batch-2-release-preparation) after authorization. Keep production promotion, tagging and GitHub publication subject to separate approvals.
+Repository synchronization remains pending. At publication, the checkout on `develop` was at `28eb09d` and `main` was at the published `7193f54`. The trees matched. After authorization, fast-forward `develop`, submit the publication records through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow), then synchronize the branches after merge. Preserve the live deployment and tag.

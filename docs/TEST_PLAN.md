@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** See [final 0.2.0 verification](#final-020-verification) for the prepared build and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for accepted gaps. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
+**Status:** See [final 0.2.0 verification](#final-020-verification) for the published build and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for accepted gaps. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
 
 ## Local release preparation for 0.1.0
 
@@ -243,7 +243,7 @@ Initial automated smoke coverage focuses on Chromium, expanding Firefox and WebK
 
 ## Final 0.2.0 verification
 
-The prepared version differs from 0.2.0-rc.1 at `8dfa6bf` only in version metadata and documentation. The application reads its version from package.json. The candidate's [migration, rollback and capacity measurements](#migration-and-capacity) still apply. No application code, tests, security policies, dependencies or storage formats changed.
+The published version differs from 0.2.0-rc.1 at `8dfa6bf` only in version metadata and documentation. The application reads its version from package.json. The candidate's [migration, rollback and capacity measurements](#migration-and-capacity) still apply. No application code, tests, security policies, dependencies or storage formats changed.
 
 Local checks ran on 2026-12-15 on Windows 11 with Node.js 26.13.0 and npm 11.20.0. All suites finished without failures or skips.
 
@@ -257,7 +257,9 @@ Local checks ran on 2026-12-15 on Windows 11 with Node.js 26.13.0 and npm 11.20.
 
 The directory and Settings displayed v0.2.0. The regression suite covered production response headers, transient data handling, storage upgrades, backups and all 19 utilities. Package comparison confirmed version-only changes in the manifest and lockfile. Local Markdown links and section references resolved.
 
-The final revision needs its own hosted CI and [protected preview checks](DEPLOYMENT.md#batch-2-release-preparation). The following candidate results identify the revision reviewed.
+[Post-merge CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49413673867) passed on `7193f54`. After manual promotion, public acceptance confirmed anonymous access and representative functionality. The [deployment record](DEPLOYMENT.md#batch-2-publication) identifies the exact revision, hosted runtime and warnings. The public directory returned HTTP 200 with v0.2.0 and 19 distinct tool links. GitHub listed v0.2.0 as the latest published release and its public page returned HTTP 200.
+
+The following candidate results retain their original scope. [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) leaves native macOS and iOS Safari, actual calendar import, genuine quota exhaustion, spoken screen-reader output, physical-device suspension and background alerts, and Android functions beyond the visual review unverified.
 
 ## Release candidate verification
 

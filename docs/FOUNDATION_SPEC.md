@@ -1,6 +1,6 @@
 # Application foundation
 
-**Status:** The local 0.2.0 build extends the released 0.1.0 foundation with [Batch 2 storage](#batch-2-storage-and-backup).
+**Status:** Version 0.2.0 extends the 0.1.0 foundation with [Batch 2 storage](#batch-2-storage-and-backup).
 
 ## Application shell and routes
 
@@ -68,7 +68,7 @@ The first implementation milestone establishes the runnable application, compati
 
 ## Batch 2 storage and backup
 
-[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section applies from 0.1.1 onward. [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. Record fields below describe the development build.
+[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section applies from 0.1.1 onward. [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. The record fields below apply to 0.2.0.
 
 ### Records
 

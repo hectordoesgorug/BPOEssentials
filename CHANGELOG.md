@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.2.0 — Prepared for release
+## 0.2.0 — 2026-12-15
 
-The public site remains on v0.1.0. Version 0.2.0 adds ten utilities, bringing the directory to 19 tools across seven categories.
+[GitHub Release v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) was published at 07:16:58 PHT. The [production build](docs/DEPLOYMENT.md#batch-2-publication) adds ten utilities, bringing the directory to 19 tools across seven categories.
 
 - **Time and scheduling** — Time Zone Converter and Meeting Planner use browser-native time-zone calculations. Choose between repeated times by UTC offset and download a meeting as an iCalendar file. Work Hours Calculator totals shifts, breaks and overtime. Date and Working Days Calculator handles weekends and holidays.
 - **Communication** — Use named placeholders in Communication Templates without saving the values entered. Phonetic Alphabet spells letters and digits.

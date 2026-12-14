@@ -1,16 +1,16 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. The [deployment record](DEPLOYMENT.md#first-public-release) identifies the published build. Batch 2 is prepared locally as 0.2.0. Publication is pending. Batches 3 and 4 remain provisional.
+**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. Batches 3 and 4 remain provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batch 1 complete |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1 and 2 complete |
 | 3 | Advanced utility feasibility and later batches | Planned |
-| 4 | Responsive layout, accessibility, interface refinement | Accepted for Batch 1 |
-| 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 limitations for Batch 1 |
-| 6 | Release readiness, documentation and authorized production deployments | Website published for Batch 1 |
+| 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
+| 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
+| 6 | Release readiness, documentation and authorized production deployments | Versions 0.1.0 and 0.2.0 published |
 | 7 | Ongoing maintenance and future feature evaluation | Planned |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -46,7 +46,7 @@ M0 through M8 are complete for Batch 1.
 | M11 | Integration, verification and release readiness | 0.2.0-rc.1 |
 | M12 | Public release | 0.2.0 |
 
-M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). The final 0.2.0 revision still requires [hosted checks and publication approval](DEPLOYMENT.md#batch-2-release-preparation).
+M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication is complete. [Branch synchronization](../PROGRESS.md#next-steps) remains pending.
 
 1. Storage and backup foundation.
 2. Four Time & Scheduling utilities.
