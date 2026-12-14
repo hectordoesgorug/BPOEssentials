@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useRemovalFocus } from "./use-removal-focus";
 import { useState } from "react";
 import { usePreferences } from "./preferences";
 import { History, Search, SearchX, Star } from "lucide-react";
 import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
-export function FavoriteButton({ tool, className = "" }: { tool: Tool; className?: string }) {
+export function FavoriteButton({ tool, className = "", buttonRef }: { tool: Tool; className?: string; buttonRef?: React.Ref<HTMLButtonElement> }) {
   const { state, save, snapshot } = usePreferences();
   const favorite = state.favorites.includes(tool.id);
   return (
     <button
+      ref={buttonRef}
       className={`icon-button aria-pressed:text-accent ${className}`}
       aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}
       disabled={!snapshot}
@@ -23,16 +25,17 @@ export function FavoriteButton({ tool, className = "" }: { tool: Tool; className
   );
 }
 
-function ToolCard({ tool }: { tool: Tool }) {
+function ToolCard({ tool, saved, buttonRef }: { tool: Tool; saved?: boolean; buttonRef?: React.Ref<HTMLButtonElement> }) {
+  const Heading = saved ? "h2" : "h3";
   const Icon = tool.icon;
   return (
     <article className="panel relative hover:border-accent">
       <Link href={tool.route} className="block h-full rounded-2xl p-5">
         <Icon className="mb-3 text-accent" aria-hidden />
-        <h3 className="font-semibold">{tool.name}</h3>
+        <Heading className="font-semibold">{tool.name}</Heading>
         <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
       </Link>
-      <FavoriteButton tool={tool} className="absolute top-2 right-2" />
+      <FavoriteButton buttonRef={buttonRef} tool={tool} className="absolute top-2 right-2" />
     </article>
   );
 }
@@ -43,6 +46,7 @@ export function SavedTools({ list }: { list: "favorites" | "recents" }) {
   const ids = favorites ? state.favorites : state.recents.map((entry) => entry.toolId);
   const visible = ids.map((id) => tools.find((tool) => tool.available && tool.id === id))
     .filter((tool) => tool !== undefined);
+  const removalRef = useRemovalFocus(visible.map(tool => tool.id), "favorites-title");
   if (!visible.length) {
     return favorites ? (
       <EmptyState icon={Star} title="No favorites yet">
@@ -55,8 +59,9 @@ export function SavedTools({ list }: { list: "favorites" | "recents" }) {
     );
   }
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {visible.map((tool) => <ToolCard key={tool.id} tool={tool} />)}
+    <div className="card-grid">
+      {visible.map((tool) => <ToolCard key={tool.id} tool={tool} saved
+        buttonRef={favorites ? removalRef(tool.id) : undefined} />)}
     </div>
   );
 }
@@ -79,7 +84,7 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
   return Array.from(groups, ([category, entries]) => (
     <section key={category} className="mb-8">
       <h2 className="mb-3 text-lg font-semibold">{category}</h2>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="card-grid">
         {entries.map((tool) => <ToolCard key={tool.id} tool={tool} />)}
       </div>
     </section>
@@ -96,7 +101,7 @@ export function Directory() {
         <span className="sr-only">Search tools</span>
         <input
           type="search"
-          placeholder="Search tools or keywords"
+          placeholder="Search tools"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className="h-13 w-full min-w-0 placeholder:text-muted-foreground focus-visible:outline-none"

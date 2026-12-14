@@ -11,6 +11,10 @@ No application versions have been released.
 
 ### Fixed
 
+- In development version 0.0.9, wrap the header and workspace controls at larger text sizes, keep preference status above the content and improve the visibility of field borders in Light mode.
+- Keep keyboard focus in the current task after removing a favorite or city. Show the start of long confirmation messages and return focus to Local data after confirmation.
+- Give each tool and the missing page a distinct browser title. Use level-two headings on saved tool cards.
+
 - Coordinate preference edits across tabs in development version 0.0.7. Recheck confirmations before replacing or clearing data and show a warning when changes can only be temporary.
 - Keep Recently Used in visit order after clock corrections and imports with future timestamps. Preserve the original UTC values in version 1 records and backups.
 

@@ -3,6 +3,7 @@
 import { Moon, Plus, Sun, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { usePreferences } from "@/components/preferences";
+import { useRemovalFocus } from "@/components/use-removal-focus";
 import { TextWorkspace } from "@/components/text-workspace";
 import { cities, cityLimit, clockFormatter, clockReading } from "@/lib/clock";
 
@@ -20,7 +21,7 @@ function ClockFace({ zone, instant, format }: {
     <>
       <p className="my-2 text-3xl font-semibold tracking-tight tabular-nums">{time}</p>
       <p className="text-sm text-muted-foreground">{date}</p>
-      <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
+      <div className="mt-4 flex flex-wrap items-center justify-between border-t pt-3 text-sm">
         <span>{offset}</span>
         <span className="flex items-center gap-2 text-accent">
           <Icon size={17} aria-hidden /> {day ? "Day" : "Night"}
@@ -30,7 +31,7 @@ function ClockFace({ zone, instant, format }: {
   );
 }
 
-function ClockGrid() {
+function ClockGrid({ removalRef }: { removalRef: ReturnType<typeof useRemovalFocus> }) {
   const { state: { worldClock }, save, snapshot } = usePreferences();
   const { cityIds, format } = worldClock;
   const [instant, setInstant] = useState<Date | null>(null);
@@ -50,14 +51,14 @@ function ClockGrid() {
   }, []);
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <div className="card-grid clock-grid">
       {cityIds.map((id) => {
         const city = cities.find((entry) => entry.id === id)!;
         return (
           <article key={id} className="panel p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">{city.name}</h2>
-              <button className="icon-button -my-2 -mr-2" disabled={!snapshot} aria-label={`Remove ${city.name}`}
+              <button ref={removalRef(id)} className="icon-button -my-2" disabled={!snapshot} aria-label={`Remove ${city.name}`}
                 onClick={() => void save({ action: "city", id, selected: false })}>
                 <X size={19} aria-hidden />
               </button>
@@ -80,6 +81,7 @@ export default function WorldClock() {
     !cityIds.includes(id) && name.toLowerCase().includes(query.trim().toLowerCase()));
   const selected = matches.find(({ id }) => id === selection) ?? matches[0];
   const full = cityIds.length >= cityLimit;
+  const removalRef = useRemovalFocus(cityIds, selected ? "city-select" : "city-filter");
 
   return (
     <TextWorkspace id="world-clock">
@@ -87,12 +89,12 @@ export default function WorldClock() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid min-w-0 flex-auto gap-2 font-medium">
             Filter cities
-            <input type="search" className="tool-field min-w-0" placeholder="Search by name" disabled={adding}
+            <input id="city-filter" type="search" className="tool-field min-w-0" placeholder="Search by name" disabled={adding}
               value={query} onChange={(event) => { setQuery(event.target.value); setSelection(""); }} />
           </label>
-          <label className="grid flex-auto gap-2 font-medium">
+          <label className="grid min-w-0 flex-auto gap-2 font-medium">
             City
-            <select className="tool-field" value={selected?.id ?? ""} disabled={adding || !selected}
+            <select id="city-select" className="tool-field" value={selected?.id ?? ""} disabled={adding || !selected}
               onChange={(event) => setSelection(event.target.value)}>
               {!selected && <option value="">No matches</option>}
               {matches.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
@@ -123,7 +125,7 @@ export default function WorldClock() {
             !selected ? "No unselected cities match your search." : `${cityIds.length} of ${cityLimit} cities selected`}
         </p>
       </div>
-      {cityIds.length ? <ClockGrid /> :
+      {cityIds.length ? <ClockGrid removalRef={removalRef} /> :
         <p className="panel p-6 text-center">No cities selected. Choose a city above and select Add City.</p>}
       <p className="mt-5 text-sm text-muted-foreground">
         Times depend on your device clock and browser time zone data. Day and night are approximate.

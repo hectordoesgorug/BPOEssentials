@@ -99,6 +99,17 @@
 - Desktop and mobile screenshots covered Light and Dark, pending and failed changes, recovery and confirmation dialogs. On 15 reloads with a saved Dark preference, the theme attribute changed from System to Dark 2.7–50.2 ms after first contentful paint. This measures DOM timing, not visible flash duration. Pending feedback can briefly cover text on narrow screens. Browser prompts can be suppressed and forced closure can interrupt uncommitted work.
 - Hosted checks, Firefox, WebKit, Safari, physical devices, hosted HTTPS and the remaining release reviews are pending.
 
+## 2026-12-14 — Reflow, keyboard focus and route titles
+
+- [Hosted checks for 0.0.8](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49193196573) passed at `a8b03a17660d3e3c1c58a6834eff27a46aa5dbd1` with 170 Vitest and 192 Playwright tests. The 0.0.7 failure remains in the [deployment history](docs/DEPLOYMENT.md).
+- At 200% root text, the 0.0.8 header needed 579 CSS pixels at 320 px and 968 at 640 px. Development version 0.0.9 wraps the header and stacks narrow workspace headings. Cards use available space, editor actions wrap, the caption preset can display on multiple lines and the search hint fits smaller fields. Preference updates occupy reserved space above the heading instead of covering content.
+- Keyboard focus previously fell back to the document body after removing a city or the last favorite and after a confirmed reset. Removal now follows the remaining controls by ID. Empty lists have a defined focus destination. Oversized dialogs open at the warning, ordinary dialogs start on Cancel and confirmed actions focus Local data. Saved tool cards now use level-two headings. Tools and missing pages have distinct tab titles.
+- In Chromium 160.0.8195.19, 14 pages at eight widths from 320 to 1920 px with normal and doubled root text passed 224 layout checks. Screenshots covered Light and Dark at 360, 768 and 1280 px. In a separate installed Chrome check, 400% browser zoom reduced a 1280 px World Clock viewport to 320 CSS pixels without horizontal overflow. Windows Narrator’s visible focus indicator followed keyboard removal to the preceding city and then the city selector. Spoken output was not verified.
+- The Light control border against the page background measured 2.97:1 before and 3.30:1 after adjustment. Dark remains 4.92:1. The standalone return link on the missing page now has a larger target. These checks do not establish WCAG conformance.
+- The original 0.0.8 appearance sample recorded 15 of 15 changes after first contentful paint, 2.7–50.2 ms later. In an initial 0.0.9 run overlapping other checks, 14 of 15 changes followed paint with one Chrome sample at 309.3 ms. With the regression suites finished, 16 of 17 measurable changes followed paint by 20.1–43.0 ms and one preceded paint by 15.7 ms. One other Chrome reload lacked a paint entry, so three additional Chrome samples waited for that entry. Keep System available immediately while IndexedDB opens. A saved override may still appear later. DOM timing does not measure visible flash duration.
+- Lint, type checking, the production build and 170 Vitest tests passed on Windows 11. Chromium passed 75 tests per viewport across desktop, tablet and mobile. Chrome 158.0.8127.109 and Edge 159.0.4402.55 each passed 53 focused checks. The first full run caught incorrect initial focus in three restore tests. All 501 final executions passed with no skips after correcting dialog focus. The dependency tree stayed unchanged and npm audit reported zero vulnerabilities.
+- Hosted checks for 0.0.9, broader assistive technology coverage, Firefox, WebKit, native Safari, physical devices and release review remain open.
+
 ## Current state
 
 | Area | Status |
@@ -122,13 +133,13 @@
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Hosted checks passed through 0.0.6 and failed for 0.0.7. Local 0.0.8 checks passed. Hosted verification is pending |
+| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8. Hosted checks for 0.0.9 are pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
-1. Review the migration, transaction and navigation evidence and remaining browser limitations.
-2. Verify hosted checks for 0.0.8 after an authorized commit and push.
+1. Review reflow, keyboard focus, appearance timing and remaining browser limitations.
+2. Verify hosted checks for 0.0.9 after an authorized commit and push.
 3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

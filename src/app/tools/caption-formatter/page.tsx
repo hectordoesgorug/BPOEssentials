@@ -14,10 +14,13 @@ export default function CaptionFormatter() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <label className="flex min-w-0 flex-wrap items-center gap-3 font-medium">
           Preset
-          <select className="tool-field" value={preset}
-            onChange={(event) => setPreset(event.target.value as Preset)}>
-            {presets.map((name) => <option key={name}>{name}</option>)}
-          </select>
+          <span className="preset-field min-w-0">
+            <select className="tool-field" value={preset}
+              onChange={(event) => setPreset(event.target.value as Preset)}>
+              {presets.map((name) => <option key={name}>{name}</option>)}
+            </select>
+            <span aria-hidden="true" className="hidden">{preset}</span>
+          </span>
         </label>
         <p className="text-sm text-muted-foreground">Output characters <strong className="text-foreground">{characters}</strong></p>
       </div>

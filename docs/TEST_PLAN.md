@@ -26,6 +26,14 @@ Playwright starts the production server on 127.0.0.1:3100. Keep the port free an
 
 Chromium uses isolated profiles and synthetic data to test export contents, restore and cancellation, malformed and oversized files, confirmed clearing, unrelated keys and changes from another tab. Simulated blocked storage, quota and removal errors check recovery paths. Real browser quotas, private browsing policies and interactions with released tools still need separate testing.
 
+### Interface regressions in 0.0.9
+
+[Interface checks](../tests/interface.spec.ts) cover page titles on direct load and refresh, client navigation and browser history. Exercise first, middle, last and only removals on Favorites and World Clock. Include cross-tab removal, failed writes, focus moved during a held transaction, navigation, an empty filter result and tall confirmation dialogs.
+
+Compare the header and workspace at 320, 360, 390, 640, 768, 1024, 1280 and 1920 CSS pixels with normal and doubled root text. Check both the page and its controls. Verify the drawer, visible keyboard focus and reserved status space during delayed initialization, a held update and failure. Check native browser zoom separately from viewport resizing and root font changes.
+
+Compare the saved theme attribute change with first contentful paint over repeated reloads using an opposing system appearance. Record negative offsets as changes before paint. These measurements do not establish how long a flash was visible. Check the live system preference, unavailable storage, recovery and keyboard access while loading.
+
 ### Transactional preferences in 0.0.8
 
 [Concurrency tests](../tests/preferences.spec.ts) hold a native read/write transaction open with a chain of requests while initiating edits in other tabs. Release the transaction once the intended operations are pending. Check both tabs and independent reads for unique favorites, competing appearance choices, concurrent visits, city additions, format changes and last-slot contention. Queue ordinary edits before and after restore and reset. Reject stale history confirmation while preserving unrelated edits. Abort after a successful put to verify that only transaction completion counts.

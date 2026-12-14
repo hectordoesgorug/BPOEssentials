@@ -10,6 +10,9 @@
 - Shared routes are `/`, `/favorites`, `/recent` and `/settings`. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
 - Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
+- Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
+- Reflow the header, tool headings, settings and editor controls as space narrows or text grows. Keep the version available in Settings and allow long values to wrap. Preserve browser zoom and keyboard access.
+- When a focused removal control disappears, prefer the next remaining item, then the preceding one. Empty Favorites returns focus to its heading. Empty World Clock uses the city selector or the filter if there are no matches. Respect subsequent focus changes. Open oversized confirmations at their heading so keyboard users can review the warning. After confirmation, focus Local data while the action is disabled.
 - Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The theme persists after an IndexedDB transaction commits. Reset returns to System.
 
 ## Batch 1 persistent state
@@ -40,7 +43,7 @@ For downgrade, export version 1 data and verify target compatibility before rest
 
 ### Save lifecycle
 
-Show loading and pending work immediately. Keep the shared shell alive across tool links. Register a departure warning only for a pending manual persistent edit and remove it after the last one settles. Automatic visits never request one. Browsers can require prior user activation and omit prompts on mobile. There is no unload write or guarantee against termination or power loss.
+Reserve space above the page heading for loading and pending work. Show updates immediately and suppress live announcements for automatic visits. Keep temporary-storage warnings and failure alerts visible. Keep the shared shell alive across tool links. Register a departure warning only for a pending manual persistent edit and remove it after the last one settles. Automatic visits never request one. Browsers can require prior user activation and omit prompts on mobile. There is no unload write or guarantee against termination or power loss.
 
 ## Settings and backup
 

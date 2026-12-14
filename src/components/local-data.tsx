@@ -57,7 +57,16 @@ export function LocalData() {
   const confirmation = pending && confirmations[pending.action];
 
   useLayoutEffect(() => {
-    if (pending) dialog.current?.showModal();
+    const modal = dialog.current;
+    if (!pending || !modal) return;
+    modal.showModal();
+    // A tall dialog otherwise scrolls past the warning to reach Cancel.
+    if (modal.scrollHeight > modal.clientHeight) {
+      modal.querySelector("h2")?.focus();
+      modal.scrollTop = 0;
+    } else {
+      modal.querySelector("button")?.focus();
+    }
   }, [pending]);
 
   function clearFeedback() {
@@ -73,6 +82,8 @@ export function LocalData() {
   async function confirm() {
     if (!pending || saving) return;
     dialog.current?.close();
+    // The triggering action is disabled during the save and may stay disabled.
+    document.getElementById("local-title")?.focus();
     setSaving(true);
     const applied = await save(pending);
     if (!dialog.current) return;
@@ -122,7 +133,7 @@ export function LocalData() {
   return (
     <section className="panel mb-5 p-5 sm:p-7" aria-labelledby="local-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="local-title" className="text-lg font-semibold">Local data</h2>
+        <h2 id="local-title" tabIndex={-1} className="text-lg font-semibold">Local data</h2>
         <span className="rounded-lg bg-selected px-3 py-1 text-sm font-medium text-accent">
           {unavailable ? "Usage unavailable" : `About ${bytes.toLocaleString()} ${bytes === 1 ? "byte" : "bytes"} stored`}
         </span>
@@ -170,10 +181,10 @@ export function LocalData() {
       <dialog ref={dialog} aria-labelledby="confirm-title" aria-describedby="confirm-detail"
         className="panel m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground backdrop:bg-black/50"
         onClose={() => {
-          if (pending?.action === "restore") restoreButton.current?.focus();
+          if (pending?.action === "restore" && document.activeElement === document.body) restoreButton.current?.focus();
           setPending(null);
         }}>
-        <h2 id="confirm-title" className="text-lg font-semibold">{confirmation?.title}</h2>
+        <h2 id="confirm-title" tabIndex={-1} className="text-lg font-semibold">{confirmation?.title}</h2>
         <p id="confirm-detail" className="my-4 text-muted-foreground">{confirmation?.detail}</p>
         <div className="flex flex-wrap justify-end gap-3">
           <button className="data-action" onClick={() => dialog.current?.close()}>Cancel</button>

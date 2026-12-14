@@ -88,7 +88,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <a href="#content" className="sr-only focus:not-sr-only focus:bg-surface focus:p-3">
           Skip to content
         </a>
-        <header className="flex h-16 items-center gap-2 border-b bg-surface px-3 sm:h-18 sm:px-5">
+        <header className="flex min-h-16 flex-wrap items-center gap-2 border-b bg-surface px-[min(3vw,1.25rem)] py-2 sm:min-h-18">
           <button
             aria-label="Open navigation"
             aria-haspopup="dialog"
@@ -97,7 +97,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           >
             <Menu size={22} aria-hidden />
           </button>
-          <Link href="/" aria-label="BPO Essentials home" className="flex"><Brand /></Link>
+          <Link href="/" aria-label="BPO Essentials home" className="flex min-w-0 flex-1 sm:flex-none"><Brand /></Link>
           <button
             aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!compact}
@@ -107,8 +107,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           >
             <Toggle size={20} aria-hidden />
           </button>
-          <div className="ml-auto flex items-center gap-5">
-            <span className="hidden text-sm text-muted-foreground sm:inline">In development · v{version}</span>
+          <div className="ml-auto flex flex-wrap items-center gap-3">
+            <span className="version-label hidden text-sm text-muted-foreground sm:inline">In development · v{version}</span>
             <ThemePicker compact />
             <Link aria-label="Settings" href="/settings" className="icon-button sm:hidden">
               <Settings size={21} aria-hidden />
@@ -119,11 +119,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex flex-1">
           <aside id="sidebar" className={cn(
             "hidden shrink-0 border-r bg-surface min-[56rem]:flex",
-            compact ? "w-18" : "w-60",
+            compact ? "w-18" : "w-[min(15rem,34vw)]",
           )}>
             <Navigation compact={compact} />
           </aside>
-          <main id="content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-5xl px-5 py-8 sm:px-10 sm:py-12 lg:px-14">
+          <main id="content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-5xl px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12">
             <StorageNotice />
             {children}
           </main>
@@ -138,7 +138,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           }}
         >
           <div className="flex min-h-full flex-col">
-            <div className="flex h-16 items-center justify-between border-b px-4">
+            <div className="flex min-h-16 items-center justify-between gap-2 border-b px-3 py-2">
               <Brand />
               <button aria-label="Close navigation" className="icon-button" onClick={closeDrawer}>
                 <X size={22} aria-hidden />

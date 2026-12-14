@@ -12,7 +12,7 @@ export default function CaseConverter() {
     <TextWorkspace id="case-converter">
       <label className="mb-5 flex flex-wrap items-center gap-3 font-medium">
         Case format
-        <select className="min-h-11 rounded-lg border border-control bg-surface px-3"
+        <select className="tool-field"
           value={format} onChange={(event) => setFormat(event.target.value as CaseFormat)}>
           {formats.map((name) => <option key={name}>{name}</option>)}
         </select>

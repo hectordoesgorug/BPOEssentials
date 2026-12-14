@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. The shell, local preferences and all nine Batch 1 utilities are implemented through M6. M7 is in progress. Development version 0.0.8 moves preferences to IndexedDB, migrates older data and protects pending edits. Browser acceptance and release checks remain open. Later milestones require separate authorization.
+**Status:** First-release scope approved (DD007); subsequent development sequence remains provisional. The shell, local preferences and all nine Batch 1 utilities are implemented through M6. M7 is in progress. Version 0.0.8 introduced transactional IndexedDB preferences. Development version 0.0.9 addresses reflow, keyboard focus, browser titles and preference status. Initial appearance can still change as preferences load. Browser acceptance and release checks remain open. Later milestones require separate authorization.
 
 | Phase | Scope | Status |
 | --- | --- | --- |

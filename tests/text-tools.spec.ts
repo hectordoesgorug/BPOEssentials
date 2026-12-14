@@ -140,7 +140,7 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
   }
   await page.goto("/recent");
   await page.reload();
-  await expect(main(page).locator("article h3")).toHaveText([
+  await expect(main(page).locator("article h2")).toHaveText([
     "Word and Character Counter", "Text Cleaner", "Case Converter",
   ]);
 });
@@ -253,9 +253,9 @@ test("new workspaces appear in favorites and recent visits", async ({ page }) =>
     await expect(button(page, "Remove " + name + " from favorites")).toBeVisible();
   }
   await page.goto("/favorites");
-  await expect(main(page).locator("article h3")).toHaveText(names);
+  await expect(main(page).locator("article h2")).toHaveText(names);
   await page.goto("/recent");
-  await expect(main(page).locator("article h3")).toHaveText([...names].reverse());
+  await expect(main(page).locator("article h2")).toHaveText([...names].reverse());
 });
 
 test("unknown tools return 404 and no visits are recorded for searches or shared routes", async ({ page }) => {

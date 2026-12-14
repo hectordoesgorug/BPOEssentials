@@ -14,6 +14,7 @@ export function useLocalPreferences(path: string) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [manual, setManual] = useState(0);
   const [pending, setPending] = useState(0);
   const current = useRef<Snapshot | null>(null);
   const database = useRef<IDBDatabase | null>(null);
@@ -110,6 +111,7 @@ export function useLocalPreferences(path: string) {
     const user = op.action !== "visit";
     const protect = user && prior.status !== "unavailable" && (prior.status === "ready" || "original" in op);
     if (protect && ++departures.current === 1) window.addEventListener("beforeunload", warnOnDeparture);
+    if (user) setManual(count => count + 1);
     setPending(count => count + 1);
     try {
       let base = prior;
@@ -155,6 +157,7 @@ export function useLocalPreferences(path: string) {
       return false;
     } finally {
       if (protect && --departures.current === 0) window.removeEventListener("beforeunload", warnOnDeparture);
+      if (user) setManual(count => count - 1);
       setPending(count => count - 1);
     }
   }
@@ -181,7 +184,7 @@ export function useLocalPreferences(path: string) {
     visit(path);
   }, [path, ready]);
 
-  return { state: snapshot?.state ?? defaults(), snapshot, error, notice, save, pending, forExport };
+  return { state: snapshot?.state ?? defaults(), snapshot, error, notice, save, pending, manual, forExport };
 }
 
 export const PreferencesContext = createContext<ReturnType<typeof useLocalPreferences> | null>(null);
@@ -193,14 +196,14 @@ export function usePreferences() {
 }
 
 export function StorageNotice() {
-  const { snapshot, error, pending, notice } = usePreferences();
+  const { snapshot, error, pending, manual, notice } = usePreferences();
   const status = snapshot?.status;
   return (
     <>
       <span role="status" data-pending={pending} data-storage={status ?? "loading"}
-        className={pending || !snapshot ? "pointer-events-none fixed bottom-3 right-3 z-10 rounded-lg bg-surface p-2 text-sm shadow" : "sr-only"}>
-        {!snapshot ? "Loading preferences…" : pending ? "Updating preferences…" :
-          status !== "ready" ? "Temporary preferences" : error ? "Save failed" : "Preferences up to date"}
+        aria-live={pending && !manual ? "off" : "polite"}
+        className="preference-status text-sm text-muted-foreground">
+        <span className="[grid-area:1/1]">{!snapshot ? "Loading preferences…" : pending ? "Updating preferences…" : null}</span>
       </span>
       {status === "unavailable" && (
         <p role="alert" className="panel mb-4 p-4 text-error">

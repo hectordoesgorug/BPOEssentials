@@ -9,13 +9,14 @@ export function TextWorkspace({ id, children }: { id: string; children: React.Re
   const tool = tools.find((entry) => entry.id === id);
   if (!tool) throw new Error("Missing tool registration");
   const Icon = tool.icon;
+  const [name, suffix] = tool.name.split("/");
 
   return (
     <>
-      <div className="mb-7 flex items-start gap-3">
+      <div className="workspace-heading mb-7 flex items-start gap-3">
         <span className="mt-1 rounded-xl bg-selected p-3 text-accent"><Icon aria-hidden /></span>
         <div className="min-w-0 flex-1">
-          <h1 className="leading-tight">{tool.name}</h1>
+          <h1 className="leading-tight">{name}{suffix && <>/<wbr />{suffix}</>}</h1>
           <p className="mt-2 text-muted-foreground">{tool.description}</p>
         </div>
         <FavoriteButton tool={tool} className="border bg-surface" />
@@ -35,7 +36,7 @@ export function SourceText({ value, onChange, onClear }: {
   const [tooLong, setTooLong] = useState(false);
   return (
     <section className="panel flex flex-col p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="source">Original text</label>
         <button className="text-action text-muted-foreground hover:bg-hover" onClick={() => {
           setTooLong(false);
@@ -80,7 +81,7 @@ export function OutputText({ value, hint }: { value: string; hint: string }) {
 
   return (
     <section className="panel flex flex-col p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="output">Output</label>
         <button className="text-action bg-selected text-accent enabled:hover:underline"
           onClick={copy} disabled={!value}>

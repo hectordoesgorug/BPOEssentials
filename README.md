@@ -2,7 +2,7 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.8 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
+**Status:** Development version 0.0.9 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
 
 ## Available tools
 
@@ -40,7 +40,9 @@ Settings estimates the size of your preference data, excluding database overhead
 
 Saving requires writable IndexedDB. If storage is unavailable, changes are temporary. You can export temporary preferences, but restore and clearing require access. Allow site storage and reload to resume saving.
 
-Wait for **Updating preferences…** to finish before reloading or leaving. Export waits until updates finish. A browser may prompt you before leaving during a manual save. Mobile browsers can omit the warning and forced closure can interrupt a save. Automatic visits never trigger it. Switching tools within the app keeps the shared preference service active.
+With larger text, the header can wrap and the version remains available in Settings. Each tool has a distinct browser tab title. When you remove a favorite from Favorites or a city from World Clock with the keyboard, focus follows the remaining items. Removing the last one returns focus to the Favorites heading or the city controls.
+
+Wait for **Updating preferences…** above the page heading to finish before reloading or leaving. Export waits until updates finish. A browser may prompt you before leaving during a manual save. Mobile browsers can omit the warning and forced closure can interrupt a save. Automatic visits never trigger it. Switching tools within the app keeps the shared preference service active.
 
 Tabs apply edits in turn. A later selection of the same setting takes precedence. If data changes during confirmation, review it and confirm again. Clearing history checks only the visit list.
 
@@ -50,7 +52,7 @@ Tabs use BroadcastChannel to announce changes. If unavailable, another tab may s
 
 Close or refresh older tabs. The first launch imports valid preferences from localStorage once and keeps that copy until **Clear All Data**. New changes live in IndexedDB. Older tabs can still modify their own copy. Those edits won’t be merged. If cleanup fails after reset, the app reports it and continues using the reset values.
 
-For a downgrade, export a version 1 backup first and confirm the target build supports its tools, cities and visit order. Builds through 0.0.7 cannot read the new database. Builds through 0.0.6 may reject histories with out-of-order timestamps. Restore through the target build where compatible. Returning to 0.0.8 uses its existing database, so transfer later changes explicitly by backup.
+For a downgrade, export a version 1 backup first and confirm the target build supports its tools, cities and visit order. Builds through 0.0.7 cannot read the new database. Builds through 0.0.6 may reject histories with out-of-order timestamps. Restore through the target build where compatible. Returning to 0.0.8 or 0.0.9 uses its existing database, so transfer later changes explicitly by backup.
 
 If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. Restore a compatible backup or confirm a reset in Settings.
 

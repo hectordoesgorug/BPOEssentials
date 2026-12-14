@@ -107,6 +107,12 @@ export const tools: readonly Tool[] = [
   },
 ];
 
+export function toolMetadata(id: string) {
+  const tool = tools.find(entry => entry.id === id);
+  if (!tool) throw new Error("Missing tool registration");
+  return { title: tool.name };
+}
+
 export function groupTools(registry: readonly Tool[], query = "") {
   const term = query.trim().toLowerCase();
   const groups = new Map<string, Tool[]>();

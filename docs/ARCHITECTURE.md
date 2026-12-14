@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.8 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
+**Status:** Development version 0.0.9 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
@@ -25,13 +25,15 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 ## Current structure
 
-- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the shared preferences context. It displays the package version in the header or drawer.
+- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the shared preferences context. The package version is always available in Settings. The header can omit it at constrained widths.
+- The root metadata template appends the product name. Server pages and the route layouts around client workspaces use `toolMetadata` to read the registry name. The home page uses the default title.
+- `src/components/use-removal-focus.ts` checks the active button when React detaches its ref. A layout effect uses the previous ID order and the remaining mounted controls to recover focus only if it fell back to the body. No completion timer or deferred focus request survives navigation.
 - `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) render available cards in saved order. `/settings` includes appearance, local data controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
 - `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. Tool cards and workspace headers share the same favorite button.
 - The eight text editing pages under `src/app/tools/` keep original text, results and selections in memory. `src/lib/text.ts` contains deterministic calculations and transformations. `src/components/text-workspace.tsx` provides labels, editors, the input safeguard and explicit clipboard writes. Counting and conversion run on input. Cleaning runs on request. Caption and hashtag previews use memoized transformations from `src/lib/social.ts`.
 - The JSON page calls `src/lib/json.ts` on explicit actions. Native parsing checks syntax. An iterative pass copies the original tokens and bounds indentation and output before joining the result. The two converters share `src/components/encoding-workspace.tsx` and memoize live conversions from `src/lib/encoding.ts`. All three use the shared text editors without adding saved fields.
 - `src/lib/clock.ts` supplies the city catalog for selection, display and preference validation. World Clock shares one device timestamp across cards and reuses an `Intl.DateTimeFormat` per zone. It samples the clock every second and on visibility changes and page restoration. The grid releases its timer and listeners on unmount.
-- `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. After hydration the shell applies the validated preference when IndexedDB initialization completes. System can paint first. The server cannot see browser storage.
+- `src/components/theme.tsx` shares the shell’s selection between Settings and the compact header picker. CSS `color-scheme` and `light-dark()` resolve the palette before hydration and follow device changes in System mode. After hydration the shell applies the validated preference when IndexedDB initialization completes. System can paint first. The server cannot see browser storage. Rendering the shell immediately keeps navigation available during a blocked open. There is no second stored theme, artificial wait or hidden shell.
 - `src/lib/preferences.ts` validates versioned records and backups, updates favorites and recents and describes mutation intents. `src/lib/preference-store.ts` owns database operations. `src/components/preferences.tsx` shares a snapshot across routes. It records visits only when the current pathname matches an available registry entry. Prefetching and search don’t change visit history.
 - `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. File reading and confirmation finish before the app creates a transaction. See the [confirmation rules](FOUNDATION_SPEC.md#settings-and-backup).
 - `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
