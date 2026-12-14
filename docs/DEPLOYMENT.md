@@ -39,6 +39,10 @@ Use one Vercel project with the standard Next.js integration, the existing GitHu
 
 The first public release requires the shared foundation and all nine Batch 1 tools (DD007). Development previews may precede publication only under appropriate access controls. Do not treat an unlisted preview URL as access protection.
 
+### Database compatibility during rollback
+
+Once the [Batch 2 migration](FOUNDATION_SPEC.md#batch-2-storage-and-backup) runs, rolling back production leaves each browser’s IndexedDB at version 2. An older build may fail to open it. Version 0.1.0 cannot import v2 backups. Check the recovery build against upgraded profiles before promotion. Retain a pre-upgrade v1 backup and preserve newer records in a v2 export for a compatible build. Never automatically downgrade or delete a database to recover access.
+
 ## Continuous integration
 
 The [GitHub Actions workflow](../.github/workflows/ci.yml) runs the [local checks](TEST_PLAN.md) on pushes and pull requests targeting develop or main. It has read-only repository access and no deployment step. Run checks for proposed code changes and require passing results before approved integration or publication. Keep CI separate from production release authorization.

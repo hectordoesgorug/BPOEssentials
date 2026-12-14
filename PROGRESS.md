@@ -149,7 +149,7 @@ The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug
 
 ## 2026-12-15 — Batch 2 specification
 
-[DD042–DD054](docs/DESIGN_DECISIONS.md#dd042--revised-batch-2-scope) were approved on December 14. M9 documents [ten utilities](docs/BATCH_2_SPEC.md) and a [storage upgrade proposal](docs/FOUNDATION_SPEC.md#batch-2-storage-and-backup). Implementation, migration and verification remain pending.
+[DD042–DD054](docs/DESIGN_DECISIONS.md#dd042--revised-batch-2-scope) were approved on December 14. [DD055–DD057](docs/DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) finalized storage safeguards, calculation conventions and runtime behavior on December 15. M9 specifies [ten utilities](docs/BATCH_2_SPEC.md) and the [storage upgrade](docs/FOUNDATION_SPEC.md#batch-2-storage-and-backup). Implementation, migration and verification remain pending.
 
 ## Current state
 
@@ -180,4 +180,4 @@ The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug
 
 ## Next steps
 
-Review calculation conventions, time zone support, storage limits and recovery before authorizing [M10](docs/ROADMAP.md#batch-2-milestones-dd054). M10 also removes the `In development` label. M11 covers verification and readiness before a separately approved M12 release.
+[M10](docs/ROADMAP.md#batch-2-milestones-dd054) awaits implementation authorization. Verify migration, backup round trips and browser-native time calculations during M10. M10 also removes the `In development` label. M11 covers verification and readiness before a separately approved M12 release.

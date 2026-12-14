@@ -883,6 +883,43 @@ Extend DD005, DD014 and DD031–DD033. Keep one preference record and separate s
 
 Group storage and all ten utilities in M10. Separate specification, integration verification and release in the [roadmap](ROADMAP.md). Keep DD010’s 0.2.0 target and DD036–DD040 release controls.
 
+## DD055 — Storage limits and compatibility safeguards
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Storage limits and compatibility safeguards
+
+Allow 250 custom templates with 20,000 UTF-16 units and 50 distinct placeholders per body, 100 checklists with 200 tasks each and 500 notes with 200,000 UTF-16 units per body. Autosave notes after 500 ms idle. Flush pending edits before internal navigation where possible and preserve unsaved edits on failure.
+
+All records share a 10 MiB persistent data budget. Measure serialized UTF-8 bytes and ensure every generated backup fits the supported import format and 12 MiB file limit. Never evict records for space or let stale tabs recreate deletions or overwrite restored data.
+
+Preserve valid 0.1.0 preferences on database upgrade from v1 to v2. Import valid v1 backups. A deployment rollback leaves IndexedDB upgraded. Older clients may fail to open it and 0.1.0 cannot be relied on to import v2 backups. Never automatically downgrade or delete an incompatible database. See [storage and recovery](FOUNDATION_SPEC.md#batch-2-storage-and-backup).
+
+## DD056 — Explicit calculation conventions and limits
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Explicit calculation conventions and limits
+
+Apply the [Batch 2 calculation rules](BATCH_2_SPEC.md). Preserve internal precision and round only for display, with ties away from zero.
+
+- Both time-zone tools support 20 locations total per tool and dates in 2000–2099. Meetings last 1–1,440 minutes. Overnight work belongs to the starting weekday.
+- Allow 100 shifts of up to 24 hours each. Apply the regular threshold independently, defaulting to 8 hours per shift. Infer overnight only for an earlier undated end. Require explicit dates for 24 hours. Deduct only unpaid breaks and reject impossible break totals.
+- Use dates in 1900–2199, steps within ±100,000 days and up to 1,000 holiday entries. Reject reversed differences. Include the start and optionally the end. Arithmetic starts at day zero and counts subsequent or preceding eligible days. Exclude a holiday only once, even on an excluded weekday.
+- Limit phonetic input to 20,000 UTF-16 units. Keep all sixteen DD052 formulas and show their denominators without employer presets. Accept up to 1 billion per count field and display metrics to two decimal places. Count at most one successful conversion per eligible opportunity and reject rates above 100%.
+
+## DD057 — Runtime behavior and browser-native feasibility
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Runtime behavior and browser-native feasibility
+
+Reuse World Clock’s cities and Intl.DateTimeFormat. Evaluate native Temporal and a bounded Intl fallback against the [M10 verification requirements](TEST_PLAN.md#batch-2-acceptance-plan). If reliability falls short, report evidence and alternatives for approval before adding any dependency.
+
+- Allow 1–180 minutes per timer phase. After suspension, complete an expired phase once and start any automatic successor on return. Never credit missed cycles. Explain delayed or blocked alerts.
+- Use each checklist’s device-local reset time. Catch up once after missed periods without reconstructing history. Recalculate on zone changes and prevent duplicate resets during repeated hours or travel.
+- Use named plain-text placeholders. Repeated names share a field and missing values stay identifiable in previews. Never evaluate expressions, execute templates or render HTML.
+
 ## Pending details
 
-The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. Review [Batch 2 implementation defaults](BATCH_2_SPEC.md) before implementation. External integrations and future promotions require separate approval.
+The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. M10 will verify browser behavior and storage compatibility. External integrations and future promotions require separate approval.
