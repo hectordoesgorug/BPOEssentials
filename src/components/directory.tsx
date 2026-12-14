@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { controlledButton } from "../lib/utils";
 import { useRemovalFocus } from "./use-removal-focus";
 import { useState } from "react";
 import { usePreferences } from "./preferences";
@@ -12,7 +13,7 @@ export function FavoriteButton({ tool, className = "", buttonRef }: { tool: Tool
   const { state, save, snapshot } = usePreferences();
   const favorite = state.favorites.includes(tool.id);
   return (
-    <button
+    <button {...controlledButton}
       ref={buttonRef}
       className={`icon-button aria-pressed:text-accent ${className}`}
       aria-label={favorite ? `Remove ${tool.name} from favorites` : `Add ${tool.name} to favorites`}

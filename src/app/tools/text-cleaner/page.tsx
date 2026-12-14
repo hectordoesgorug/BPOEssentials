@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { controlledButton } from "@/lib/utils";
 import { Eraser } from "lucide-react";
 import { OutputText, SourceText, TextWorkspace } from "@/components/text-workspace";
 import { cleanText, defaultCleaning } from "@/lib/text";
@@ -40,7 +41,7 @@ export default function TextCleaner() {
                 {labels[key]}
               </label>
             ))}
-            <button className="text-action mt-3 w-full bg-accent text-surface enabled:hover:underline sm:mt-0 sm:w-auto sm:justify-self-start"
+            <button {...controlledButton} className="text-action mt-3 w-full bg-accent text-surface enabled:hover:underline sm:mt-0 sm:w-auto sm:justify-self-start"
               onClick={() => setResult(cleanText(source, options))} disabled={!source}>
               <Eraser size={18} aria-hidden /> Clean Text
             </button>

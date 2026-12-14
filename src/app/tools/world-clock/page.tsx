@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Plus, Sun, X } from "lucide-react";
+import { controlledButton } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { usePreferences } from "@/components/preferences";
 import { useRemovalFocus } from "@/components/use-removal-focus";
@@ -58,7 +59,7 @@ function ClockGrid({ removalRef }: { removalRef: ReturnType<typeof useRemovalFoc
           <article key={id} className="panel p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">{city.name}</h2>
-              <button ref={removalRef(id)} className="icon-button -my-2" disabled={!snapshot} aria-label={`Remove ${city.name}`}
+              <button {...controlledButton} ref={removalRef(id)} className="icon-button -my-2" disabled={!snapshot} aria-label={`Remove ${city.name}`}
                 onClick={() => void save({ action: "city", id, selected: false })}>
                 <X size={19} aria-hidden />
               </button>
@@ -89,18 +90,18 @@ export default function WorldClock() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid min-w-0 flex-auto gap-2 font-medium">
             Filter cities
-            <input id="city-filter" type="search" className="tool-field min-w-0" placeholder="Search by name" disabled={adding}
+            <input autoComplete="off" id="city-filter" type="search" className="tool-field min-w-0" placeholder="Search by name" disabled={adding}
               value={query} onChange={(event) => { setQuery(event.target.value); setSelection(""); }} />
           </label>
           <label className="grid min-w-0 flex-auto gap-2 font-medium">
             City
-            <select id="city-select" className="tool-field" value={selected?.id ?? ""} disabled={adding || !selected}
+            <select autoComplete="off" id="city-select" className="tool-field" value={selected?.id ?? ""} disabled={adding || !selected}
               onChange={(event) => setSelection(event.target.value)}>
               {!selected && <option value="">No matches</option>}
               {matches.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
-          <button className="text-action bg-accent text-surface enabled:hover:underline"
+          <button {...controlledButton} className="text-action bg-accent text-surface enabled:hover:underline"
             disabled={!snapshot || adding || full || !selected} onClick={async () => {
               setAdding(true);
               if (await save({ action: "city", id: selected.id, selected: true })) {
@@ -113,7 +114,7 @@ export default function WorldClock() {
           </button>
           <label className="grid gap-2 font-medium">
             Time format
-            <select className="tool-field" disabled={!snapshot} value={format} onChange={(event) =>
+            <select autoComplete="off" className="tool-field" disabled={!snapshot} value={format} onChange={(event) =>
               void save({ action: "format", format: event.target.value === "24h" ? "24h" : "12h" })}>
               <option value="12h">12-hour</option>
               <option value="24h">24-hour</option>

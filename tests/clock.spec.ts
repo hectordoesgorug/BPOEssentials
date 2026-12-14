@@ -1,4 +1,4 @@
-import { read, seedLegacy } from "./storage";
+import { read, ready, seedLegacy } from "./storage";
 import { expect, test, type Page } from "@playwright/test";
 import { cities } from "../src/lib/clock";
 import { defaults } from "../src/lib/preferences";
@@ -11,6 +11,7 @@ const initial = ["Manila", "New York", "London", "Sydney"];
 
 test("all zones work, city order and format survive reload and synchronize across tabs", async ({ page, context }) => {
   await page.goto(route);
+  await ready(page);
   expect(await page.evaluate((catalog) => catalog.map(({ zone }) =>
     new Intl.DateTimeFormat("en", { timeZone: zone }).format(0)), cities)).toHaveLength(30);
   await expect(names(page)).toHaveText(initial);
@@ -19,6 +20,7 @@ test("all zones work, city order and format survive reload and synchronize acros
   await filter.fill("MANILA");
   await expect(add(page)).toBeDisabled();
   await filter.fill("kAtH");
+  await expect(add(page)).toBeEnabled();
   await add(page).press("Enter");
   await format(page).selectOption("24h");
   await expect(format(page)).toHaveValue("24h");

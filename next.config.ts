@@ -5,6 +5,28 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   devIndicators: false,
+  poweredByHeader: false,
+  async headers() {
+    const policy = [
+      "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "frame-src 'none'",
+      "form-action 'self'", "script-src-attr 'none'",
+    ];
+    if (process.env.NODE_ENV === "production") {
+      // Static App Router documents include inline hydration scripts and styles.
+      policy.push("default-src 'self'", "script-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "connect-src 'self'");
+    }
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        { key: "Content-Security-Policy", value: policy.join("; ") },
+      ],
+    }];
+  },
 };
 
 export default config;

@@ -1,19 +1,21 @@
 # Application foundation
 
-**Status:** Version 0.0.8 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
+**Status:** Development version 0.0.10 connects the shell, preferences and backup workflow to all nine Batch 1 tools.
 
 ## Application shell and routes
 
 - The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Shared routes are `/`, `/favorites`, `/recent` and `/settings`. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version and development label. Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
 - Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
 - Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
 - Reflow the header, tool headings, settings and editor controls as space narrows or text grows. Keep the version available in Settings and allow long values to wrap. Preserve browser zoom and keyboard access.
 - When a focused removal control disappears, prefer the next remaining item, then the preceding one. Empty Favorites returns focus to its heading. Empty World Clock uses the city selector or the filter if there are no matches. Respect subsequent focus changes. Open oversized confirmations at their heading so keyboard users can review the warning. After confirmation, focus Local data while the action is disabled.
 - Use Light, Dark and System themes; default to System. Use semantic theme tokens and Lucide icons. The SVG symbol, wordmark and teal palette await visual acceptance. The theme persists after an IndexedDB transaction commits. Reset returns to System.
+
+Keep controls that need a snapshot disabled through reload, including browsers that restore form state. Capture the trigger before opening a dialog even if pointer activation leaves it unfocused.
 
 ## Batch 1 persistent state
 

@@ -143,6 +143,9 @@ test("delayed loading, pending changes and failed saves leave the narrow workspa
   const top = () => page.locator("main h1").evaluate(el => el.getBoundingClientRect().top + scrollY);
   await expect(status).toHaveText("Loading preferences…");
   await expect(page.locator("main [aria-label=Light]")).toBeDisabled();
+  for (const name of ["Export backup", "Restore backup", "Clear All Data"]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeDisabled();
+  }
   await page.getByRole("link", { name: "BPO Essentials home" }).focus();
   const initial = await top();
   await queue(0);

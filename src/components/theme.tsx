@@ -2,7 +2,7 @@
 
 import { usePreferences } from "./preferences";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, controlledButton } from "@/lib/utils";
 
 const modes = { system: Monitor, light: Sun, dark: Moon };
 type Theme = keyof typeof modes;
@@ -19,7 +19,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
         const Icon = modes[mode];
         const label = mode[0].toUpperCase() + mode.slice(1);
         return (
-          <button
+          <button {...controlledButton}
             key={mode}
             disabled={!snapshot}
             type="button"

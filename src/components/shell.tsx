@@ -27,6 +27,8 @@ function Navigation({ compact = false, close }: { compact?: boolean; close?: () 
         href={route}
         title={compact ? name : undefined}
         aria-current={path === route ? "page" : undefined}
+        // Keep navigation links in the Tab sequence when WebKit skips implicit link stops.
+        tabIndex={0}
         onClick={close}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[0.95rem] font-medium text-muted-foreground hover:bg-hover",

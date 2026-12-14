@@ -110,6 +110,14 @@
 - Lint, type checking, the production build and 170 Vitest tests passed on Windows 11. Chromium passed 75 tests per viewport across desktop, tablet and mobile. Chrome 158.0.8127.109 and Edge 159.0.4402.55 each passed 53 focused checks. The first full run caught incorrect initial focus in three restore tests. All 501 final executions passed with no skips after correcting dialog focus. The dependency tree stayed unchanged and npm audit reported zero vulnerabilities.
 - Hosted checks for 0.0.9, broader assistive technology coverage, Firefox, WebKit, native Safari, physical devices and release review remain open.
 
+## 2026-12-14 — Distribution checks
+
+- [Run 49196931952](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49196931952) passed for 0.0.9 at `dbc45ede8c90294fff5f61265850a63448a000d3` with 170 Vitest and 225 Playwright tests.
+- Development version 0.0.10 adds local license sections and an explicit source link in Settings, expands the [notice inventory](THIRD_PARTY_NOTICES.md) and applies [response restrictions](docs/ARCHITECTURE.md). Package versions for dependencies and CI configuration are unchanged.
+- Fixed Firefox reload state while preferences load and WebKit dialog focus and link traversal. The [test plan](docs/TEST_PLAN.md) records browser coverage, local measurement methods and remaining hardware checks. The initial appearance limitation remains.
+- Local lint, type checking, build and 170 Vitest cases passed. Chromium, Firefox and WebKit each passed 231 cases. Installed Chrome and Edge each passed 55. After the final keyboard adjustment, nine focused Firefox checks passed. No skips in these successful runs.
+- Resolve server and native distribution questions, physical browser acceptance, assistive technology checks, owner review and hosted verification before release. [Hosting controls](docs/DEPLOYMENT.md) remain unconfigured.
+
 ## Current state
 
 | Area | Status |
@@ -127,19 +135,19 @@
 | Application analytics | Excluded initially (DD012) |
 | Tool registry | Nine available tools across four categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
-| Browser compatibility | Current major browsers (DD015); verification pending |
+| Browser compatibility | Windows automation recorded (DD015). Native Safari and physical Android and iOS checks pending |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
-| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8. Hosted checks for 0.0.9 are pending |
+| Automated tests/builds and CI | Hosted checks failed for 0.0.7 and passed for 0.0.8 and 0.0.9. Hosted checks for 0.0.10 are pending |
 | Vercel setup and deployment | Preview-first policy approved (DD008); configuration not started |
 | Releases | None |
 
 ## Next steps
 
 1. Review reflow, keyboard focus, appearance timing and remaining browser limitations.
-2. Verify hosted checks for 0.0.9 after an authorized commit and push.
+2. Verify hosted checks for 0.0.10 after an authorized commit and push.
 3. M7 covers integration testing, interface refinement, browser compatibility, accessibility, licensing and release readiness. Public release requires separate approval.
 4. Verify deployment configuration before connecting Vercel; evaluate later-batch features separately.

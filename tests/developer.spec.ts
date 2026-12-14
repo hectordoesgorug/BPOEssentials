@@ -1,4 +1,4 @@
-import { read, record } from "./storage";
+import { read, ready, record } from "./storage";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { defaults } from "../src/lib/preferences";
@@ -19,6 +19,7 @@ test.afterEach(async ({ page }) => {
 
 test("JSON only processes on request and invalidates results after every change", async ({ page }) => {
   await page.goto(json);
+  await ready(page);
   const indent = page.getByLabel("Indentation");
   const input = '{"id":9007199254740993, "a":1,"a":2}';
   await expect(indent).toHaveValue("Two spaces");
@@ -66,6 +67,7 @@ test("JSON only processes on request and invalidates results after every change"
 
 test("Base64 converts live and rejects invalid UTF-8 and noncanonical padding", async ({ page }) => {
   await page.goto(base64);
+  await ready(page);
   await source(page).fill("Hello, BPO!");
   await expect(output(page)).toHaveValue("SGVsbG8sIEJQTyE=");
   await operation(page).selectOption("Decode");
@@ -87,6 +89,7 @@ test("Base64 converts live and rejects invalid UTF-8 and noncanonical padding", 
 
 test("URI selectors preserve source, reserved escapes and literal plus signs", async ({ page }) => {
   await page.goto(url);
+  await ready(page);
   const input = "https://example.invalid/a b?q=x&y=z";
   await source(page).fill(input);
   await expect(output(page)).toHaveValue(encodeURIComponent(input));
@@ -112,8 +115,9 @@ test("URI selectors preserve source, reserved escapes and literal plus signs", a
 
 for (const [route, input, expected] of [[json, "[ 1 ]", "[1]"], [base64, "foo", "Zm9v"], [url, "a+b", "a%2Bb"]]) {
   test(route + " rejects oversized edits and handles explicit copy success and failure", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-write"]);
+    if (context.browser()?.browserType().name() === "chromium") await context.grantPermissions(["clipboard-write"]);
     await page.goto(route);
+    await ready(page);
     await expect(copy(page)).toBeDisabled();
     await source(page).fill(input);
     if (route === json) await button(page, "Minify").click();
@@ -151,6 +155,7 @@ test("developer content and options stay out of storage, backups, URLs, requests
   const routes = [json, base64, url];
   for (const route of routes) {
     await page.goto(route);
+    await ready(page);
     if (route === json) {
       await page.getByLabel("Indentation").selectOption("Tab");
       await source(page).fill(JSON.stringify([text]));

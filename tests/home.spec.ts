@@ -3,13 +3,13 @@ import { version } from "../package.json";
 
 let errors: string[];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     // Chromium reports the deliberate missing document as a console resource error.
-    if (message.location().url === new URL("/missing-page", page.url()).href &&
+    if (message.location().url === new URL("/missing-page", baseURL).href &&
         message.text() === "Failed to load resource: the server responded with a status of 404 (Not Found)") return;
     errors.push(message.text());
   });

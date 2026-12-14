@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Development version 0.0.9 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
+**Status:** Development version 0.0.10 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
@@ -38,7 +38,7 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 - `src/components/local-data.tsx` handles browser downloads, file selection and confirmation dialogs. File reading and confirmation finish before the app creates a transaction. See the [confirmation rules](FOUNDATION_SPEC.md#settings-and-backup).
 - `@/*` resolves to `src/*`. [components.json](../components.json) maps shadcn/ui aliases, Tailwind CSS and Lucide. `src/lib/utils.ts` merges component classes. No component collection or CLI is installed.
 - Vitest tests live beside source files. Playwright tests live in `tests/`. The [CI workflow](../.github/workflows/ci.yml) runs both.
-- [Third-party notices](../public/third-party-notices.txt) cover the direct runtime packages and shadcn/ui. Preserve package licenses and review bundled assets and native dependencies again before distribution.
+- The static `/licenses` page reads the [project license](../LICENSE) and [third-party notices](../public/third-party-notices.txt) at build time. Rebuild after changing either file. See the [distribution inventory](../THIRD_PARTY_NOTICES.md) for coverage and open questions.
 
 ## Proposed modular structure
 
@@ -89,3 +89,9 @@ Target current stable Chrome, Edge, Firefox and Safari, including relevant mobil
 Select immediate processing or an explicit action per tool. Use lightweight automatic updates where suitable; require deliberate actions for heavier processing. Define triggers, validation, outputs and relevant resource limits in individual tool specifications.
 
 The [foundation specification](FOUNDATION_SPEC.md) documents the routes, navigation, state and backup formats.
+
+## Production responses
+
+[Next.js headers](../next.config.ts) apply to routes, errors and static resources. Disable framework identification, sniffing, referrers, embedding, child frames, plugins, base URL changes and event-handler attributes. Restrict forms to the same origin. Disable camera, microphone, geolocation, payment and USB access. Clipboard use still depends on browser policy and user action.
+
+Production CSP defaults to the same origin, including network connections, and permits data images. Static rendering uses inline hydration scripts and styles. Allowing inline scripts leaves an injection risk. Keep external script origins and string evaluation disabled. A stricter policy needs a separate [CSP design review](https://nextjs.org/docs/app/guides/content-security-policy) across generated documents. Development retains the structural restrictions without production resource limits. Verify HTTPS, HSTS and effective host headers separately.

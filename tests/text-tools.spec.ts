@@ -1,4 +1,4 @@
-import { committedTheme, read, record } from "./storage";
+import { committedTheme, read, ready, record } from "./storage";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { defaults } from "../src/lib/preferences";
@@ -36,6 +36,7 @@ test.afterEach(async ({ page }) => {
 test("live statistics, Unicode, clearing and the oversized edit safeguard", async ({ page }) => {
   await page.goto(route(counter));
   await page.reload();
+  await ready(page);
   const values = main(page).locator("dd");
   await source(page).fill("Hello world.");
   await expect(values).toHaveText(["2", "12", "11", "1", "1", "1", "1 s200 words/min", "1 s130 words/min"]);
@@ -53,9 +54,14 @@ test("live statistics, Unicode, clearing and the oversized edit safeguard", asyn
 });
 
 test("all case modes update live, copy explicitly and preserve source", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  if (context.browser()?.browserType().name() === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  } else if (context.browser()?.browserType().name() === "webkit") {
+    await context.grantPermissions(["clipboard-read"]);
+  }
   await page.goto(route(converter));
   await page.reload();
+  await ready(page);
   const input = "Hello World";
   await source(page).fill(input);
   const selector = page.getByRole("combobox", { name: "Case format" });
@@ -80,6 +86,7 @@ test("all case modes update live, copy explicitly and preserve source", async ({
 test("clean only on request, discard stale output, handle denied copy and reset", async ({ page }) => {
   await page.goto(route(cleaner));
   await page.reload();
+  await ready(page);
   const input = "  Hello   world  \n\nHello world\nThank you  ";
   const run = button(page, "Clean Text");
   const copy = button(page, "Copy Output");
@@ -129,6 +136,7 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
   await expect(button(page, "Remove Case Converter from favorites")).toBeVisible();
   await page.goto("/favorites");
   await page.reload();
+  await ready(page);
   await expect(main(page).getByRole("link")).toHaveAttribute("href", route(converter));
   await button(page, "Remove Case Converter from favorites").click();
   await expect(page.getByText("No favorites yet")).toBeVisible();
@@ -140,6 +148,7 @@ test("real cards, workspace stars, history and deduplicated visits", async ({ pa
   }
   await page.goto("/recent");
   await page.reload();
+  await ready(page);
   await expect(main(page).locator("article h2")).toHaveText([
     "Word and Character Counter", "Text Cleaner", "Case Converter",
   ]);
@@ -151,6 +160,7 @@ test("only theme and visits survive text entry, settings navigation and backup",
   await committedTheme(page, "dark");
   for (const id of [counter, converter, cleaner, "caption-formatter", "hashtag-organizer"]) {
     await page.goto(route(id));
+    await ready(page);
     await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "dark");
     await source(page).fill(`<b>${marker}</b>  Second word`);
     if (id === "caption-formatter") await page.getByRole("combobox").selectOption("Single paragraph");
@@ -189,8 +199,9 @@ test("only theme and visits survive text entry, settings navigation and backup",
 
 for (const id of ["caption-formatter", "hashtag-organizer"]) {
   test(id + " updates live, preserves input, handles copy and resets", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-write"]);
+    if (context.browser()?.browserType().name() === "chromium") await context.grantPermissions(["clipboard-write"]);
     await page.goto(route(id));
+    await ready(page);
     const caption = id === "caption-formatter";
     const input = caption ? "Hello\n\n\nWorld" : "#BPO #RemoteWork #bpo, CustomerService";
     const select = page.getByRole("combobox");

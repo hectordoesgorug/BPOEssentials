@@ -93,6 +93,77 @@ The production build ran in Chromium headless shell 160.0.8195.19 on Windows 11.
 
 Four-space indentation expanded 257 units to 66,049 at depth 128. The depth bound limits this growth and caps indentation at 512 spaces per line. A separate 500,000-unit ceiling bounds wide arrays as well. Rendering that much multiline output already took over half a second. Depth 129 and output length 500,001 produced no partial result. Live encoding used repeated three-byte characters to exercise maximum expansion. These are single measurements at emulated viewport sizes. Recheck large pastes on physical devices.
 
+## Distribution verification for 0.0.10
+
+Windows 11 Home build 26300, Node.js 26.13.0, Playwright 1.66.0. Use the production build. The default engine is Chromium. With separately approved Firefox and WebKit binaries installed (`npx.cmd playwright install firefox webkit`), select an engine in PowerShell.
+
+```powershell
+$env:TEST_BROWSER = "firefox"
+npm.cmd run test:e2e -- --timeout=45000 --workers=3
+$env:TEST_BROWSER = "webkit"
+npm.cmd run test:e2e -- --timeout=45000 --workers=3
+Remove-Item Env:TEST_BROWSER
+npm.cmd run test:e2e -- --workers=4
+```
+
+Each full run exercises 1280×800, 768×1024 and 360×740. Firefox uses viewport dimensions without mobile emulation. Clipboard readback uses the Firefox test profile preference or browser-specific permission grants within isolated contexts. Test ordinary browser permission prompts separately. For installed channels use the Chromium configuration at 1280×800 with `channel` set to `chrome` or `msedge`. Run distribution, interface, migration, preferences, clock, local-data and the appearance and backup case in text-tools.
+
+The first Firefox desktop pass had 75 passes and two failures. One browser closed during resizing. Reload also restored stale enabled states during delayed loading. Verify disabled controls through initialization. The first WebKit pass had 63 passes and 14 failures involving clipboard permissions, early interaction, missing-page observation and focus return. The next had 76 passes and one World Clock failure. Wait for hydration and the enabled Add City button before pressing Enter. A full WebKit run passed 229 checks but skipped over Home on Tab in the tablet and mobile drawer, failing two checks. Explicit zero tab indices preserve natural order for navigation and notice links. Check Tab from Close to Home and from Clear All Data through the three About links. Keep all persistence assertions and departure tests.
+
+| Environment | Coverage | Result |
+| --- | --- | --- |
+| Chromium 160.0.8195.19 | Full suite at three sizes | 231 passed |
+| Chrome 158.0.8127.109 | Installed, desktop integration | 55 passed |
+| Edge 159.0.4402.55 | Installed, desktop integration | 55 passed |
+| Playwright Firefox 162.0 | Full suite at three sizes, then focused navigation and distribution checks after final link changes | 231 passed, then 9 passed |
+| Playwright WebKit 27.2 | Full suite at three sizes | 231 passed |
+| Native Safari on macOS | No native environment | Blocked |
+| Android Chrome on Poco X6 | No USB ADB transport available | Blocked |
+| iOS Safari | No iOS device available | Blocked |
+
+170 Vitest passes plus 803 browser passes in the matrix and 9 subsequent focused Firefox passes. No failed or skipped checks in these successful runs. The complete Firefox run preceded the last link traversal change. The focused run verified that change at all three sizes.
+
+### Desktop performance in 0.0.10
+
+Windows 11, Core i5-10300H, headless Chromium 160.0.8195.19, 1280×800, local production build. Three repetitions per case. Times show median / worst milliseconds from a synthetic input event through two animation frames, including an additional click and two frames for Clean Text and Format. Inputs used repeated multiline ASCII, descending tags, numeric JSON arrays or repeated 界. Frame timing includes layout and scheduling. It does not isolate computation or physical display latency.
+
+| Tool | Ordinary units | Large units | Ordinary ms | Large ms | Large result units | Large clear ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| word-character-counter | 1000 | 200000 | 32 / 33 | 150 / 167 | counts | 34 / 35 |
+| case-converter | 1000 | 200000 | 32 / 33 | 253 / 318 | 200000 | 33 / 48 |
+| text-cleaner | 1000 | 200000 | 66 / 68 | 150 / 167 | 28 | 33 / 34 |
+| caption-formatter | 1000 | 200000 | 33 / 34 | 286 / 300 | 199999 | 34 / 50 |
+| hashtag-organizer | 1000 | 200000 | 33 / 34 | 67 / 79 | 199999 | 33 / 33 |
+| json-formatter-validator | 997 | 199999 | 67 / 68 | 284 / 334 | 299999 | 34 / 50 |
+| base64-encoder-decoder | 1000 | 200000 | 34 / 56 | 216 / 249 | 800000 | 31 / 32 |
+| url-encoder-decoder | 1000 | 200000 | 34 / 34 | 330 / 433 | 1800000 | 26 / 36 |
+
+Base64 at 800,000 units took 33 / 34 ms to scroll, 17 / 17 ms to confirm copy and 197 / 204 ms for a one-unit edit. End reached and readback matched in 3 of 3 runs. URL at 1,800,000 units took 32 / 32 ms to scroll, 18 / 22 ms to confirm copy and 320 / 368 ms for a one-unit edit. End reached and readback matched in 3 of 3 runs.
+
+Twenty city cards updated together. After the first update the six measured intervals were 997, 998, 997, 1014, 996, 998 ms.
+
+Formatting exactly 500,000 output units from 142,868 input units took 598 / 626 ms. One additional digit triggered the output warning with no partial result in 66 / 67 ms. Depth 128 formatted successfully in 66 / 67 ms. Depth 129 returned the limit message in 66 / 66 ms. All ordinary and near-limit editor cases cleared successfully. The very short cleaner result reflects repeated lines.
+
+Large live edits can cause perceptible pauses. Keep the existing limits and processing triggers pending physical measurements. The 800,000 and 1,800,000 figures are expansion bounds. Prioritize URI typing and maximum JSON formatting on phones before deciding whether to optimize.
+
+### Response and notice checks
+
+On 2026-12-14, local `next start` initially identified Next.js and lacked the new policies. Verify HTML, SVG, JavaScript, CSS and plain text types, the [configured headers](ARCHITECTURE.md), missing routes and absence of public browser maps. A local Chromium iframe attempt was blocked. A report-only policy allowing same-origin scripts and styles without inline exceptions recorded eight inline script violations on Settings. No reporting endpoint was used.
+
+Use Tab and Enter on the Settings links. Check the development version, both local texts, source destination and absence of external requests. Chromium showed no horizontal overflow in System, Light or Dark at the three sizes. Narrow forced colors and reduced motion were emulated. Verify native high contrast, OS text scaling and spoken announcements separately. Earlier Narrator evidence covers visible focus only.
+
+Both `npm audit --json` and `npm audit --omit=dev --json` reported zero vulnerabilities on 2026-12-14. Review [Next.js advisories](https://github.com/vercel/next.js/security/advisories) and [React advisories](https://github.com/react/react/security/advisories) again for the candidate. Next.js 16.5.1 is above the 16.4.5 fix for [response injection](https://github.com/vercel/next.js/security/advisories/GHSA-pc58-hwjq-p385) and 16.4.1 fix for [image optimization](https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw). The [RSC advisory](https://github.com/react/react/security/advisories/GHSA-xqc2-xf4c-x3h3) lists 19.3.1 among fixed server packages. The installed React version alone cannot establish the status of Next's bundled canary. Its upstream history includes the [mainline transport change](https://github.com/react/react/pull/37846) corresponding to the [stable change](https://github.com/react/react/pull/37845). Recheck the server artifact before release.
+
+### Native browser acceptance
+
+Treat each missing target as a proposed public release blocker pending explicit owner review. Use current stable Chrome on the Poco X6, Safari on an iPhone and Safari on macOS. Record device, OS, browser version, exact revision, secure origin, orientation, steps, outcomes, redacted screenshots and timings. Use a fresh test profile or private session and synthetic data only. Private sessions can lose data on closure. Use an isolated regular profile for restart persistence.
+
+1. Open Home, search and visit all nine tools. On phones scroll, rotate, open and dismiss the drawer, focus fields with the keyboard visible and try Back, Forward and reload. Verify reachable controls, correct titles, focus return and no clipped content.
+2. Count and convert `Team 42`, clean repeated spaces, format a multiline caption and deduplicate `#one #one`. Format `{"a":1}`, reject malformed JSON and round-trip `界 +` in Base64 and URL tools. Check copy by pasting into a blank test field. Check denial feedback where possible. Reload to verify temporary text is absent.
+3. Favorite a tool, select Dark, add Kathmandu and choose 24-hour time. Wait for completion, reload and verify all selections and visit order. Test a second tab and 20 clocks after backgrounding. Check loading, pending and failure messages with TalkBack or VoiceOver. Test larger OS text and reduced motion.
+4. Export a version 1 backup to Files or Downloads. Change appearance, cancel restore, confirm restore and try malformed JSON. Expect no change on cancellation or invalid input and full replacement on confirmation. Confirm no editor content in the file.
+5. Repeat the desktop timing cases three times, including long-output scroll, copy, edit and clear. Record median, worst delay, blocked interaction, crashes or keyboard issues. Confirm 200,001 units leave the previous input intact. Report any unavailable workflow separately.
+
 ## Continuous integration (DD008)
 
 The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. Branch protection remains unverified. CI results support, but do not replace, preview acceptance and production release approval.

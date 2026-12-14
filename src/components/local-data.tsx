@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { controlledButton } from "@/lib/utils";
 import { Download, History, Trash2, Upload } from "lucide-react";
 import { backup, backupLimit, parseBackup, type Preferences, type Snapshot } from "../lib/preferences";
 import { usePreferences } from "./preferences";
@@ -59,6 +60,9 @@ export function LocalData() {
   useLayoutEffect(() => {
     const modal = dialog.current;
     if (!pending || !modal) return;
+    // WebKit doesn't focus a clicked button. Establish the native return target
+    // after file reading has re-enabled Restore and before opening the dialog.
+    if (pending.action === "restore") restoreButton.current?.focus();
     modal.showModal();
     // A tall dialog otherwise scrolls past the warning to reach Cancel.
     if (modal.scrollHeight > modal.clientHeight) {
@@ -150,27 +154,27 @@ export function LocalData() {
           Restore replaces current preferences with a JSON backup up to 1 MiB. A retired copy from older versions stays until Clear All Data.
         </p>
         <div className="flex flex-wrap gap-3">
-          <button className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>
+          <button {...controlledButton} className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>
             <Download size={18} aria-hidden /> Export backup
           </button>
-          <input type="file" accept=".json,application/json" ref={input} hidden aria-label="Backup file" disabled={unavailable || busy}
+          <input autoComplete="off" type="file" accept=".json,application/json" ref={input} hidden aria-label="Backup file" disabled={unavailable || busy}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
               if (file) void readFile(file);
             }}
           />
-          <button ref={restoreButton} className="data-action" disabled={unavailable || busy} onClick={() => input.current?.click()}>
+          <button {...controlledButton} ref={restoreButton} className="data-action" disabled={unavailable || busy} onClick={() => input.current?.click()}>
             <Upload size={18} aria-hidden /> {reading ? "Checking backup…" : "Restore backup"}
           </button>
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <button className="data-action" disabled={busy || snapshot?.status !== "ready" || !state.recents.length}
-          onClick={() => ask({ action: "recent" })}>
+        <button {...controlledButton} className="data-action" disabled={busy || snapshot?.status !== "ready" || !state.recents.length}
+          onClick={event => { event.currentTarget.focus(); ask({ action: "recent" }); }}>
           <History size={18} aria-hidden /> Clear Recently Used
         </button>
-        <button className="data-action text-error" disabled={unavailable || busy} onClick={() => ask({ action: "reset" })}>
+        <button {...controlledButton} className="data-action text-error" disabled={unavailable || busy} onClick={event => { event.currentTarget.focus(); ask({ action: "reset" }); }}>
           <Trash2 size={18} aria-hidden /> Clear All Data
         </button>
       </div>

@@ -2,7 +2,7 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Status:** Development version 0.0.9 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
+**Status:** Development version 0.0.10 includes all nine Batch 1 utilities. Release readiness review is pending. There is no public deployment.
 
 ## Available tools
 
@@ -52,9 +52,13 @@ Tabs use BroadcastChannel to announce changes. If unavailable, another tab may s
 
 Close or refresh older tabs. The first launch imports valid preferences from localStorage once and keeps that copy until **Clear All Data**. New changes live in IndexedDB. Older tabs can still modify their own copy. Those edits won’t be merged. If cleanup fails after reset, the app reports it and continues using the reset values.
 
-For a downgrade, export a version 1 backup first and confirm the target build supports its tools, cities and visit order. Builds through 0.0.7 cannot read the new database. Builds through 0.0.6 may reject histories with out-of-order timestamps. Restore through the target build where compatible. Returning to 0.0.8 or 0.0.9 uses its existing database, so transfer later changes explicitly by backup.
+For a downgrade, export a version 1 backup first and confirm the target build supports its tools, cities and visit order. Builds through 0.0.7 cannot read the new database. Builds through 0.0.6 may reject histories with out-of-order timestamps. Restore through the target build where compatible. Returning to 0.0.8 or later uses its existing database, so transfer later changes explicitly by backup.
 
 If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. Restore a compatible backup or confirm a reset in Settings.
+
+## Browser compatibility
+
+We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover Chromium, installed Chrome and Edge, Playwright Firefox and WebKit. [Test results and limitations](docs/TEST_PLAN.md) distinguish automated viewport checks from native Safari and physical Android and iOS acceptance, which remain open. Browser restrictions can prevent clipboard access or persistent storage. An internet connection may be needed to load pages. Offline use is not guaranteed.
 
 ## First release
 
@@ -97,10 +101,10 @@ Open [localhost:3000](http://localhost:3000). Stop the server with Ctrl+C. No en
 | `npm test` | Run Vitest once |
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the build locally |
-| `npm run test:e2e` | Start the production build on port 3100 and run Chromium smoke tests |
+| `npm run test:e2e` | Start the production build on port 3100 and run Chromium regression tests |
 
 Run `npx playwright install chromium --only-shell` before the first browser test and rebuild after application changes. See the [test plan](docs/TEST_PLAN.md) for Linux prerequisites and CI.
 
 ## License
 
-Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. See the [third-party notices](public/third-party-notices.txt).
+Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the development version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).

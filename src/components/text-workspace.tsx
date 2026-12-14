@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, RotateCcw } from "lucide-react";
+import { controlledButton } from "@/lib/utils";
 import { useRef, useState } from "react";
 import { tools } from "@/lib/tools";
 import { FavoriteButton } from "./directory";
@@ -83,7 +84,7 @@ export function OutputText({ value, hint }: { value: string; hint: string }) {
     <section className="panel flex flex-col p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="output">Output</label>
-        <button className="text-action bg-selected text-accent enabled:hover:underline"
+        <button {...controlledButton} className="text-action bg-selected text-accent enabled:hover:underline"
           onClick={copy} disabled={!value}>
           <Copy size={16} aria-hidden /> Copy Output
         </button>
