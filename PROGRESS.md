@@ -134,6 +134,8 @@
 
 [Version 0.1.0](https://bpo-essentials.vercel.app/) went live after [pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged at `563ad77`. Development, pull request and post-merge CI passed. The [approved production build](docs/DEPLOYMENT.md#first-public-release) was promoted without a rebuild. The owner confirmed public access and continued protection of previews and generated deployment URLs.
 
+The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. The tag points to `563ad77eba3133c05cb1f88ff893e33aeb2f78c2`. Both remote branches subsequently reached the documentation-only merge `c12e8c7`.
+
 ### Release review findings
 
 | Finding | Disposition |
@@ -145,11 +147,15 @@
 | M7-F011 | Mobile performance accepted functionally. No quantitative phone benchmarks were recorded. |
 | M7-F015 | Closed with a [clipboard verification limitation](docs/TEST_PLAN.md#protected-preview-and-device-acceptance). No application change warranted. |
 
+## 2026-12-15 — Batch 2 specification
+
+[DD042–DD054](docs/DESIGN_DECISIONS.md#dd042--revised-batch-2-scope) were approved on December 14. M9 documents [ten utilities](docs/BATCH_2_SPEC.md) and a [storage upgrade proposal](docs/FOUNDATION_SPEC.md#batch-2-storage-and-backup). Implementation, migration and verification remain pending.
+
 ## Current state
 
 | Area | Status |
 | --- | --- |
-| Initial feature inventory | 33 candidate tools identified; detailed requirements pending |
+| Initial feature inventory | 33 historical candidates. [Revised inventory](docs/FEATURE_CATALOG.md) includes 37 batched and 3 unassigned tools |
 | First-release scope | Foundation and nine Batch 1 tools approved (DD007) |
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
@@ -170,10 +176,8 @@
 | Application implementation | Shell, local data and all nine Batch 1 tools implemented |
 | Automated tests/builds and CI | Local regression passed. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
-| Releases | Website 0.1.0 published. GitHub tag and Release pending. |
+| Releases | Website, annotated tag and GitHub Release published for 0.1.0. |
 
 ## Next steps
 
-1. After approval, tag the published merge commit `563ad77eba3133c05cb1f88ff893e33aeb2f78c2` as `v0.1.0` and publish the GitHub Release.
-2. Fast-forward `develop` to the published merge before integrating documentation updates. Follow the [pull request workflow](docs/DEPLOYMENT.md#approved-workflow) and leave subsequent production builds staged until approved.
-3. Address the remaining `In development` label in a maintenance update.
+Review calculation conventions, time zone support, storage limits and recovery before authorizing [M10](docs/ROADMAP.md#batch-2-milestones-dd054). M10 also removes the `In development` label. M11 covers verification and readiness before a separately approved M12 release.

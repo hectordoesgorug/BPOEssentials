@@ -779,6 +779,110 @@ The [acceptance results](TEST_PLAN.md) support the first browser-hosted release 
 
 Limit compatibility, privacy, accessibility and performance claims to the tested environments and observed behavior.
 
+## DD042 — Revised Batch 2 scope
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B, modified — Revised Batch 2 scope
+
+Approve ten utilities in the [revised catalog](FEATURE_CATALOG.md), including Meeting Planner. Expand Email Templates into Communication Templates and Focus Timer into Focus & Break Timer. Defer Bulk File Renamer to provisional Batch 3. This replaces the provisional seven-tool grouping under DD002 and preserves DD007 and the nine released tools.
+
+## DD043 — Time Zone Converter
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Time Zone Converter
+
+Convert one editable local date and time to multiple destinations automatically. Resolve repeated times explicitly and flag gaps. Save only locations and display preferences. DD022 remains a current-time display.
+
+## DD044 — Meeting Planner
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Meeting Planner
+
+Compare local working schedules across locations and find slots that fit the entire meeting. Support overnight schedules, summary copying and local iCalendar export. Save locations and scheduling preferences only.
+
+## DD045 — Work Hours Calculator
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Work Hours Calculator
+
+Calculate single and multiple shifts, breaks, regular time and overtime using local clock arithmetic. Exclude payroll and saved attendance.
+
+## DD046 — Date and Working Days Calculator
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Date and Working Days Calculator
+
+Compare dates and shift dates by calendar or working days with manual holidays. Save only preferred excluded weekdays.
+
+## DD047 — Communication Templates
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Communication Templates
+
+Provide original or licensed built-ins and editable custom templates across communication channels. Store custom definitions only. Keep substitutions and generated replies temporary.
+
+## DD048 — Phonetic Alphabet
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Phonetic Alphabet
+
+Offer a searchable ICAO/NATO reference and automatic plain-text spelling with ordinary English digit names. Keep conversions temporary.
+
+## DD049 — Focus & Break Timer
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Focus & Break Timer
+
+Run one timestamp-based timer per tab across app navigation with countdown, Pomodoro and workplace break modes. Store preferences only.
+
+## DD050 — Daily Checklist
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Daily Checklist
+
+Save reusable lists, ordered tasks, completion and reset settings. Support manual reset and optional daily reset for overnight workers without retaining history.
+
+## DD051 — Notes
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Notes
+
+Autosave intentionally created plain-text notes and metadata. Support search, pinning, sorting, copying and text export. Preserve failed edits and confirm deletion.
+
+## DD052 — Performance Metrics Calculator
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Performance Metrics Calculator
+
+Provide sixteen transparent calculations in one utility with defined populations, units and validation. Explain employer differences. Keep all figures temporary.
+
+## DD053 — Persistent tool data and backup compatibility
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option B — Persistent tool data and backup compatibility
+
+Extend DD005, DD014 and DD031–DD033. Keep one preference record and separate saved templates, checklists and notes in the same database. Export version 2, accept valid version 1 backups and confirm atomic full replacement. See the [foundation proposal](FOUNDATION_SPEC.md#batch-2-storage-and-backup).
+
+## DD054 — Single implementation milestone
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Selected:** Option A — Single implementation milestone
+
+Group storage and all ten utilities in M10. Separate specification, integration verification and release in the [roadmap](ROADMAP.md). Keep DD010’s 0.2.0 target and DD036–DD040 release controls.
+
 ## Pending details
 
-The first release verified Git-triggered staging and manual promotion under DD036–DD039. The GitHub tag and Release still require approval. Later batches, external integrations and subsequent production promotions require separate approval.
+The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. Review [Batch 2 implementation defaults](BATCH_2_SPEC.md) before implementation. External integrations and future promotions require separate approval.

@@ -2,7 +2,7 @@
 
 ## [0.1.0](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) — 2026-12-14
 
-First public release of [BPO Essentials](https://bpo-essentials.vercel.app/). The website includes the searchable tool directory, all nine Batch 1 utilities, local preferences and JSON backup and restore. The development label remains visible in this build.
+[GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) and first public release of [BPO Essentials](https://bpo-essentials.vercel.app/). The website includes the searchable tool directory, all nine Batch 1 utilities, local preferences and JSON backup and restore. The development label remains visible in this build.
 
 ### Development history
 

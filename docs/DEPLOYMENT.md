@@ -1,10 +1,12 @@
 # Deployment
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) went live on December 14, 2026. The GitHub tag and Release are pending.
+**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) went live on December 14, 2026. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026.
 
 ## First public release
 
-[Pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged `develop` at `d85c13d` into `main`. The published merge commit [563ad77eba3133c05cb1f88ff893e33aeb2f78c2](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) has the same tracked contents. Target this exact commit for `v0.1.0`, even after documentation changes land.
+[Pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged `develop` at `d85c13d` into `main`. The published merge commit [563ad77eba3133c05cb1f88ff893e33aeb2f78c2](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) has the same tracked contents. The annotated tag `v0.1.0` resolves to this commit.
+
+The later documentation-only merge `c12e8c7` synchronized `main` and `develop`. Its staged deployment `dpl_485i8AnmjrWHTR3KmNFEtCYTbxge` remained unpromoted at synchronization. [Development CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49294500283), [PR checks](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49296366563), [post-merge CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49297270267) and [final synchronization](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49298509436) passed.
 
 GitHub ruleset `Protect main` (ID `29476574`) was configured and verified under [DD040](DESIGN_DECISIONS.md#dd040--github-branch-safeguards). CI passed on [develop](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49286590966), [the pull request](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49289509937) and [main after merging](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49290160295).
 

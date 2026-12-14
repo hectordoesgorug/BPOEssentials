@@ -58,7 +58,7 @@ Modern productivity styling with a neutral foundation and distinctive accents; L
 
 ## Data and privacy (DD005)
 
-Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Keep one record in IndexedDB (DD031–DD033). Never monitor clipboard content automatically.
+Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Version 0.1.0 keeps one preference record in IndexedDB (DD031–DD033). Never monitor clipboard content automatically.
 
 The database `bpo-essentials` at version 1 contains the `preferences` object store. Its out-of-line key `state` holds `{ revision, state }`. The positive revision marks initialization and increments with every committed write, including reset. Only the nested state belongs to the version 1 preference schema. Database version, revision, preference schema and backup version are independent.
 
@@ -71,6 +71,14 @@ The legacy localStorage key is consulted on first initialization or to recheck a
 Settings supports storage usage, manual backup export/import, clearing recents and clearing all application data. DD014 specifies versioned JSON export and full-replacement restore after complete validation and confirmation. Exclude transient content; preserve unrelated browser data and protect existing application records on failure. See [Foundation specification](FOUNDATION_SPEC.md) for the state and backup schemas, bounds, single-record replacement and failure handling. Handle unavailable storage, quota failures and schema migrations. Local persistence is not a cloud backup or an inherent encryption/access-control boundary.
 
 No initial cloud user-record database or authentication (DD001). External processing, APIs and telemetry require separate approval; do not transmit user content by default. Keep private credentials in server-side environment variables, never in the repository or browser.
+
+## Batch 2 integration
+
+The [ten specified tools](BATCH_2_SPEC.md) await implementation. Extend the registry category union with Communication, Productivity and Performance Metrics. Reuse Time & Scheduling, discovery, favorite controls, metadata and path-based visits. Keep existing IDs stable. Extend the preference service under [DD053](FOUNDATION_SPEC.md#batch-2-storage-and-backup) with transactional record stores and separate v1 and v2 validators. Keep private text out of navigation context. Measure aggregate size checks under heavy note editing.
+
+World Clock formats a known instant. The converter must resolve a wall time to zero, one or multiple instants. Feature-detect [Temporal.ZonedDateTime](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal/ZonedDateTime). Compare earlier and later resolutions by round-tripping the requested fields. Without Temporal, evaluate a bounded search using cached Intl formatters over plausible UTC minutes (proposed ±14 hours for 2000–2099), matching exact local fields and deduplicating instants. Avoid a full search per timetable cell. Generate planner rows from real instants. Test performance, transitions, skipped dates and zone coverage across browsers before selecting a fallback. Browser zone data may differ. Never parse source wall time in the device zone. A polyfill or bundled zone data requires separate justification, license review and approval.
+
+Keep the active timer in the client shell above route pages. Render a shared indicator, recalculate deadlines on return and release listeners, audio resources and callbacks on disposal. [Background throttling](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) prevents guaranteed on-time alerts. Use native browser facilities for sound and local downloads. Verify clipboard, audio activation and calendar import on actual devices. No new dependency is assumed.
 
 ## Engineering principles (DD008)
 

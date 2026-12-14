@@ -62,7 +62,7 @@ We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover C
 
 ## First release
 
-The [website](https://bpo-essentials.vercel.app/) is the first public release. The interface still shows `In development · v0.1.0`. A maintenance update will address the label. The GitHub tag and Release are pending. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
+The [website](https://bpo-essentials.vercel.app/) is the first public release. The interface still shows `In development · v0.1.0`. Removal is planned for M10. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
 
 ## Planning documentation
 
@@ -73,6 +73,7 @@ The [website](https://bpo-essentials.vercel.app/) is the first public release. T
 - [Architecture](docs/ARCHITECTURE.md)
 - [Foundation specification](docs/FOUNDATION_SPEC.md)
 - [Batch 1 tool specifications](docs/BATCH_1_SPEC.md)
+- [Batch 2 specifications](docs/BATCH_2_SPEC.md) (planned)
 - [Roadmap](docs/ROADMAP.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Repository development instructions](AGENTS.md)

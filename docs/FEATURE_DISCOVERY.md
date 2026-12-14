@@ -1,6 +1,6 @@
 # Feature discovery
 
-**Status:** Initial inventory — 2026-12-13. Batch 1 scope approved under DD007; detailed requirements and implementation authorization remain pending. Later batches remain candidates.
+**Status:** Historical inventory from 2026-12-13. See the [current catalog](FEATURE_CATALOG.md) for released, approved and deferred utilities.
 
 ## Initial utility baseline
 
@@ -64,7 +64,7 @@
 - Base64 encoder/decoder
 - URL encoder/decoder
 
-Total: 33 candidate tools. Individual behavior, limitations and acceptance criteria remain to be specified.
+Total: 33 candidate tools. This count describes discovery before the Batch 2 revision.
 
 ## Additional platform candidates
 

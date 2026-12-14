@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Batch 1 scope approved for the first public release (DD007); all nine tool scopes and technical baselines are documented. Version 0.0.6 implements all nine utilities. Batch 1 shipped in the first public release, 0.1.0. The 33-tool initial candidate inventory is recorded in [Feature discovery](FEATURE_DISCOVERY.md). The categories below include additional brainstorming candidates.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities are approved and specified. The brainstorming examples below do not count as inventory.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -19,9 +19,11 @@ For each candidate, record purpose, user need and rationale, priority, inputs an
 
 Candidate status progression: proposed → approved or deferred → specified → implemented → verified → released. These are separate states.
 
-## Provisional difficulty-based implementation queue (DD002)
+## Utility inventory (DD002 and DD042)
 
-The 33 initial candidates are distributed across four batches. Batch 1 is approved for the first public release under DD007; Batches 2–4 remain provisional. Difficulty is relative and may change after scope and dependency review. These assignments are not implementation authorization.
+The [original 33](FEATURE_DISCOVERY.md) plus Meeting Planner, Date and Working Days Calculator, Phonetic Alphabet and Performance Metrics Calculator give **37 batched utilities** (9 + 10 + 11 + 7). Communication Templates replaces Email Templates. Focus & Break Timer expands Focus Timer. Bulk File Renamer moves to Batch 3. These changes add no other entries.
+
+Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batches 3 and 4 remain provisional.
 
 ### Batch 1 — Foundational utilities (9)
 
@@ -39,24 +41,28 @@ Difficulty: Low. First-release scope approved (DD007). See [Batch 1 specificatio
 
 Considerations: Mostly deterministic text operations and basic browser time APIs; Base64 is limited to UTF-8 text; file processing is deferred under DD026.
 
-### Batch 2 — Daily work utilities (7)
+### Batch 2 — Daily work utilities (10)
 
-Difficulty: Moderate.
+[Specifications](BATCH_2_SPEC.md) approved in scope, awaiting implementation and verification. Completion brings the total to 19 tools across seven categories. The sixteen metrics share one utility.
 
-- Time zone converter
-- Work hours calculator
-- Email templates
-- Focus timer
-- Daily checklist
-- Notes
-- Bulk file renamer
+| Utility | Category | Decision |
+| --- | --- | --- |
+| Time Zone Converter | Time & Scheduling | DD043 |
+| Meeting Planner | Time & Scheduling | DD044 |
+| Work Hours Calculator | Time & Scheduling | DD045 |
+| Date and Working Days Calculator | Time & Scheduling | DD046 |
+| Communication Templates | Communication | DD047 |
+| Phonetic Alphabet | Communication | DD048 |
+| Focus & Break Timer | Productivity | DD049 |
+| Daily Checklist | Productivity | DD050 |
+| Notes | Productivity | DD051 |
+| Performance Metrics Calculator | Performance Metrics | DD052 |
 
-Considerations: Time/date edge cases, saved records, timer lifecycle and safe batch export. No silent filesystem overwrite.
-
-### Batch 3 — File and design utilities (10)
+### Batch 3 — File and design utilities (11)
 
 Difficulty: Moderate to high.
 
+- Bulk File Renamer
 - Image compressor
 - Image resizer
 - Image format converter
