@@ -2,7 +2,7 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-**Release status** — Version 0.1.0 is in preparation. The shared foundation and all nine Batch 1 tools have passed acceptance on the protected preview. No version has been published.
+[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.1.0 launched on December 14, 2026 with nine utilities. No account is required.
 
 ## Available tools
 
@@ -62,7 +62,7 @@ We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover C
 
 ## First release
 
-The application requires no account. It stores preferences locally when browser storage is available. The [release workflow](docs/DEPLOYMENT.md) requires a verified staged production build and separate approval before public access.
+The [website](https://bpo-essentials.vercel.app/) is the first public release. The interface still shows `In development · v0.1.0`. A maintenance update will address the label. The GitHub tag and Release are pending. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
 
 ## Planning documentation
 
@@ -107,4 +107,4 @@ Run `npx playwright install chromium --only-shell` before the first browser test
 
 ## License
 
-Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the development version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).
+Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the application version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).

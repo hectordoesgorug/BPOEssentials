@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** The 0.1.0 candidate passed local regression checks. Hosted and owner acceptance evidence applies to the preceding 0.0.10 preview.
+**Status:** Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
 
 ## Local release preparation for 0.1.0
 
@@ -14,7 +14,17 @@ The local run on 2026-12-14 used the existing Windows installation with Node.js 
 | `npm.cmd run test:e2e -- --reporter=dot` with `TEST_BROWSER=chromium` | 234 passed across desktop, tablet and mobile viewports in 1.9 minutes |
 | `npm.cmd audit` | 0 reported vulnerabilities |
 
-Neither test suite recorded failures or skips. Node warned during Playwright that `FORCE_COLOR` overrides `NO_COLOR`. The warning concerns console formatting. Hosted CI for this revision is pending.
+Neither test suite recorded failures or skips. Node warned during Playwright that `FORCE_COLOR` overrides `NO_COLOR`. The warning concerns console formatting. The [three release CI runs](DEPLOYMENT.md#first-public-release) passed.
+
+## Public production inspection
+
+On December 14, 2026, anonymous GET requests to [the permanent domain](https://bpo-essentials.vercel.app/) verified the published 0.1.0 site. HTTP redirected to HTTPS with 308. HTTPS returned 200 for Home, Settings and Licenses. Both license anchors were present.
+
+- All nine sampled HTTPS responses carried one matching value each for Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, X-Frame-Options and Permissions-Policy from [next.config.ts](../next.config.ts).
+- The sampled script, stylesheet, SVG mark and notice file returned 200 with `application/javascript`, `text/css`, `image/svg+xml` and `text/plain` respectively. The application documents used `text/html`.
+- A synthetic unknown route returned the branded HTML page with HTTP 404. The sampled script contained no source map reference. Its adjacent `.js.map` request returned 403. This verifies denial of public access to that sample only.
+
+The [deployment record](DEPLOYMENT.md#first-public-release) documents the Vercel API discrepancy. This inspection did not rerun the functional suite or device acceptance.
 
 ## Approved test tooling (DD003)
 
@@ -198,11 +208,11 @@ For future checks, use current stable Chrome on the Poco X6, Safari on an iPhone
 
 ## Continuous integration (DD008)
 
-The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. The approved DD040 ruleset still needs configuration and verification. CI results support, but do not replace, preview acceptance and production release approval.
+The [workflow](../.github/workflows/ci.yml) runs these checks on Ubuntu for pushes and pull requests targeting develop or main. It cancels superseded runs on the same ref and retains failed Playwright traces for seven days. [Initial hosted checks passed](DEPLOYMENT.md). Each new revision needs its own CI result. The verified DD040 ruleset requires the GitHub Actions `checks` job on `main`. CI results support, but do not replace, preview acceptance and production release approval.
 
 ## First-release gate (DD007)
 
-Verify the complete shared foundation and all nine Batch 1 tools before the first public release. Tool-specific acceptance criteria, build verification, privacy, accessibility and responsive checks, and a verified deployment candidate are required before separate publication authorization.
+The first public release covered the shared foundation and all nine Batch 1 tools. For future releases, verify the affected acceptance criteria, production build, privacy, accessibility and responsive layouts before seeking approval for the exact staged candidate.
 
 ## Foundation acceptance cases
 

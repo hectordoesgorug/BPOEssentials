@@ -1,12 +1,14 @@
 # Changelog
 
-No application versions have been released.
+## [0.1.0](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) — 2026-12-14
 
-## Unreleased
+First public release of [BPO Essentials](https://bpo-essentials.vercel.app/). The website includes the searchable tool directory, all nine Batch 1 utilities, local preferences and JSON backup and restore. The development label remains visible in this build.
 
-Version 0.1.0 is in preparation for the first public release. It includes the shared application shell, local preferences, backup and restore, and all nine Batch 1 utilities.
+### Development history
 
-### Changed
+The 0.0.x builds below document how the application evolved before the public launch.
+
+#### Changed
 
 - Disable the drawer and sidebar toggles until the shell can handle keyboard and pointer input.
 - Add local license texts and a source link to Settings in development version 0.0.10. Expand third-party notices to cover framework bundles, polyfills and server packages.
@@ -15,7 +17,7 @@ Version 0.1.0 is in preparation for the first public release. It includes the sh
 - Move preferences to one IndexedDB record in development version 0.0.8. Apply concurrent edits transactionally and migrate valid older preferences once. Clear All Data also removes the retired localStorage copy after resetting preferences.
 - Show pending updates and temporary operation. Protect pending user edits during departure where supported and export a fresh committed snapshot. Keep version 1 backups compatible.
 
-### Fixed
+#### Fixed
 
 - In development version 0.0.9, wrap the header and workspace controls at larger text sizes, keep preference status above the content and improve the visibility of field borders in Light mode.
 - Keep keyboard focus in the current task after removing a favorite or city. Show the start of long confirmation messages and return focus to Local data after confirmation.
@@ -24,7 +26,7 @@ Version 0.1.0 is in preparation for the first public release. It includes the sh
 - Coordinate preference edits across tabs in development version 0.0.7. Recheck confirmations before replacing or clearing data and show a warning when changes can only be temporary.
 - Keep Recently Used in visit order after clock corrections and imports with future timestamps. Preserve the original UTC values in version 1 records and backups.
 
-### Added
+#### Added
 
 - Complete the nine Batch 1 utilities in development version 0.0.6. Add explicit JSON validation, formatting and minification that preserve source tokens.
 - Add live UTF-8 Base64 and URI converters with separate output, input error feedback and explicit copying.
@@ -41,12 +43,12 @@ Version 0.1.0 is in preparation for the first public release. It includes the sh
 
 - Add responsive navigation, an original SVG mark and a shared appearance selector in development version 0.0.2.
 - Add a searchable directory backed by the nine planned tool records. Keep unfinished tools out of navigation and search.
-- Add Favorites, Recently Used and Settings pages. Theme selection lasts until reload.
+- Add Favorites, Recently Used and Settings pages. In 0.0.2, theme selection lasted until reload.
 
 - Initialize development version 0.0.1 with a temporary Next.js landing page and a pinned Node.js and npm setup.
 - Add linting, strict type checks, a Vitest unit test, Chromium smoke tests and a GitHub Actions workflow.
 
-### Planning
+#### Planning
 
 - Establish the project direction and planning documentation.
 - Record the approved account-free initial product model with optional local persistence.

@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Unpublished version 0.1.0 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
+**Status:** Version 0.1.0 includes World Clock, eight text workspaces, the shared shell, discovery interface and local data management.
 
 ## Confirmed constraints
 
