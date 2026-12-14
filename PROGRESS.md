@@ -155,6 +155,10 @@ The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug
 
 Version 0.1.1 implements the ten utilities, removes the development label and upgrades IndexedDB and JSON backups to version 2. The release remains at 0.1.0. See [local verification](docs/TEST_PLAN.md#batch-2-local-verification) for coverage and open checks.
 
+## 2026-12-15 — Batch 2 release candidate
+
+[CI passed for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) on develop. Local candidate 0.2.0-rc.1 adds interface corrections and regression tests. See [verification](docs/TEST_PLAN.md#release-candidate-verification) for migration, timing measurements and remaining checks. Production remains at 0.1.0.
+
 ## Current state
 
 | Area | Status |
@@ -178,10 +182,10 @@ Version 0.1.1 implements the ten utilities, removes the development label and up
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Batch 1 released, Batch 2 implemented locally |
-| Automated tests/builds and CI | See the test plan for 0.1.1. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
+| Automated tests/builds and CI | Candidate CI is pending. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tag and GitHub Release published for 0.1.0. |
 
 ## Next steps
 
-Review the [M10 development build](docs/ROADMAP.md#batch-2-milestones-dd054), including device and calendar-client coverage. M11 covers verification and readiness before a separately approved M12 release.
+Complete [owner acceptance](docs/TEST_PLAN.md#owner-acceptance) and verify CI and the protected preview for the exact candidate before considering a separately approved release.

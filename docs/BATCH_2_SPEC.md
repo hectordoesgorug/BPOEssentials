@@ -1,6 +1,6 @@
 # Batch 2 — Daily work utility specifications
 
-**Status:** Scope approved on 2026-12-14 under [DD042–DD054](DESIGN_DECISIONS.md#dd042--revised-batch-2-scope). [DD055–DD057](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) finalized limits and behavior on 2026-12-15. All ten utilities are implemented in the local 0.1.1 build. The public release remains 0.1.0. See the [catalog](FEATURE_CATALOG.md) for categories and the [roadmap](ROADMAP.md) for delivery.
+**Status:** Scope approved on 2026-12-14 under [DD042–DD054](DESIGN_DECISIONS.md#dd042--revised-batch-2-scope). [DD055–DD057](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) finalized limits and behavior on 2026-12-15. All ten utilities are implemented in the local 0.2.0-rc.1 candidate. The public release remains 0.1.0. See the [catalog](FEATURE_CATALOG.md) for categories and the [roadmap](ROADMAP.md) for delivery.
 
 ## Shared requirements
 
@@ -8,7 +8,7 @@ Each utility gets a dedicated route, page title, searchable registry entry, favo
 
 Process locally. Keep all inputs, results and searches temporary except the fields listed in the [storage specification](FOUNDATION_SPEC.md#batch-2-storage-and-backup). Never put content in URLs, logs or external requests. Render user text literally. The same privacy rules apply to imports and exports.
 
-Preserve calculation precision until display and round ties away from zero. Implementation defaults below describe 0.1.1. See [verification results and limitations](TEST_PLAN.md#batch-2-local-verification) for executed checks. Acceptance examples describe expected behavior.
+Preserve calculation precision until display and round ties away from zero. Implementation defaults below apply from 0.1.1 onward. See [verification results and limitations](TEST_PLAN.md#batch-2-local-verification) for executed checks. Acceptance examples describe expected behavior.
 
 ## Time Zone Converter (DD043)
 

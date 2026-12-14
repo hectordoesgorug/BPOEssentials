@@ -70,6 +70,23 @@ test("convert gap and repeated times, plan a DST meeting and download", async ({
   expect(ics).toContain("DTEND:20260308T070000Z");
   expect(JSON.stringify(await backup(page))).not.toContain("2026-03-08");
 });
+test("repeated planner starts remain readable and distinguishable by keyboard", async ({ page }) => {
+  await open(page, "meeting-planner");
+  await page.getByLabel("Reference location").selectOption("city:new-york");
+  await page.getByLabel("Add participant").selectOption("city:london");
+  await page.getByLabel("Date", { exact: true }).fill("2026-11-01");
+  const table = page.getByRole("region", { name: "Meeting timetable" });
+  await expect(table.locator("tbody tr")).toHaveCount(50);
+  for (const offset of ["−04:00", "−05:00"]) {
+    const start = table.getByRole("button", { name: "Outside work 01:30 UTC" + offset });
+    await start.focus();
+    await start.press("Enter");
+    await expect(page.locator("output")).toContainText("01:30 UTC" + offset);
+    expect(await start.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight < 120)).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("shift, holiday and negative NPS calculations", async ({ page }) => {
   await open(page, "work-hours-calculator");
   await page.getByLabel("Start time").fill("22:00");
@@ -85,6 +102,8 @@ test("shift, holiday and negative NPS calculations", async ({ page }) => {
   await button(page, "Calculate").click();
   await expect(page.locator("output")).toContainText("2026-01-01");
   await open(page, "performance-metrics-calculator");
+  const tops = await main(page).locator("input").evaluateAll(inputs => inputs.map(input => input.getBoundingClientRect().top));
+  if (page.viewportSize()!.width >= 1280) expect(new Set(tops).size).toBe(1);
   await main(page).getByRole("combobox", { name: "Metric", exact: true }).selectOption("6");
   for (const [i, value] of ["2", "1", "5"].entries()) await main(page).locator("input").nth(i).fill(value);
   await button(page, "Calculate").click();

@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** See [Batch 2 local verification](#batch-2-local-verification) for unreleased 0.1.1. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
+**Status:** See [release candidate verification](#release-candidate-verification) for local 0.2.0-rc.1. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
 
 ## Local release preparation for 0.1.0
 
@@ -240,6 +240,71 @@ See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs,
 | Deployment | Build verification, preview smoke tests, consistent version metadata and production release checks; offline/PWA tests deferred until that milestone |
 
 Initial automated smoke coverage focuses on Chromium, expanding Firefox and WebKit coverage as appropriate. Record actual browser/platform versions and verification gaps; Playwright WebKit does not establish actual Safari verification. See [Batch 1](BATCH_1_SPEC.md) and [Batch 2](BATCH_2_SPEC.md) for utility acceptance cases. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
+
+## Release candidate verification
+
+On 2026-12-15, [CI for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) covered the 0.1.1 baseline. The following checks used local Windows 11 builds, Node.js 26.13.0, npm 11.20.0 and disposable profiles. Candidate CI, preview and owner approval remain pending.
+
+| Candidate command | Local result |
+| --- | --- |
+| `npm.cmd run lint` and `npm.cmd run typecheck` | Both passed |
+| `npm.cmd test` | 202 passed in 14 files |
+| `npm.cmd run build` | Generated 26 static pages |
+| `npm.cmd run test:e2e -- --reporter=dot --output=test-results/rc-chromium` | 282 Chromium tests passed across desktop, tablet and mobile |
+| `npm.cmd run test:e2e -- batch2 upgrade --project desktop --reporter=dot --output=test-results/rc-$env:TEST_BROWSER` | Set `$env:TEST_BROWSER` to `firefox`, then `webkit` in separate runs. Firefox 162.0 and WebKit 27.2 passed 16 each. |
+
+No final failures or skips. The Chromium suite exercises the nine existing tools alongside all ten additions, navigation, appearance, storage failures and production headers. Firefox and WebKit coverage focuses on Batch 2 and upgrades. A separate Firefox installation was unavailable.
+
+### Corrections
+
+- Choose New York and London in Meeting Planner on 2026-11-01 at 360 CSS pixels. The flexible start column collapsed to a few characters, and each 01:30 button had the same name. A minimum width and a sticky heading keep the column readable. The buttons include the reference UTC offset. The keyboard regression selects both occurrences and checks the summary, control size and page width. A second 360-pixel screenshot confirmed the result.
+- Open Average Handle Time at 1280 pixels. A wrapped label displaced its input because the grid stretched each label. Align fields to the bottom so all four inputs share a baseline. The desktop regression compares their top positions. Both cases passed at all three Chromium viewport sizes in the focused run.
+
+### Migration and capacity
+
+Built the tagged v0.1.0 source (`563ad77`) locally with the existing dependencies and webpack. Switched the responses on one Chromium origin between that build and 0.1.1. The upgrade retained System appearance, a World Clock favorite and visit, five cities in order and 24-hour format. New settings matched defaults and all three collections started empty. Reopening left the database unchanged. After saving a note, returning to 0.1.0 reported unavailable storage. The full database snapshot remained identical through rollback and reopening in 0.1.1. The note was readable. Canceling the v1 restore preserved it. Confirming replacement removed it. The candidate retains the same storage code. See [rollback guidance](DEPLOYMENT.md#database-compatibility-during-rollback).
+
+Single elapsed times in milliseconds on headless Chromium 160.0.8195.19, 1280×720, local 0.1.1 production build. Measured browser automation from action to visible result or storage readiness, including navigation, download readback and the 500 ms autosave delay as applicable. These are observations, not performance targets.
+
+| Synthetic operation | ms |
+| --- | ---: |
+| Validate initial file with 52 notes of 199,980 ASCII characters each | 1,296 |
+| Confirm initial restore | 160 |
+| Open Notes with list | 335 |
+| Filter to one title | 26 |
+| Append one character and await Saved | 912 |
+| Open Daily Checklist | 329 |
+| Complete one task | 174 |
+| Open Communication Templates | 468 |
+| Save one custom definition | 325 |
+| Export populated backup | 382 |
+| Validate exported file | 1,576 |
+| Confirm replacement | 286 |
+
+The final serialized payload was 10,409,064 bytes. All 52 notes, one list with its task and one template matched after reimport. Validation took longest. No persistent freeze was observed. Chromium reported the isolated origin quota override but allowed 10,514,432 bytes of IndexedDB usage against a 200,000-byte override. Genuine exhaustion remains unverified. Retain the injected quota tests and [exact byte boundaries](#batch-2-local-verification).
+
+### Interface, privacy and lifecycle
+
+Reviewed desktop and mobile screenshots for all 19 routes with alternating light and dark System settings. At 360, 640 and 1280 CSS pixels with reduced motion, each page had one h1, labeled main form fields and no page overflow. The timetable scrolls internally and names working, sleeping and other periods. Sampled text and focus token pairs against their surfaces ranged from 5.34 to 15.95 to one. Tab moved from the metric selector to Total talk with a 3-pixel outline. Empty calculation produced an alert. Clear All Data focused Cancel and Escape restored focus to the original control. Browser zoom and assistive technology need separate review.
+
+Installed headless Chrome 158.0.8127.109 and Edge 159.0.4402.55 displayed the candidate version, sorted and filtered inert notes and passed spelling output to a clipboard stub. Synthetic template and calculator markers were absent from sampled URLs, request bodies, console messages, browser storage and exports. The backup contained timer settings without an active deadline. No dependency or production header changes.
+
+In headless Chromium and Chrome, a one-minute Pomodoro with audio refusal and automatic transitions reached one completion, a running short break and a visible blocked-sound warning after 64 seconds. Opening another tab, requesting minimization and freezing the page did not establish actual suspension. The window reported minimized while document visibility remained visible. Simulated late wake is covered separately. A Node time-zone check retained a completed task through New York’s repeated 01:30 and switches to Los Angeles and Manila, then cleared it once at the next eligible Manila boundary.
+
+Four local planner downloads covered New York and Kathmandu, midnight and both New York clock transitions. A fifth fixture used the same serializer directly for punctuation and Unicode. Independent checks found five distinct UIDs, correct UTC endpoints and durations, CRLF lines within 75 bytes and intact escaped text. No isolated calendar client was available.
+
+## Owner acceptance
+
+Use only synthetic data in a disposable profile on the approved candidate. The first five checks repeat automated coverage for optional workflow review. The last three need real environments and owner feedback.
+
+- [ ] Convert New York 2026-03-08 02:30 and expect a missing time. On 2026-11-01 choose between 01:30 UTC−04:00 and UTC−05:00. In Meeting Planner select each start by keyboard and compare the summary.
+- [ ] Enter 22:00–07:00, 30 unpaid minutes and a 480-minute threshold. Expect 8.5 net hours and 30 minutes overtime. Subtract one working day from Monday 2026-01-05 excluding weekends and January 2. Expect January 1.
+- [ ] Save `Hi {{name}}`, enter Alex and copy “Hi Alex”. Reload and check that only the definition persists. Spell `Aj 2!` and expect `Alfa Juliett [space] Two !`. For NPS enter 2 promoters, 1 passive and 5 detractors. Expect −37.50 points.
+- [ ] Create and complete one checklist task. Save, search and export a note. Export a backup, change the note, cancel restore and verify the edit remains. Confirm restore and verify the original note, task and template. Check the v1 removal warning before canceling.
+- [ ] Start a one-minute Pomodoro, navigate away, return, pause and resume. Expect one completion and one automatic short break when enabled.
+- [ ] On a phone, including native Safari where available, use the drawer, search, Favorites and Recent visits. Check touch targets, timetable scrolling, note and task editing after reload, copy and downloads. Background the timer and return after expiry. Record delays, sound behavior and missed daily resets.
+- [ ] In a disposable calendar import a 30-minute New York meeting starting 2026-03-08 01:30. Expect 03:00 local end, 06:30–07:00 UTC and Kathmandu 12:15–12:45. Check midnight and autumn events and multiline punctuation in the description.
+- [ ] Review Light, Dark and System, layout and readability at 200% browser zoom. Use keyboard and a screen reader for navigation, focus return, validation, status messages and confirmation dialogs. Record device, browser, version and any clipped or confusing controls.
 
 ## Batch 2 local verification
 

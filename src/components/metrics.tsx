@@ -21,7 +21,7 @@ export function Metrics() {
     <small>Use one channel, population and reporting period. Count each contact once. Employer eligibility and timing rules can differ.
       {kinds.includes("t") && " Enter durations as whole seconds or H:MM:SS. The formula uses seconds."}
     </small>
-    <div className="fields">
+    <div className="fields items-end">
       {fields.split("|").map((label, j) => <label key={label}>{label} (
         {kinds[j] === "t" ? "duration" : kinds[j] === "p" ? "points" : "count"})
         <input value={values[j] ?? ""} onChange={e => {

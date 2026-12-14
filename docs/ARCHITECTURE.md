@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Version 0.1.1 adds ten tools and saved records to the nine-tool public release.
+**Status:** The 0.2.0-rc.1 candidate adds ten tools and saved records to the nine-tool public release.
 
 ## Confirmed constraints
 

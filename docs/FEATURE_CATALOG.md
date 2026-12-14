@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities are implemented in the unreleased 0.1.1 build. The brainstorming examples below do not count as inventory.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities are implemented in the 0.2.0-rc.1 candidate. The brainstorming examples below do not count as inventory.
 
 | Candidate category | Example candidates |
 | --- | --- |

@@ -209,16 +209,16 @@ export function Planner() {
         <div className="max-h-[65vh] overflow-auto" tabIndex={0} role="region" aria-label="Meeting timetable">
           <table className="w-full text-left text-sm tabular-nums">
             <thead className="sticky top-0 z-10 bg-surface">
-              <tr><th>Start</th>
-                {locations.map(s => <th className="min-w-48 p-2" key={s.location}>{title(s.location)}</th>)}
+              <tr><th className="sticky left-0 min-w-32 bg-surface">Start</th>
+                {locations.map(s => <th className="min-w-40 p-2" key={s.location}>{title(s.location)}</th>)}
               </tr>
             </thead>
             <tbody>
               {table.value.map(row => <tr key={row.ms} className="border-t">
                 <td className="sticky left-0 bg-surface p-1">
                   <button aria-pressed={slot === row.ms} className={row.fits ? "text-success" : ""} onClick={() => select(row.ms)}>
-                    {row.fits ? "Suitable" : "Outside work"} ·
-                    {row.cells[0].text.slice(11, 16)}
+                    <span className="block whitespace-nowrap">{row.fits ? "Suitable" : "Outside work"}</span>
+                    {row.cells[0].text.slice(11)}
                   </button>
                 </td>
                 {row.cells.map((cell, i) => <td

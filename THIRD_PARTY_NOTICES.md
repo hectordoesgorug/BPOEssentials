@@ -1,6 +1,6 @@
 # Third-party distribution inventory
 
-BPO Essentials 0.1.1 uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) holds the copyright lines, conditions and disclaimers for the components below. Search by component name. Only identical texts share a block. The static `/licenses` page reads these files during the build. Settings links directly to each section.
+BPO Essentials 0.2.0-rc.1 uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) holds the copyright lines, conditions and disclaimers for the components below. Search by component name. Only identical texts share a block. The static `/licenses` page reads these files during the build. Settings links directly to each section.
 
 ## Coverage
 

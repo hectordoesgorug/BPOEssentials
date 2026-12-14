@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-rc.1 — Local candidate
+
+- Keep Meeting Planner start buttons readable on narrow screens and include the UTC offset to distinguish repeated times.
+- Align Performance Metrics inputs when labels wrap. See [verification and pending acceptance](docs/TEST_PLAN.md#release-candidate-verification).
+
 ## 0.1.1 — Unreleased
 
 - Add [ten utilities](docs/BATCH_2_SPEC.md) for scheduling, communication, productivity and performance metrics. The directory now contains 19 tools across seven categories.
