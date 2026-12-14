@@ -157,7 +157,11 @@ Version 0.1.1 implements the ten utilities, removes the development label and up
 
 ## 2026-12-15 — Batch 2 release candidate
 
-[CI passed for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) on develop. Local candidate 0.2.0-rc.1 adds interface corrections and regression tests. See [verification](docs/TEST_PLAN.md#release-candidate-verification) for migration, timing measurements and remaining checks. Production remains at 0.1.0.
+[CI passed for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) on develop. Candidate 0.2.0-rc.1 added interface corrections and regression tests. See [verification](docs/TEST_PLAN.md#release-candidate-verification) for migration, timing measurements and remaining checks. Production remains at 0.1.0.
+
+## 2026-12-15 — Version 0.2.0 prepared locally
+
+[CI passed for 8dfa6bf](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965). The protected preview matched the candidate commit. Desktop manual acceptance covered all ten additions and the Android visual review was satisfactory. [DD058](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) records the deferred checks. The final version changes package metadata and documentation only. [Local checks](docs/TEST_PLAN.md#final-020-verification) cover the prepared build. Production remains on v0.1.0.
 
 ## Current state
 
@@ -174,18 +178,18 @@ Version 0.1.1 implements the ten utilities, removes the development label and up
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 19 tools across seven categories in development |
+| Tool registry | 19 tools across seven categories in 0.2.0 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
-| Browser compatibility | Windows automation recorded (DD015). Android accepted. Native macOS and iOS Safari untested |
+| Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batch 1 released, Batch 2 implemented locally |
-| Automated tests/builds and CI | Candidate CI is pending. [Release CI](docs/DEPLOYMENT.md#first-public-release) passed on develop, the pull request and main. |
+| Application implementation | Batch 1 released, Batch 2 prepared for release |
+| Automated tests/builds and CI | Candidate CI passed. The final 0.2.0 revision needs fresh CI and preview checks. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tag and GitHub Release published for 0.1.0. |
 
 ## Next steps
 
-Complete [owner acceptance](docs/TEST_PLAN.md#owner-acceptance) and verify CI and the protected preview for the exact candidate before considering a separately approved release.
+Follow the [0.2.0 release workflow](docs/DEPLOYMENT.md#batch-2-release-preparation) after authorization. Keep production promotion, tagging and GitHub publication subject to separate approvals.

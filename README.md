@@ -4,7 +4,7 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 
 [Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.1.0 launched on December 14, 2026 with nine utilities. No account is required.
 
-The local release candidate **0.2.0-rc.1** adds ten utilities. [Owner acceptance](docs/TEST_PLAN.md#owner-acceptance) is pending. The public site remains on 0.1.0.
+**Version 0.2.0 is prepared locally.** It adds ten utilities for a total of 19 across seven categories. The public site still serves 0.1.0. See the [release notes](CHANGELOG.md#020--prepared-for-release) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
 ## Released tools
 
@@ -26,7 +26,7 @@ World Clock starts with Manila, New York, London and Sydney in 12-hour time. It 
 
 Text stays in the browser. The app doesn’t save drafts, outputs or text formatting options. Edits over 200,000 UTF-16 units are rejected in full. Some emoji use multiple units. **Copy Output** writes only on request. If the browser blocks it, select the output and copy manually. See the [text conventions](docs/BATCH_1_SPEC.md) for counting and conversion details.
 
-## Release candidate tools
+## New tools in 0.2.0
 
 | Tool | Route | Behavior |
 | --- | --- | --- |
@@ -53,10 +53,10 @@ The timer runs across pages in the same tab. Reloading stops it. A suspended tab
 
 ## Local data
 
-In the candidate, Settings estimates serialized usage across preferences, custom template definitions, checklists and notes. These share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
+In 0.2.0, Settings estimates serialized usage across preferences, custom template definitions, checklists and notes. These share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
 
 - **Export backup** requests a dated JSON download. Keep it private. Version 2 backups contain saved notes, checklists and custom template definitions. They exclude transient inputs, placeholder values, generated responses, active timers, unsaved drafts and unrelated browser data.
-- **Restore backup** checks a local JSON file up to 12 MiB in the candidate (1 MiB in 0.1.0) before asking to replace all app data. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
+- **Restore backup** checks a local JSON file up to 12 MiB in 0.2.0 (1 MiB in 0.1.0) before asking to replace all app data. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
 - **Clear Recently Used** removes only visit history. **Clear All Data** removes saved records, resets preferences to defaults, returns to System appearance and then removes any older localStorage copy. A revision stays in IndexedDB to prevent reimport. Both require confirmation. Downloaded files remain on disk.
 
 Saving requires writable IndexedDB. If storage is unavailable, changes are temporary. You can export temporary preferences, but restore and clearing require access. Allow site storage and reload to resume saving.
@@ -73,17 +73,17 @@ Tabs use BroadcastChannel to announce changes. If unavailable, another tab may s
 
 Close or refresh older tabs. The first launch imports valid preferences from localStorage once and keeps that copy until **Clear All Data**. New changes live in IndexedDB. Older tabs can still modify their own copy. Those edits won’t be merged. If cleanup fails after reset, the app reports it and continues using the reset values.
 
-Before opening the candidate on the same origin, export a version 1 backup from 0.1.0. The upgrade preserves valid preferences. Rolling back the website leaves the browser database upgraded. Version 0.1.0 cannot open that database or read a version 2 backup. Keep a current version 2 export for use in a compatible build.
+Before opening 0.2.0 on the same origin, export a version 1 backup from 0.1.0. The upgrade preserves valid preferences. Rolling back the website leaves the browser database upgraded. Version 0.1.0 cannot open that database or read a version 2 backup. Keep a current version 2 export for use in a compatible build.
 
 If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. If Settings allows recovery, restore a compatible backup or confirm a reset. For a blocked upgrade close old tabs. If migration fails, use a compatible build to inspect the original data.
 
 ## Browser compatibility
 
-We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover Chromium, installed Chrome and Edge, Playwright Firefox and WebKit. For the first release the owner tested Chrome on a Poco X6 running Android 16. Native Safari on macOS and iOS remains untested. See [test results and limitations](docs/TEST_PLAN.md). Browser restrictions can prevent clipboard access or persistent storage. An internet connection may be needed to load pages. Offline use is not guaranteed.
+We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover Chromium, installed Chrome and Edge, Playwright Firefox and WebKit. For the first release the owner tested Chrome on a Poco X6 running Android 16. The 0.2.0 preview received a satisfactory Android visual review. Native Safari on macOS and iOS remains untested. See [test results and limitations](docs/TEST_PLAN.md). Browser restrictions can prevent clipboard access or persistent storage. An internet connection may be needed to load pages. Offline use is not guaranteed.
 
 ## First release
 
-The [website](https://bpo-essentials.vercel.app/) is the first public release. The released interface shows `In development · v0.1.0`. The development build now displays just the version. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
+The [website](https://bpo-essentials.vercel.app/) is the first public release. The released interface shows `In development · v0.1.0`. The prepared build displays `v0.2.0`. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
 
 ## Planning documentation
 

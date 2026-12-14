@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. The [deployment record](DEPLOYMENT.md#first-public-release) identifies the published build. Batch 2 is implemented in the local 0.2.0-rc.1 candidate. Batches 3 and 4 remain provisional.
+**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. The [deployment record](DEPLOYMENT.md#first-public-release) identifies the published build. Batch 2 is prepared locally as 0.2.0. Publication is pending. Batches 3 and 4 remain provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ M0 through M8 are complete for Batch 1.
 | M11 | Integration, verification and release readiness | 0.2.0-rc.1 |
 | M12 | Public release | 0.2.0 |
 
-M9 keeps the released version. M10 implements the following work in 0.1.1. M11 has a [local candidate](TEST_PLAN.md#release-candidate-verification). Owner acceptance and CI for the candidate remain open. M12 requires separate approval.
+M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). The final 0.2.0 revision still requires [hosted checks and publication approval](DEPLOYMENT.md#batch-2-release-preparation).
 
 1. Storage and backup foundation.
 2. Four Time & Scheduling utilities.

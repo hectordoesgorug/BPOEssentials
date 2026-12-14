@@ -1,6 +1,6 @@
 # Test plan
 
-**Status:** See [release candidate verification](#release-candidate-verification) for local 0.2.0-rc.1. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
+**Status:** See [final 0.2.0 verification](#final-020-verification) for the prepared build and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for accepted gaps. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
 
 ## Local release preparation for 0.1.0
 
@@ -241,9 +241,27 @@ See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs,
 
 Initial automated smoke coverage focuses on Chromium, expanding Firefox and WebKit coverage as appropriate. Record actual browser/platform versions and verification gaps; Playwright WebKit does not establish actual Safari verification. See [Batch 1](BATCH_1_SPEC.md) and [Batch 2](BATCH_2_SPEC.md) for utility acceptance cases. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
 
+## Final 0.2.0 verification
+
+The prepared version differs from 0.2.0-rc.1 at `8dfa6bf` only in version metadata and documentation. The application reads its version from package.json. The candidate's [migration, rollback and capacity measurements](#migration-and-capacity) still apply. No application code, tests, security policies, dependencies or storage formats changed.
+
+Local checks ran on 2026-12-15 on Windows 11 with Node.js 26.13.0 and npm 11.20.0. All suites finished without failures or skips.
+
+| Command | Result |
+| --- | --- |
+| `npm.cmd run lint` and `npm.cmd run typecheck` | Both passed |
+| `npm.cmd test` | 202 tests passed in 14 files |
+| `npm.cmd run build` | Generated 26 static pages, including all 19 utility routes |
+| `npm.cmd run test:e2e -- --reporter=dot --output=test-results/final-020` | 282 Chromium tests passed across desktop, tablet and mobile layouts |
+| `git diff --check` | Passed |
+
+The directory and Settings displayed v0.2.0. The regression suite covered production response headers, transient data handling, storage upgrades, backups and all 19 utilities. Package comparison confirmed version-only changes in the manifest and lockfile. Local Markdown links and section references resolved.
+
+The final revision needs its own hosted CI and [protected preview checks](DEPLOYMENT.md#batch-2-release-preparation). The following candidate results identify the revision reviewed.
+
 ## Release candidate verification
 
-On 2026-12-15, [CI for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) covered the 0.1.1 baseline. The following checks used local Windows 11 builds, Node.js 26.13.0, npm 11.20.0 and disposable profiles. Candidate CI, preview and owner approval remain pending.
+On 2026-12-15, [CI for 0565bf7](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49355293958) covered the 0.1.1 baseline. The following checks used local Windows 11 builds, Node.js 26.13.0, npm 11.20.0 and disposable profiles. [Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965) subsequently passed for 0.2.0-rc.1 at `8dfa6bf`. See [owner acceptance](#owner-acceptance) for the manual review.
 
 | Candidate command | Local result |
 | --- | --- |
@@ -285,7 +303,7 @@ The final serialized payload was 10,409,064 bytes. All 52 notes, one list with i
 
 ### Interface, privacy and lifecycle
 
-Reviewed desktop and mobile screenshots for all 19 routes with alternating light and dark System settings. At 360, 640 and 1280 CSS pixels with reduced motion, each page had one h1, labeled main form fields and no page overflow. The timetable scrolls internally and names working, sleeping and other periods. Sampled text and focus token pairs against their surfaces ranged from 5.34 to 15.95 to one. Tab moved from the metric selector to Total talk with a 3-pixel outline. Empty calculation produced an alert. Clear All Data focused Cancel and Escape restored focus to the original control. Browser zoom and assistive technology need separate review.
+Reviewed desktop and mobile screenshots for all 19 routes with alternating light and dark System settings. At 360, 640 and 1280 CSS pixels with reduced motion, each page had one h1, labeled main form fields and no page overflow. The timetable scrolls internally and names working, sleeping and other periods. Sampled text and focus token pairs against their surfaces ranged from 5.34 to 15.95 to one. Tab moved from the metric selector to Total talk with a 3-pixel outline. Empty calculation produced an alert. Clear All Data focused Cancel and Escape restored focus to the original control. The subsequent manual review covered Chrome zoom and the accessibility tree. Spoken output remains unverified.
 
 Installed headless Chrome 158.0.8127.109 and Edge 159.0.4402.55 displayed the candidate version, sorted and filtered inert notes and passed spelling output to a clipboard stub. Synthetic template and calculator markers were absent from sampled URLs, request bodies, console messages, browser storage and exports. The backup contained timer settings without an active deadline. No dependency or production header changes.
 
@@ -295,7 +313,13 @@ Four local planner downloads covered New York and Kathmandu, midnight and both N
 
 ## Owner acceptance
 
-Use only synthetic data in a disposable profile on the approved candidate. The first five checks repeat automated coverage for optional workflow review. The last three need real environments and owner feedback.
+On 2026-12-15, the reported desktop review of the protected preview at `8dfa6bf` found 19 tools across seven categories. All ten additions worked during manual testing. The reviewer confirmed Meeting Planner reflow and repeated-time identification, Performance Metrics field alignment, saved templates, checklists and notes after reload, timer continuity across internal navigation and Light, Dark and System appearance. Chrome was inspected at 200% zoom and the accessibility tree was reviewed. No reproducible defect was reported.
+
+Android visual acceptance was satisfactory. [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) defers unconfirmed Android functions, native Safari, calendar-client import, actual quota exhaustion, spoken screen-reader checks and physical suspension or background alerts.
+
+### Repeatable acceptance scenarios
+
+Use synthetic data in a disposable profile. These scenarios are a checklist for future runs. The report above records the scope actually confirmed.
 
 - [ ] Convert New York 2026-03-08 02:30 and expect a missing time. On 2026-11-01 choose between 01:30 UTC−04:00 and UTC−05:00. In Meeting Planner select each start by keyboard and compare the summary.
 - [ ] Enter 22:00–07:00, 30 unpaid minutes and a 480-minute threshold. Expect 8.5 net hours and 30 minutes overtime. Subtract one working day from Monday 2026-01-05 excluding weekends and January 2. Expect January 1.
@@ -325,17 +349,17 @@ Headless Chrome 158.0.8127.109 and Edge 159.0.4402.55 opened all 19 tool pages a
 
 IndexedDB tests cover valid, malformed, aborted and blocked upgrades. The valid fixture preserved its empty city list, theme and clock format. An explicit version 1 open then returned `VersionError`. The other fixtures kept their original version and revision. Tests exercised failed writes, version 1 replacement, version 2 round trips, stale edits after deletion or replacement, and missed daily resets in two tabs. UTF-8 fixtures with multibyte and escaped text accepted exactly 10 MiB of saved content and a 12 MiB backup, then rejected one byte more. Quota and interruption failures were injected.
 
-The calendar tests inspect downloaded UTC values, escaping, folding and line endings. Calendar-client import, physical mobile devices, native Safari, background alerts, real quota exhaustion, hosted CI for this build and owner acceptance remain open. WebKit automation covers only the tested engine.
+The calendar tests inspected downloaded UTC values, escaping, folding and line endings. At the time of the local 0.1.1 run, calendar-client import, physical mobile devices, native Safari, background alerts, real quota exhaustion, hosted CI and owner acceptance were pending. WebKit automation covers only the tested engine.
 
 ## Batch 2 acceptance plan
 
-Use the following criteria for regression and outstanding M11 review. Retain Batch 1 regression coverage and [DD041 limitations](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
+Use the following criteria for regression and to revisit deferred checks. Retain Batch 1 regression coverage and [DD041 limitations](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
 
-- During M10 compare native Temporal where available and the bounded Intl fallback on supported desktop and mobile browsers. Record versions, capability gaps and consistent results for the same instants across conversion, planner rows and exported events. Test nonexistent and repeated local times, fractional offsets, date boundaries, overnight schedules and meetings spanning both DST transitions. Verify elapsed duration and UTC endpoints in calendar clients. Report failures and alternatives before seeking dependency approval.
+- Compare native Temporal where available and the bounded Intl fallback on supported desktop and mobile browsers. Record versions, capability gaps and consistent results for the same instants across conversion, planner rows and exported events. Test nonexistent and repeated local times, fractional offsets, date boundaries, overnight schedules and meetings spanning both DST transitions. Verify elapsed duration and UTC endpoints in calendar clients. Report failures and alternatives before seeking dependency approval.
 - Verify 24 hours requires dates, paid breaks stay in net time and each shift gets its own threshold. Distinguish Friday-to-Saturday exclusive working days from Saturday-to-Sunday. Test signed arithmetic from day zero, holiday deduplication, exact rounding ties in both directions and conversions exceeding opportunities even when the displayed rate would round to 100%.
 - Suspend across several Pomodoro phases and count only one completion on return. Verify automatic restart time and blocked alerts. Test a checklist reset in a repeated hour, recovery after missed days and zone changes without double clearing. Check repeated and missing placeholder names and inert HTML or expressions.
 - Translate each [utility acceptance case](BATCH_2_SPEC.md) into Vitest checks for calculations, validation and lifecycle rules plus Playwright coverage of the controls. Independently calculate fixtures for all 16 metrics. Exercise both DST directions, unusual offsets, skipped dates, overlapping shifts, holiday arithmetic, literal substitutions, spelling, suspended timers, missed resets and conflicting note saves. Import generated calendar files in representative clients.
-- Update registry and directory assertions from nine tools in four categories to 19 in seven when all ten are available. Cover every route, metadata, search, sidebar and drawer, favorites, recents, keyboard and focus, themes, zoom and responsive layouts. Verify removal of the development label in the shell and Settings while retaining the version.
+- Verify registry and directory counts of 19 tools across seven categories. Cover every route, metadata, search, sidebar and drawer, favorites, recents, keyboard and focus, themes, zoom and responsive layouts. Verify removal of the development label in the shell and Settings while retaining the version.
 - Exercise the [storage specification](FOUNDATION_SPEC.md#batch-2-storage-and-backup) with isolated real IndexedDB profiles. Upgrade fresh, legacy-only and v1 fixtures, including empty selections, decreasing visit times, corrupt records, interrupted upgrades, blocked connections and an old client returning. Confirm repeat opens preserve data. Simulate a deployment rollback with a v2 profile and verify no database downgrade or deletion. Check unavailable storage, quota aborts and failed verification. Compare all stores before and after failures.
 - Race two tabs editing the same and unrelated records, deleting, resetting and restoring with and without BroadcastChannel. Expect no lost independent edits, stale resurrection or false save status. Verify draft recovery, exact limits and one unit beyond, escaped Unicode byte sizes, usage and export during writes.
 - Verify the 500 ms note autosave delay, navigation flush and draft retention after failure. Measure UTF-8 bytes with multibyte and escaped text. Test the 10 MiB aggregate payload and 12 MiB file boundaries independently, including one byte over each. Verify no eviction and reimport every generated boundary fixture.

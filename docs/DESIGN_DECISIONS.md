@@ -920,6 +920,27 @@ Reuse World Clock’s cities and Intl.DateTimeFormat. Evaluate native Temporal a
 - Use each checklist’s device-local reset time. Catch up once after missed periods without reconstructing history. Recalculate on zone changes and prevent duplicate resets during repeated hours or travel.
 - Use named plain-text placeholders. Repeated names share a field and missing values stay identifiable in previews. Never evaluate expressions, execute templates or render HTML.
 
+## DD058 — Release acceptance limitations
+
+- **Date:** 2026-12-15 (Asia/Manila)
+- **Status:** Accepted
+- **Selected:** Option B — Complete Android and visual acceptance, and defer unavailable verification.
+
+Accept the reported desktop and Android visual results for 0.2.0 preparation. The [protected preview](DEPLOYMENT.md#batch-2-release-preparation) matched `8dfa6bf` (0.2.0-rc.1). Authenticated access succeeded and anonymous access was denied. Production still served v0.1.0 with automatic production domain assignment disabled.
+
+The directory offered 19 utilities in seven categories. Desktop manual acceptance exercised all ten new utilities successfully. The review confirmed distinct repeated times and timetable reflow in Meeting Planner, aligned Performance Metrics inputs, persistence of custom templates, checklists and notes across reloads, and timer continuity during internal navigation. It covered Light, Dark and System appearance, actual Chrome zoom at 200% and inspection of the accessibility tree. Android visual acceptance was reported satisfactory. No reproducible application defect emerged during these checks.
+
+Defer the following checks and keep them separate from the [automated and manual evidence](TEST_PLAN.md#owner-acceptance).
+
+- Native Safari on macOS and iOS.
+- Import into an actual calendar client.
+- Genuine browser quota exhaustion.
+- Spoken screen-reader output.
+- Physical-device suspension and background timer alerts.
+- Android functional scenarios outside the reported visual review.
+
+The decision accepts these verification gaps for release preparation. The exact final revision still requires CI, protected preview verification and the [approved publication workflow](DEPLOYMENT.md#approved-workflow).
+
 ## Pending details
 
-The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. M10 will verify browser behavior and storage compatibility. External integrations and future promotions require separate approval.
+The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. External integrations and future promotions require separate approval.

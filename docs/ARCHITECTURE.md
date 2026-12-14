@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** The 0.2.0-rc.1 candidate adds ten tools and saved records to the nine-tool public release.
+**Status:** The local 0.2.0 build adds ten tools and saved records to the nine-tool public release.
 
 ## Confirmed constraints
 
