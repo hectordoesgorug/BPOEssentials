@@ -54,7 +54,7 @@ function validBatch(value: unknown): boolean {
 }
 
 export type Preferences = Settings & {
-  schemaVersion: 3;
+  schemaVersion: 4;
   batch3?: BatchPreferences;
   theme: "system" | "light" | "dark";
   favorites: string[];
@@ -64,7 +64,7 @@ export type Preferences = Settings & {
 
 export function defaults(): Preferences {
   return {
-    schemaVersion: 3, ...settings(),
+    schemaVersion: 4, ...settings(),
     theme: "system",
     favorites: [],
     recents: [],
@@ -80,7 +80,7 @@ function uniqueIds(value: unknown, known: string[], limit: number) {
 const originalIds = ["word-character-counter","case-converter","text-cleaner","world-clock","caption-formatter","hashtag-organizer","json-formatter-validator","base64-encoder-decoder","url-encoder-decoder"];
 export function migrate(value: unknown): Preferences | null {
   if (!fields(value, ["schemaVersion","theme","favorites","recents","worldClock"]) || value.schemaVersion !== 1) return null;
-  const next = { ...defaults(), ...value, schemaVersion: 3 };
+  const next = { ...defaults(), ...value, schemaVersion: 4 };
   return isPreferences(next) && next.favorites.every(id => originalIds.includes(id)) &&
     next.recents.every(r => originalIds.includes(r.toolId)) ? next : null;
 }
@@ -89,7 +89,7 @@ export function isPreferences(value: unknown): value is Preferences {
   if (!fields(value, [...Object.keys(defaults()), ...(optional ? ["batch3"] : [])]) ||
       (optional && !validBatch(value.batch3)) || !validSettings(value)) return false;
   const { schemaVersion, theme, favorites, recents, worldClock } = value;
-  if (schemaVersion !== 3 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
+  if (schemaVersion !== 4 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
       !uniqueIds(favorites, toolIds, toolIds.length) ||
       !fields(worldClock, ["cityIds", "format"]) ||
       !uniqueIds(worldClock.cityIds, cityIds, cityLimit) ||
@@ -107,10 +107,18 @@ export function isPreferences(value: unknown): value is Preferences {
 }
 
 export function migrateV2(value: unknown): Preferences | null {
-  if (!fields(value, Object.keys(defaults())) || value.schemaVersion !== 2) return null;
-  const next = { ...value, schemaVersion: 3 };
+  const oldKeys = Object.keys(defaults()).filter(k => k !== "clockSchedules");
+  if (!fields(value, oldKeys) || value.schemaVersion !== 2) return null;
+  const next = { ...defaults(), ...value, schemaVersion: 4 };
   return isPreferences(next) && !next.favorites.some(id => batch3ToolIds.has(id)) &&
     !next.recents.some(entry => batch3ToolIds.has(entry.toolId)) ? next : null;
+}
+
+export function migrateV3(value: unknown): Preferences | null {
+  const oldKeys = Object.keys(defaults()).filter(k => k !== "clockSchedules");
+  if (!fields(value, [...oldKeys, ...(typeof value === "object" && value !== null && Object.hasOwn(value, "batch3") ? ["batch3"] : [])]) || value.schemaVersion !== 3) return null;
+  const next = { ...defaults(), ...value, schemaVersion: 4 };
+  return isPreferences(next) ? next : null;
 }
 
 export function setFavorite(state: Preferences, tool: Tool, selected: boolean): Preferences {
@@ -131,7 +139,23 @@ export function recordVisit(state: Preferences, tool: Tool, now = new Date()): P
 export function backup(state: Preferences, data = empty()) {
   const payload = serialized(state, data);
   if (!isPreferences(state) || bytes(payload) > storageLimit || !validRecords(data,true)) throw Error("Invalid data");
-  return { format: "bpo-essentials-backup", backupVersion: 3, exportedAt: new Date().toISOString(), ...JSON.parse(payload) };
+  return { format: "bpo-essentials-backup", backupVersion: 4, exportedAt: new Date().toISOString(), ...JSON.parse(payload) };
+}
+
+function migrateCollections(value: Record<string, unknown>, local: boolean): Collections | null {
+  const old = ["templates", "checklists", "notes"];
+  const current = [...old, "hashtagCollections"];
+  const keys = Object.keys(value);
+  const hasNewStore = keys.includes("hashtagCollections");
+  if (keys.length !== (hasNewStore ? current.length : old.length) || !old.every(k => keys.includes(k)) || (local && !hasNewStore)) return null;
+  const alreadyCurrent = hasNewStore;
+  const migrated = {
+    templates: value.templates,
+    notes: Array.isArray(value.notes) ? value.notes.map(n => alreadyCurrent ? n : ({ ...n as object, accent: "neutral" })) : value.notes,
+    checklists: Array.isArray(value.checklists) ? value.checklists.map(c => alreadyCurrent ? c : ({ ...c as object, accent: "neutral", oneOffTasks: [] })) : value.checklists,
+    hashtagCollections: hasNewStore ? value.hashtagCollections : [],
+  };
+  return validRecords(migrated, local) ? migrated as Collections : null;
 }
 
 export function importData(text: string): { next: Preferences; records: Collections; version: number } {
@@ -143,12 +167,11 @@ export function importData(text: string): { next: Preferences; records: Collecti
     const next = migrate(data.state);
     if (next) return { next, records: empty(), version: 1 };
   }
-  if (fields(data,[...keys,...Object.keys(empty())]) && validRecords(data,false)) {
-    const next = data.backupVersion === 2 ? migrateV2(data.state) :
-      data.backupVersion === 3 && isPreferences(data.state) ? data.state : null;
-    const { templates, notes, checklists } = data;
-    const records = { templates, notes, checklists } as Collections;
-    if (next && bytes(serialized(next,records)) <= storageLimit) return { next, records, version: Number(data.backupVersion) };
+  const backupVersion = data.backupVersion;
+  if ([2, 3, 4].includes(backupVersion) && fields(data, [...keys, ...(backupVersion === 4 ? Object.keys(empty()) : ["templates", "checklists", "notes"])])) {
+    const next = backupVersion === 2 ? migrateV2(data.state) : backupVersion === 3 ? migrateV3(data.state) : isPreferences(data.state) ? data.state : null;
+    const records = migrateCollections(Object.fromEntries(Object.keys(empty()).filter(k => Object.hasOwn(data, k)).map(k => [k, data[k]])), false);
+    if (next && records && bytes(serialized(next,records)) <= storageLimit) return { next, records, version: Number(backupVersion) };
   }
   throw Error("Invalid or unsupported backup");
 }

@@ -199,8 +199,8 @@ test("invoice preview and export share a PDF with exact totals and reject unsupp
 test("actual app handles blocked migration, protects v2 records and restores legacy and current backups",async({page,context})=>{
   const old=await context.newPage();
   await old.goto("/mark.svg");
-  const saved={...defaults(),schemaVersion:2,theme:"dark",favorites:["notes"],
-    recents:[{toolId:"notes",lastVisited:"2026-12-15T00:00:00.000Z"}]};
+  const saved=Object.fromEntries(Object.entries({...defaults(),schemaVersion:2,theme:"dark",favorites:["notes"],
+    recents:[{toolId:"notes",lastVisited:"2026-12-15T00:00:00.000Z"}]}).filter(([key])=>key!=="clockSchedules"));
   await old.evaluate(state=>new Promise<void>((resolve,reject)=>{
     const request=indexedDB.open("bpo-essentials",2);
     request.onupgradeneeded=()=>{
@@ -224,9 +224,9 @@ test("actual app handles blocked migration, protects v2 records and restores leg
   await old.close();
   await page.reload();
   await ready(page);
-  expect(await record(page)).toMatchObject({revision:6,generation:4,state:{schemaVersion:3,theme:"dark",favorites:["notes"]}});
+  expect(await record(page)).toMatchObject({revision:6,generation:4,state:{schemaVersion:4,theme:"dark",favorites:["notes"]}});
   const exported=JSON.parse((await download(page,"Export backup")).content.toString());
-  expect(exported.backupVersion).toBe(3);
+  expect(exported.backupVersion).toBe(4);
   expect(exported.state.recents).toEqual(saved.recents);
   expect(exported.notes[0].body).toBe("Migration fixture");
   expect(exported.templates[0].body).toBe("Hello {{name}}");
@@ -235,16 +235,20 @@ test("actual app handles blocked migration, protects v2 records and restores leg
     const request=indexedDB.open("bpo-essentials",2);
     request.onerror=()=>resolve(request.error?.name);
   }))).toBe("VersionError");
-  const v2={...exported,backupVersion:2,state:{...exported.state,schemaVersion:2,theme:"light"}};
+  const oldState = Object.fromEntries(Object.entries(exported.state).filter(([key]) => key !== "clockSchedules"));
+  const legacyNotes=exported.notes.map((note: Record<string, unknown>) => Object.fromEntries(Object.entries(note).filter(([key]) => key !== "accent")));
+  const legacyLists=exported.checklists.map((list: Record<string, unknown>) => Object.fromEntries(Object.entries(list).filter(([key]) => key !== "accent" && key !== "oneOffTasks")));
+  const v2={format:exported.format,exportedAt:exported.exportedAt,templates:exported.templates,notes:legacyNotes,checklists:legacyLists,
+    backupVersion:2,state:{...oldState,schemaVersion:2,theme:"light"}};
   await page.locator('input[type="file"]').setInputFiles({name:"legacy-v2.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(v2))});
   await page.getByRole("dialog").getByRole("button",{name:"Replace local data"}).click();
   await ready(page);
-  expect(await record(page)).toMatchObject({state:{schemaVersion:3,theme:"light"}});
+  expect(await record(page)).toMatchObject({state:{schemaVersion:4,theme:"light"}});
   await button(page,"Clear All Data").click();
   await page.getByRole("dialog").getByRole("button",{name:"Clear All Data",exact:false}).click();
   await expect(page.getByText("Local data cleared.",{exact:true})).toBeVisible();
-  await page.locator('input[type="file"]').setInputFiles({name:"current-v3.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(exported))});
+  await page.locator('input[type="file"]').setInputFiles({name:"current-v4.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(exported))});
   await page.getByRole("dialog").getByRole("button",{name:"Replace local data"}).click();
   await expect(page.getByText("Backup restored.",{exact:true})).toBeVisible();
-  expect(await record(page)).toMatchObject({state:{schemaVersion:3,theme:"dark"}});
+  expect(await record(page)).toMatchObject({state:{schemaVersion:4,theme:"dark"}});
 });

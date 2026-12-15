@@ -126,7 +126,9 @@ The 0.3.0-dev.1 development build implements this contract. Public version 0.2.1
 - Close older connections on version change. If the upgrade is blocked, tell users to close old tabs and retry. Leave the prior database intact and abort an upgrade that unblocks after it was already reported as failed. Confirm the committed snapshot by rereading and avoid reapplying the migration on subsequent opens.
 - Read current state inside each transaction before any durable edit, reset or restore. Reject incompatible writes and stale revisions, generations or destructive confirmations. Preserve saved data and report the conflict. Keep temporary work distinguishable from saved data.
 
-### Saved data and backup format 3
+### Batch 3 saved data and backup format 3 (historical)
+
+This section records the Batch 3 contract. The current persistence section below supersedes its schema, store-count and backup-version details.
 
 Persist approved non-sensitive options such as preferred output formats, image quality, PDF resolution, font display settings, invoice currency and paper size. Omit default Batch 3 values where appropriate and resolve defaults on read. Favorites and recents retain tool identifiers and approved visit metadata. Exclude file data and filenames, generated outputs, signatures, invoice contents, palettes, custom preview text, rename rules and other temporary work from storage and backups.
 
@@ -134,6 +136,14 @@ Keep DD055's **10 MiB** combined serialized UTF-8 budget for preferences and the
 
 Export backup format 3, including schema 3 preferences and validated saved collections. Exclude database counters and local record revisions. Continue importing valid v1 and v2 backups through their original validators. Convert approved legacy fields and supply defaults for fields absent in those formats. A confirmed restore replaces saved app data atomically. A v1 restore clears saved collections because v1 carries none. Explain the scope before confirmation. Reject oversize, malformed, unsupported or incompatible imports before changing storage, and recheck the confirmation against current data before writing. See the [acceptance plan](TEST_PLAN.md#batch-3-acceptance-plan).
 
-### Rollback boundary
+### Batch 3 rollback boundary (historical)
 
 Recommend a v0.2.1 backup before upgrading. Rolling back the website leaves IndexedDB version 3 on the origin. A build that explicitly opens version 2 is blocked from opening or clearing that database. Recover migrated data by returning to a v3-compatible build on the same origin. Use a pre-upgrade backup for recovery in a compatible older environment. That backup represents the state at export time, and v0.2.1 rejects format 3. Keep the original database intact and avoid automatic downgrade or deletion. See the [deployment recovery guidance](DEPLOYMENT.md#database-compatibility-during-rollback).
+
+### Current persistence contract (IndexedDB 4)
+
+The refinement candidate opens IndexedDB version **4** with five stores: preferences, templates, checklists, notes and hashtag collections. Preference schema and backup format are **4**. The serialized UTF-8 payload remains capped at 10 MiB and backup import at 12 MiB. Default per-clock schedules are resolved as Monday–Friday, 09:00–17:00; customized schedules are stored under preferences. Notes and recurring checklists default to the neutral accent. Checklists include a separate one-off task list. Hashtag collections are explicit saved records with stable IDs and revisions. These records share the aggregate budget and replacement generation safeguards.
+
+Opening a valid version 2 or 3 database migrates preferences and records in one version-change transaction, creates the hashtag store, adds neutral note/checklist colors and empty one-off/hashtag collections, and advances the preference revision and replacement generation. Invalid rows, unexpected store layouts, blocked upgrades or a migrated payload over budget abort the transaction, leaving the prior database version authoritative. A fresh database uses the version 4 schema. The build imports backup formats 1, 2, 3 and 4; imports of formats 1–3 receive neutral colors, default clock schedule behavior and empty new collections. Format 4 exports all validated collections. Restore remains a full atomic replacement.
+
+Website rollback does not downgrade IndexedDB. A pre-upgrade backup is recommended before opening the version 4 build on an origin with saved data. Older builds that request an earlier database version cannot open or clear a version 4 database. Recovery requires a compatible version 4 build on the same origin or a suitable backup in an environment that supports its format. Never delete the upgraded database to make an older build open.

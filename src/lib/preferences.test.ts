@@ -26,7 +26,7 @@ test("a missing key uses defaults without writing", () => {
     source: "legacy", revision: 0,
     raw: null, status: "ready",
     state: {
-      ...defaults(), schemaVersion: 3, theme: "system", favorites: [], recents: [],
+      ...defaults(), schemaVersion: 4, theme: "system", favorites: [], recents: [],
       worldClock: { cityIds: ["manila", "new-york", "london", "sydney"], format: "12h" },
     },
   });
@@ -40,7 +40,7 @@ test("preferences round-trip with empty cities and registered developer tool IDs
 });
 
 test.each([
-  { theme: "auto" }, { theme: false }, { schemaVersion: 4 }, { schemaVersion: "1" },
+  { theme: "auto" }, { theme: false }, { schemaVersion: 5 }, { schemaVersion: "1" },
   { favorites: ["unknown"] }, { favorites: [first.id, first.id] }, { favorites: null },
   { recents: [recent, recent] }, { recents: [{ ...recent, toolId: "unknown" }] },
   { recents: [{ ...recent, lastVisited: "2026-02-30T00:00:00Z" }] },
@@ -113,7 +113,7 @@ test("a larger fixture registry keeps only the last twenty visits", () => {
 });
 
 test.each([
-  { format: "other" }, { backupVersion: 4 }, { exportedAt: "yesterday" },
+  { format: "other" }, { backupVersion: 5 }, { exportedAt: "yesterday" },
   { state: undefined }, { extra: "secret" },
 ])("rejects an invalid envelope (%#)", (patch) => {
   expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), ...patch }))).toThrow();

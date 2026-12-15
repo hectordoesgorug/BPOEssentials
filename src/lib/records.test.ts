@@ -1,18 +1,60 @@
 import { test, expect } from "vitest";
-import { empty, fresh, serialized, bytes, storageLimit, backupLimit, validRecords, tokens } from "./records";
+import { empty, fresh, serialized, bytes, storageLimit, backupLimit, validRecords, tokens, type Collections } from "./records";
 import { defaults, importData, backup } from "./preferences";
 
 test("version one migration preserves ordered settings and rejects unknown tools", () => {
   const state = { schemaVersion: 1, theme: "dark", favorites: ["world-clock"], recents: [], worldClock: { cityIds: [], format: "24h" } };
   const file = { format: "bpo-essentials-backup", backupVersion: 1, exportedAt: new Date().toISOString(), state };
-  expect(importData(JSON.stringify(file))).toEqual({ version: 1, records: empty(), next: { ...defaults(), ...state, schemaVersion: 3 } });
+  expect(importData(JSON.stringify(file))).toEqual({ version: 1, records: empty(), next: { ...defaults(), ...state, schemaVersion: 4 } });
   state.favorites.push("notes");
   expect(() => importData(JSON.stringify(file))).toThrow();
 });
 
+test("legacy v2/v3 backups migrate missing v4 fields and retain record identity", () => {
+  const meta = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  const old = { templates: [], checklists: [{ ...meta, name: "Work", tasks: [], dailyEnabled: false, resetTime: "04:00", lastReset: null }], notes: [{ ...meta, title: "N", body: "body", pinned: true }] };
+  for (const version of [2, 3]) {
+    const state = { ...defaults(), schemaVersion: version, clockSchedules: undefined };
+    delete (state as Partial<typeof state>).clockSchedules;
+    const file = { format: "bpo-essentials-backup", backupVersion: version, exportedAt: new Date().toISOString(), state, ...old };
+    const result = importData(JSON.stringify(file));
+    expect(result.version).toBe(version);
+    expect(result.next.schemaVersion).toBe(4);
+    expect(result.records.checklists[0]).toMatchObject({ id: meta.id, accent: "neutral", oneOffTasks: [] });
+    expect(result.records.notes[0]).toMatchObject({ id: meta.id, accent: "neutral" });
+    expect(result.records.hashtagCollections).toEqual([]);
+  }
+});
+
+test("v4 backup round trip includes saved hashtag collections and new record fields", () => {
+  const data = empty();
+  data.hashtagCollections = [{ ...fresh(), revision: 1, name: "Client tags", tags: ["#BPO", "#RemoteWork"] }];
+  const exported = backup(defaults(), data);
+  expect(exported.backupVersion).toBe(4);
+  expect(importData(JSON.stringify(exported)).records.hashtagCollections).toEqual([{ id: data.hashtagCollections[0].id, createdAt: data.hashtagCollections[0].createdAt, updatedAt: data.hashtagCollections[0].updatedAt, name: "Client tags", tags: ["#BPO", "#RemoteWork"] }]);
+});
+
+test("a v3 backup at the serialized budget is rejected when v4 defaults would exceed it", () => {
+  const state = { ...defaults(), schemaVersion: 3 } as Record<string, unknown>;
+  delete state.clockSchedules;
+  const legacy = {
+    templates: [], checklists: [],
+    notes: Array.from({ length: 53 }, () => ({ ...fresh(), title: "", body: "", pinned: false })),
+  };
+  let remaining = storageLimit - bytes(serialized(state, legacy as unknown as Collections));
+  for (const note of legacy.notes) {
+    note.body = "x".repeat(Math.min(200000, remaining));
+    remaining -= note.body.length;
+  }
+  expect(bytes(serialized(state, legacy as unknown as Collections))).toBe(storageLimit);
+  const file = { format: "bpo-essentials-backup", backupVersion: 3, exportedAt: new Date().toISOString(), state, ...legacy };
+  expect(() => importData(JSON.stringify(file))).toThrow("Invalid or unsupported backup");
+  expect(bytes(serialized(state, legacy as unknown as Collections))).toBe(storageLimit);
+});
+
 test("escaped UTF-8 payload fits exactly and exports within the input limit", () => {
   const state = defaults(), data = empty();
-  data.notes = Array.from({ length: 53 }, () => ({ ...fresh(), revision: 1, title: "界\n", body: "", pinned: false }));
+  data.notes = Array.from({ length: 53 }, () => ({ ...fresh(), revision: 1, title: "界\n", body: "", pinned: false, accent: "neutral" as const }));
   let remaining = storageLimit - bytes(serialized(state, data));
   for (const n of data.notes) {
     n.body = "a".repeat(Math.min(200000, remaining));
@@ -42,10 +84,10 @@ test("body lengths, task and record capacities are independent of the byte budge
   const data = empty();
   const tasks = Array.from({ length: 200 }, () => ({ id: crypto.randomUUID(), text: "x", completed: false }));
   data.checklists = Array.from({ length: 100 }, () => ({
-    ...fresh(), revision: 1, name: "Start", tasks: [], dailyEnabled: false, resetTime: "04:00", lastReset: null,
+    ...fresh(), revision: 1, name: "Start", tasks: [], accent: "neutral" as const, oneOffTasks: [], dailyEnabled: false, resetTime: "04:00", lastReset: null,
   }));
   data.checklists[0].tasks = tasks;
-  data.notes = Array.from({ length: 500 }, () => ({ ...fresh(), revision: 1, title: "", body: "", pinned: false }));
+  data.notes = Array.from({ length: 500 }, () => ({ ...fresh(), revision: 1, title: "", body: "", pinned: false, accent: "neutral" as const }));
   data.notes[0].body = "😀".repeat(100000);
   data.templates = [{ ...fresh(), revision: 1, title: "T", category: "C", body: "t".repeat(20000) }];
   expect(validRecords(data, true)).toBe(true);
@@ -66,7 +108,7 @@ test("body lengths, task and record capacities are independent of the byte budge
 
 test("a malformed final record, unknown preference field or unsupported version rejects the full import", () => {
   const data = empty();
-  data.notes = [{ ...fresh(), revision: 1, title: "A", body: "body", pinned: false }];
+  data.notes = [{ ...fresh(), revision: 1, title: "A", body: "body", pinned: false, accent: "neutral" }];
   const file = backup(defaults(), data);
   for (const patch of [
     { notes: [...file.notes, { ...file.notes[0], id: crypto.randomUUID(), pinned: 1 }] },
@@ -74,6 +116,6 @@ test("a malformed final record, unknown preference field or unsupported version 
     { state: { ...file.state, draft: "temporary" } },
     { state: { ...file.state, timer: { ...file.state.timer, focus: 181 } } },
     { state: { ...file.state, planner: { ...file.state.planner, durationMinutes: 1441 } } },
-    { checklists: undefined }, { backupVersion: 4 },
+    { checklists: undefined }, { backupVersion: 5 },
   ]) expect(() => importData(JSON.stringify({ ...file, ...patch }))).toThrow();
 });

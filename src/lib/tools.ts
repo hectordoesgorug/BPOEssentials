@@ -8,7 +8,7 @@ export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Tools" | "Time & Scheduling" | "Social Media" | "Developer Tools" | "Communication" | "Productivity" | "Performance Metrics" | "File Utilities" | "Image Utilities" | "Design Utilities" | "Document Utilities";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -20,7 +20,7 @@ export const tools: readonly Tool[] = [
     id: "word-character-counter",
     name: "Word and Character Counter",
     description: "Count words and characters, and estimate reading and speaking time.",
-    category: "Text Tools",
+    category: "Text Utilities",
     route: "/tools/word-character-counter",
     icon: TextCursorInput,
     keywords: ["length", "statistics", "reading time", "lines", "sentences", "paragraphs"],
@@ -29,18 +29,18 @@ export const tools: readonly Tool[] = [
   {
     id: "case-converter",
     name: "Case Converter",
-    description: "Change the capitalization of text. Choose from seven formats.",
-    category: "Text Tools",
+    description: "Convert text to nine capitalization and identifier formats.",
+    category: "Text Utilities",
     route: "/tools/case-converter",
     icon: CaseSensitive,
-    keywords: ["uppercase", "lowercase", "title case", "sentence case", "toggle", "snake_case", "kebab-case"],
+    keywords: ["uppercase", "lowercase", "title case", "sentence case", "camelCase", "PascalCase", "snake_case", "kebab-case"],
     available: true,
   },
   {
     id: "text-cleaner",
     name: "Text Cleaner",
     description: "Trim whitespace, remove duplicate lines and clean up line breaks.",
-    category: "Text Tools",
+    category: "Text Utilities",
     route: "/tools/text-cleaner",
     icon: Eraser,
     keywords: ["spaces", "tabs", "blank lines"],
@@ -80,7 +80,7 @@ export const tools: readonly Tool[] = [
     id: "work-hours-calculator",
     name: "Work Hours Calculator",
     description: "Total shifts, breaks, regular hours and overtime.",
-    category: "Time & Scheduling",
+    category: "Work & Billing",
     route: "/tools/work-hours-calculator",
     icon: ClockArrowUp,
     keywords: ["duration","overnight","paid"],
@@ -94,6 +94,16 @@ export const tools: readonly Tool[] = [
     route: "/tools/date-working-days-calculator",
     icon: CalendarDays,
     keywords: ["business days","holidays","weeks"],
+    available: true,
+  },
+  {
+    id: "holiday-calendar",
+    name: "Holiday Calendar",
+    description: "Browse verified national public holidays by country and month.",
+    category: "Time & Scheduling",
+    route: "/tools/holiday-calendar",
+    icon: CalendarDays,
+    keywords: ["public holidays", "calendar", "countries", "days off"],
     available: true,
   },
   {
@@ -150,7 +160,7 @@ export const tools: readonly Tool[] = [
     id: "performance-metrics-calculator",
     name: "Performance Metrics Calculator",
     description: "Calculate sixteen contact center metrics with explained formulas.",
-    category: "Performance Metrics",
+    category: "Work & Billing",
     route: "/tools/performance-metrics-calculator",
     icon: ChartNoAxesCombined,
     keywords: ["AHT","ATT","ACW","CSAT","FCR","NPS","ASA","QA","occupancy","adherence","shrinkage","service level","conversion"],
@@ -180,7 +190,7 @@ export const tools: readonly Tool[] = [
     id: "json-formatter-validator",
     name: "JSON Formatter and Validator",
     description: "Format, compact and validate JSON.",
-    category: "Developer Tools",
+    category: "Developer Utilities",
     route: "/tools/json-formatter-validator",
     icon: Braces,
     keywords: ["minify", "syntax"],
@@ -190,7 +200,7 @@ export const tools: readonly Tool[] = [
     id: "base64-encoder-decoder",
     name: "Base64 Encoder/Decoder",
     description: "Convert UTF-8 text to and from Base64.",
-    category: "Developer Tools",
+    category: "Developer Utilities",
     route: "/tools/base64-encoder-decoder",
     icon: Binary,
     keywords: ["encode", "decode"],
@@ -200,7 +210,7 @@ export const tools: readonly Tool[] = [
     id: "url-encoder-decoder",
     name: "URL Encoder/Decoder",
     description: "Encode or decode URI components and complete URLs.",
-    category: "Developer Tools",
+    category: "Developer Utilities",
     route: "/tools/url-encoder-decoder",
     icon: Link2,
     keywords: ["percent", "escape"],
@@ -270,7 +280,7 @@ export const tools: readonly Tool[] = [
     id: "pdf-merger",
     name: "PDF Merger",
     description: "Combine selected pages from multiple PDFs.",
-    category: "Document Utilities",
+    category: "PDF Utilities",
     route: "/tools/pdf-merger",
     icon: FileText,
     keywords: ["pdf","merge","combine","pages"],
@@ -280,7 +290,7 @@ export const tools: readonly Tool[] = [
     id: "pdf-splitter",
     name: "PDF Splitter",
     description: "Extract or split selected PDF pages into separate files.",
-    category: "Document Utilities",
+    category: "PDF Utilities",
     route: "/tools/pdf-splitter",
     icon: FileText,
     keywords: ["pdf","split","range","extract"],
@@ -290,7 +300,7 @@ export const tools: readonly Tool[] = [
     id: "pdf-signature-placement",
     name: "PDF Signature Placement",
     description: "Place visual signatures on PDF pages.",
-    category: "Document Utilities",
+    category: "PDF Utilities",
     route: "/tools/pdf-signature-placement",
     icon: FileText,
     keywords: ["pdf","sign","overlay","signature"],
@@ -300,7 +310,7 @@ export const tools: readonly Tool[] = [
     id: "pdf-to-image-converter",
     name: "PDF-to-Image Converter",
     description: "Render selected PDF pages as JPEG, PNG or WebP.",
-    category: "Document Utilities",
+    category: "PDF Utilities",
     route: "/tools/pdf-to-image-converter",
     icon: FileText,
     keywords: ["pdf","image","raster","dpi"],
@@ -310,7 +320,7 @@ export const tools: readonly Tool[] = [
     id: "invoice-generator",
     name: "Invoice Generator",
     description: "Calculate and export a multipage invoice.",
-    category: "Document Utilities",
+    category: "Work & Billing",
     route: "/tools/invoice-generator",
     icon: FileText,
     keywords: ["invoice","tax","discount","billing"],
@@ -339,5 +349,6 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  return groups;
+  const order = ["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities"];
+  return new Map([...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }

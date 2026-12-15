@@ -107,7 +107,7 @@ export function Notes() {
           <button
             className="primary"
             disabled={!durable || !!draft}
-            onClick={() => edit({ ...fresh(), title: "", body: "", pinned: false }, true)}>New note</button>
+            onClick={() => edit({ ...fresh(), title: "", body: "", pinned: false, accent: "neutral" }, true)}>New note</button>
           <label>Search notes<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
           <label>Sort by
             <select value={sort} onChange={e => order(e.target.value)}>

@@ -194,7 +194,7 @@ test("saved checklist, transactional restore, legacy replacement and clear", asy
   await expect(page.getByRole("checkbox", { name: "Read email" })).toBeChecked();
   await expect(page.getByText(/1 of 1 complete/)).toBeVisible();
   const file = await backup(page);
-  expect(file.backupVersion).toBe(3);
+  expect(file.backupVersion).toBe(4);
   expect(file.checklists[0].tasks[0].completed).toBe(true);
   const legacy = { format: file.format, backupVersion: 1, state: JSON.parse(legacyData(defaults())), exportedAt: file.exportedAt };
   await importFile(page, legacy);

@@ -77,7 +77,7 @@ test("backup export contains only approved data and restores after cancellation"
   await page.goto("/");
   await page.getByRole("searchbox").fill("secret query");
   await page.goto("/settings");
-  await expect(page.getByText(/bytes stored/)).toContainText(String(Buffer.byteLength(JSON.stringify({state: saved, templates: [], checklists: [], notes: []}))));
+  await expect(page.getByText(/bytes stored/)).toContainText(String(Buffer.byteLength(JSON.stringify({state: saved, templates: [], checklists: [], notes: [], hashtagCollections: []}))));
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const file = await download;
@@ -129,7 +129,7 @@ test("restored clock preferences keep their order until confirmed reset", async 
 
 test("invalid and oversized files never reach confirmation", async ({ page }) => {
   await seed(page);
-  for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 4 }),
+  for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 5 }),
     ...[["unknown"], ["tokyo", "tokyo"]].map((cityIds) => JSON.stringify({
       ...backup(saved), state: { ...saved, worldClock: { cityIds, format: "24h" } },
     })),

@@ -10,7 +10,7 @@ export function legacyData({theme, favorites, recents, worldClock}: Partial<Reco
 }
 
 export async function seedLegacy(page: Page, value: string) {
-  if (/"schemaVersion":[23],/.test(value)) value = legacyData(JSON.parse(value));
+  if (/"schemaVersion":[234],/.test(value)) value = legacyData(JSON.parse(value));
   await page.addInitScript(([key, raw]) => {
     if (sessionStorage.getItem("seeded")) return;
     sessionStorage.setItem("seeded", "yes");

@@ -62,7 +62,7 @@ export function Checklists() {
         className="actions"
         onSubmit={async e => {
           e.preventDefault();
-          if (name.trim() && await commit({ ...fresh(), name: name.trim(), tasks: [], dailyEnabled: false, resetTime: "04:00", lastReset: null })) rename("");
+          if (name.trim() && await commit({ ...fresh(), name: name.trim(), tasks: [], accent: "neutral", oneOffTasks: [], dailyEnabled: false, resetTime: "04:00", lastReset: null })) rename("");
         }}>
         <label className="flex-1">Checklist name
           <input maxLength={120} value={name} onChange={e => rename(e.target.value)} />
