@@ -68,7 +68,7 @@ The first implementation milestone establishes the runnable application, compati
 
 ## Batch 2 storage and backup
 
-[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section applies from 0.1.1 onward. [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. The record fields below apply to 0.2.0.
+[DD053](DESIGN_DECISIONS.md#dd053--persistent-tool-data-and-backup-compatibility) retains one preference record, adds three collections and requires version 2 backups with version 1 import. This section describes the 0.1.1 through 0.2.1 contract. Batch 3 uses the [version 3 contract](#batch-3-storage-and-backup). [DD055](DESIGN_DECISIONS.md#dd055--storage-limits-and-compatibility-safeguards) sets the limits and compatibility rules for M10. The preceding version 1 contract describes 0.1.0. The record fields below apply to 0.2.0 and 0.2.1.
 
 ### Records
 
@@ -114,3 +114,26 @@ Autosave notes after 500 ms idle and flush pending edits before internal navigat
 - Check the **12 MiB (12,582,912 bytes)** import limit before reading either supported version. Count actual file bytes including envelope and whitespace. Measure exports in UTF-8 bytes and require every generated file to pass the same format and size checks on reimport. Decode strict UTF-8 and validate the entire JSON envelope, fields, IDs, timestamps, types, bounds, uniqueness and relationships before any mutation. Reject unsupported versions and missing v2 collections. For v1 use the original schema, preserve its preferences, add new defaults and initialize all three collections empty. No merge.
 - Show current and incoming record counts before explicit full replacement. For v1 prominently warn that newer settings revert to defaults and **all current saved records will be removed**. Allow cancellation and backup first. Recheck the confirmed revision and generation in one transaction covering all four stores. If stale, require fresh confirmation. Clear collections, insert validated records with fresh local revisions and replace preferences atomically. Abort the whole transaction on any failure. Refresh views after commit and reject pending writes from the previous generation.
 - Clear All Data requires the same confirmation and atomic replacement with defaults and empty collections. Retain initialization metadata, then attempt legacy cleanup and report any failure separately. Leave downloads and unrelated site data alone. Clear Recently Used compares and clears only the visit list. See [planned storage tests](TEST_PLAN.md#batch-2-acceptance-plan).
+
+## Batch 3 storage and backup
+
+This is the approved contract for Batch 3 implementation. Version 0.2.1 uses the [Batch 2 contract](#batch-2-storage-and-backup). [DD083](DESIGN_DECISIONS.md#dd083--versioned-forward-migration) specifies forward compatibility and [DD090](DESIGN_DECISIONS.md#dd090--indexeddb-version-3-and-rollback-safety) sets the IndexedDB version boundary.
+
+### Database and migration
+
+- Open `bpo-essentials` at IndexedDB version 3. Retain `preferences` and its `state` key plus the existing `templates`, `checklists` and `notes` stores. Keep database version, preference schema version, backup version, global revision and replacement generation distinct.
+- Use the version-change transaction to validate the current store layout, preference wrapper and all saved collections, then advance preference schema to 3. Preserve supported settings, favorites and recent visit order and timestamps, and preserve saved collection rows with identifiers, timestamps and existing local record revisions. Advance the global revision and replacement generation for the migration without counter overflow. Handle fresh opens and the supported legacy paths. Abort atomically on malformed or unsupported stored state, unexpected stores, insufficient capacity or write failure.
+- Close older connections on version change. If the upgrade is blocked, tell users to close old tabs and retry. Leave the prior database intact and abort an upgrade that unblocks after it was already reported as failed. Confirm the committed snapshot by rereading and avoid reapplying the migration on subsequent opens.
+- Read current state inside each transaction before any durable edit, reset or restore. Reject incompatible writes and stale revisions, generations or destructive confirmations. Preserve saved data and report the conflict. Keep temporary work distinguishable from saved data.
+
+### Saved data and backup format 3
+
+Persist approved non-sensitive options such as preferred output formats, image quality, PDF resolution, font display settings, invoice currency and paper size. Omit default Batch 3 values where appropriate and resolve defaults on read. Favorites and recents retain tool identifiers and approved visit metadata. Exclude file data and filenames, generated outputs, signatures, invoice contents, palettes, custom preview text, rename rules and other temporary work from storage and backups.
+
+Keep DD055's **10 MiB** combined serialized UTF-8 budget for preferences and the three saved collections and **12 MiB** input file limit for backups. Check valid output can be reimported within the limits. Default omission allows an existing payload at the budget to migrate without adding default values. Reject any later change that would exceed the budget without truncating or evicting records.
+
+Export backup format 3, including schema 3 preferences and validated saved collections. Exclude database counters and local record revisions. Continue importing valid v1 and v2 backups through their original validators. Convert approved legacy fields and supply defaults for fields absent in those formats. A confirmed restore replaces saved app data atomically. A v1 restore clears saved collections because v1 carries none. Explain the scope before confirmation. Reject oversize, malformed, unsupported or incompatible imports before changing storage, and recheck the confirmation against current data before writing. See the [acceptance plan](TEST_PLAN.md#batch-3-acceptance-plan).
+
+### Rollback boundary
+
+Recommend a v0.2.1 backup before upgrading. Rolling back the website leaves IndexedDB version 3 on the origin. A build that explicitly opens version 2 is blocked from opening or clearing that database. Recover migrated data by returning to a v3-compatible build on the same origin. Use a pre-upgrade backup for recovery in a compatible older environment. That backup represents the state at export time, and v0.2.1 rejects format 3. Keep the original database intact and avoid automatic downgrade or deletion. See the [deployment recovery guidance](DEPLOYMENT.md#database-compatibility-during-rollback).

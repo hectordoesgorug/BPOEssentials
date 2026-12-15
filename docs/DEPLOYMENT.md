@@ -13,7 +13,7 @@
 | Annotated tag | `v0.2.1` points to the published commit through tag object `a9c57315ff4610d4c096d48d7e20762b5a7e472a` |
 | [GitHub Release v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) | ID `482690565`, published December 15, 2026 at 12:45:20 PHT (04:45:20 UTC) |
 
-Keep documentation-only builds staged during [final reconciliation](../PROGRESS.md#next-steps). The published commit and deployment remain the release reference after the branches advance.
+[Repository reconciliation](../PROGRESS.md#2026-12-15--version-021-published) completed at `c93c153`. The documentation-only build stayed unpromoted. The published commit and deployment above remain the release reference.
 
 ## Batch 2 release preparation
 
@@ -76,6 +76,8 @@ The first public release requires the shared foundation and all nine Batch 1 too
 ### Database compatibility during rollback
 
 Once the [Batch 2 migration](FOUNDATION_SPEC.md#batch-2-storage-and-backup) runs, rolling back production leaves each browser’s IndexedDB at version 2. The tagged 0.1.0 build reported unavailable storage in the [local rollback exercise](TEST_PLAN.md#release-candidate-verification). Returning to a compatible build on the same origin restored access. If this happens, stop editing in the older app, keep site data intact and return to a compatible build. Changes made in temporary storage will not migrate. Version 0.1.0 cannot import v2 backups. Check the recovery build against upgraded profiles before promotion. Retain a pre-upgrade v1 backup and preserve newer records in a v2 export for a compatible build. Never automatically downgrade or delete a database to recover access.
+
+For Batch 3, check recovery against the [version 3 storage contract](FOUNDATION_SPEC.md#batch-3-storage-and-backup) before promotion. Recommend a v0.2.1 backup before upgrading. A website rollback leaves IndexedDB at version 3 once migrated. Reopen a v3-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a compatible older environment.
 
 ## Continuous integration
 

@@ -23,7 +23,7 @@ Candidate status progression: proposed → approved or deferred → specified �
 
 The [original 33](FEATURE_DISCOVERY.md) plus Meeting Planner, Date and Working Days Calculator, Phonetic Alphabet and Performance Metrics Calculator give **37 batched utilities** (9 + 10 + 11 + 7). Communication Templates replaces Email Templates. Focus & Break Timer expands Focus Timer. Bulk File Renamer moves to Batch 3. These changes add no other entries.
 
-Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batches 3 and 4 remain provisional.
+Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batch 3 is approved for future implementation. Batch 4 remains provisional.
 
 ### Batch 1 — Foundational utilities (9)
 
@@ -60,21 +60,21 @@ The [Batch 2 tools](BATCH_2_SPEC.md) bring 0.2.0 to 19 tools across seven catego
 
 ### Batch 3 — File and design utilities (11)
 
-Difficulty: Moderate to high.
+The [specification](BATCH_3_SPEC.md) covers eleven approved, planned utilities. Their release will bring the inventory to 30 utilities across eleven categories. Version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
 
-- Bulk File Renamer
-- Image compressor
-- Image resizer
-- Image format converter
-- Font browser and preview
-- Image color analysis
-- PDF merger
-- PDF splitter
-- PDF signature placement
-- PDF-to-image converter
-- Invoice generator
-
-Considerations: Browser file processing, export quality, memory limits, dependency licenses and rendering. Signature placement is visual, not cryptographic.
+| Utility | Category | Decision | Implementation |
+| --- | --- | --- | --- |
+| Bulk File Renamer | File Utilities | DD060 | M14 |
+| Image Compressor | Image Utilities | DD061 | M14 |
+| Image Resizer | Image Utilities | DD062 | M14 |
+| Image Format Converter | Image Utilities | DD063 | M14 |
+| Font Browser and Preview | Design Utilities | DD064 | M14 |
+| Image Color Analysis | Design Utilities | DD065 | M14 |
+| PDF Merger | Document Utilities | DD066 | M15 |
+| PDF Splitter | Document Utilities | DD067 | M15 |
+| PDF Signature Placement | Document Utilities | DD068 | M15 |
+| PDF-to-Image Converter | Document Utilities | DD069 | M15 |
+| Invoice Generator | Document Utilities | DD070 | M15 |
 
 ### Batch 4 — Advanced utilities (7)
 

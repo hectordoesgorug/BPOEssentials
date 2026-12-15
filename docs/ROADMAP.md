@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. Batches 3 and 4 remain provisional.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. Batch 3 scope and specifications are approved. Batch 4 remains provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ M0 through M8 are complete for Batch 1.
 | M11 | Integration, verification and release readiness | 0.2.0-rc.1 |
 | M12 | Public release | 0.2.0 |
 
-M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and branch synchronization for 0.2.0 are complete. Patch 0.2.1 is live. [Final repository reconciliation](../PROGRESS.md#next-steps) is pending.
+M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and repository synchronization are complete. Patch 0.2.1 remains live. See the [synchronization record](../PROGRESS.md#2026-12-15--version-021-published).
 
 1. Storage and backup foundation.
 2. Four Time & Scheduling utilities.
@@ -56,6 +56,18 @@ M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0
 6. Shared integration across all 19 tools, including removal of the `In development` label while keeping the version visible.
 
 These steps imply no separate releases or required commit boundaries. Follow the [approved workflow](DEPLOYMENT.md#approved-workflow) on `develop` with protected previews, required CI checks, a pull request to protected `main` and explicit approval for the exact staged deployment, revision and version before promotion.
+
+## Batch 3 milestones (DD080)
+
+The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14 and M15 are development milestones. M17 is the single public release.
+
+| Milestone | Scope | Target version |
+| --- | --- | --- |
+| M13 | Feasibility and specification | 0.2.1 |
+| M14 | File, image and design utilities | 0.3.0-dev.1 |
+| M15 | Document utilities | 0.3.0-dev.2 |
+| M16 | Integration and release readiness | 0.3.0-rc.1 |
+| M17 | Public release | 0.3.0 |
 
 ## Phase 0 exit criteria
 

@@ -173,6 +173,12 @@ At publication, the checkout on `develop` was at `28eb09d` and `main` was at the
 
 [Hosted CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49448908756) passed on `develop` at `981bb50` for the navigation and confirmation fixes. The versioned revision `1b1ad9c` changed only metadata and documentation. [PR #5](https://github.com/hectordoesgorug/BPOEssentials/pull/5) merged it into `main` at `6acbe25`. [Hosted checks and browser acceptance](docs/TEST_PLAN.md#hosted-verification-and-acceptance-for-021) passed. After manual promotion, GitHub published [v0.2.1](docs/DEPLOYMENT.md#patch-021-publication) at 12:45:20 PHT. Patch publication is complete.
 
+Repository reconciliation completed at `c93c1535c312c07548f760d93d6819a1fe81dfc2`. Local and remote `main` and `develop` matched, and the [synchronization CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49468865737) passed. The public 0.2.1 tag and production deployment remain the release reference.
+
+## 2026-12-15 — Batch 3 specification
+
+M13 feasibility and specification are complete. [DD059–DD090](docs/DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) approve the [eleven-tool scope](docs/BATCH_3_SPEC.md), bounded processing and the [IndexedDB and backup version 3 contract](docs/FOUNDATION_SPEC.md#batch-3-storage-and-backup). The [test plan](docs/TEST_PLAN.md#batch-3-feasibility-and-acceptance) distinguishes isolated prototype evidence from implementation and release checks.
+
 ## Current state
 
 | Area | Status |
@@ -202,4 +208,4 @@ At publication, the checkout on `develop` was at `28eb09d` and `main` was at the
 
 ## Next steps
 
-Final repository reconciliation is pending. After approval, fast-forward `develop` to the published merge, submit the publication records through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow) and synchronize the branches after CI passes. Leave documentation-only production builds unpromoted. DD058 limitations still apply.
+M14 is next, subject to implementation authorization. Follow the [Batch 3 roadmap](docs/ROADMAP.md#batch-3-milestones-dd080) and the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.

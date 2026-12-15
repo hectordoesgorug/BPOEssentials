@@ -84,6 +84,23 @@ The time tools reuse World Clock’s city catalog and `Intl.DateTimeFormat` supp
 
 Keep the active timer in the client shell above route pages. Render a shared indicator, complete an expired phase once on return, start any automatic successor at that point without replaying missed cycles and release listeners, audio resources and callbacks on disposal. [Background throttling](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) prevents guaranteed on-time alerts. Use native browser facilities for sound and local downloads. Verify clipboard, audio activation and calendar import on actual devices. No new dependency is assumed.
 
+## Batch 3 planned integration
+
+The [eleven approved utilities](BATCH_3_SPEC.md) extend the existing typed registry and route workspaces. Keep the application shell, settings and existing tools independent of file-processing dependencies. Reuse file selection and validation, portable names, binary downloads, image decode/transform/encode, ZIP and PDF operations where callers share behavior. Keep signature coordinate conversion with PDF processing and invoice arithmetic and layout with the invoice tool. Keep browser-only code behind feature entry points.
+
+| Production dependency candidate | Approved version | Adoption milestone |
+| --- | --- | --- |
+| `fflate` | 0.8.4 | M14 |
+| `pdf-lib` | 1.17.1 | M15 |
+| `pdfjs-dist` | 6.5.438 | M15 |
+| `@pdf-lib/fontkit` | 1.1.1 | M15 |
+
+Review each dependency and its resolved graph for compatibility, advisories, bundle cost, licensing and redistribution at adoption. Record shipped assets in the [distribution inventory](../THIRD_PARTY_NOTICES.md). Review the exact PDF.js worker, standard fonts and decoder assets, including their separate terms. The existing 0.2.1 inventory describes the public build.
+
+Load processors lazily on feature use and serve workers and version-matched assets from the same origin. Use a sequential job with progress and cancellation, favor same-origin workers, and support a Canvas fallback where needed. Prefer static Canvas previews and PDF.js without WASM. Verify effective production CSP, network requests and worker startup on the protected preview. Keep source files and working contents in browser memory, with no application upload, remote processing or new service. Dispose of temporary resources on cancellation, clearing or navigation.
+
+Before persisting Batch 3 settings or tool IDs, use the [version 3 storage contract](FOUNDATION_SPEC.md#batch-3-storage-and-backup). Preserve the existing stores and transactional boundaries. Keep user content and generated assets outside persistent state and backups.
+
 ## Engineering principles (DD008)
 
 Prefer straightforward, maintainable solutions. Introduce shared abstractions, dependencies, services and infrastructure only when required by approved functionality. Add lightweight CI with the first runnable application checks; expand verification as the application grows. See [Deployment](DEPLOYMENT.md).
