@@ -93,9 +93,10 @@ The [eleven approved utilities](BATCH_3_SPEC.md) extend the existing typed regis
 | `fflate` | 0.8.4 | Stream ZIP entries |
 | `pdf-lib` | 1.17.1 | Inspect and copy PDF pages, place visual signatures and generate invoices |
 | `pdfjs-dist` | 6.5.438 | Render static previews and raster exports |
-| `@pdf-lib/fontkit` | 1.1.1 | Embed the invoice typefaces |
 
-The build copies the exact PDF.js worker, CMaps, ICC profile, Foxit Type 1 fonts and JavaScript decoders into same-origin assets. Unembedded standard sans fonts use the browser’s system fallback. The build excludes PDF.js’s packaged Liberation binaries. The [distribution inventory](../THIRD_PARTY_NOTICES.md) records separate license terms and outstanding provenance.
+The build copies the exact PDF.js worker, CMaps, ICC profile, Foxit Type 1 fonts and JavaScript decoders into same-origin assets. Unembedded standard sans fonts use the browser’s system fallback. The build excludes PDF.js’s packaged Liberation binaries. The [distribution inventory](../THIRD_PARTY_NOTICES.md) records the separate license terms.
+
+The invoice layout uses `pdf-lib`’s standard Helvetica font references and WinAnsi metrics under [DD091](DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices). It requires no font file fetch. The preview renders the generated PDF bytes with PDF.js and downloads those same bytes.
 
 Load processors lazily on feature use and serve workers and version-matched assets from the same origin. Use a sequential job with progress and cancellation, favor same-origin workers, and support a Canvas fallback where needed. Prefer static Canvas previews and PDF.js without WASM. Verify effective production CSP, network requests and worker startup on the protected preview. Keep source files and working contents in browser memory, with no application upload, remote processing or new service. Dispose of temporary resources on cancellation, clearing or navigation.
 

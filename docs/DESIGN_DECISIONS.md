@@ -1123,6 +1123,8 @@ Migrate supported earlier preferences and collections atomically to preference s
 
 Support English, Filipino, Spanish, French, German and Portuguese invoice text with Atkinson Hyperlegible Regular and Bold. Normalize text, detect unsupported glyphs before export and use ISO currency codes for the [approved 20 currencies](BATCH_3_SPEC.md#invoice-generator-dd070-dd077-dd084), defaulting to PHP.
 
+[DD091](#dd091--standard-pdf-fonts-for-invoices) supersedes the invoice typeface. Language samples, validation and currency requirements remain in effect.
+
 ## DD085 — Approximately 100 fonts with asset budgets
 
 - **Status:** Accepted
@@ -1164,6 +1166,15 @@ Use NFC filenames, portable sanitization, case-insensitive collision handling an
 - **Selected:** Option B — IndexedDB version 3 and rollback safety
 
 Require IndexedDB version 3 with the existing four stores, preference schema 3 and backup format 3. The version boundary prevents older reset and restore paths from overwriting migrated records. Preserve supported data, update revision and generation, omit default Batch 3 values as appropriate and retain the DD055 budgets. After migration, use a v3-compatible build to recover migrated data. Recommend a v0.2.1 backup before upgrade. This supersedes retaining IndexedDB version 2 for Batch 3.
+
+## DD091 — Standard PDF fonts for invoices
+
+- **Status:** Accepted
+- **Selected:** Option B — Use standard PDF Helvetica and Helvetica Bold
+
+Use `StandardFonts.Helvetica` and `StandardFonts.HelveticaBold` through the approved `pdf-lib` dependency. This supersedes DD084’s invoice-specific Atkinson Hyperlegible requirement and removes the invoice-only fontkit approval under DD073. Keep Atkinson Hyperlegible in the Font Browser catalog under DD074 and DD085.
+
+Measure and wrap the same NFC-normalized WinAnsi text that the PDF writes. Report unsupported code points before export. Preserve the six approved language samples, all 20 currencies and the shared invoice preview and download. The PDF references standard font names without embedding font programs. Viewers can substitute a local or built-in font. See the [invoice specification](BATCH_3_SPEC.md#invoice-generator-dd070-dd077-dd084) and [distribution inventory](../THIRD_PARTY_NOTICES.md#batch-3-development-distribution).
 
 ## Pending details
 

@@ -155,6 +155,20 @@ test("PDF raster export renders scan content and respects requested page dimensi
 });
 
 test("invoice preview and export share a PDF with exact totals and reject unsupported glyphs",async({page},info)=>{
+  const fontRequests:string[]=[];
+  page.on("request",request=>{
+    if(new URL(request.url()).pathname.startsWith("/batch-3-fonts/"))fontRequests.push(request.url());
+  });
+  await page.addInitScript(()=>{
+    const read=Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer=async function(){
+      const bytes=await read.call(this);
+      if(this.type==="application/pdf"){
+        (window as Window & {invoicePreviewBytes?:ArrayBuffer}).invoicePreviewBytes=bytes.slice(0);
+      }
+      return bytes;
+    };
+  });
   await page.goto("/tools/invoice-generator");
   await ready(page);
   await page.getByLabel("Invoice number").fill("Synthetic-100");
@@ -162,16 +176,23 @@ test("invoice preview and export share a PDF with exact totals and reject unsupp
   await page.getByLabel("Client details").fill("Niño · Straße");
   await page.getByLabel("Issue date").fill("2026-12-15");
   await page.getByLabel("Due date").fill("2027-01-15");
-  await page.getByLabel("Description").fill("Œuvre française · pingüino · Revisão");
+  await page.getByLabel("Description").fill("Re\u0301sume\u0301 · Báhay · Œuvre française · pingüino · Revisão");
   await page.getByLabel("Quantity").fill("2");
   await page.getByLabel("Unit price").fill("1.2575");
   await page.getByLabel("Tax percentage").fill("10");
   await expect(page.getByText("PHP 2.77",{exact:true})).toBeVisible();
-  await expect(page.getByRole("img",{name:"Invoice page preview"})).toBeVisible();
+  const canvas=page.getByRole("img",{name:"Invoice page preview"});
+  await expect.poll(()=>canvas.evaluate((element:HTMLCanvasElement)=>
+    element.width>0 && !!element.getContext("2d")?.getImageData(0,0,element.width,element.height).data
+      .some((value,index)=>index%4!==3&&value<200))).toBe(true);
   const output=await download(page,"Download invoice",info);
+  const previewBytes=await page.evaluate(()=>
+    Array.from(new Uint8Array((window as Window & {invoicePreviewBytes?:ArrayBuffer}).invoicePreviewBytes!)));
+  expect(output.content.equals(Buffer.from(previewBytes))).toBe(true);
   expect((await PDFDocument.load(output.content)).getPage(0).getSize()).toEqual({width:595.28,height:841.89});
-  await page.getByLabel("Description").fill("Unsupported 🧪");
-  await expect(page.getByRole("alert").filter({hasText:"Unsupported characters"})).toBeVisible();
+  expect(fontRequests).toEqual([]);
+  await page.getByLabel("Description").fill("Unsupported Ω 🧪");
+  await expect(page.getByRole("alert").filter({hasText:"Unsupported characters: U+3A9 U+1F9EA"})).toBeVisible();
   await expect(button(page,"Download invoice")).toHaveCount(0);
 });
 

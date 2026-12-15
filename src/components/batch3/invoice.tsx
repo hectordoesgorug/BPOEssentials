@@ -12,17 +12,6 @@ import { Picker } from "./shared";
 
 const blankLine = ():InvoiceLine=>({description:"",quantity:"1",unitPrice:"0"});
 const smallPreview={input:0,total:0,pages:100,output:0,pixels:2e6,side:1600};
-let assets:Promise<[Uint8Array,Uint8Array]>|undefined;
-async function fetchFont(name:string){
-  const res=await fetch("/batch-3-fonts/"+name);
-  if(!res.ok)throw Error("The invoice font could not load.");
-  return new Uint8Array(await res.arrayBuffer());
-}
-function fontAssets(){
-  assets??=Promise.all([fetchFont("atkinsonhyperlegible.ttf"),fetchFont("atkinsonhyperlegible-bold.ttf")])
-    .catch(error=>{assets=undefined;throw error;});
-  return assets;
-}
 
 type DraftFields=Omit<InvoiceDraft,keyof InvoiceAmounts | "paper">;
 const emptyFields:DraftFields={issuer:"",client:"",invoiceNumber:"",issueDate:"",dueDate:"",payment:"",note:"",accent:"#12595e"};
@@ -59,8 +48,8 @@ export function InvoiceGenerator(){
         try{
           const config=JSON.parse(key) as InvoiceDraft;
           if(config.dueDate<config.issueDate)throw Error("The due date precedes the issue date.");
-          const [pdfLib,fontkit,{createInvoice},[regularBytes,boldBytes],{openPdf}]=await Promise.all([
-            import("pdf-lib"),import("@pdf-lib/fontkit"),import("@/lib/batch3/invoice-layout"),fontAssets(),import("@/lib/batch3/pdf-client")
+          const [pdfLib,{createInvoice},{openPdf}]=await Promise.all([
+            import("pdf-lib"),import("@/lib/batch3/invoice-layout"),import("@/lib/batch3/pdf-client")
           ]);
           controller.signal.throwIfAborted();
           let logoBytes:Uint8Array|undefined;
@@ -74,7 +63,7 @@ export function InvoiceGenerator(){
               try{logoBytes=new Uint8Array(await (await encode(image,"image/png",1)).blob.arrayBuffer());}finally{dispose(image);}
             }finally{bitmap.close();}
           }
-          const result=await createInvoice(config,{pdfLib,fontkit:fontkit.default,regularBytes,boldBytes,logoBytes});
+          const result=await createInvoice(config,{pdfLib,logoBytes});
           controller.signal.throwIfAborted();
           const file=new Blob([new Uint8Array(result.bytes)],{type:"application/pdf"});
           opened=await openPdf(file,controller.signal);

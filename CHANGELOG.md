@@ -5,6 +5,7 @@
 - Added eleven local file, image, design and document utilities for a development inventory of 30 tools across eleven categories. See the [Batch 3 inventory](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11).
 - Upgraded IndexedDB and backups to version 3. The upgrade preserves supported records and imports older v1 and v2 backups. See the [storage and rollback contract](docs/FOUNDATION_SPEC.md#batch-3-storage-and-backup).
 - Added on-demand processing and same-origin open font assets. See the [distribution inventory](THIRD_PARTY_NOTICES.md#batch-3-development-distribution).
+- Switched invoices to standard PDF Helvetica and Helvetica Bold and removed the custom font embedding dependency. See the [encoding and font decision](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices).
 
 ## 0.2.1 — 2026-12-15
 

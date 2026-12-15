@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test, expect } from "vitest";
 import * as pdfLib from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
 import fonts from "./font-catalog.json";
 import { renameFiles } from "./rename";
 import { storeZip } from "./files";
@@ -112,7 +111,7 @@ test("PDF admission rejects oversized source images and inline image content",as
 
 test.each(["A4","Letter"] as const)("100-line %s invoice embeds the logo and paginates multilingual items",async paper=>{
   const descriptions=[
-    "English résumé and services", "Filipino Báhay at serbisyo", "Español pingüino y niño",
+    "English re\u0301sume\u0301 and services", "Filipino Báhay at serbisyo", "Español pingüino y niño",
     "Français Île-de-France et œuvre", "Deutsch Straße, Größe und ändern", "Português São Paulo e revisão",
   ];
   const items=Array.from({length:100},(_,i)=>({
@@ -124,19 +123,23 @@ test.each(["A4","Letter"] as const)("100-line %s invoice embeds the logo and pag
     issuer:"Équipe",client:"São Paulo",payment:"Test payment terms",note:"Synthetic",
     accent:"#115a60",currency:"PHP",items,tax:"10",
   },{
-    pdfLib,fontkit,
-    regularBytes:new Uint8Array(readFileSync("public"+fonts.find(font=>font.id==="atkinsonhyperlegible")!.font)),
-    boldBytes:new Uint8Array(readFileSync("public/batch-3-fonts/atkinsonhyperlegible-bold.ttf")),
+    pdfLib,
     logoBytes:fixture("alpha.png"),
   });
   expect(result.totals.total).toBe(27720n);
   expect(result.maxLinesPerRow).toBeGreaterThan(1);
   expect(result.pages.flatMap(meta=>meta.rowIds)).toHaveLength(100);
   expect(result.pages.filter(meta=>meta.summary)).toEqual([result.pages.at(-1)]);
-  expect(result.missing("🧪")).toEqual(["🧪"]);
+  expect(result.missing(descriptions.join(" "))).toEqual([]);
+  expect(result.missing("🧪 Ω \u202F 🧪")).toEqual(["🧪","Ω","\u202F"]);
   const pdf=await pdfLib.PDFDocument.load(result.bytes);
   expect(pdf.getPageCount()).toBe(result.pages.length);
   expect(pdf.getPageCount()).toBeGreaterThan(1);
   const [width,height]=paper==="A4"?[595.28,841.89]:[612,792];
   expect(pdf.getPages().every(page=>page.getWidth()===width&&page.getHeight()===height)).toBe(true);
+  const fonts=pdf.context.enumerateIndirectObjects().map(([,object])=>object).filter((object):object is pdfLib.PDFDict=>
+    object instanceof pdfLib.PDFDict && object.get(pdfLib.PDFName.of("Type"))?.toString()==="/Font");
+  expect(fonts.map(font=>font.get(pdfLib.PDFName.of("BaseFont"))?.toString())).toEqual(["/Helvetica","/Helvetica-Bold"]);
+  expect(fonts.every(font=>font.get(pdfLib.PDFName.of("Encoding"))?.toString()==="/WinAnsiEncoding" &&
+    !font.has(pdfLib.PDFName.of("FontDescriptor")))).toBe(true);
 });

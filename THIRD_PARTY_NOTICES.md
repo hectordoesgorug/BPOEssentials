@@ -10,28 +10,26 @@ BPO Essentials uses the [MIT license](LICENSE) for original work. The [public no
 | `pdf-lib@1.17.1` | MIT | `node_modules/pdf-lib/LICENSE.md` |
 | `@pdf-lib/standard-fonts@1.0.0`, `@pdf-lib/upng@1.0.1` | MIT | Licenses in the installed packages |
 | Adobe Core 14 font metrics in `@pdf-lib/standard-fonts` | Adobe Core 14 AFM terms | [Original Adobe notice](public/adobe-core14-afm-notice.html) and the 14 copyright records in the [public notices](public/third-party-notices.txt) |
+| `base64-arraybuffer` routines in `@pdf-lib/standard-fonts` | MIT | `node_modules/@pdf-lib/standard-fonts/es/utils.js` and the [public notices](public/third-party-notices.txt) |
 | `pako@1.0.11` | MIT and Zlib | `node_modules/pako/LICENSE` |
 | `tslib@1.14.1` | 0BSD | License and copyright notice under `node_modules/pdf-lib/node_modules/tslib` |
-| `@pdf-lib/fontkit@1.1.1` | MIT package declaration, with embedded third-party code | Installed package metadata and the [artifact notice review](https://github.com/Hopding/pdf-lib/discussions/1791) |
 | `pdfjs-dist@6.5.438` display and worker | Apache-2.0 | `/batch-3-pdf/LICENSE` and the worker headers |
 | Adobe CMaps | BSD redistribution terms | `/batch-3-pdf/cmaps/LICENSE` |
 | ICC profile | CC0-1.0 | `/batch-3-pdf/iccs/LICENSE` |
 | Foxit Type 1 fallback fonts | BSD redistribution terms | `/batch-3-pdf/standard_fonts/LICENSE_FOXIT` |
 | OpenJPEG and JavaScript wrapper | BSD-2-Clause and upstream OpenJPEG BSD terms | `/batch-3-pdf/decoder/LICENSE_OPENJPEG` and `LICENSE_PDFJS_OPENJPEG` |
 | JBIG2 decoder and JavaScript wrapper | PDFium BSD terms and Apache-2.0 | `/batch-3-pdf/decoder/LICENSE_JBIG2` and `LICENSE_PDFJS_JBIG2` |
-| Browser font catalog and invoice faces | OFL-1.1 | [Catalog manifest](src/lib/batch3/font-catalog.json) and individual notices in [public/batch-3-fonts](public/batch-3-fonts/) |
+| Browser font catalog | OFL-1.1 | [Catalog manifest](src/lib/batch3/font-catalog.json) and individual notices in [public/batch-3-fonts](public/batch-3-fonts/) |
 
 [The PDF.js asset script](scripts/prepare-pdf.mjs) selects the same-version assets for the client. The application uses native browser Canvas. PDF.js lists a native Node canvas package as optional in the install graph. Initial PDF.js rendering uses JavaScript decoders with WASM disabled and uses browser system substitution in place of the packaged Liberation fonts.
 
-The catalog contains 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. The directory occupies 3,686,004 bytes including all licenses and invoice faces. Its four largest preview files total 284,912 bytes before transfer encoding. The manifest records exact upstream copy URLs, file sizes and SHA-256 checksums. Atkinson Hyperlegible Bold and Italic use the [pinned upstream font directory](https://github.com/google/fonts/tree/5e5a3e04a1af8effa6e5708e4e963a49faff93ab/ofl/atkinsonhyperlegible).
+The catalog contains 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. The directory occupies 3,686,004 bytes including licenses and the additional preview faces. Its four largest preview files total 284,912 bytes before transfer encoding. The manifest records exact upstream copy URLs, file sizes and SHA-256 checksums. Atkinson Hyperlegible Bold and Italic use the [pinned upstream font directory](https://github.com/google/fonts/tree/5e5a3e04a1af8effa6e5708e4e963a49faff93ab/ofl/atkinsonhyperlegible).
 
-### Fontkit artifact review
+### Invoice font redistribution
 
-The locked npm tarball for `@pdf-lib/fontkit@1.1.1` matches the installed bundles. The package declares MIT and identifies Andrew Dillon as author and Devon Govett as contributor. The tarball supplies no copyright notice or license file for the fork. The fork’s Rollup configuration and a community rebuild identify code already embedded in the distributed JavaScript. The [public notice file](public/third-party-notices.txt) reproduces the texts verified in the original component tarballs, preserves the Google Brotli Apache notice, and identifies the ICU trie and tinf code from which the JavaScript ports derive. [Fork build configuration](https://github.com/Hopding/fontkit/blob/72b8e42/rollup.config.js) · [Upstream discussion](https://github.com/Hopding/pdf-lib/discussions/1791).
+The earlier custom invoice build used `@pdf-lib/fontkit@1.1.1`. Its exact tarball lacked a root copyright notice and a complete attribution chain for the embedded code. The earlier review remains in [Git history](https://github.com/hectordoesgorug/BPOEssentials/blob/408e5f0/THIRD_PARTY_NOTICES.md#fontkit-artifact-review). [Upstream discussion](https://github.com/Hopding/pdf-lib/discussions/1791) · [Upstream notice request](https://github.com/Hopding/pdf-lib/issues/1793).
 
-The remaining release blocker is the incomplete notice chain for this exact bundle. The root fork, the additions in `@pdf-lib/brotli@0.0.0` and `@pdf-lib/restructure@0.0.1`, `dfa@1.2.0`, the runtime fragments from both Rollup polyfill plugins, and the `tiny-inflate` and `unicode-trie` ports lack complete release-specific notices. The original tinf notice and the historical ICU notice cover identified upstream code. The exact ICU revision used by the port is undocumented. The `iconv-lite@0.4.24` generator identifies Microsoft/Unicode mappings and WHATWG indexes as inputs to `gbk-added.json`, but the exact historical inputs and notice chain for all generated tables remain unverified. The upstream issue was closed automatically as stale, and the distribution question remains unanswered. [Encoding generator](https://github.com/ashtuchkin/iconv-lite/blob/efbbb0937ca8dda1c14e0b69958b9d6f20771f7a/generation/gen-dbcs.js) · [Upstream notice request](https://github.com/Hopding/pdf-lib/issues/1793).
-
-Obtain the missing artifact-specific notices before publicly shipping the invoice bundle. If they remain unavailable, an approved replacement with a verifiable redistribution record can preserve custom font embedding. An alternative release would exclude the invoice route and fontkit bytes from its build, subject to an approved scope change.
+[DD091](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) removes that bundle. The invoices reference Helvetica and Helvetica Bold as standard PDF fonts. Keep the Adobe Core 14 notice, the underlying metric copyright records and the `base64-arraybuffer` notice for code still included through `@pdf-lib/standard-fonts`. PDF.js fallback assets and the application’s font catalog retain their separate notices.
 
 ## Coverage
 

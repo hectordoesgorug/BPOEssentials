@@ -122,7 +122,9 @@ Select pages from thumbnails and render them sequentially. Provide resolution pr
 
 ### Invoice Generator (DD070, DD077, DD084)
 
-Provide issuer and client details, optional logo, invoice number and dates, currency, up to 100 line items, fixed or percentage discount, one optional percentage tax, payment instructions and notes. Support A4 and US Letter, an accent color, live preview and multipage PDF export. Use a shared layout model for preview and export, with wrapped descriptions, repeated table headers and readable totals. Embed Atkinson Hyperlegible Regular and Bold. Normalize text and detect unsupported glyphs before export. Cover English, Filipino, Spanish, French, German and Portuguese text, including accented characters. Display ISO currency codes in the PDF.
+Provide issuer and client details, optional logo, invoice number and dates, currency, up to 100 line items, fixed or percentage discount, one optional percentage tax, payment instructions and notes. Support A4 and US Letter, an accent color, live preview and multipage PDF export. Render the preview from the same bytes offered for download, with wrapped descriptions, repeated table headers and readable totals. Display ISO currency codes in the PDF.
+
+[DD091](DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) uses standard PDF Helvetica and Helvetica Bold with WinAnsi encoding. The approved English, Filipino, Spanish, French, German and Portuguese samples include supported accented characters and ligatures such as œ. Text is normalized to NFC before measurement and output. Characters outside the encoding, such as emoji, Greek characters and the narrow no-break space, produce an error listing their code points. PDF viewers can render the standard font references with substitute glyph outlines. [PDF-LIB font encoding](https://github.com/Hopding/pdf-lib#fonts-and-unicode).
 
 Use the [ISO 4217 minor units](https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html) for the approved currency list.
 

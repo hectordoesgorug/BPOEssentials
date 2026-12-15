@@ -14,9 +14,6 @@ export type InvoiceDraft = InvoiceAmounts & {
 };
 type InvoiceResources = {
   pdfLib: typeof import("pdf-lib");
-  fontkit: Parameters<import("pdf-lib").PDFDocument["registerFontkit"]>[0];
-  regularBytes: Uint8Array;
-  boldBytes: Uint8Array;
   logoBytes?: Uint8Array;
 };
 
@@ -25,12 +22,19 @@ function accentColor(value: string): [number, number, number] {
   return [1,3,5].map(offset => parseInt(clean.slice(offset,offset+2),16)/255) as [number, number, number];
 }
 const papers={A4:[595.28,841.89],Letter:[612,792]};
-const pinned=new WeakMap<PDFFont,Set<number>>();
+const characterSets=new WeakMap<PDFFont,Set<number>>();
 const normalized=(value:string)=>String(value).normalize("NFC");
 export function missingGlyphs(text:string,font:PDFFont){
-  if(!pinned.has(font))pinned.set(font,new Set(font.getCharacterSet()));
-  const supported=pinned.get(font);
-  return [...new Set([...normalized(text)].filter(c=>!supported!.has(c.codePointAt(0)!)))];
+  let supported=characterSets.get(font);
+  if(!supported){
+    supported=new Set(font.getCharacterSet());
+    characterSets.set(font,supported);
+  }
+  const missing=new Set<string>();
+  for(const char of normalized(text)){
+    if(!supported.has(char.codePointAt(0)!))missing.add(char);
+  }
+  return [...missing];
 }
 function assertText(text:string,font:PDFFont){
   text=normalized(text).replace(/[\r\n\t]+/g," ");
@@ -57,17 +61,16 @@ function lines(value:string,font:PDFFont,size:number,width:number){
   return result;
 }
 
-export async function createInvoice(draft:InvoiceDraft,{pdfLib,fontkit,regularBytes,boldBytes,logoBytes}:InvoiceResources){
+export async function createInvoice(draft:InvoiceDraft,{pdfLib,logoBytes}:InvoiceResources){
   if(!Object.hasOwn(papers,draft.paper))throw Error("Unsupported paper size");
   const [w,h]=papers[draft.paper];
   const totals=invoiceTotals(draft);
   const {subtotal,tax,total,discount,taxable,minor,currency}=totals;
-  const {PDFDocument,rgb}=pdfLib;
+  const {PDFDocument,StandardFonts,rgb}=pdfLib;
   const doc=await PDFDocument.create({updateMetadata:false});
-  doc.setTitle(draft.invoiceNumber || "Invoice");
-  doc.registerFontkit(fontkit);
-  const regular=await doc.embedFont(regularBytes,{subset:true});
-  const bold=await doc.embedFont(boldBytes,{subset:true});
+  const regular=await doc.embedFont(StandardFonts.Helvetica);
+  const bold=await doc.embedFont(StandardFonts.HelveticaBold);
+  doc.setTitle(assertText(draft.invoiceNumber || "Invoice",regular));
   const logo=logoBytes ? await doc.embedPng(logoBytes) : undefined;
   const ink=rgb(.09,.14,.19), muted=rgb(.27,.34,.40), accent=rgb(...accentColor(draft.accent)), light=rgb(.916,.955,.951), line=rgb(.82,.87,.89);
   const margin=44,right=w-margin,cost=right-102,qty=right-190,descWidth=qty-margin-72;
@@ -82,7 +85,8 @@ export async function createInvoice(draft:InvoiceDraft,{pdfLib,fontkit,regularBy
     page.drawText(clean,{x,y:baseline,size,font,color});
   }
   function align(value:string,at:number,baseline:number,size=10,font=regular,color=ink){
-    text(value,at-font.widthOfTextAtSize(String(value),size),baseline,size,font,color);
+    const clean=assertText(value,font);
+    text(clean,at-font.widthOfTextAtSize(clean,size),baseline,size,font,color);
   }
   function rule(baseline:number){
     page.drawLine({start:{x:margin,y:baseline},end:{x:right,y:baseline},color:line,thickness:.65});
@@ -168,6 +172,5 @@ export async function createInvoice(draft:InvoiceDraft,{pdfLib,fontkit,regularBy
   });
   const bytes=await doc.save({useObjectStreams:true});
   return {bytes,totals,paper:[w,h],pages:pageReports,maxLinesPerRow,
-    fontSamples:{regular:regular.getCharacterSet().length,bold:bold.getCharacterSet().length},
     missing:(text:string)=>missingGlyphs(text,regular)};
 }

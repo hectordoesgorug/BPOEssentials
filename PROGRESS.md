@@ -183,6 +183,8 @@ M13 feasibility and specification are complete. [DD059–DD090](docs/DESIGN_DECI
 
 The 0.3.0-dev.1 checkout includes the eleven Batch 3 routes, the v3 migration and backup import compatibility. The font catalog serves 100 families from the application origin. [DD080](docs/DESIGN_DECISIONS.md#dd080--consolidated-implementation-one-release) combines M14 and M15 and retains M16 and M17 as separate gates.
 
+[DD091](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) replaces the invoice’s custom font embedding with standard PDF Helvetica and Helvetica Bold. The earlier bundled fontkit notice issue no longer applies to the development build. The Font Browser catalog remains available.
+
 ## Current state
 
 | Area | Status |
@@ -212,4 +214,4 @@ The 0.3.0-dev.1 checkout includes the eleven Batch 3 routes, the v3 migration an
 
 ## Next steps
 
-M16 covers release readiness, including protected-preview checks, native Safari and physical devices, and outstanding redistribution questions. Follow the [Batch 3 roadmap](docs/ROADMAP.md#batch-3-milestones-dd080) and the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
+M16 covers release readiness, including protected-preview checks, native Safari and physical devices. Follow the [Batch 3 roadmap](docs/ROADMAP.md#batch-3-milestones-dd080) and the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
