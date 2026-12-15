@@ -2,11 +2,11 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.1.0 launched on December 14, 2026 with nine utilities. No account is required.
+[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.2.0 offers 19 browser-based utilities across seven categories. No account is required.
 
-**Version 0.2.0 is prepared locally.** It adds ten utilities for a total of 19 across seven categories. The public site still serves 0.1.0. See the [release notes](CHANGELOG.md#020--prepared-for-release) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
+[v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) was published on December 15, 2026. See the [release notes](CHANGELOG.md#020--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
-## Released tools
+## Original nine tools
 
 | Tool | Route | Behavior |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover C
 
 ## First release
 
-The [website](https://bpo-essentials.vercel.app/) is the first public release. The released interface shows `In development · v0.1.0`. The prepared build displays `v0.2.0`. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
+The first public release launched with nine utilities and displayed `In development · v0.1.0`. Version 0.2.0 displays `v0.2.0` without the development label. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
 
 ## Planning documentation
 

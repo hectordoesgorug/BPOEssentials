@@ -41,7 +41,7 @@ BPO employees, customer service representatives, virtual assistants, freelancers
 
 ## Requirements and success criteria
 
-Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007. Tool-specific approved scope and technical baselines are recorded in [Batch 1 specifications](BATCH_1_SPEC.md). The [Batch 2 specifications](BATCH_2_SPEC.md) cover ten additions implemented in development version 0.1.1 under DD042–DD057. Shared technical baselines are recorded in [Foundation specification](FOUNDATION_SPEC.md).
+Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007. Tool-specific approved scope and technical baselines are recorded in [Batch 1 specifications](BATCH_1_SPEC.md). The [Batch 2 specifications](BATCH_2_SPEC.md) cover ten additions implemented in development version 0.1.1 under DD042–DD057 and released in 0.2.0. Shared technical baselines are recorded in [Foundation specification](FOUNDATION_SPEC.md).
 
 ## Out of initial scope
 

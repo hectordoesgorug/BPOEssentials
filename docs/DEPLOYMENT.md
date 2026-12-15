@@ -1,16 +1,29 @@
 # Deployment
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) went live on December 14, 2026. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026.
+**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.2.0. Previews remain protected and production promotion requires explicit approval.
 
 ## Batch 2 release preparation
 
 The 0.2.0-rc.1 [CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49361940965) passed on `develop` at `8dfa6bf23610f5ef4278424342c415094f2db619`. The reported protected preview matched that revision. Authenticated access succeeded and anonymous access was denied. Production remained on v0.1.0 with automatic production domain assignment disabled. See [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for the scope of acceptance.
 
-Version 0.2.0 is prepared locally. After authorization to commit and push to `develop`, require fresh CI and check the final protected preview for the exact revision, displayed version, 19 routes and access controls. Follow the [approved workflow](#approved-workflow) for the pull request, merge, staged production checks and explicit promotion approval. Review [database recovery](#database-compatibility-during-rollback) before promotion.
+## Batch 2 publication
 
-After promotion, verify the public version, routes and headers. Obtain separate authorization for the annotated `v0.2.0` tag and GitHub Release against the verified production commit. Reconcile the deployment ID, revision, CI, tag, release links and publication date in the release records.
+[Pull request #3](https://github.com/hectordoesgorug/BPOEssentials/pull/3) merged `develop` at `28eb09d3e030e7a2c48b75382520da25e07f5394` into `main`. [Development CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49411222395), [PR checks](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49412835423) and [post-merge CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49413673867) passed. Both revisions have the same tracked tree.
+
+| Publication record | Value |
+| --- | --- |
+| Published commit | [7193f548f29332a720ee028375acfd76ba0ab79e](https://github.com/hectordoesgorug/BPOEssentials/commit/7193f548f29332a720ee028375acfd76ba0ab79e) |
+| Production deployment | `dpl_CpYP8ph2icCfGjVoaL5M6sJBEY7w` |
+| Annotated tag | `v0.2.0` points to the published commit through tag object `aa26ec592276521ce536cfe5bfd28ff0c28fabca` |
+| [GitHub Release v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) | ID `482435763`, published December 15, 2026 at 07:16:58 PHT |
+
+Manual promotion assigned the production domain to this deployment. [Public acceptance](TEST_PLAN.md#final-020-verification) passed. Standard Protection covers previews and generated deployment URLs. Automatic production domain assignment remains disabled. Keep subsequent documentation builds staged and leave the published tag and domain unchanged during branch synchronization.
+
+The hosted build succeeded with Node.js 26.15.0 and npm 11.21.3. npm warned about the difference from the pinned versions and the unknown `cache-dir` environment setting. Neither warning blocked publication. Review the setting before the next major npm upgrade.
 
 ## First public release
+
+BPO Essentials 0.1.0 went live on December 14, 2026. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published the same day.
 
 [Pull request #1](https://github.com/hectordoesgorug/BPOEssentials/pull/1) merged `develop` at `d85c13d` into `main`. The published merge commit [563ad77eba3133c05cb1f88ff893e33aeb2f78c2](https://github.com/hectordoesgorug/BPOEssentials/commit/563ad77eba3133c05cb1f88ff893e33aeb2f78c2) has the same tracked contents. The annotated tag `v0.1.0` resolves to this commit.
 
@@ -76,9 +89,9 @@ Do not enable application analytics, usage telemetry or external error reporting
 
 | Area | Evidence | Remaining work |
 | --- | --- | --- |
-| Application | [Protected preview acceptance](TEST_PLAN.md#protected-preview-and-device-acceptance) passed for the foundation and all nine original tools. [Candidate review](TEST_PLAN.md#owner-acceptance) covered the ten additions. | Verify the final 0.2.0 revision and its displayed version. |
+| Application | [Protected preview acceptance](TEST_PLAN.md#protected-preview-and-device-acceptance) passed for the foundation and all nine original tools. [Candidate review](TEST_PLAN.md#owner-acceptance) covered the ten additions. | Confirm the revision and displayed version for each future promotion. |
 | Privacy and accessibility | Synthetic data checks and owner review passed within the recorded scope. A saved appearance may apply after first paint. | Review provider log access and retention. Retain [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations) and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) limitations. |
 | Security | Sampled preview and [public responses](TEST_PLAN.md#public-production-inspection) matched the configured policy. Inline scripts remain allowed. | Check the staged candidate before promotion and the public domain afterward. Review domain scope before changing HSTS. |
 | Distribution | [Browser-hosted assessment](../THIRD_PARTY_NOTICES.md) accepted with limitations. | Reassess before distributing server binaries. |
-| GitHub | DD040 verified. All three 0.1.0 release CI runs passed. | Require fresh CI for subsequent revisions. |
+| GitHub | DD040 verified. Release CI passed for 0.1.0 and 0.2.0. | Require fresh CI for subsequent revisions. |
 | Production | Git-triggered staging and manual promotion verified. | Verify the recovery target and preference compatibility. Keep each new production build staged until separately approved. |

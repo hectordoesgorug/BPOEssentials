@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** The local 0.2.0 build adds ten tools and saved records to the nine-tool public release.
+**Status:** Version 0.2.0 adds ten tools and saved records to the original nine utilities.
 
 ## Confirmed constraints
 
@@ -60,7 +60,7 @@ Modern productivity styling with a neutral foundation and distinctive accents; L
 
 Browser-first processing with selective persistence. Source and static assets reside in the repository, subject to licensing. Use browser memory for temporary inputs, uploaded files and outputs; do not automatically persist them. Version 0.1.0 keeps one preference record in IndexedDB (DD031–DD033). Never monitor clipboard content automatically.
 
-The following single-store design describes 0.1.0. See [Batch 2 integration](#batch-2-integration) for the current development build.
+The following single-store design describes 0.1.0. See [Batch 2 integration](#batch-2-integration) for version 0.2.0.
 
 The database `bpo-essentials` at version 1 contains the `preferences` object store. Its out-of-line key `state` holds `{ revision, state }`. The positive revision marks initialization and increments with every committed write, including reset. Only the nested state belongs to the version 1 preference schema. Database version, revision, preference schema and backup version are independent.
 
