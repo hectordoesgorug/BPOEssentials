@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. Batches 3 and 4 remain provisional.
+**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. Batches 3 and 4 remain provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | 3 | Advanced utility feasibility and later batches | Planned |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
-| 6 | Release readiness, documentation and authorized production deployments | Versions 0.1.0 and 0.2.0 published |
+| 6 | Release readiness, documentation and authorized production deployments | Versions 0.1.0, 0.2.0 and 0.2.1 published |
 | 7 | Ongoing maintenance and future feature evaluation | Planned |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -46,7 +46,7 @@ M0 through M8 are complete for Batch 1.
 | M11 | Integration, verification and release readiness | 0.2.0-rc.1 |
 | M12 | Public release | 0.2.0 |
 
-M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and branch synchronization for 0.2.0 are complete. The [0.2.1 patch](../CHANGELOG.md#021--prepared-for-release) is prepared locally and awaits release approval.
+M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and branch synchronization for 0.2.0 are complete. Patch 0.2.1 is live. [Final repository reconciliation](../PROGRESS.md#next-steps) is pending.
 
 1. Storage and backup foundation.
 2. Four Time & Scheduling utilities.
