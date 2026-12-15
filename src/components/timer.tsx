@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { createContext, useContext, useState, useRef, useEffect, useEffectEvent, type ReactNode } from "react";
-import { idle, tick, phases, type Phase } from "@/lib/productivity";
+import { idle, tick, phases, timerProgress, type Phase } from "@/lib/productivity";
 import { usePreferences } from "./preferences";
 import { Panel } from "./workbench";
 
@@ -53,7 +53,9 @@ function useClock() {
       window.removeEventListener("focus", run);
     };
   }, [active]);
-  const ms = active ? Math.max(0, timer.deadline - now) : timer.paused || settings[timer.phase] * 60000;
+  const configured = settings[timer.phase] * 60000;
+  const ms = active ? Math.max(0, timer.deadline - now) : timer.paused || configured;
+  const progress = timerProgress(timer, now, configured);
   const seconds = Math.ceil(ms / 1000);
   const display = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   function start() {
@@ -61,7 +63,7 @@ function useClock() {
     const at = Date.now();
     clock(at);
     warn("");
-    set({ ...timer, deadline: at + ms, paused: 0, message: "" });
+    set({ ...timer, deadline: at + ms, paused: 0, duration: timer.paused ? timer.duration : ms, message: "" });
   }
   function pause() {
     const at = Date.now();
@@ -77,7 +79,7 @@ function useClock() {
     set({ ...idle, phase });
     warn("");
   }
-  return { timer, active, display, start, pause, reset, warning, enable };
+  return { timer, active, display, progress, start, pause, reset, warning, enable };
 }
 const Context = createContext<ReturnType<typeof useClock> | null>(null);
 export function TimerProvider({ children }: { children: ReactNode }) {
@@ -91,7 +93,7 @@ export function TimerBadge() {
   </Link> : null;
 }
 export function TimerTool() {
-  const { timer, display, active, start, pause, reset, warning, enable } = useContext(Context)!;
+  const { timer, display, progress, active, start, pause, reset, warning, enable } = useContext(Context)!;
   const { state, save } = usePreferences();
   const settings = state.timer;
   const change = (patch: Partial<typeof settings>) => save({ action: "settings", change: s => ({ ...s, timer: { ...s.timer, ...patch } }) });
@@ -105,6 +107,10 @@ export function TimerTool() {
     <div className="summary text-center">
       <h2>{phases[timer.phase]}</h2>
       <div role="timer" className="text-5xl font-semibold">{display}</div>
+      <div className="mx-auto mt-4 w-full max-w-2xl">
+        <div className="mb-1 flex justify-between text-sm"><span>Phase progress</span><span>{progress}% complete</span></div>
+        <progress className="limit-progress" aria-label="Current phase progress" value={progress} max={100} />
+      </div>
       {active && <p>Finishes {new Date(timer.deadline).toLocaleString()}</p>}
       {timer.paused > 0 && <p>Paused</p>}
       <p role="status">{timer.message} {warning}</p>

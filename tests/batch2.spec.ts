@@ -215,16 +215,26 @@ test("templates and spelling keep literal values temporary", async ({ page }) =>
 test("timer stays in the shell and expires once", async ({ page }) => {
   await page.clock.install();
   await open(page, "focus-break-timer");
+  const progress = page.getByRole("progressbar", { name: "Current phase progress" });
+  await expect(progress).toHaveJSProperty("value", 0);
   await button(page, "Pomodoro").click();
   await page.getByLabel("Start next").click();
   await expect(page.getByLabel("Start next")).toBeChecked();
   await ready(page);
   await button(page, "Start").click();
+  await page.clock.fastForward(60_000);
+  await expect(progress).toHaveJSProperty("value", 4);
+  await button(page, "Pause").click();
+  const paused = await progress.evaluate(element => (element as HTMLProgressElement).value);
+  await page.clock.fastForward(60_000);
+  await expect(progress).toHaveJSProperty("value", paused);
+  await button(page, "Resume").click();
   await page.getByRole("link", { name: "BPO Essentials home" }).click();
   await expect(page.getByRole("heading", { name: "Tool directory" })).toBeVisible();
   await page.clock.fastForward(3600000);
   await page.locator("header").getByRole("link", { name: /Short break/ }).click();
   await expect(main(page).getByText("1 of 4 focus sessions complete")).toBeVisible();
+  await expect(progress).toHaveJSProperty("value", 0);
   await button(page, "Pause").click();
   await expect(button(page, "Resume")).toBeVisible();
   await page.reload();

@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { boundary, resetDue, idle, tick, type Timer } from "./productivity";
+import { boundary, resetDue, idle, tick, timerProgress, type Timer } from "./productivity";
 import { settings, fresh } from "./records";
 
 test("missed resets clear once and preserve tasks", () => {
@@ -25,4 +25,17 @@ test("late return counts one focus and auto-starts at wake, fourth leads to long
   expect(t.completed).toBe(0);
   expect(t.phase).toBe("focus");
   expect(tick(t, t.deadline, settings().timer).deadline).toBe(0);
+});
+test("timer progress derives from duration, deadline and paused remainder", () => {
+  const running: Timer = { ...idle, phase: "focus", deadline: 60_000, duration: 60_000 };
+  expect(timerProgress(running, 0, 60_000)).toBe(0);
+  expect(timerProgress(running, 15_000, 60_000)).toBe(25);
+  const paused = { ...running, deadline: 0, paused: 45_000 };
+  expect(timerProgress(paused, 90_000, 60_000)).toBe(25);
+  const resumed = { ...paused, deadline: 105_000, paused: 0 };
+  expect(timerProgress(resumed, 60_000, 60_000)).toBe(25);
+  const done = { ...idle, phase: "shortBreak" as const, duration: 300_000, message: "Pomodoro focus complete." };
+  expect(timerProgress(done, 300_000, 300_000)).toBe(100);
+  const next = { ...done, deadline: 600_000, duration: 300_000 };
+  expect(timerProgress(next, 300_000, 300_000)).toBe(0);
 });

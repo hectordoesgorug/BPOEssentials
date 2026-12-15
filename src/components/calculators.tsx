@@ -1,41 +1,10 @@
 "use client";
 import { useState } from "react";
-import { dates, hours, shift } from "@/lib/schedule";
+import { dates } from "@/lib/schedule";
 import { Calculate, Days, Panel } from "./workbench";
 import { usePreferences } from "./preferences";
 
-export function WorkHours() {
-  const [rows, set] = useState([shift]);
-  const [limit, threshold] = useState("480");
-  return <Panel>
-    <h2>Shifts</h2>
-    <small>Local clock time ignores daylight saving changes. Enter both dates for a 24-hour shift. Overlap cannot be checked without dates.</small>
-    <label>Regular minutes per shift (480 = 8 hours)
-      <input type="number" min="0" max="1440" value={limit} onChange={e => threshold(e.target.value)} />
-    </label>
-    {rows.map((row, i) => <fieldset key={i} className="grid gap-3 border-t pt-3">
-      <legend>Shift {i + 1}</legend>
-      <div className="fields">
-        {(Object.keys(row) as (keyof typeof shift)[]).map((k, j) => <label key={k}>
-          {["Start date (optional)", "End date (optional)", "Start time", "End time", "Paid break (min)", "Unpaid break (min)"][j]}
-          <input
-            type={j < 2 ? "date" : j < 4 ? "time" : "number"}
-            value={row[k]}
-            onChange={e => set(rows.map((v, n) => n === i ? { ...row, [k]: e.target.value } : v))} />
-        </label>)}
-      </div>
-      {rows.length > 1 && <button onClick={() => set(rows.filter((_, n) => i !== n))}>Remove shift {i + 1}</button>}
-    </fieldset>)}
-    <div className="actions">
-      <button disabled={rows.length >= 100} onClick={() => set([...rows, shift])}>Add shift</button>
-      <button onClick={() => {
-        set([shift]);
-        threshold("480");
-      }}>Reset</button>
-    </div>
-    <Calculate key={JSON.stringify([rows, limit])} run={() => hours(rows, limit)} />
-  </Panel>;
-}
+export { WorkHours } from "./work-hours-calculator";
 
 export function DateCalculator() {
   const { state, save, snapshot } = usePreferences();

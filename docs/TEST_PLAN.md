@@ -382,9 +382,11 @@ Use synthetic data in a disposable profile. These scenarios are a checklist for 
 
 - [ ] Convert New York 2026-03-08 02:30 and expect a missing time. On 2026-11-01 choose between 01:30 UTC−04:00 and UTC−05:00. In Meeting Planner select each start by keyboard and compare the summary.
 - [ ] Enter 22:00–07:00, 30 unpaid minutes and a 480-minute threshold. Expect 8.5 net hours and 30 minutes overtime. Subtract one working day from Monday 2026-01-05 excluding weekends and January 2. Expect January 1.
+- [ ] In Work Hours, compare per-shift 480-minute thresholds with a total-period 2,400-minute threshold across five 9-hour rows; expect 45 hours total, 40 regular and 5 overtime. Check row-order allocation, optional earnings and one-minor-unit rounding, empty-rate hour calculation, invalid rate/multiplier/threshold rejection, formula-like CSV labels, CRLF and explicit download, plus stale-result invalidation after any input edit.
 - [ ] Save `Hi {{name}}`, enter Alex and copy “Hi Alex”. Reload and check that only the definition persists. Spell `Aj 2!` and expect `Alfa Juliett [space] Two !`. For NPS enter 2 promoters, 1 passive and 5 detractors. Expect −37.50 points.
 - [ ] Create and complete one checklist task. Save, search and export a note. Export a backup, change the note, cancel restore and verify the edit remains. Confirm restore and verify the original note, task and template. Check the v1 removal warning before canceling.
 - [ ] Start a one-minute Pomodoro, navigate away, return, pause and resume. Expect one completion and one automatic short break when enabled.
+- [ ] Check the accessible timer progress at 0%, during a running phase, while paused, after resume, on reset, at manual completion and at an automatic transition. Suspend the page past its deadline and confirm progress reflects the recovered phase without a second progress clock.
 - [ ] On a phone, including native Safari where available, use the drawer, search, Favorites and Recent visits. Check touch targets, timetable scrolling, note and task editing after reload, copy and downloads. Background the timer and return after expiry. Record delays, sound behavior and missed daily resets.
 - [ ] In a disposable calendar import a 30-minute New York meeting starting 2026-03-08 01:30. Expect 03:00 local end, 06:30–07:00 UTC and Kathmandu 12:15–12:45. Check midnight and autumn events and multiline punctuation in the description.
 - [ ] Review Light, Dark and System, layout and readability at 200% browser zoom. Use keyboard and a screen reader for navigation, focus return, validation, status messages and confirmation dialogs. Record device, browser, version and any clipped or confusing controls.
@@ -446,6 +448,22 @@ Python’s ZIP reader and Pillow independently extracted a rename archive and re
 After DD091, both standard-font samples reopened with ten pages, 100 ordered rows, all six language samples and repeating table headers. PDF.js extracted PHP 238.69 for the A4 percentage-discount case and PHP 257.92 for the US Letter fixed-discount case. The first and last pages of each sample rendered with the content inside the intended margins in Poppler. Focused browser coverage compares the bytes read for preview with the downloaded bytes, checks that the invoice route makes no catalog font requests and verifies the unsupported-character error.
 
 With Playwright’s default Firefox profile on Windows, a standalone WebP download link produced no download event. The focused run used an isolated Firefox profile with WebP removed from the internal viewer’s download types. It verified direct save and byte equality with the ZIP entry. Native Firefox’s default-profile save experience remains unverified. Image tools offer ZIP export for single files.
+
+### Work Hours and timer refinement verification
+
+On 2026-12-16, the v0.3.0-rc.1 working tree was checked on Windows with Node.js 26.13.0 and npm 11.20.0. Tests used synthetic shift data and isolated browser profiles.
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed |
+| `npm test` | 233 tests passed in 18 files |
+| `npm run build` | Passed; 38 static pages generated, including all 31 utility routes |
+| `$env:TEST_BROWSER='chromium'; npm run test:e2e` | 360 passed across desktop, tablet and mobile projects |
+| `$env:TEST_BROWSER='firefox'; npm run test:e2e -- --grep 'work-hours|timer stays' --project desktop` | 4 passed |
+| `$env:TEST_BROWSER='webkit'; npm run test:e2e -- --grep 'work-hours|timer stays' --project desktop` | 4 passed |
+
+Browser coverage includes exact-minute per-shift and entered-period overtime, earnings and currency precision, explicit CSV download and formula-like task labels, stale-output clearing, overlapping dated entries, mobile reflow and timer progress through pause, resume, background recovery and automatic phase changes. A first full Chromium run exposed a strict-selector ambiguity between the calculation error and the empty Next route announcer; the test now selects the exact visible validation message, and the final full suite passed without skips or failures. Native Safari, physical devices, screen-reader output and manual acceptance remain unverified.
 
 ### Batch 3 acceptance plan
 

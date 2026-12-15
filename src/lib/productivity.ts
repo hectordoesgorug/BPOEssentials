@@ -1,8 +1,15 @@
 import type { Checklist, Settings } from "./records";
 export const phases = { countdown: "Countdown", focus: "Pomodoro focus", shortBreak: "Short break", longBreak: "Long break", workplace: "Workplace break" };
 export type Phase = keyof typeof phases;
-export type Timer = { phase: Phase; completed: number; deadline: number; paused: number; message: string };
-export const idle: Timer = { phase: "countdown", completed: 0, deadline: 0, paused: 0, message: "" };
+export type Timer = { phase: Phase; completed: number; deadline: number; paused: number; duration: number; message: string };
+export const idle: Timer = { phase: "countdown", completed: 0, deadline: 0, paused: 0, duration: 0, message: "" };
+export function timerProgress(t: Timer, at: number, fallbackDuration: number) {
+  if (t.message && !t.deadline && !t.paused) return 100;
+  const duration = t.duration || fallbackDuration;
+  if (duration <= 0) return 0;
+  const remaining = t.deadline ? Math.max(0, t.deadline - at) : t.paused || fallbackDuration;
+  return Math.max(0, Math.min(100, Math.round((duration - remaining) / duration * 100)));
+}
 export function tick(t: Timer, at: number, settings: Settings["timer"]): Timer {
   if (!t.deadline || t.deadline > at) return t;
   const completed = t.completed + Number(t.phase === "focus");
@@ -11,6 +18,7 @@ export function tick(t: Timer, at: number, settings: Settings["timer"]): Timer {
   const auto = phase !== t.phase && settings.autoTransition;
   return {
     phase, completed: t.phase === "longBreak" ? 0 : completed, deadline: auto ? at + settings[phase] * 60000 : 0,
+    duration: settings[phase] * 60000,
     paused: 0, message: phases[t.phase] + " complete."
   };
 }

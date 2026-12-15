@@ -33,12 +33,16 @@ export function dates(mode: string, start: string, end: string, amount: string, 
   return { result: isoDay(to), calendar, working };
 }
 export const shift = { startDate: "", endDate: "", start: "09:00", end: "17:00", paid: "0", unpaid: "0" };
-export function hours(rows: typeof shift[], threshold: string) {
-  const limit = integer(threshold, 0, 1440);
+export type ShiftInput = typeof shift & { task?: string };
+export type OvertimeMode = "per-shift" | "total-period";
+export type ShiftMinutes = { gross: number; net: number; regular: number; overtime: number };
+export type HoursResult = { rows: ShiftMinutes[]; total: ShiftMinutes; threshold: number; mode: OvertimeMode };
+
+export function calculateHours(rows: ShiftInput[], threshold: string, mode: OvertimeMode = "per-shift"): HoursResult {
+  const limit = integer(threshold, 0, mode === "per-shift" ? 1440 : 100 * 1440);
   if (!rows.length || rows.length > 100) throw Error("Use 1–100 shifts.");
   const dated: number[][] = [];
-  const totals = [0, 0, 0, 0];
-  const summary = rows.map(row => {
+  const calculated = rows.map(row => {
     const { startDate, endDate, start, end } = row;
     if (!!startDate !== !!endDate) throw Error("Enter both dates or neither.");
     if (startDate) {
@@ -57,10 +61,27 @@ export function hours(rows: typeof shift[], threshold: string) {
     const unpaid = integer(row.unpaid, 0, gross);
     if (integer(row.paid, 0, gross) + unpaid > gross) throw Error("Breaks exceed shift length.");
     const net = gross - unpaid;
-    const values = [gross, net, Math.min(net, limit), Math.max(0, net - limit)];
-    values.forEach((v, j) => totals[j] += v);
-    return values;
+    return { gross, net, regular: 0, overtime: 0 };
   });
-  return [...summary, totals].map((values, i) => (i === rows.length ? "Total" : "Shift " + (i + 1)) + "\n" +
-    values.map((n, j) => ["Gross", "Net", "Regular", "Overtime"][j] + " " + Math.floor(n / 60) + "h " + n % 60 + "m (" + (n / 60).toFixed(2) + " h)").join(" · ")).join("\n\n");
+  let remaining = limit;
+  for (const row of calculated) {
+    const regular = mode === "per-shift" ? Math.min(row.net, limit) : Math.min(row.net, remaining);
+    row.regular = regular;
+    row.overtime = row.net - regular;
+    if (mode === "total-period") remaining -= regular;
+  }
+  const total = calculated.reduce((sum, row) => ({
+    gross: sum.gross + row.gross, net: sum.net + row.net,
+    regular: sum.regular + row.regular, overtime: sum.overtime + row.overtime,
+  }), { gross: 0, net: 0, regular: 0, overtime: 0 });
+  return { rows: calculated, total, threshold: limit, mode };
+}
+
+export function hours(rows: typeof shift[], threshold: string) {
+  const result = calculateHours(rows, threshold);
+  const format = (values: ShiftMinutes) => Object.entries(values).map(([name, n]) => {
+    const label = name === "gross" ? "Gross" : name === "net" ? "Net" : name === "regular" ? "Regular" : "Overtime";
+    return label + " " + Math.floor(n / 60) + "h " + n % 60 + "m (" + (n / 60).toFixed(2) + " h)";
+  }).join(" · ");
+  return [...result.rows.map((row, i) => `Shift ${i + 1}\n${format(row)}`), `Total\n${format(result.total)}`].join("\n\n");
 }
