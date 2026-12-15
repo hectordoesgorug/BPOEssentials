@@ -260,9 +260,15 @@ Local Chromium results across desktop, tablet and mobile, before and after the f
 | Immediate Clear All Data reopening | 5/30 | 30/30 |
 | Same interactions after two animation frames | 105/105 | 105/105 |
 
-The same probe recorded late events in 31 navigation, 25 Recently Used and 26 Clear All Data cases after correction. All passed. The two-frame wait applied only to the comparison arm.
+Across 240 executions per run, failures fell from 84 to zero. The same probe recorded 82 late events after correction (31 navigation, 25 Recently Used and 26 Clear All Data). All passed. The two-frame wait applied only to the comparison arm.
 
-Local verification on 2026-12-15 used a fresh production build. Lint, type checking and all 202 Vitest tests passed. All 12 new Chromium cases passed separately and the full Chromium suite passed 294/294. The two original tests and four new cases passed across all three viewports in Firefox (18/18) and WebKit (18/18). No failures, skips or retries occurred in these local runs. Hosted CI for the fixes is pending. DD058 remains unchanged.
+Local verification on 2026-12-15 used a fresh production build. Lint, type checking and all 202 Vitest tests passed. The four new cases added 12 Chromium executions across three viewports. All 12 passed separately and the full Chromium suite passed 294/294. The two original tests and four new cases passed across all three viewports in Firefox (18/18) and WebKit (18/18). No failures, skips or retries occurred in these local runs.
+
+[Hosted correction CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49448908756) passed on `develop` at `981bb50` before the version change. Lint, type checking, 202 Vitest tests, the production build and 294 Chromium tests passed. DD058 remains unchanged.
+
+### Local 0.2.1 verification
+
+On December 15, 2026, the prepared patch passed lint, type checking, 202 Vitest tests, a production build and all 294 Chromium tests. The local build displayed `v0.2.1` and listed 19 distinct utilities across seven categories. Hosted CI for the versioned patch is pending. Production still serves v0.2.0.
 
 ## Final 0.2.0 verification
 

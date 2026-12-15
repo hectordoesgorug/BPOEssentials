@@ -167,6 +167,12 @@ Version 0.1.1 implements the ten utilities, removes the development label and up
 
 M12 publication is complete. [Production](https://bpo-essentials.vercel.app/) serves 19 utilities across seven categories. Post-merge CI and public acceptance passed. The annotated tag and [GitHub Release v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) identify the [published build](docs/DEPLOYMENT.md#batch-2-publication). GitHub published the release at 07:16:58 PHT. The [DD058 limitations](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) remain in effect.
 
+At publication, the checkout on `develop` was at `28eb09d` and `main` was at the published `7193f54`. The trees matched. After PR #4, both branches synchronized at `c6e8723`. The synchronization run exposed intermittent navigation and confirmation failures.
+
+## 2026-12-15 — Version 0.2.1 prepared locally
+
+[Hosted CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49448908756) passed on `develop` at `981bb50` for the navigation and confirmation fixes. The [prepared patch](CHANGELOG.md#021--prepared-for-release) changes only version metadata and documentation from that revision. See the [diagnostics and verification results](docs/TEST_PLAN.md#post-release-lifecycle-checks).
+
 ## Current state
 
 | Area | Status |
@@ -196,6 +202,4 @@ M12 publication is complete. [Production](https://bpo-essentials.vercel.app/) se
 
 ## Next steps
 
-At publication, the checkout on `develop` was at `28eb09d` and `main` was at the published `7193f54`. The trees matched. After PR #4, both branches synchronized at `c6e8723`. The synchronization run exposed intermittent navigation and confirmation failures.
-
-Review the [local fixes and regression results](docs/TEST_PLAN.md#post-release-lifecycle-checks) and verify them in hosted CI through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.0 at `7193f54`. DD058 limitations still apply.
+Review the prepared patch and run fresh CI on the versioned revision through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow) after authorization. Production remains on v0.2.0 at `7193f54` until explicit promotion approval. DD058 limitations still apply.
