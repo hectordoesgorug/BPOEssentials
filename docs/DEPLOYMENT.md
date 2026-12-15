@@ -2,6 +2,10 @@
 
 **Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.2.1. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
 
+## Batch 3 candidate
+
+Version 0.3.0-rc.1 is local. After separate authorization, verify the protected deployment against its exact commit and run the [candidate checklist](TEST_PLAN.md#batch-3-candidate-checklist). Use an isolated profile with synthetic records. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications. Keep the public alias on v0.2.1 until release approval.
+
 ## Patch 0.2.1 publication
 
 [PR #5](https://github.com/hectordoesgorug/BPOEssentials/pull/5) merged `develop` at `1b1ad9c` into `main`. Both revisions have the same committed tree. The protected preview and staged production build passed acceptance. Manual promotion assigned the public domain to the deployment below. [Public acceptance](TEST_PLAN.md#hosted-verification-and-acceptance-for-021) passed.

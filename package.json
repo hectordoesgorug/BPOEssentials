@@ -1,6 +1,6 @@
 {
   "name": "bpo-essentials",
-  "version": "0.3.0-dev.1",
+  "version": "0.3.0-rc.1",
   "private": true,
   "license": "MIT",
   "engines": {

@@ -6,6 +6,12 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 
 [v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published on December 15, 2026. It fixes unexpected drawer closure on narrow screens and missing warnings when a confirmation reopens immediately after Escape. See the [release notes](CHANGELOG.md#021--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
+## Local release candidate
+
+Version 0.3.0-rc.1 adds [eleven file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11) for 30 tools in eleven categories. [Device and protected preview acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist) is pending. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
+
+**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The candidate upgrades IndexedDB to version 3, reads backup versions 1–3 and writes version 3. Version 0.2.1 cannot open the upgraded database or restore a version 3 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
+
 ## Original nine tools
 
 | Tool | Route | Behavior |

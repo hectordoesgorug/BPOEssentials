@@ -181,9 +181,13 @@ M13 feasibility and specification are complete. [DD059–DD090](docs/DESIGN_DECI
 
 ## Batch 3 development build
 
-The 0.3.0-dev.1 checkout includes the eleven Batch 3 routes, the v3 migration and backup import compatibility. The font catalog serves 100 families from the application origin. [DD080](docs/DESIGN_DECISIONS.md#dd080--consolidated-implementation-one-release) combines M14 and M15 and retains M16 and M17 as separate gates.
+Version 0.3.0-dev.1 introduced the eleven Batch 3 routes, the v3 migration and backup import compatibility. The font catalog serves 100 families from the application origin. [DD080](docs/DESIGN_DECISIONS.md#dd080--consolidated-implementation-one-release) combines M14 and M15 and retains M16 and M17 as separate gates.
 
 [DD091](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) replaces the invoice’s custom font embedding with standard PDF Helvetica and Helvetica Bold. The earlier bundled fontkit notice issue no longer applies to the development build. The Font Browser catalog remains available.
+
+## Local candidate 0.3.0-rc.1
+
+The candidate resolves indirect PDF names during admission. A synthetic over-limit scan that previously exported as a blank PNG now fails before rendering. [Local verification](docs/TEST_PLAN.md#batch-3-local-candidate) covers the integrated build and synthetic storage recovery.
 
 ## Current state
 
@@ -207,11 +211,11 @@ The 0.3.0-dev.1 checkout includes the eleven Batch 3 routes, the v3 migration an
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1 and 2 released. Batch 3 implemented in development |
-| Automated tests/builds and CI | CI passed on develop, the pull request and the published merge commit. |
+| Application implementation | Batches 1 and 2 released. Batch 3 in local candidate acceptance |
+| Automated tests/builds and CI | Published 0.2.1 passed CI. Candidate CI is pending. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
 
 ## Next steps
 
-M16 covers release readiness, including protected-preview checks, native Safari and physical devices. Follow the [Batch 3 roadmap](docs/ROADMAP.md#batch-3-milestones-dd080) and the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
+Complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) and record any unresolved checks before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.

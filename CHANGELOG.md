@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-rc.1 — Unreleased
+
+- Prepared the eleven Batch 3 tools for [candidate acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist). Public production remains on 0.2.1.
+- Fixed a PDF preflight gap that let an oversized image with an indirect subtype disappear from a successful raster export. Admission now resolves indirect names before checking images, Form streams, actions and fields.
+- **Before upgrading**, export a backup from 0.2.1. The database upgrade is one-way. See [rollback guidance](docs/DEPLOYMENT.md#database-compatibility-during-rollback).
+
 ## 0.3.0-dev.1 — Development
 
 - Added eleven local file, image, design and document utilities for a development inventory of 30 tools across eleven categories. See the [Batch 3 inventory](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11).

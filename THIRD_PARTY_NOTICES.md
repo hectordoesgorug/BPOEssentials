@@ -4,6 +4,8 @@ BPO Essentials uses the [MIT license](LICENSE) for original work. The [public no
 
 ## Batch 3 development distribution
 
+For 0.3.0-rc.1 the resolved dependency versions are unchanged from 0.3.0-dev.1 after DD091. Local checks matched 190 PDF.js files, including eight licenses, to the lockfile-verified archive. The catalog and family notices match the reviewed copies. The dependency graph and production artifact scan found no bundled fontkit payload.
+
 | Component | Terms | Distribution evidence |
 | --- | --- | --- |
 | `fflate@0.8.4` | MIT | `node_modules/fflate/LICENSE` |

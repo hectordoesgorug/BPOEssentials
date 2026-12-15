@@ -1,6 +1,26 @@
 # Test plan
 
-**Status:** See [final 0.2.0 verification](#final-020-verification) for the published build and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for accepted gaps. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
+**Status:** [Local candidate verification](#batch-3-local-candidate) covers 0.3.0-rc.1. [Public verification](#hosted-verification-and-acceptance-for-021) covers 0.2.1. DD041 and DD058 apply to earlier releases only.
+
+## Batch 3 local candidate
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, lint, type checking, 213 Vitest cases and the production build passed. All 318 Chromium cases passed after the PDF fix, including direct loading and refresh of all 30 tools. The production dependency audit reported zero vulnerabilities. The focused Batch 3 suite passed in Chromium (24 across three viewports), Playwright Firefox (8 desktop with the WebP preference below) and WebKit (8 desktop). Earlier independent reopening results below still apply to unchanged outputs.
+
+- The 16 MP source guard previously missed a 4,001 × 4,000 black image with an indirect subtype. The resulting PNG was entirely white. The rebuilt converter rejected both direct and indirect variants before rendering. Unit coverage also checks inline images inside an indirectly typed Form. The desktop splitter admitted 300 pages and rejected 301.
+- Chromium verified 100 ZIP entries byte for byte, cancelled a resize, then resized 6,000 × 4,000 to 3,000 × 2,000 and rejected 6,001 × 4,000. The worker terminated and the download URL was revoked. The sampled requests stayed on origin under production CSP. Synthetic filename and preview markers were absent from localStorage and the exported backup.
+- A synthetic 10 MiB v2 database migrated with 53 notes and their revisions intact. One byte over budget left v2 and all 53 notes intact. Tests covered blocked upgrades, a rejected v2 open after migration, v1 and v2 imports, v3 restore and the 12 MiB import boundary.
+- Installed Chrome 159 and Edge 159 saved WebP matching the ZIP entry and exported a scan to PNG. Default Playwright Firefox 162 saved ZIP but emitted no download event for either direct WebP or a plain download link. This points to browser handling. Native Firefox still needs a default-settings check.
+
+## Batch 3 candidate checklist
+
+Use a fresh profile and the [synthetic fixtures](../tests/fixtures/batch3/). Record build, OS, browser version and actual results, including unavailable checks. Run the workflow once on physical Android Chrome (preferably Poco X6). On native macOS and physical iOS Safari where available, prioritize file selection, downloads, PDF previews and touch or keyboard placement. On native Firefox keep default settings and record whether direct WebP saves, opens or fails, then extract the ZIP.
+
+1. Check the Settings version, find tools via search and the menu, favorite one and return via Recently Used. Check focus, spoken errors, narrow layout and rotation. Cancel a batch, retry and watch for freezes or reloads.
+2. Rename two files to colliding names and extract the ZIP. Compress `alpha.webp`, resize `alpha.png` to 50% (40 × 24) and convert `o6.jpg` to upright PNG. Check that `animated.png` gives an error.
+3. Compare fonts with accented text and open a license. Sample a pixel in Color Analysis and reopen the exported palette.
+4. Merge `office-a.pdf` with `scan.pdf`, split pages 2–3, place a synthetic signature on rotated page 2 of the original and render the scan to PNG. Reopen each file and compare order, placement and visible content. Check rejection of `protected.pdf`.
+5. Preview and download an invoice with accented names, quantity 2, unit price 1.2575 and 10% tax. Expect PHP 2.77. Reload and verify files, signature, invoice and custom text are gone. Check a v3 backup for temporary content and restore only in the isolated profile.
+6. On the protected preview, verify access protection, commit and version, direct route refresh, response headers, local fonts, worker and decoder requests. Use `scan-jpx.pdf` to exercise decoding. Check for CSP errors, external requests or uploaded content and confirm public production still shows v0.2.1.
 
 ## Local release preparation for 0.1.0
 

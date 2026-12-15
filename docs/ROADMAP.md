@@ -68,6 +68,8 @@ The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M
 | M16 | Integration and release readiness | 0.3.0-rc.1 |
 | M17 | Public release | 0.3.0 |
 
+The local 0.3.0-rc.1 build is awaiting [protected preview and device acceptance](TEST_PLAN.md#batch-3-candidate-checklist). The verification limits accepted for earlier releases do not waive Batch 3 checks.
+
 ## Phase 0 exit criteria
 
 Reviewed feature inventory; approved first-release scope (DD007); settled blocking design decisions; agreed technical stack; Batch 1 tool requirements and proportionate acceptance criteria; explicit implementation authorization.

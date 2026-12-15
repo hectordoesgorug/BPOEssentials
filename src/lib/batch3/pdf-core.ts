@@ -128,12 +128,12 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     seen.add(object);
     if(object instanceof PDFStream){
       pending.push(object.dict);
-      if(caption(object.dict.get(name("Subtype")))==="Form")content.add(object);
+      if(caption(object.dict.lookup(name("Subtype")))==="Form")content.add(object);
     } else if(object instanceof PDFArray){
       for(const item of object.asArray())pending.push(item);
     } else if(object instanceof PDFDict){
-      const type=caption(object.get(name("Type"))), subtype=caption(object.get(name("Subtype")));
-      const action=caption(object.get(name("S"))), field=caption(object.get(name("FT")));
+      const type=caption(object.lookup(name("Type"))), subtype=caption(object.lookup(name("Subtype")));
+      const action=caption(object.lookup(name("S"))), field=caption(object.lookup(name("FT")));
       if(type==="Sig"||field==="Sig"||object.has(name("ByteRange"))||object.has(name("DocMDP")))signed=true;
       if(field&&field!=="Sig"||subtype==="Widget"&&field!=="Sig")throw Error("Interactive PDF forms are unsupported.");
       if(type==="EmbeddedFile"||forbiddenAnnotations.has(subtype)||forbiddenActions.has(action))throw Error("The PDF contains active content or an attachment.");

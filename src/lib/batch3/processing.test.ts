@@ -105,8 +105,17 @@ test("PDF admission rejects oversized source images and inline image content",as
   await expect(inspectPdf()).rejects.toThrow(/inline image/);
   page.node.set(contents,doc.context.register(doc.context.flateStream("q Q")));
   const oversized=doc.context.stream("",{Type:"XObject",Subtype:"Image",Width:8000,Height:8000});
-  page.node.set(pdfLib.PDFName.of("Resources"),doc.context.obj({XObject:{Image:doc.context.register(oversized)}}));
+  const resource=doc.context.register(oversized);
+  page.node.set(pdfLib.PDFName.of("Resources"),doc.context.obj({XObject:{Sample:resource}}));
   await expect(inspectPdf()).rejects.toThrow(/source pixel limit/);
+  const subtype=pdfLib.PDFName.of("Subtype");
+  oversized.dict.set(subtype,doc.context.register(pdfLib.PDFName.of("Image")));
+  await expect(inspectPdf()).rejects.toThrow(/source pixel limit/);
+  const form=doc.context.stream("BI /W 1 /H 1 /BPC 8 /CS /G ID A EI",{
+    Type:"XObject",Subtype:doc.context.register(pdfLib.PDFName.of("Form")),
+  });
+  doc.context.assign(resource,form);
+  await expect(inspectPdf()).rejects.toThrow(/inline image/);
 });
 
 test.each(["A4","Letter"] as const)("100-line %s invoice embeds the logo and paginates multilingual items",async paper=>{
