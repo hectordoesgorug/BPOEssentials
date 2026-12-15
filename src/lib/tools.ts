@@ -169,7 +169,7 @@ export const tools: readonly Tool[] = [
   {
     id: "caption-formatter",
     name: "Caption Formatter",
-    description: "Format paragraph spacing in social captions.",
+    description: "Style selected text, check platform limits and preview captions.",
     category: "Social Media",
     route: "/tools/caption-formatter",
     icon: Captions,

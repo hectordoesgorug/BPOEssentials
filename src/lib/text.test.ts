@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cleanText, convertCase, countText, defaultCleaning, formats } from "./text";
+import { cleanText, convertCase, countText, defaultCleaning, formats, topKeywords } from "./text";
 
 test("empty input has no lines or time", () => {
   expect(Object.values(countText("")).every((value) => value === 0)).toBe(true);
@@ -88,4 +88,13 @@ test.each([
 test("no cleaning returns the exact source including CR and CRLF", () => {
   const text = "\t X \r\n\rY\nX  ";
   expect(cleanText(text, none)).toBe(text);
+});
+
+test("top keywords are Unicode-aware, case-insensitive, repeated-only and deterministic", () => {
+  expect(topKeywords("Été été ÉTÉ café Café x x y !!! 123 123", false)).toEqual([
+    { word: "Été", count: 3 }, { word: "123", count: 2 }, { word: "café", count: 2 }, { word: "x", count: 2 },
+  ]);
+  expect(topKeywords("the the hello HELLO hello", true)).toEqual([{ word: "hello", count: 3 }]);
+  expect(topKeywords("... !!! --", false)).toEqual([]);
+  expect(topKeywords(Array.from({ length: 12 }, (_, index) => `w${index} w${index}`).join(" "), false)).toHaveLength(10);
 });

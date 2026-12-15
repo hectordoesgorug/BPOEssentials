@@ -59,6 +59,47 @@ body:has(dialog[open]) { overflow: hidden; }
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
     gap: 1rem;
   }
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+  .category-card { @apply min-w-0 overflow-hidden rounded-2xl border bg-surface; }
+  .category-heading {
+    @apply flex min-h-20 items-center gap-3 border-b px-4 py-3 sm:px-5;
+    border-top: 3px solid var(--category-color);
+    background: color-mix(in srgb, var(--category-color) 8%, var(--surface));
+  }
+  .category-icon {
+    @apply grid size-10 shrink-0 place-items-center rounded-xl;
+    color: var(--category-color);
+    background: color-mix(in srgb, var(--category-color) 14%, var(--surface));
+  }
+  .category-count { @apply ml-auto shrink-0 rounded-full bg-background px-2 py-1 text-xs tabular-nums text-muted-foreground; }
+  .category-tools { @apply divide-y px-2 py-1 sm:px-3; }
+  .category-tool { @apply flex min-w-0 items-center gap-1 rounded-lg px-1 py-1 hover:bg-hover; }
+  .category-tool-link { @apply flex min-h-[3.5rem] min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2; }
+  .category-tool-link > span { overflow-wrap: anywhere; }
+  .category-favorite { @apply size-10; }
+  .tone-teal { --category-color: #087d72; }
+  .tone-blue { --category-color: #2865d9; }
+  .tone-green { --category-color: #187a45; }
+  .tone-violet { --category-color: #7150bd; }
+  .tone-amber { --category-color: #a86a00; }
+  .tone-rose { --category-color: #bd3456; }
+  .tone-orange { --category-color: #b84c16; }
+  .tone-pink { --category-color: #bd2e73; }
+  .tone-indigo { --category-color: #5758b7; }
+  .tone-cyan { --category-color: #087e91; }
+  .tone-slate { --category-color: #566675; }
+  .limit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.75rem; }
+  .limit-meter { @apply min-w-0 rounded-xl border bg-background p-3; }
+  .limit-progress { @apply block h-2 w-full overflow-hidden rounded-full accent-accent; }
+  .limit-progress::-webkit-progress-bar { @apply rounded-full bg-hover; }
+  .limit-progress::-webkit-progress-value { @apply rounded-full bg-accent; }
+  .limit-progress::-moz-progress-bar { @apply rounded-full bg-accent; }
+  .emoji-button { @apply grid size-11 place-items-center rounded-lg border border-control bg-background text-xl hover:bg-hover; }
   .clock-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); }
   @media (width < 80rem) {
     .clock-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13.5rem, 40%)), 1fr)); }

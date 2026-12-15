@@ -30,7 +30,7 @@ async function navigation(page: Page) {
   return page.getByRole("navigation", { name: "Main" });
 }
 
-test("the directory loads with branding, version and no unfinished links", async ({ page }) => {
+test("the directory loads with branding and exposes the 31 registered utilities", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
@@ -42,16 +42,17 @@ test("the directory loads with branding, version and no unfinished links", async
   await expect(main.getByRole("heading", { level: 1, name: "Tool directory" })).toBeVisible();
   await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
   const cards = main.getByRole("link");
-  await expect(main.getByRole("heading", { name: "Text Tools" })).toBeInViewport();
-  await expect(cards).toHaveCount(30);
+  await expect(main.getByRole("heading", { name: "Text Utilities" })).toBeInViewport();
+  await expect(main.locator(".category-card")).toHaveCount(11);
+  await expect(cards).toHaveCount(31);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
   await search.fill("   UPPERCASE  ");
   await expect(cards).toHaveCount(1);
   await expect(cards).toHaveAttribute("href", "/tools/case-converter");
-  for (const term of ["Text Tools", "estimate reading", "Text Cleaner"]) {
+  for (const term of ["Text Utilities", "estimate reading", "Text Cleaner"]) {
     await search.fill(term);
-    await expect(cards).toHaveCount(term === "Text Tools" ? 3 : 1);
+    await expect(cards).toHaveCount(term === "Text Utilities" ? 3 : 1);
   }
   for (const name of ["World Clock", "Caption Formatter", "Hashtag Organizer",
     "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"]) {
@@ -59,22 +60,26 @@ test("the directory loads with branding, version and no unfinished links", async
     await expect(cards).toHaveCount(1);
     await expect(cards).toContainText(name);
   }
-  await search.fill("Developer Tools");
+  await search.fill("Developer Utilities");
   await expect(cards).toHaveCount(3);
   await search.fill("nonexistent tool");
   await expect(main.getByText("No matching tools")).toBeVisible();
   await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(cards).toHaveCount(30);
+  await expect(cards).toHaveCount(31);
   const nav = await navigation(page);
-  await expect(nav.getByRole("heading", { name: "Text Tools" })).toBeVisible();
-  await expect(nav.getByRole("heading", { name: "Developer Tools" })).toBeVisible();
-  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(30);
+  await expect(nav.getByRole("heading", { name: "Text Utilities" })).toBeVisible();
+  await expect(nav.getByRole("heading", { name: "Developer Utilities" })).toBeVisible();
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(31);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();
   const routes = await page.locator('a[href^="/tools/"]').evaluateAll(links => [...new Set(links.map(a=>a.getAttribute("href")))].sort());
   expect(routes).toEqual(tools.map(t=>t.route).sort());
-  await expect(page.getByText(/In development/)).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await checkWidth(page);
+  await expect(main.locator(".category-card").first()).toBeVisible();
+  await expect(main.getByRole("link", { name: /Holiday Calendar/ })).toBeVisible();
+  expect((await page.request.get("/tools/holiday-calendar")).status()).toBe(404);
 });
 
 for (const [route, title, message] of [
@@ -192,10 +197,10 @@ test("appearance follows the OS, supports overrides and persists on reload", asy
   expect(storage.cookies).toEqual([]);
   expect(storage.origins).toHaveLength(1);
   expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual([]);
-  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 3 }]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 4 }]);
   expect(storage.origins[0]).toMatchObject({
     indexedDB: [{ name: "bpo-essentials", stores: [
-      { name: "checklists", records: [] }, { name: "notes", records: [] },
+      { name: "checklists", records: [] }, { name: "hashtagCollections", records: [] }, { name: "notes", records: [] },
       { name: "preferences", records: [{ key: "state" }] }, { name: "templates", records: [] },
     ] }],
   });

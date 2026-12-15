@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatCaption, organizeHashtags, presets } from "./social";
+import { applyCaptionStyle, captionTagCounts, formatCaption, organizeHashtags, presets, removeCaptionFormatting } from "./social";
 
 test.each([
   [presets[0], "Hello\n\nWorld", 12],
@@ -40,4 +40,19 @@ test("lowercase lexical ordering keeps punctuation, internal hashes, fullwidth h
   expect(organizeHashtags("Été\tété\nZ#1! 😀,＃a <b> A", true, "Space")).toEqual({
     candidates: 7, unique: 6, duplicates: 1, output: "#<b> #A #Z#1! #Été #😀 #＃a",
   });
+});
+
+test("caption styles preserve unsupported Unicode and decorative formatting can be removed", () => {
+  expect(applyCaptionStyle("Abc 123 😀 e\u0301", "bold")).toBe("𝐀𝐛𝐜 𝟏𝟐𝟑 😀 𝐞\u0301");
+  expect(applyCaptionStyle("Abc Ω", "italic")).toBe("𝐴𝑏𝑐 Ω");
+  expect(applyCaptionStyle("Abc", "bold-italic")).toBe("𝑨𝒃𝒄");
+  expect(applyCaptionStyle("Abc 123", "monospace")).toBe("𝙰𝚋𝚌 𝟷𝟸𝟹");
+  expect(applyCaptionStyle("Hi 😀", "strikethrough")).toBe("H\u0336i\u0336 \u{1F600}\u0336");
+  expect(applyCaptionStyle("Hi", "underline")).toBe("H\u0332i\u0332");
+  expect(removeCaptionFormatting("𝐀𝑏𝟷H\u0336i\u0332 😀")).toBe("Ab1Hi 😀");
+  expect(removeCaptionFormatting("plain Ω 你好")).toBe("plain Ω 你好");
+});
+
+test("hashtag and mention counts use the generated plain text", () => {
+  expect(captionTagCounts("#one #你好 @client.name @@team @a_b" )).toEqual({ hashtags: 2, mentions: 3 });
 });

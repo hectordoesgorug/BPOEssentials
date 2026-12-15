@@ -16,13 +16,30 @@ Purpose: assess text length and approximate delivery time for written or spoken 
 - Outputs: words, characters including whitespace, characters excluding whitespace, lines, sentences, paragraphs, estimated reading time and estimated speaking time.
 - Controls: clear text.
 - Technical baseline: count words as nonempty whitespace-delimited tokens; count characters as Unicode code points, not UTF-16 code units or grapheme clusters. Treat CRLF as one line separator for line counting; a nonempty input has one line plus its line separators. Paragraphs are nonempty groups separated by blank or whitespace-only lines. Sentence count is approximate; use a documented deterministic sentence-boundary method and test punctuation and abbreviations. Clearly distinguish estimates from exact statistics.
-- Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input. Do not add keyword-frequency or readability features.
+- Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input.
 
 Word and whitespace rules follow JavaScript `\s`, including tabs and nonbreaking spaces. Punctuation within a token doesn’t split a word. A combining mark counts separately, so precomposed é counts as one character and e followed by a combining acute accent counts as two. An emoji sequence can include multiple code points. CRLF counts as two characters and one line break in raw strings. CR, LF, U+2028 and U+2029 also separate lines. A trailing break adds a line.
 
 Sentence estimates count spans containing a Unicode letter or number between runs of `.`, `!`, `?`, `…`, `。`, `！` or `？`. Repeated marks add no empty sentences. Unpunctuated prose counts as one sentence even across lines. Punctuation alone counts as zero. Abbreviations such as Dr. and decimals can produce extra boundaries.
 
 Acceptance cases: empty input returns zero statistics; "Hello world." returns 2 words, 12 characters, 11 non-whitespace characters, 1 line, 1 sentence and 1 paragraph; "a\n\nb" returns 2 words, 3 lines and 2 paragraphs. Test CRLF, tabs, punctuation, emoji, combining marks and long input. Verify estimates, live updates, clear behavior and absence of persistent content.
+
+The approved counter refinement adds Platform Limits and Top Keywords beneath the existing editor and statistics. The small bundled keyword stop-word list is manually curated in `src/lib/text.ts`; it is case-insensitive, Unicode-aware and does not change the existing whitespace-delimited word count. Show up to ten repeated words, ordered by frequency and then lowercase token order. Common English words are excluded by default and can be included with a control. Text and results remain temporary.
+
+The shared [platform-limit catalog](../src/lib/platform-limits.ts) records source, content type, verification date and caveats. The current references were checked on 2026-12-15:
+
+| Content type | Limit | Classification and source |
+| --- | ---: | --- |
+| Standard X post | 280 | Platform limit; [X Help](https://help.x.com/en/using-x/how-to-post). X's weighted treatment of URLs and some Unicode means this tool's code-point count can differ. |
+| LinkedIn post | 3,000 | Platform limit; [LinkedIn Help](https://www.linkedin.com/help/linkedin/answer/a528176). |
+| Main Threads post text | 500 | Platform limit; [Meta](https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/). Longer text attachments are separate and have a distinct 10,000-character limit. |
+| Pinterest Pin description | 800 | Platform limit; [Pinterest Help](https://help.pinterest.com/en/article/review-pin-specs). |
+| YouTube video title | 100 | Platform limit; [YouTube Help](https://support.google.com/youtubecreatorstudio/answer/57404?co=GENIE.Platform%3DDesktop&hl=en). A description instead has a 5,000-character limit. |
+| YouTube video description | 5,000 | Platform limit; same YouTube source. This distinct type is used by Caption Formatter. |
+| SEO meta description | 160 | Desktop drafting guideline, not a Google restriction; [Ahrefs](https://ahrefs.com/seo/glossary/meta-description) describes 160 as optimal for desktop and 120 for mobile. [Google Search Central](https://developers.google.com/search/docs/appearance/snippet) documents no fixed maximum and says snippets can be truncated to fit. |
+| One SMS segment | 160 | GSM-7 reference guideline; [Twilio](https://www.twilio.com/docs/glossary/what-sms-character-limit). UCS-2 permits 70 characters in one segment; concatenated segment capacities are lower. |
+
+The current authoritative character limits for Instagram captions, Facebook posts and TikTok captions could not be verified for this catalog. They remain explicitly unverified and have no displayed maximum; a custom limit is available. The counter measures Unicode code points, not grapheme clusters, weighted URL units, SMS encoding units or every platform's own count.
 
 ## Case Converter (DD020)
 
@@ -74,10 +91,12 @@ Purpose: format existing social captions for copy and paste.
 
 - Input: multiline plain text. Update a separate plain-text preview and output character count automatically after edits or preset selection. Provide copy and clear/reset controls.
 - Presets: Preserve paragraph spacing trims outer whitespace, treats one or more blank/whitespace-only lines as a paragraph boundary, and joins nonempty paragraphs with one blank line, preserving internal nonblank line breaks. Compact lines trims each line, removes blank lines and joins with LF. Single paragraph collapses whitespace runs to one space and trims outer whitespace.
-- Technical baseline: normalize CRLF and CR to LF for processing; preserve original source text. Count output Unicode code points including whitespace, consistent with DD019. Default to Preserve paragraph spacing. Do not introduce platform-specific character limits or imply publishing compatibility.
+- Technical baseline: normalize CRLF and CR to LF for processing; preserve original source text. Count output Unicode code points including whitespace, consistent with DD019. Default to Preserve paragraph spacing. The approved refinement below supersedes the earlier prohibition on platform limit guidance; a count is not a publishing guarantee.
 - Keep input, output and per-use formatting selection temporary. No AI generation, social accounts, platform integrations or publishing.
 
 Acceptance cases: input "Hello\n\n\nWorld" produces "Hello\n\nWorld", "Hello\nWorld" or "Hello World" respectively, with output character counts 12, 11 and 11. Verify mixed newline conventions, whitespace-only input, emoji/combining marks, live preview, source preservation, copy failure handling and absence of persistent content.
+
+The approved caption refinement adds a selection-aware toolbar for Unicode bold, italic, bold italic and monospace, combining-mark strikethrough and underline, removal of supported decorative forms, and a small local emoji palette. Preserve unsupported characters. Styling uses Unicode characters rather than platform rich text, which can affect assistive-technology pronunciation, search, counting and rendering. Preserve all three paragraph presets. A shared platform selector, custom limit, live count/progress, hashtags and mention counts, literal generic preview, full output and explicit **Copy Caption** action refer to the same formatted output. Use the shared catalog above; show unsupported limits as unverified. Keep all input and settings temporary.
 
 ## Hashtag Organizer (DD024)
 

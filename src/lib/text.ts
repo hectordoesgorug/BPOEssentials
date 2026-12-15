@@ -37,6 +37,29 @@ export function countText(text: string) {
   };
 }
 
+// A deliberately small, manually curated English function-word list; no external corpus or runtime request.
+const commonEnglishWords = new Set("a an and are as at be been being but by can could did do does for from had has have he her hers him his how i if in into is it its may me might my no nor not of on once only or other our out she should so some such than that the their them then there these they this those through to too up us was we were what when where which who will with would you your".split(" "));
+
+export type Keyword = { word: string; count: number };
+
+export function topKeywords(text: string, skipCommon = true): Keyword[] {
+  const counts = new Map<string, { word: string; count: number }>();
+  // Match Unicode words and apostrophe contractions; do not alter countText's whitespace-token rules.
+  for (const match of text.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}\p{N}]+)*/gu)) {
+    const word = match[0];
+    const key = word.toLowerCase();
+    if (skipCommon && commonEnglishWords.has(key)) continue;
+    const current = counts.get(key);
+    if (current) current.count++;
+    else counts.set(key, { word, count: 1 });
+  }
+  return [...counts.entries()]
+    .filter(([, item]) => item.count > 1)
+    .sort(([aKey, a], [bKey, b]) => b.count - a.count || (aKey < bKey ? -1 : aKey > bKey ? 1 : 0))
+    .slice(0, 10)
+    .map(([, item]) => item);
+}
+
 export const formats = [
   "Sentence case", "lowercase", "UPPERCASE", "Title Case", "Capitalize Each Word",
   "camelCase", "PascalCase", "snake_case", "kebab-case",

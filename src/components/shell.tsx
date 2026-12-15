@@ -28,6 +28,7 @@ function Navigation({ compact = false, close }: { compact?: boolean; close?: () 
       <Link
         key={route}
         href={route}
+        prefetch={route === "/tools/holiday-calendar" ? false : undefined}
         title={compact ? name : undefined}
         aria-current={path === route ? "page" : undefined}
         // Keep navigation links in the Tab sequence when WebKit skips implicit link stops.
