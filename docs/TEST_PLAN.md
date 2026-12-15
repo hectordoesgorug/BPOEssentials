@@ -465,6 +465,23 @@ On 2026-12-16, the v0.3.0-rc.1 working tree was checked on Windows with Node.js 
 
 Browser coverage includes exact-minute per-shift and entered-period overtime, earnings and currency precision, explicit CSV download and formula-like task labels, stale-output clearing, overlapping dated entries, mobile reflow and timer progress through pause, resume, background recovery and automatic phase changes. A first full Chromium run exposed a strict-selector ambiguity between the calculation error and the empty Next route announcer; the test now selects the exact visible validation message, and the final full suite passed without skips or failures. Native Safari, physical devices, screen-reader output and manual acceptance remain unverified.
 
+### Checklist, notes and hashtag collection verification
+
+The 2026-12-16 v0.3.0-rc.1 working tree used synthetic records and disposable browser contexts. The existing IndexedDB v4, preference schema 4, backup format 4 and five-store persistence tests remained in the run.
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed |
+| `npm test` | 237 tests passed in 18 files |
+| `npm run build` | Passed; 38 static pages generated, including all 31 utility routes |
+| `$env:TEST_BROWSER='chromium'; npm run test:e2e` | 381 passed across desktop, tablet and mobile projects; no skips or failures |
+| `$env:TEST_BROWSER='firefox'; npm run test:e2e -- tests/productivity-refinements.spec.ts --grep 'checklists|automatic checklist|note accent|hashtag collections|over-budget collection' --project desktop` | 7 passed |
+| `$env:TEST_BROWSER='webkit'; npm run test:e2e -- tests/productivity-refinements.spec.ts --grep 'checklists|automatic checklist|note accent|hashtag collections|over-budget collection' --project desktop` | 7 passed |
+| `git diff --check` | Passed |
+
+The new checks cover all eight accent choices, keyboard selection and visible focus styling, reload and backup persistence, checklist duplication and deletion, one-off task editing, ordering, completion, uncompletion, deletion and confirmed clearing, recurring reset isolation, note autosave during an in-flight write, independent note duplication and saved collection create/use/add/copy/edit/rename/duplicate/delete, backup restore, clear, stale cross-tab edits, and a 500-tag collection write rejected at the 10 MiB boundary while preserving prior records. Unit coverage checks accent and one-off validation, hashtag collection normalization, name and count bounds, plus shared serialized storage and backup limits. Evidence screenshots use synthetic content at desktop and mobile viewport sizes in ignored `test-results/evidence/`. Physical devices, native Safari, screen-reader output, real browser quota exhaustion and manual acceptance remain unverified.
+
 ### Batch 3 acceptance plan
 
 - **File, image and design tools.** Exercise each [tool-specific acceptance case](BATCH_3_SPEC.md#file-image-and-design-utilities), including portable naming, independent ZIP extraction, image signature and MIME checks, animation and ambiguous orientation rejection, transparency, metadata inspection, target-size handling, geometry and palette reproducibility. Measure typical and near-limit workflows on representative devices. Verify font provenance, licenses, approved catalog coverage, cold comparison transfer and lazy loading.

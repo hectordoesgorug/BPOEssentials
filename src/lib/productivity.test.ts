@@ -10,6 +10,17 @@ test("missed resets clear once and preserve tasks", () => {
   expect(resetDue(due, new Date(2026, 1, 13, 5))).toBe(due);
   expect(resetDue(due, new Date(2026, 1, 12, 5))).toBe(due);
 });
+test("daily reset changes recurring tasks and keeps one-off task completion unchanged", () => {
+  const list = {
+    ...fresh(), dailyEnabled: true, name: "work", resetTime: "04:00",
+    lastReset: boundary("04:00", new Date(2026, 1, 10, 5)),
+    tasks: [{ id: "a", text: "recurring", completed: true }],
+    oneOffTasks: [{ id: "b", text: "one-off", completed: true }],
+  };
+  const due = resetDue(list, new Date(2026, 1, 11, 5));
+  expect(due.tasks[0].completed).toBe(false);
+  expect(due.oneOffTasks).toEqual(list.oneOffTasks);
+});
 test("late return counts one focus and auto-starts at wake, fourth leads to long break", () => {
   const config = { ...settings().timer, autoTransition: true };
   let t: Timer = { ...idle, phase: "focus", deadline: 10 };

@@ -18,8 +18,8 @@ export function surface(width: number, height: number, limits = desktopPixels): 
   return canvas;
 }
 
-export function context(canvas: ImageCanvas) {
-  const ctx = canvas.getContext("2d", { colorSpace: "srgb" });
+export function context(canvas: ImageCanvas): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D {
+  const ctx = canvas.getContext("2d", { colorSpace: "srgb" }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
   if (!ctx) throw Error("Canvas processing is unavailable.");
   return ctx;
 }

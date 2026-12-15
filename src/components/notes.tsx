@@ -3,6 +3,7 @@ import { createContext, useContext, useRef, useState, useEffect, useLayoutEffect
 import { fresh, type Note } from "@/lib/records";
 import { countText } from "@/lib/text";
 import { usePreferences } from "./preferences";
+import { AccentSelector, accentClass } from "./accent-selector";
 import { Panel, Copy, download } from "./workbench";
 
 type Edit = { note: Note; generation: number };
@@ -121,23 +122,25 @@ export function Notes() {
             key={n.id}
             disabled={!!draft}
             aria-pressed={n.id === selected}
-            className="text-left"
+            className={`record-accent-border ${accentClass(n.accent)} text-left ${n.id === selected ? "bg-selected" : "bg-surface"}`}
             onClick={() => {
               select(n.id);
               report("");
             }}>
-            {n.pinned ? "Pinned · " : ""}{n.title || "Untitled"}<br />
+            <span className="record-accent-heading font-semibold">{n.pinned ? "Pinned · " : ""}{n.title || "Untitled"}</span><br />
             <small>{n.body.slice(0, 60)}</small>
           </button>)}
         </Panel>
       </div>
-      {note && <Panel>
+      {note && <Panel className={`record-accent-border ${accentClass(note.accent)}`}>
         <div className="actions">
           <button disabled={!!pending} onClick={close}>Back to notes</button>
           <button aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
             {note.pinned ? "Unpin" : "Pin"}
           </button>
         </div>
+        <AccentSelector name="note-accent" value={note.accent ?? "neutral"}
+          onChange={accent => edit({ ...note, accent })} />
         <label>Note title
           <input maxLength={200} value={note.title} onChange={e => edit({ ...note, title: e.target.value })} />
         </label>

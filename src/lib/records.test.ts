@@ -80,6 +80,35 @@ test("collection limits, duplicate IDs and placeholder limits", () => {
   expect(() => tokens(Array.from({ length: 51 }, (_, i) => "{{a" + i + "}}").join(""))).toThrow();
 });
 
+test("all approved accent values and the v4 one-off collection limits validate", () => {
+  const data = empty();
+  const task = () => ({ id: crypto.randomUUID(), text: "synthetic", completed: true });
+  data.checklists = [{ ...fresh(), revision: 1, name: "Daily", tasks: [], oneOffTasks: Array.from({ length: 200 }, task), accent: "neutral", dailyEnabled: false, resetTime: "04:00", lastReset: null }];
+  data.notes = [{ ...fresh(), revision: 1, title: "Note", body: "text", pinned: false, accent: "neutral" }];
+  expect(validRecords(data, true)).toBe(true);
+  for (const accent of ["neutral", "teal", "blue", "green", "orange", "purple", "pink", "amber"] as const) {
+    data.checklists[0]!.accent = accent;
+    data.notes[0]!.accent = accent;
+    expect(validRecords(data, true)).toBe(true);
+  }
+  data.checklists[0]!.oneOffTasks!.push(task());
+  expect(validRecords(data, true)).toBe(false);
+  data.checklists[0]!.oneOffTasks!.pop();
+  data.checklists[0]!.accent = "red" as "neutral";
+  expect(validRecords(data, true)).toBe(false);
+});
+
+test("saved hashtag collection count and names use the approved limits", () => {
+  const data = empty();
+  data.hashtagCollections = Array.from({ length: 100 }, () => ({ ...fresh(), revision: 1, name: "A".repeat(80), tags: ["#BPO"] }));
+  expect(validRecords(data, true)).toBe(true);
+  data.hashtagCollections.push({ ...fresh(), revision: 1, name: "Extra", tags: ["#BPO"] });
+  expect(validRecords(data, true)).toBe(false);
+  data.hashtagCollections.pop();
+  data.hashtagCollections[0]!.name += "A";
+  expect(validRecords(data, true)).toBe(false);
+});
+
 test("body lengths, task and record capacities are independent of the byte budget", () => {
   const data = empty();
   const tasks = Array.from({ length: 200 }, () => ({ id: crypto.randomUUID(), text: "x", completed: false }));

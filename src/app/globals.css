@@ -14,6 +14,14 @@
   --focus: light-dark(#06746b, #86f2de);
   --error: light-dark(#ad2530, #ff999e);
   --success: light-dark(#167342, #8ce6b3);
+  --record-neutral: light-dark(#64748b, #cbd5e1);
+  --record-teal: light-dark(#0f766e, #5eead4);
+  --record-blue: light-dark(#1d4ed8, #93c5fd);
+  --record-green: light-dark(#15803d, #86efac);
+  --record-orange: light-dark(#c2410c, #fdba74);
+  --record-purple: light-dark(#7e22ce, #d8b4fe);
+  --record-pink: light-dark(#be185d, #f9a8d4);
+  --record-amber: light-dark(#a16207, #fcd34d);
 }
 
 :root:has([data-theme="light"]) { color-scheme: light; }
@@ -118,6 +126,35 @@ body:has(dialog[open]) { overflow: hidden; }
   .text-editor {
     @apply min-h-48 w-full flex-1 resize-y rounded-xl border border-control bg-background p-3 leading-relaxed placeholder:text-muted-foreground md:min-h-72;
   }
+  .record-accent-neutral { --record-accent-color: var(--record-neutral); }
+  .record-accent-teal { --record-accent-color: var(--record-teal); }
+  .record-accent-blue { --record-accent-color: var(--record-blue); }
+  .record-accent-green { --record-accent-color: var(--record-green); }
+  .record-accent-orange { --record-accent-color: var(--record-orange); }
+  .record-accent-purple { --record-accent-color: var(--record-purple); }
+  .record-accent-pink { --record-accent-color: var(--record-pink); }
+  .record-accent-amber { --record-accent-color: var(--record-amber); }
+  .record-accent-border { border-inline-start: 4px solid var(--record-accent-color); }
+  .record-accent-card { @apply min-w-0 rounded-xl border bg-surface p-4 sm:p-5; border-inline-start: 4px solid var(--record-accent-color); }
+  .record-accent-heading { color: var(--record-accent-color); }
+  .accent-choice {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-full border bg-surface px-3 py-1 text-sm;
+    &:has(input:checked) { border-color: var(--focus); background: var(--selected); font-weight: 600; }
+    &:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  }
+  .accent-swatch {
+    @apply grid size-5 shrink-0 place-items-center rounded-full border border-foreground/40;
+    background-color: var(--record-accent-color);
+  }
+  .accent-choice:has(input:checked) .accent-swatch::after {
+    content: "✓";
+    color: var(--surface);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 1px 2px #000;
+  }
+  .accent-selector { @apply grid gap-2; }
   .data-action {
     @apply inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-control px-4 py-2 text-sm font-medium enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto;
   }

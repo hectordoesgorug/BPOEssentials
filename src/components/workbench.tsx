@@ -1,7 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
-export function Panel({ children }: { children: ReactNode }) {
-  return <section className="workbench panel mb-5 grid min-w-0 gap-4 p-4 sm:p-6">{children}</section>;
+export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <section className={`workbench panel mb-5 grid min-w-0 gap-4 p-4 sm:p-6 ${className}`}>{children}</section>;
 }
 export function Copy({ value, label = "Copy" }: { value: string; label?: string }) {
   const [status, set] = useState("");

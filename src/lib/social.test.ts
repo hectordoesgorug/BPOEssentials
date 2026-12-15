@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { applyCaptionStyle, captionTagCounts, formatCaption, organizeHashtags, presets, removeCaptionFormatting } from "./social";
+import { applyCaptionStyle, captionTagCounts, formatCaption, normalizeHashtagCollection, organizeHashtags, presets, removeCaptionFormatting } from "./social";
 
 test.each([
   [presets[0], "Hello\n\nWorld", 12],
@@ -34,6 +34,14 @@ test("empty tokens and repeated hashes", () => {
   for (const input of ["", "  ,\t# ###"]) {
     expect(organizeHashtags(input, true, "Comma")).toEqual({ candidates: 0, unique: 0, duplicates: 0, output: "" });
   }
+});
+
+test("saved hashtag collection normalization reuses first-spelling deduplication and rejects empty or excessive tags", () => {
+  expect(normalizeHashtagCollection("##BPO #bpo, #RemoteWork")).toEqual(["#BPO", "#RemoteWork"]);
+  expect(() => normalizeHashtagCollection(" , # ### ")).toThrow("Enter at least one hashtag");
+  expect(() => normalizeHashtagCollection(Array.from({ length: 501 }, (_, index) => `#tag${index}`).join(" "))).toThrow("up to 500");
+  expect(() => normalizeHashtagCollection("#" + "a".repeat(100))).toThrow("100 characters or fewer");
+  expect(() => normalizeHashtagCollection("x".repeat(200001))).toThrow("200,000 characters");
 });
 
 test("lowercase lexical ordering keeps punctuation, internal hashes, fullwidth hashes and emoji", () => {

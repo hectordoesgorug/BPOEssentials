@@ -91,3 +91,12 @@ export function organizeHashtags(source: string, sorted: boolean, separator: Sep
     output: ordered.join(separators[separator]),
   };
 }
+
+export function normalizeHashtagCollection(source: string) {
+  if (source.length > 200000) throw Error("Use up to 200,000 characters for a saved collection.");
+  const tags = organizeHashtags(source, false, "New line").output.split("\n").filter(Boolean);
+  if (!tags.length) throw Error("Enter at least one hashtag before saving.");
+  if (tags.length > 500) throw Error("A collection can contain up to 500 unique hashtags. Nothing was saved.");
+  if (tags.some(tag => tag.length > 100)) throw Error("Each normalized hashtag must be 100 characters or fewer. Nothing was saved.");
+  return tags;
+}
