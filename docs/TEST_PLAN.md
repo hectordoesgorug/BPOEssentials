@@ -422,7 +422,7 @@ The focused tests in `src/lib/batch3/processing.test.ts` and `tests/batch3.spec.
 
 Python’s ZIP reader and Pillow independently extracted a rename archive and reopened all nine image conversion outputs. Poppler reopened the merged, split, signed and invoice PDFs. A pixel comparison of the rotated and cropped signature page found a localized change within the original page. PDF.js extracted all 100 rows, six language samples and the PHP 277.20 total from both invoice layouts. The A4 sample used ten pages and the US Letter sample used nine. Physical device limits, wide-gamut color fidelity and native Safari remain release-readiness checks.
 
-With Playwright’s default Firefox profile on Windows, even a standalone WebP download link produced no download event. The isolated test profile serves WebP through Firefox’s save handling so tests can inspect the original bytes. Verify the native Firefox download experience at M16. Image tools also offer ZIP export for a single file.
+With Playwright’s default Firefox profile on Windows, a standalone WebP download link produced no download event. The focused run used an isolated Firefox profile with WebP removed from the internal viewer’s download types. It verified direct save and byte equality with the ZIP entry. Native Firefox’s default-profile save experience remains unverified. Image tools offer ZIP export for single files.
 
 ### Batch 3 acceptance plan
 

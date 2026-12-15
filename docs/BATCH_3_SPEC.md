@@ -94,7 +94,7 @@ Support ordinary unencrypted workplace PDFs. Preserve supported selectable text,
 
 Use static Canvas previews, without interactive PDF scripting or external actions. Check source resources as well as output page geometry. If a source image exceeds the rendering limit, reject or clearly fail the affected output. A renderer that completes after omitting content has failed the operation. Start without WASM and review the exact PDF.js font and decoder assets needed before redistribution. Reopen generated PDFs and verify structure, page ordering and representative content independently.
 
-The development build rejects inline images, unsupported page content encodings and image XObjects above 16 megapixels before rendering. Page-content inspection accepts unfiltered content, Flate and ASCII85 optionally followed by Flate with a 32 MiB decoded inspection budget. PDF.js uses browser system substitution for some unembedded standard fonts, so the appearance of those documents can vary.
+PDF admission rejects an inline-image operator (`BI`) detected in inspected page or Form XObject content streams. This applies to merger, splitter, visual signature placement and PDF-to-image conversion, even when the inline image is small. A separate 16-megapixel preflight limit applies to image XObjects. Content inspection accepts unfiltered streams, Flate and ASCII85 optionally followed by Flate, with a 32 MiB decoded budget. Other page-content encodings are outside the supported boundary. PDF.js uses browser system substitution for some unembedded standard fonts, so the appearance of those documents can vary.
 
 ### PDF Merger (DD066)
 

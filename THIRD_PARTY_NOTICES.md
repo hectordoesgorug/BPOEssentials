@@ -9,6 +9,7 @@ BPO Essentials uses the [MIT license](LICENSE) for original work. The [public no
 | `fflate@0.8.4` | MIT | `node_modules/fflate/LICENSE` |
 | `pdf-lib@1.17.1` | MIT | `node_modules/pdf-lib/LICENSE.md` |
 | `@pdf-lib/standard-fonts@1.0.0`, `@pdf-lib/upng@1.0.1` | MIT | Licenses in the installed packages |
+| Adobe Core 14 font metrics in `@pdf-lib/standard-fonts` | Adobe Core 14 AFM terms | [Original Adobe notice](public/adobe-core14-afm-notice.html) and the 14 copyright records in the [public notices](public/third-party-notices.txt) |
 | `pako@1.0.11` | MIT and Zlib | `node_modules/pako/LICENSE` |
 | `tslib@1.14.1` | 0BSD | License and copyright notice under `node_modules/pdf-lib/node_modules/tslib` |
 | `@pdf-lib/fontkit@1.1.1` | MIT package declaration, with embedded third-party code | Installed package metadata and the [artifact notice review](https://github.com/Hopding/pdf-lib/discussions/1791) |
@@ -24,7 +25,13 @@ BPO Essentials uses the [MIT license](LICENSE) for original work. The [public no
 
 The catalog contains 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. The directory occupies 3,686,004 bytes including all licenses and invoice faces. Its four largest preview files total 284,912 bytes before transfer encoding. The manifest records exact upstream copy URLs, file sizes and SHA-256 checksums. Atkinson Hyperlegible Bold and Italic use the [pinned upstream font directory](https://github.com/google/fonts/tree/5e5a3e04a1af8effa6e5708e4e963a49faff93ab/ofl/atkinsonhyperlegible).
 
-The fontkit tarball declares MIT and identifies Andrew Dillon and Devon Govett, but supplies no standalone license file. A community rebuild identifies embedded third-party code and notice gaps. The upstream request for complete artifact notices is open. Resolve the missing notices before public redistribution of the invoice bundle. [Upstream notice request](https://github.com/Hopding/pdf-lib/issues/1793).
+### Fontkit artifact review
+
+The locked npm tarball for `@pdf-lib/fontkit@1.1.1` matches the installed bundles. The package declares MIT and identifies Andrew Dillon as author and Devon Govett as contributor. The tarball supplies no copyright notice or license file for the fork. The fork’s Rollup configuration and a community rebuild identify code already embedded in the distributed JavaScript. The [public notice file](public/third-party-notices.txt) reproduces the texts verified in the original component tarballs, preserves the Google Brotli Apache notice, and identifies the ICU trie and tinf code from which the JavaScript ports derive. [Fork build configuration](https://github.com/Hopding/fontkit/blob/72b8e42/rollup.config.js) · [Upstream discussion](https://github.com/Hopding/pdf-lib/discussions/1791).
+
+The remaining release blocker is the incomplete notice chain for this exact bundle. The root fork, the additions in `@pdf-lib/brotli@0.0.0` and `@pdf-lib/restructure@0.0.1`, `dfa@1.2.0`, the runtime fragments from both Rollup polyfill plugins, and the `tiny-inflate` and `unicode-trie` ports lack complete release-specific notices. The original tinf notice and the historical ICU notice cover identified upstream code. The exact ICU revision used by the port is undocumented. The `iconv-lite@0.4.24` generator identifies Microsoft/Unicode mappings and WHATWG indexes as inputs to `gbk-added.json`, but the exact historical inputs and notice chain for all generated tables remain unverified. The upstream issue was closed automatically as stale, and the distribution question remains unanswered. [Encoding generator](https://github.com/ashtuchkin/iconv-lite/blob/efbbb0937ca8dda1c14e0b69958b9d6f20771f7a/generation/gen-dbcs.js) · [Upstream notice request](https://github.com/Hopding/pdf-lib/issues/1793).
+
+Obtain the missing artifact-specific notices before publicly shipping the invoice bundle. If they remain unavailable, an approved replacement with a verifiable redistribution record can preserve custom font embedding. An alternative release would exclude the invoice route and fontkit bytes from its build, subject to an approved scope change.
 
 ## Coverage
 
