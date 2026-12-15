@@ -34,6 +34,8 @@ test("new routes, mobile width, discovery and saved links", async ({ page }) => 
     await expect(main(page).getByRole("button", { name: "Add " + tool.name + " to favorites" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), tool.name).toBe(true);
   }
+  await page.goto("/");
+  await ready(page);
   await button(page, "Add Performance Metrics Calculator to favorites").click();
   await ready(page);
   await page.goto("/favorites");
@@ -43,7 +45,9 @@ test("new routes, mobile width, discovery and saved links", async ({ page }) => 
   await page.goto("/");
   await ready(page);
   await page.getByRole("searchbox").fill("Pomodoro");
-  await expect(main(page).locator("article")).toHaveCount(1);
+  const matches = main(page).getByRole("link");
+  await expect(matches).toHaveCount(1);
+  await expect(matches).toHaveAccessibleName(/Focus & Break Timer/);
   expect(errors).toEqual([]);
 });
 test("convert gap and repeated times, plan a DST meeting and download", async ({ page }) => {

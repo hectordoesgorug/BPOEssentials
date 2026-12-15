@@ -3,7 +3,10 @@ import { test, expect, type Page } from "@playwright/test";
 import { cities } from "../src/lib/clock";
 import { backup, defaults, type Preferences } from "../src/lib/preferences";
 
-const star = (page: Page, index = 0) => page.locator("main article button").nth(index);
+const star = (page: Page, name: string) => {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return page.getByRole("button", { name: new RegExp(`^(?:Add ${escaped} to favorites|Remove ${escaped} from favorites)$`) });
+};
 const button = (page: Page, name: string) => page.locator("main").getByRole("button", { name, exact: true });
 const confirm = (page: Page, name: string) => page.getByRole("dialog").getByRole("button", { name });
 const first = "word-character-counter";
@@ -21,15 +24,15 @@ test("queued favorites retain independent additions and deduplicate identical se
   const other = await context.newPage();
   await Promise.all([page.goto("/"), other.goto("/")]);
   const queue = await hold(page);
-  await Promise.all([star(page).click(), star(other, 1).click()]);
-  await star(other).click();
+  await Promise.all([star(page, "Word and Character Counter").click(), star(other, "Case Converter").click()]);
+  await star(other, "Word and Character Counter").click();
   await queue(3, false);
-  await expect(star(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(star(page, "Word and Character Counter")).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText(/Updating preferences/)).toBeVisible();
   await queue(3);
   for (const tab of [page, other]) {
-    await expect(star(tab)).toHaveAttribute("aria-pressed", "true");
-    await expect(star(tab, 1)).toHaveAttribute("aria-pressed", "true");
+    await expect(star(tab, "Word and Character Counter")).toHaveAttribute("aria-pressed", "true");
+    await expect(star(tab, "Case Converter")).toHaveAttribute("aria-pressed", "true");
     expect((await read(tab))?.favorites.sort()).toEqual([second, first]);
     await expect(tab.locator("main [role=alert]")).toHaveCount(0);
   }
@@ -42,7 +45,7 @@ test("rapid appearance changes serialize with a favorite removal and a visit dur
   const queue = await hold(page);
   await button(page, "Light").click();
   await button(page, "Dark").click();
-  await star(other, 1).click();
+  await star(other, "Case Converter").click();
   await other.locator('main a[href="/tools/text-cleaner"]').click();
   await queue(4, false);
   await other.getByRole("link", { name: "BPO Essentials home" }).click();
@@ -53,7 +56,7 @@ test("rapid appearance changes serialize with a favorite removal and a visit dur
     await expect(tab.locator("[data-theme]")).toHaveAttribute("data-theme", "dark");
     expect(await read(tab)).toMatchObject({ favorites: [], recents: [{ toolId: "text-cleaner" }, ...saved.recents] });
   }
-  await expect(star(other, 1)).toHaveAttribute("aria-pressed", "false");
+  await expect(star(other, "Case Converter")).toHaveAttribute("aria-pressed", "false");
   await other.goto("/settings");
   const conflict = await hold(page);
   await button(page, "Light").click();
@@ -108,7 +111,7 @@ for (const restore of [true, false]) {
     const accept = () => confirm(page, restore ? "Replace local data" : "Clear All Data").click();
     await ask();
     const before = await hold(page);
-    await star(other).click();
+    await star(other, "Word and Character Counter").click();
     await before(1, false);
     await accept();
     await before(2, false);
@@ -120,13 +123,13 @@ for (const restore of [true, false]) {
     const after = await hold(page);
     await accept();
     await after(1, false);
-    await star(other, 3).click();
+    await star(other, "World Clock").click();
     await after(2);
     const base = restore ? saved : defaults();
     await expect.poll(() => read(page)).toEqual({ ...base, favorites: [...base.favorites, "world-clock"] });
     await expect(page.getByText(restore ? "Backup restored." : "Local data cleared.")).toBeVisible();
-    await expect(star(other)).toHaveAttribute("aria-pressed", "false");
-    await expect(star(other, 3)).toHaveAttribute("aria-pressed", "true");
+    await expect(star(other, "Word and Character Counter")).toHaveAttribute("aria-pressed", "false");
+    await expect(star(other, "World Clock")).toHaveAttribute("aria-pressed", "true");
   });
 }
 
@@ -153,8 +156,8 @@ test("concurrent visits invalidate a history confirmation, unrelated edits survi
     await expect(tab.locator("main article a").first()).toHaveAttribute("href", "/tools/" + second);
   }
   await clear();
-  await star(left).click();
-  await expect(star(right)).toHaveAttribute("aria-pressed", "false");
+  await star(left, "Case Converter").click();
+  await expect(star(right, "Case Converter")).toHaveAttribute("aria-pressed", "false");
   await accept();
   await expect(page.getByText("Recently Used cleared.")).toBeVisible();
   expect(await read(page)).toEqual({ ...saved, favorites: [], recents: [] });

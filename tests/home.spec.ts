@@ -75,11 +75,44 @@ test("the directory loads with branding and exposes the 31 registered utilities"
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();
   const routes = await page.locator('a[href^="/tools/"]').evaluateAll(links => [...new Set(links.map(a=>a.getAttribute("href")))].sort());
   expect(routes).toEqual(tools.map(t=>t.route).sort());
+  const routeResponses = await Promise.all(tools.map(tool => page.request.get(tool.route)));
+  expect(routeResponses.map(response => response.status())).toEqual(tools.map(() => 200));
   await page.setViewportSize({ width: 320, height: 640 });
   await checkWidth(page);
   await expect(main.locator(".category-card").first()).toBeVisible();
   await expect(main.getByRole("link", { name: /Holiday Calendar/ })).toBeVisible();
-  expect((await page.request.get("/tools/holiday-calendar")).status()).toBe(404);
+});
+
+test("Holiday Calendar has stable metadata, local month navigation and an explicit unavailable-data state", async ({ page }) => {
+  const response = await page.goto("/tools/holiday-calendar");
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveTitle("Holiday Calendar · BPO Essentials");
+  await expect(page.getByRole("heading", { level: 1, name: "Holiday Calendar" })).toBeVisible();
+  const country = page.getByRole("combobox", { name: "Country" });
+  await expect(country.locator("option")).toHaveCount(12);
+  await country.selectOption("US");
+  const unavailable = page.getByRole("region", { name: "Holidays this month" }).getByRole("status");
+  await expect(unavailable).toContainText("Holiday data is unavailable");
+  await expect(unavailable).toContainText("United States");
+  await expect(unavailable).toContainText("This does not mean there are no holidays");
+  const month = page.getByRole("heading", { name: /202\d/ });
+  const initialMonth = await month.textContent();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(month).not.toHaveText(initialMonth ?? "");
+  await page.getByRole("button", { name: "Next month" }).click();
+  await expect(month).toHaveText(initialMonth ?? "");
+  await page.getByRole("button", { name: "Today" }).click();
+  await expect(page.getByRole("button", { name: "Add Holiday Calendar to favorites" })).toBeEnabled();
+  await page.getByRole("button", { name: "Add Holiday Calendar to favorites" }).click();
+  await expect(page.getByRole("button", { name: "Remove Holiday Calendar from favorites" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("/favorites");
+  await expect(page.getByRole("main").getByRole("link", { name: /^Holiday Calendar/ })).toBeVisible();
+  await page.goto("/tools/holiday-calendar");
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Holiday Calendar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Add Holiday Calendar to favorites|Remove Holiday Calendar from favorites/ })).toBeVisible();
+  expect(await page.locator("[data-theme]").getAttribute("data-theme")).toBeTruthy();
 });
 
 for (const [route, title, message] of [

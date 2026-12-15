@@ -8,9 +8,9 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 
 ## Local release candidate
 
-Version 0.3.0-rc.1 adds [eleven file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11) for 30 tools in eleven categories. [Device and protected preview acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist) is pending. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
+Version 0.3.0-rc.1 adds [eleven file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11); the current candidate exposes 31 utilities across eleven categories, including the Holiday Calendar month view. Holiday data is not bundled yet, so the calendar reports data as unavailable for the selected country and month rather than implying that no holidays exist. [Device and protected preview acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist) is pending. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
 
-**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The candidate upgrades IndexedDB to version 3, reads backup versions 1–3 and writes version 3. Version 0.2.1 cannot open the upgraded database or restore a version 3 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
+**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The candidate upgrades IndexedDB to version 4, imports backup versions 1–3 and writes version 4. Version 0.2.1 cannot open the upgraded database or restore a version 4 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
 
 ## Original nine tools
 

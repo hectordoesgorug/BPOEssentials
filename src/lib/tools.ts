@@ -99,7 +99,7 @@ export const tools: readonly Tool[] = [
   {
     id: "holiday-calendar",
     name: "Holiday Calendar",
-    description: "Browse verified national public holidays by country and month.",
+    description: "View a monthly calendar and check holiday data availability by country.",
     category: "Time & Scheduling",
     route: "/tools/holiday-calendar",
     icon: CalendarDays,

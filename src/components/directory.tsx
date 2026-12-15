@@ -31,7 +31,7 @@ function ToolCard({ tool, saved, buttonRef }: { tool: Tool; saved?: boolean; but
   const Icon = tool.icon;
   return (
     <article className="panel relative hover:border-accent">
-      <Link href={tool.route} prefetch={tool.id !== "holiday-calendar"} className="block h-full rounded-2xl p-5">
+      <Link href={tool.route} className="block h-full rounded-2xl p-5">
         <Icon className="mb-3 text-accent" aria-hidden />
         <Heading className="font-semibold">{tool.name}</Heading>
         <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
@@ -97,7 +97,7 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
         </header>
         <ul className="category-tools">
           {entries.map((tool) => <li key={tool.id} className="category-tool">
-            <Link href={tool.route} prefetch={tool.id !== "holiday-calendar"} className="category-tool-link">
+            <Link href={tool.route} className="category-tool-link">
               <tool.icon size={18} aria-hidden className="text-muted-foreground" />
               <span className="min-w-0">
                 <span className="block font-medium">{tool.name}</span>
