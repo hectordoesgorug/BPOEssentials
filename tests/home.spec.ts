@@ -43,7 +43,7 @@ test("the directory loads with branding, version and no unfinished links", async
   await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
   const cards = main.getByRole("link");
   await expect(main.getByRole("heading", { name: "Text Tools" })).toBeInViewport();
-  await expect(cards).toHaveCount(19);
+  await expect(cards).toHaveCount(30);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
   await search.fill("   UPPERCASE  ");
@@ -65,11 +65,11 @@ test("the directory loads with branding, version and no unfinished links", async
   await expect(main.getByText("No matching tools")).toBeVisible();
   await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(cards).toHaveCount(19);
+  await expect(cards).toHaveCount(30);
   const nav = await navigation(page);
   await expect(nav.getByRole("heading", { name: "Text Tools" })).toBeVisible();
   await expect(nav.getByRole("heading", { name: "Developer Tools" })).toBeVisible();
-  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(19);
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(30);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();
   const routes = await page.locator('a[href^="/tools/"]').evaluateAll(links => [...new Set(links.map(a=>a.getAttribute("href")))].sort());
@@ -192,7 +192,7 @@ test("appearance follows the OS, supports overrides and persists on reload", asy
   expect(storage.cookies).toEqual([]);
   expect(storage.origins).toHaveLength(1);
   expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual([]);
-  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 2 }]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 3 }]);
   expect(storage.origins[0]).toMatchObject({
     indexedDB: [{ name: "bpo-essentials", stores: [
       { name: "checklists", records: [] }, { name: "notes", records: [] },

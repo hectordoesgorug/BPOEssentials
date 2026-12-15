@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-dev.1 — Development
+
+- Added eleven local file, image, design and document utilities for a development inventory of 30 tools across eleven categories. See the [Batch 3 inventory](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11).
+- Upgraded IndexedDB and backups to version 3. The upgrade preserves supported records and imports older v1 and v2 backups. See the [storage and rollback contract](docs/FOUNDATION_SPEC.md#batch-3-storage-and-backup).
+- Added on-demand processing and same-origin open font assets. See the [distribution inventory](THIRD_PARTY_NOTICES.md#batch-3-development-distribution).
+
 ## 0.2.1 — 2026-12-15
 
 [GitHub Release v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published at 12:45:20 PHT (04:45:20 UTC). The [production patch](docs/DEPLOYMENT.md#patch-021-publication) retains all 19 utilities across seven categories.

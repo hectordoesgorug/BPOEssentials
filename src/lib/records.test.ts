@@ -5,7 +5,7 @@ import { defaults, importData, backup } from "./preferences";
 test("version one migration preserves ordered settings and rejects unknown tools", () => {
   const state = { schemaVersion: 1, theme: "dark", favorites: ["world-clock"], recents: [], worldClock: { cityIds: [], format: "24h" } };
   const file = { format: "bpo-essentials-backup", backupVersion: 1, exportedAt: new Date().toISOString(), state };
-  expect(importData(JSON.stringify(file))).toEqual({ version: 1, records: empty(), next: { ...defaults(), ...state, schemaVersion: 2 } });
+  expect(importData(JSON.stringify(file))).toEqual({ version: 1, records: empty(), next: { ...defaults(), ...state, schemaVersion: 3 } });
   state.favorites.push("notes");
   expect(() => importData(JSON.stringify(file))).toThrow();
 });
@@ -74,6 +74,6 @@ test("a malformed final record, unknown preference field or unsupported version 
     { state: { ...file.state, draft: "temporary" } },
     { state: { ...file.state, timer: { ...file.state.timer, focus: 181 } } },
     { state: { ...file.state, planner: { ...file.state.planner, durationMinutes: 1441 } } },
-    { checklists: undefined }, { backupVersion: 3 },
+    { checklists: undefined }, { backupVersion: 4 },
   ]) expect(() => importData(JSON.stringify({ ...file, ...patch }))).toThrow();
 });

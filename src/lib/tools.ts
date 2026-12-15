@@ -1,5 +1,5 @@
 import {
-  TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
+  Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined,
   type LucideIcon,
 } from "lucide-react";
@@ -8,7 +8,7 @@ export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Tools" | "Time & Scheduling" | "Social Media" | "Developer Tools" | "Communication" | "Productivity" | "Performance Metrics";
+  category: "Text Tools" | "Time & Scheduling" | "Social Media" | "Developer Tools" | "Communication" | "Productivity" | "Performance Metrics" | "File Utilities" | "Image Utilities" | "Design Utilities" | "Document Utilities";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -206,7 +206,119 @@ export const tools: readonly Tool[] = [
     keywords: ["percent", "escape"],
     available: true,
   },
+  {
+    id: "bulk-file-renamer",
+    name: "Bulk File Renamer",
+    description: "Rename copies of multiple files with ordered rules.",
+    category: "File Utilities",
+    route: "/tools/bulk-file-renamer",
+    icon: ListChecks,
+    keywords: ["file","rename","numbering","zip"],
+    available: true,
+  },
+  {
+    id: "image-compressor",
+    name: "Image Compressor",
+    description: "Reduce image file sizes while preserving dimensions.",
+    category: "Image Utilities",
+    route: "/tools/image-compressor",
+    icon: Copy,
+    keywords: ["compress","JPEG","PNG","WebP"],
+    available: true,
+  },
+  {
+    id: "image-resizer",
+    name: "Image Resizer",
+    description: "Resize images by pixels, percentage or preset.",
+    category: "Image Utilities",
+    route: "/tools/image-resizer",
+    icon: Copy,
+    keywords: ["resize","fit","fill","crop"],
+    available: true,
+  },
+  {
+    id: "image-format-converter",
+    name: "Image Format Converter",
+    description: "Convert still images between JPEG, PNG and WebP.",
+    category: "Image Utilities",
+    route: "/tools/image-format-converter",
+    icon: Copy,
+    keywords: ["convert","jpeg","png","webp"],
+    available: true,
+  },
+  {
+    id: "font-browser-preview",
+    name: "Font Browser and Preview",
+    description: "Browse and compare self-hosted fonts with your own text.",
+    category: "Design Utilities",
+    route: "/tools/font-browser-preview",
+    icon: CaseSensitive,
+    keywords: ["font","typography","typeface"],
+    available: true,
+  },
+  {
+    id: "image-color-analysis",
+    name: "Image Color Analysis",
+    description: "Sample image pixels and export representative color palettes.",
+    category: "Design Utilities",
+    route: "/tools/image-color-analysis",
+    icon: Captions,
+    keywords: ["color","palette","hex","rgb","hsl"],
+    available: true,
+  },
+  {
+    id: "pdf-merger",
+    name: "PDF Merger",
+    description: "Combine selected pages from multiple PDFs.",
+    category: "Document Utilities",
+    route: "/tools/pdf-merger",
+    icon: FileText,
+    keywords: ["pdf","merge","combine","pages"],
+    available: true,
+  },
+  {
+    id: "pdf-splitter",
+    name: "PDF Splitter",
+    description: "Extract or split selected PDF pages into separate files.",
+    category: "Document Utilities",
+    route: "/tools/pdf-splitter",
+    icon: FileText,
+    keywords: ["pdf","split","range","extract"],
+    available: true,
+  },
+  {
+    id: "pdf-signature-placement",
+    name: "PDF Signature Placement",
+    description: "Place visual signatures on PDF pages.",
+    category: "Document Utilities",
+    route: "/tools/pdf-signature-placement",
+    icon: FileText,
+    keywords: ["pdf","sign","overlay","signature"],
+    available: true,
+  },
+  {
+    id: "pdf-to-image-converter",
+    name: "PDF-to-Image Converter",
+    description: "Render selected PDF pages as JPEG, PNG or WebP.",
+    category: "Document Utilities",
+    route: "/tools/pdf-to-image-converter",
+    icon: FileText,
+    keywords: ["pdf","image","raster","dpi"],
+    available: true,
+  },
+  {
+    id: "invoice-generator",
+    name: "Invoice Generator",
+    description: "Calculate and export a multipage invoice.",
+    category: "Document Utilities",
+    route: "/tools/invoice-generator",
+    icon: FileText,
+    keywords: ["invoice","tax","discount","billing"],
+    available: true,
+  },
 ];
+
+export const batch3ToolIds = new Set(tools.slice(-11).map(tool => tool.id));
 
 export function toolMetadata(id: string) {
   const tool = tools.find(entry => entry.id === id);

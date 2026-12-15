@@ -102,7 +102,7 @@ test("version changes disconnect the old connection and a newer database stays p
   await page.goto("/settings");
   await ready(page);
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 3);
+    const request = indexedDB.open("bpo-essentials", 4);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => { request.result.close(); resolve(); };
   }));
@@ -234,11 +234,11 @@ test("transaction order determines the final choice and backup after rapid selec
   }
 });
 
-test("a future authoritative schema stays protected until explicit recovery", async ({ page }) => {
+test("a future authoritative schema stays protected from replacement", async ({ page }) => {
   await seedLegacy(page, raw);
   await page.goto("/settings");
   await ready(page);
-  const future = { revision: 9, state: { schemaVersion: 3 } };
+  const future = { revision: 9, state: { schemaVersion: 4 } };
   await page.evaluate(data => new Promise<void>((resolve, reject) => {
     const open = indexedDB.open("bpo-essentials");
     open.onsuccess = () => {
@@ -255,8 +255,9 @@ test("a future authoritative schema stays protected until explicit recovery", as
   await button(page, "Light").click();
   await expect(button(page, "Light")).toHaveAttribute("aria-pressed", "true");
   expect(await record(page)).toEqual(future);
-  await reset(page);
-  expect(await record(page)).toEqual({ revision: 10, generation: 1, state: defaults() });
+  await expect(button(page, "Clear All Data")).toBeDisabled();
+  await expect(button(page, "Restore backup")).toBeDisabled();
+  expect(await record(page)).toEqual(future);
 });
 
 test("unexpected closure preserves the last committed selection and disallows destructive actions", async ({ page }) => {

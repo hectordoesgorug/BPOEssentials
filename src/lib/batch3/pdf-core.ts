@@ -1,0 +1,216 @@
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, degrees, type PDFObject } from "pdf-lib";
+import { checkFiles, MiB } from "./files";
+
+export function pdfLimits(mobile: boolean) {
+  return mobile
+    ? { input:25*MiB,total:50*MiB,pages:150,output:50*MiB,pixels:10e6,side:4096 }
+    : { input:50*MiB,total:100*MiB,pages:300,output:100*MiB,pixels:16e6,side:8192 };
+}
+export type PdfLimits = ReturnType<typeof pdfLimits>;
+export type PageGroup = {document:number;pages:number[]};
+export type Placement = {page:number;x:number;y:number;width:number;height:number;rotation:number;opacity:number;image:number};
+export type PdfTask = { files:Blob[]; limits:PdfLimits } & (
+  {kind:"inspect"; readOnly:boolean} | {kind:"copy"; groups:PageGroup[][]} | {kind:"sign"; placements:Placement[]; images:Blob[]}
+);
+
+const name = PDFName.of;
+const caption = (value: PDFObject | undefined) => value instanceof PDFName ? value.decodeText() : "";
+const decoder = new TextDecoder("latin1");
+const forbiddenActions = new Set(["JavaScript","Launch","GoToR","GoToE","SubmitForm","ImportData","Rendition","RichMediaExecute","SetOCGState","Named","ResetForm","Movie","Sound","Hide"]);
+const forbiddenAnnotations = new Set(["RichMedia","Screen","Movie","Sound","3D","FileAttachment"]);
+const sourceImagePixels = 16e6;
+
+function hasInlineImage(data: string) {
+  // Scan tokens outside comments, literal strings, names and hex strings.
+  let index = 0;
+  const delimiter = /[\s\0()[\]<>/%]/;
+  while (index < data.length) {
+    const char = data[index++];
+    if (char === "%") { while (index<data.length && !/[\r\n]/.test(data[index])) index++; }
+    else if (char === "(") {
+      let depth = 1;
+      while (index<data.length && depth) {
+        const token = data[index++];
+        if (token === "\\") index++;
+        if (token === "(") depth++;
+        if (token === ")") depth--;
+      }
+    } else if (char === "<" && data[index] === "<") index++;
+    else if (char === "<") { while (index<data.length && data[index++]!==">") { /* Skip hex string. */ } }
+    else if (char === "/") { while (index<data.length && !delimiter.test(data[index])) index++; }
+    else if (!delimiter.test(char)) {
+      const start = index-1;
+      while (index<data.length && !delimiter.test(data[index])) index++;
+      if (data.slice(start,index)==="BI") return true;
+    }
+  }
+  return false;
+}
+
+function ascii85(input: Uint8Array, limit: number) {
+  const output = new Uint8Array(Math.min(limit, input.length * 4));
+  let end = 0, value = 0, digits = 0, terminated = false;
+  const emit = (word: number, count: number) => {
+    if (word > 0xffffffff || count > output.length - end) throw Error("Invalid or oversized ASCII85 PDF content.");
+    for (let i = 0; i < count; i++) output[end++] = word >>> (24 - i * 8);
+  };
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+    if (char === 0 || char === 9 || char === 10 || char === 12 || char === 13 || char === 32) continue;
+    if (!terminated && char === 126 && input[i + 1] === 62) { terminated = true; i++; continue; }
+    if (!terminated && char === 122 && digits === 0) { emit(0, 4); continue; }
+    if (terminated || char < 33 || char > 117) throw Error("Invalid ASCII85 PDF content.");
+    value = value * 85 + char - 33;
+    if (++digits === 5) { emit(value, 4); digits = 0; value = 0; }
+  }
+  if (!terminated || digits === 1) throw Error("Invalid ASCII85 PDF content.");
+  if (digits) {
+    for (let i = digits; i < 5; i++) value = value * 85 + 84;
+    emit(value, digits - 1);
+  }
+  return output.slice(0, end);
+}
+
+async function inspectContent(stream: PDFStream, budget: number) {
+  const filter = stream.dict.lookup(name("Filter"));
+  const filters = filter instanceof PDFArray ? filter.asArray().map((_,i) => caption(filter.lookup(i))) : filter ? [caption(filter)] : [];
+  const ascii = filters[0] === "ASCII85Decode";
+  const remaining = ascii ? filters.slice(1) : filters;
+  const flate = remaining.length === 1 && remaining[0] === "FlateDecode";
+  if (remaining.length && !flate || stream.dict.has(name("DecodeParms"))) throw Error("A page content stream uses an unsupported encoding.");
+  const contents = stream.getContents();
+  const source = new Blob([ascii ? ascii85(contents,32*MiB) : new Uint8Array(contents)]).stream();
+  const reader = (flate ? source.pipeThrough(new DecompressionStream("deflate")) : source).getReader();
+  const chunks: string[] = [];
+  const decoded = new TextDecoder("latin1");
+  let total = 0;
+  try {
+    while (true) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total>budget) throw Error("Decoded PDF page content exceeds the inspection limit.");
+      chunks.push(decoded.decode(value,{stream:true}));
+    }
+  } finally { await reader.cancel(); }
+  if (hasInlineImage(chunks.join("")+decoded.decode())) throw Error("This PDF contains an inline image outside supported rendering limits.");
+  return total;
+}
+
+async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:AbortSignal) {
+  const data = new Uint8Array(await file.arrayBuffer());
+  signal?.throwIfAborted();
+  if (!/^%PDF-[12]\.\d/.test(decoder.decode(data.subarray(0,16))) ||
+      !/%%EOF[\s\0]*$/.test(decoder.decode(data.subarray(-1024)))) throw Error("The PDF header or end marker is missing.");
+  let doc:PDFDocument;
+  try { doc=await PDFDocument.load(data,{updateMetadata:false,throwOnInvalidObject:true}); }
+  catch(error) { throw Error(/encrypt/i.test(String(error))?"Encrypted PDFs are unsupported.":"The PDF could not be parsed.",{cause:error}); }
+  const pages=doc.getPages();
+  if (!pages.length || pages.length>limits.pages) throw Error("The PDF page count exceeds the limit.");
+  const objects=doc.context.enumerateIndirectObjects();
+  if(objects.length>50_000) throw Error("The PDF has too many objects to inspect.");
+  const pending:PDFObject[]=objects.map(([,object])=>object);
+  const seen=new Set<PDFObject>(), content=new Set<PDFStream>();
+  for(const page of pages) {
+    const streams=page.node.lookup(name("Contents"));
+    if(streams instanceof PDFStream)content.add(streams);
+    else if(streams instanceof PDFArray) for(let i=0;i<streams.size();i++){
+      const stream=streams.lookup(i);
+      if(!(stream instanceof PDFStream))throw Error("Invalid PDF page content.");
+      content.add(stream);
+    }
+    else if(streams)throw Error("Invalid PDF page content.");
+  }
+  let signed=false, unsupportedNavigation=false;
+  while(pending.length) {
+    const object=pending.pop()!;
+    if(seen.has(object))continue;
+    seen.add(object);
+    if(object instanceof PDFStream){
+      pending.push(object.dict);
+      if(caption(object.dict.get(name("Subtype")))==="Form")content.add(object);
+    } else if(object instanceof PDFArray){
+      for(const item of object.asArray())pending.push(item);
+    } else if(object instanceof PDFDict){
+      const type=caption(object.get(name("Type"))), subtype=caption(object.get(name("Subtype")));
+      const action=caption(object.get(name("S"))), field=caption(object.get(name("FT")));
+      if(type==="Sig"||field==="Sig"||object.has(name("ByteRange"))||object.has(name("DocMDP")))signed=true;
+      if(field&&field!=="Sig"||subtype==="Widget"&&field!=="Sig")throw Error("Interactive PDF forms are unsupported.");
+      if(type==="EmbeddedFile"||forbiddenAnnotations.has(subtype)||forbiddenActions.has(action))throw Error("The PDF contains active content or an attachment.");
+      if(action==="URI"||subtype==="Link")unsupportedNavigation=true;
+      if(subtype==="Image"){
+        const width=object.lookup(name("Width")),height=object.lookup(name("Height"));
+        const w=width?.toString(),h=height?.toString();
+        if(!w||!h||!Number.isSafeInteger(+w)||!Number.isSafeInteger(+h)||+w<1||+h<1||+w * +h>sourceImagePixels) {
+          throw Error("A PDF image exceeds the source pixel limit or has invalid dimensions.");
+        }
+      }
+      for(const [key,value] of object.entries()){
+        const label=key.decodeText();
+        if(["JS","JavaScript","AA","OpenAction","XFA","EmbeddedFiles","AF","RichMediaContent"].includes(label)) {
+          throw Error("The PDF contains active content, a form or an attachment.");
+        }
+        if(label==="Outlines"||label==="Annots"&&(!(doc.context.lookup(value) instanceof PDFArray) ||
+          (doc.context.lookup(value) as PDFArray).size()>0))unsupportedNavigation=true;
+        pending.push(value);
+      }
+    }
+  }
+  if(!readOnly && signed)throw Error("Digitally signed PDFs cannot be modified.");
+  if(!readOnly && unsupportedNavigation)throw Error("PDFs with annotations, links or bookmarks are outside the supported write scope.");
+  let budget=32*MiB;
+  for(const stream of content){
+    signal?.throwIfAborted();
+    budget-=await inspectContent(stream,budget);
+  }
+  return doc;
+}
+
+export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:string)=>void) {
+  const {files,limits}=task;
+  checkFiles(files,limits.pages,limits.input,limits.total);
+  const docs:PDFDocument[]=[];
+  let pages=0;
+  for(const [index,file] of files.entries()){
+    signal?.throwIfAborted();
+    report?.("Checking document "+(index+1)+" of "+files.length);
+    const doc=await admit(file,task.kind==="inspect"&&task.readOnly,limits,signal);
+    pages+=doc.getPageCount();
+    if(pages>limits.pages)throw Error("The combined PDF page count exceeds the limit.");
+    docs.push(doc);
+  }
+  if(task.kind==="inspect")return { counts:docs.map(doc=>doc.getPageCount()), files:[] };
+  const output:Blob[]=[];
+  let bytes=0;
+  async function finish(doc:PDFDocument) {
+    signal?.throwIfAborted();
+    const blob=new Blob([new Uint8Array(await doc.save({useObjectStreams:true,updateFieldAppearances:false}))],{type:"application/pdf"});
+    bytes+=blob.size;
+    if(bytes>limits.output)throw Error("The accumulated PDF output exceeds the limit.");
+    const reopened=await admit(blob,false,{ ...limits,input:limits.output },signal);
+    if(reopened.getPageCount()!==doc.getPageCount())throw Error("The exported PDF has an unexpected page count.");
+    output.push(blob);
+  }
+  if(task.kind==="sign"){
+    const [doc]=docs;
+    const assets=[];
+    for(const source of task.images) assets.push(await doc.embedPng(await source.arrayBuffer()));
+    for(const place of task.placements){
+      const {page,rotation,image,...settings}=place;
+      doc.getPage(page).drawImage(assets[image],{...settings,rotate:degrees(rotation)});
+    }
+    await finish(doc);
+  } else {
+    for(const [index,group] of task.groups.entries()){
+      signal?.throwIfAborted();
+      report?.("Writing PDF "+(index+1)+" of "+task.groups.length);
+      const result=await PDFDocument.create({updateMetadata:false});
+      for(const {document,pages:selection} of group) {
+        for(const copy of await result.copyPages(docs[document],selection)) result.addPage(copy);
+      }
+      if(!result.getPageCount()||result.getPageCount()>limits.pages)throw Error("Select a supported number of output pages.");
+      await finish(result);
+    }
+  }
+  return { counts:docs.map(doc=>doc.getPageCount()),files:output };
+}

@@ -1,6 +1,6 @@
 {
   "name": "bpo-essentials",
-  "version": "0.2.1",
+  "version": "0.3.0-dev.1",
   "private": true,
   "license": "MIT",
   "engines": {
@@ -14,13 +14,19 @@
     "lint": "eslint .",
     "typecheck": "cross-env NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prebuild": "node scripts/prepare-pdf.mjs",
+    "predev": "node scripts/prepare-pdf.mjs"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
     "clsx": "2.1.1",
     "cross-env": "10.1.0",
+    "fflate": "0.8.4",
     "lucide-react": "1.91.0",
     "next": "16.5.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3"

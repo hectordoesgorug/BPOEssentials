@@ -1,6 +1,30 @@
 # Third-party distribution inventory
 
-BPO Essentials 0.2.1 uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) holds the copyright lines, conditions and disclaimers for the components below. Search by component name. Only identical texts share a block. The static `/licenses` page reads these files during the build. Settings links directly to each section.
+BPO Essentials uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) records the relevant copyright lines, conditions and disclaimers. The static `/licenses` page reads the notices during the build. Settings links directly to each section. The original inventory describes public version 0.2.1. The development additions are recorded below.
+
+## Batch 3 development distribution
+
+| Component | Terms | Distribution evidence |
+| --- | --- | --- |
+| `fflate@0.8.4` | MIT | `node_modules/fflate/LICENSE` |
+| `pdf-lib@1.17.1` | MIT | `node_modules/pdf-lib/LICENSE.md` |
+| `@pdf-lib/standard-fonts@1.0.0`, `@pdf-lib/upng@1.0.1` | MIT | Licenses in the installed packages |
+| `pako@1.0.11` | MIT and Zlib | `node_modules/pako/LICENSE` |
+| `tslib@1.14.1` | 0BSD | License and copyright notice under `node_modules/pdf-lib/node_modules/tslib` |
+| `@pdf-lib/fontkit@1.1.1` | MIT package declaration, with embedded third-party code | Installed package metadata and the [artifact notice review](https://github.com/Hopding/pdf-lib/discussions/1791) |
+| `pdfjs-dist@6.5.438` display and worker | Apache-2.0 | `/batch-3-pdf/LICENSE` and the worker headers |
+| Adobe CMaps | BSD redistribution terms | `/batch-3-pdf/cmaps/LICENSE` |
+| ICC profile | CC0-1.0 | `/batch-3-pdf/iccs/LICENSE` |
+| Foxit Type 1 fallback fonts | BSD redistribution terms | `/batch-3-pdf/standard_fonts/LICENSE_FOXIT` |
+| OpenJPEG and JavaScript wrapper | BSD-2-Clause and upstream OpenJPEG BSD terms | `/batch-3-pdf/decoder/LICENSE_OPENJPEG` and `LICENSE_PDFJS_OPENJPEG` |
+| JBIG2 decoder and JavaScript wrapper | PDFium BSD terms and Apache-2.0 | `/batch-3-pdf/decoder/LICENSE_JBIG2` and `LICENSE_PDFJS_JBIG2` |
+| Browser font catalog and invoice faces | OFL-1.1 | [Catalog manifest](src/lib/batch3/font-catalog.json) and individual notices in [public/batch-3-fonts](public/batch-3-fonts/) |
+
+[The PDF.js asset script](scripts/prepare-pdf.mjs) selects the same-version assets for the client. The application uses native browser Canvas. PDF.js lists a native Node canvas package as optional in the install graph. Initial PDF.js rendering uses JavaScript decoders with WASM disabled and uses browser system substitution in place of the packaged Liberation fonts.
+
+The catalog contains 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. The directory occupies 3,686,004 bytes including all licenses and invoice faces. Its four largest preview files total 284,912 bytes before transfer encoding. The manifest records exact upstream copy URLs, file sizes and SHA-256 checksums. Atkinson Hyperlegible Bold and Italic use the [pinned upstream font directory](https://github.com/google/fonts/tree/5e5a3e04a1af8effa6e5708e4e963a49faff93ab/ofl/atkinsonhyperlegible).
+
+The fontkit tarball declares MIT and identifies Andrew Dillon and Devon Govett, but supplies no standalone license file. A community rebuild identifies embedded third-party code and notice gaps. The upstream request for complete artifact notices is open. Resolve the missing notices before public redistribution of the invoice bundle. [Upstream notice request](https://github.com/Hopding/pdf-lib/issues/1793).
 
 ## Coverage
 

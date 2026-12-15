@@ -1044,7 +1044,7 @@ Apply the [desktop and mobile targets](BATCH_3_SPEC.md#resource-targets), checki
 - **Status:** Accepted
 - **Selected:** Option B — Selective dependencies
 
-Prefer browser capabilities. Approve the pinned [dependency candidates and adoption milestones](ARCHITECTURE.md#batch-3-planned-integration), subject to fresh security, license and redistribution reviews at adoption. Keep heavy processing off the existing utilities’ initial loading path.
+Prefer browser capabilities. Approve the pinned [processing dependencies](ARCHITECTURE.md#batch-3-integration), subject to fresh security, license and redistribution reviews at adoption. Keep heavy processing off the existing utilities’ initial loading path.
 
 ## DD074 — Curated self-hosted fonts
 
@@ -1088,12 +1088,12 @@ Add File Utilities (one tool), Image Utilities (three), Design Utilities (two) a
 
 Persist approved non-sensitive preferences and existing navigation data. Keep files, outputs, temporary previews and working content out of saved records and backups. Apply DD083 and DD090.
 
-## DD080 — Two implementation milestones, one release
+## DD080 — Consolidated implementation, one release
 
 - **Status:** Accepted
-- **Selected:** Option B — Two implementation milestones, one release
+- **Selected:** Combined M14–M15 development milestone, followed by separate readiness and release gates
 
-Specify scope and feasibility in M13. Implement file, image and design tools in M14 and document tools in M15. Integrate and verify in M16 before the single 0.3.0 public release in M17. Follow the [approved versions](ROADMAP.md#batch-3-milestones-dd080).
+M13 establishes scope and feasibility. M14–M15 deliver the shared foundations and both tool groups in 0.3.0-dev.1. The initial decision assigned separate development milestones to the two groups. M16 remains the integration and release-readiness gate. M17 remains the single public release. Follow the [approved versions](ROADMAP.md#batch-3-milestones-dd080).
 
 ## DD081 — Core image format coverage
 
@@ -1128,7 +1128,7 @@ Support English, Filipino, Spanish, French, German and Portuguese invoice text w
 - **Status:** Accepted
 - **Selected:** Option B — Approximately 100 fonts with asset budgets
 
-Target 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. Target 15 MiB of catalog assets and 500 KiB for a typical cold four-family comparison. Assemble and review the catalog during M14.
+Target 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. Target 15 MiB of catalog assets and 500 KiB for a typical cold four-family comparison. Assemble and review the catalog during M14–M15.
 
 ## DD086 — Bounded feasibility prototypes
 

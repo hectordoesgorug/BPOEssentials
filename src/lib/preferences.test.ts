@@ -26,7 +26,7 @@ test("a missing key uses defaults without writing", () => {
     source: "legacy", revision: 0,
     raw: null, status: "ready",
     state: {
-      ...defaults(), schemaVersion: 2, theme: "system", favorites: [], recents: [],
+      ...defaults(), schemaVersion: 3, theme: "system", favorites: [], recents: [],
       worldClock: { cityIds: ["manila", "new-york", "london", "sydney"], format: "12h" },
     },
   });
@@ -40,7 +40,7 @@ test("preferences round-trip with empty cities and registered developer tool IDs
 });
 
 test.each([
-  { theme: "auto" }, { theme: false }, { schemaVersion: 3 }, { schemaVersion: "1" },
+  { theme: "auto" }, { theme: false }, { schemaVersion: 4 }, { schemaVersion: "1" },
   { favorites: ["unknown"] }, { favorites: [first.id, first.id] }, { favorites: null },
   { recents: [recent, recent] }, { recents: [{ ...recent, toolId: "unknown" }] },
   { recents: [{ ...recent, lastVisited: "2026-02-30T00:00:00Z" }] },
@@ -113,13 +113,13 @@ test("a larger fixture registry keeps only the last twenty visits", () => {
 });
 
 test.each([
-  { format: "other" }, { backupVersion: 3 }, { exportedAt: "yesterday" },
+  { format: "other" }, { backupVersion: 4 }, { exportedAt: "yesterday" },
   { state: undefined }, { extra: "secret" },
 ])("rejects an invalid envelope (%#)", (patch) => {
   expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), ...patch }))).toThrow();
 });
 
-test("v2 round trips preserve event order through clock rollback, ties and revisits", () => {
+test("v3 round trips preserve event order through clock rollback, ties and revisits", () => {
   const at = (time: string) => new Date("2026-12-14T" + time + ":00Z");
   const sorted = recordVisit(recordVisit(defaults(), tools[2], at("14:30")), tools[3], at("15:00"));
   const restored = parseBackup(JSON.stringify(backup(sorted)));

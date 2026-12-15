@@ -129,7 +129,7 @@ test("restored clock preferences keep their order until confirmed reset", async 
 
 test("invalid and oversized files never reach confirmation", async ({ page }) => {
   await seed(page);
-  for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 3 }),
+  for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 4 }),
     ...[["unknown"], ["tokyo", "tokyo"]].map((cityIds) => JSON.stringify({
       ...backup(saved), state: { ...saved, worldClock: { cityIds, format: "24h" } },
     })),

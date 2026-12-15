@@ -59,13 +59,12 @@ These steps imply no separate releases or required commit boundaries. Follow the
 
 ## Batch 3 milestones (DD080)
 
-The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14 and M15 are development milestones. M17 is the single public release.
+The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M15 form one development milestone. M16 and M17 remain separate readiness and release gates.
 
 | Milestone | Scope | Target version |
 | --- | --- | --- |
 | M13 | Feasibility and specification | 0.2.1 |
-| M14 | File, image and design utilities | 0.3.0-dev.1 |
-| M15 | Document utilities | 0.3.0-dev.2 |
+| M14–M15 | Shared foundations and all eleven Batch 3 utilities | 0.3.0-dev.1 |
 | M16 | Integration and release readiness | 0.3.0-rc.1 |
 | M17 | Public release | 0.3.0 |
 

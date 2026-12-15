@@ -12,7 +12,11 @@ export default defineConfig({
   testDir: "./tests",
   use: { baseURL, browserName,
     // Firefox has no Playwright clipboard permission grant. Allow readback in the isolated test profile.
-    launchOptions: browserName === "firefox" ? { firefoxUserPrefs: { "dom.events.testing.asyncClipboard": true } } : {},
+    launchOptions: browserName === "firefox" ? { firefoxUserPrefs: {
+      "dom.events.testing.asyncClipboard": true,
+      // Save WebP files in the test profile so Playwright can inspect their bytes.
+      "browser.download.viewableInternally.enabledTypes": "avif,svg,xml",
+    } } : {},
     trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },

@@ -117,7 +117,7 @@ Autosave notes after 500 ms idle and flush pending edits before internal navigat
 
 ## Batch 3 storage and backup
 
-This is the approved contract for Batch 3 implementation. Version 0.2.1 uses the [Batch 2 contract](#batch-2-storage-and-backup). [DD083](DESIGN_DECISIONS.md#dd083--versioned-forward-migration) specifies forward compatibility and [DD090](DESIGN_DECISIONS.md#dd090--indexeddb-version-3-and-rollback-safety) sets the IndexedDB version boundary.
+The 0.3.0-dev.1 development build implements this contract. Public version 0.2.1 uses the [Batch 2 contract](#batch-2-storage-and-backup). [DD083](DESIGN_DECISIONS.md#dd083--versioned-forward-migration) specifies forward compatibility and [DD090](DESIGN_DECISIONS.md#dd090--indexeddb-version-3-and-rollback-safety) sets the IndexedDB version boundary.
 
 ### Database and migration
 

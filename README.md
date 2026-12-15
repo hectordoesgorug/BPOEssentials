@@ -95,7 +95,7 @@ The first public release launched with nine utilities and displayed `In developm
 - [Foundation specification](docs/FOUNDATION_SPEC.md)
 - [Batch 1 tool specifications](docs/BATCH_1_SPEC.md)
 - [Batch 2 specifications](docs/BATCH_2_SPEC.md)
-- [Batch 3 specifications (planned)](docs/BATCH_3_SPEC.md)
+- [Batch 3 specifications and development inventory](docs/BATCH_3_SPEC.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Repository development instructions](AGENTS.md)

@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. The brainstorming examples below do not count as inventory.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Eleven more are available in the Batch 3 development build. The inventory counts the tools named in each batch.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -23,7 +23,7 @@ Candidate status progression: proposed → approved or deferred → specified �
 
 The [original 33](FEATURE_DISCOVERY.md) plus Meeting Planner, Date and Working Days Calculator, Phonetic Alphabet and Performance Metrics Calculator give **37 batched utilities** (9 + 10 + 11 + 7). Communication Templates replaces Email Templates. Focus & Break Timer expands Focus Timer. Bulk File Renamer moves to Batch 3. These changes add no other entries.
 
-Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batch 3 is approved for future implementation. Batch 4 remains provisional.
+Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batch 4 remains provisional.
 
 ### Batch 1 — Foundational utilities (9)
 
@@ -58,23 +58,23 @@ The [Batch 2 tools](BATCH_2_SPEC.md) bring 0.2.0 to 19 tools across seven catego
 | Notes | Productivity | DD051 |
 | Performance Metrics Calculator | Performance Metrics | DD052 |
 
-### Batch 3 — File and design utilities (11)
+### Batch 3 — File, image, design and document utilities (11)
 
-The [specification](BATCH_3_SPEC.md) covers eleven approved, planned utilities. Their release will bring the inventory to 30 utilities across eleven categories. Version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
+The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The development build offers 30 utilities across eleven categories. Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
 
-| Utility | Category | Decision | Implementation |
-| --- | --- | --- | --- |
-| Bulk File Renamer | File Utilities | DD060 | M14 |
-| Image Compressor | Image Utilities | DD061 | M14 |
-| Image Resizer | Image Utilities | DD062 | M14 |
-| Image Format Converter | Image Utilities | DD063 | M14 |
-| Font Browser and Preview | Design Utilities | DD064 | M14 |
-| Image Color Analysis | Design Utilities | DD065 | M14 |
-| PDF Merger | Document Utilities | DD066 | M15 |
-| PDF Splitter | Document Utilities | DD067 | M15 |
-| PDF Signature Placement | Document Utilities | DD068 | M15 |
-| PDF-to-Image Converter | Document Utilities | DD069 | M15 |
-| Invoice Generator | Document Utilities | DD070 | M15 |
+| Utility | Category | Decision |
+| --- | --- | --- |
+| Bulk File Renamer | File Utilities | DD060 |
+| Image Compressor | Image Utilities | DD061 |
+| Image Resizer | Image Utilities | DD062 |
+| Image Format Converter | Image Utilities | DD063 |
+| Font Browser and Preview | Design Utilities | DD064 |
+| Image Color Analysis | Design Utilities | DD065 |
+| PDF Merger | Document Utilities | DD066 |
+| PDF Splitter | Document Utilities | DD067 |
+| PDF Signature Placement | Document Utilities | DD068 |
+| PDF-to-Image Converter | Document Utilities | DD069 |
+| Invoice Generator | Document Utilities | DD070 |
 
 ### Batch 4 — Advanced utilities (7)
 

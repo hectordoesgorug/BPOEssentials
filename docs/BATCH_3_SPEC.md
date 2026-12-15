@@ -1,6 +1,6 @@
 # Batch 3 specifications
 
-**Status:** Approved for implementation in M14 and M15, with integration and release readiness in M16. Version 0.2.1 has 19 released utilities in seven categories. Batch 3 adds eleven utilities and four categories for a planned total of 30 utilities across eleven categories in 0.3.0. See the [decision log](DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) and [roadmap](ROADMAP.md#batch-3-milestones-dd080).
+**Status:** M14–M15 implement eleven utilities in 0.3.0-dev.1, for a development inventory of 30 utilities across eleven categories. M16 is the separate integration and release-readiness gate. Version 0.2.1 has 19 publicly released utilities in seven categories. See the [decision log](DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) and [roadmap](ROADMAP.md#batch-3-milestones-dd080).
 
 ## Shared requirements
 
@@ -34,7 +34,7 @@ These ceilings guide implementation and acceptance. Check decoded resource sizes
 | PDF raster maximum side | 8,192 px | 4,096 px |
 | PDF rendering DPI | 72–300 | 72–300 |
 
-## M14 — File, image and design utilities
+## File, image and design utilities
 
 ### Bulk File Renamer (DD060)
 
@@ -86,13 +86,15 @@ Provide interactive pixel sampling with keyboard and pointer controls. Show HEX,
 
 **Acceptance** — Verify coordinates at different display sizes, stable output for identical pixel data, known alpha-weighted distributions and all four exports.
 
-## M15 — Document utilities
+## Document utilities
 
 ### PDF admission, preview and export (DD076, DD082)
 
 Support ordinary unencrypted workplace PDFs. Preserve supported selectable text, vectors, scans, page boxes and rotation in written PDFs. Reject files that are encrypted, malformed, interactive forms, or contain active actions, scripts or attachments outside the verified support boundary. Reject detected digitally signed PDFs for modification. Static rendering gives no assurance of signature validity. Keep annotation, hyperlink and bookmark preservation outside the initial write path unless verified within the approved scope. Reject or clearly warn before export where content cannot be reliably retained. Never carry forward unreviewed actions.
 
 Use static Canvas previews, without interactive PDF scripting or external actions. Check source resources as well as output page geometry. If a source image exceeds the rendering limit, reject or clearly fail the affected output. A renderer that completes after omitting content has failed the operation. Start without WASM and review the exact PDF.js font and decoder assets needed before redistribution. Reopen generated PDFs and verify structure, page ordering and representative content independently.
+
+The development build rejects inline images, unsupported page content encodings and image XObjects above 16 megapixels before rendering. Page-content inspection accepts unfiltered content, Flate and ASCII85 optionally followed by Flate with a 32 MiB decoded inspection budget. PDF.js uses browser system substitution for some unembedded standard fonts, so the appearance of those documents can vary.
 
 ### PDF Merger (DD066)
 
@@ -136,4 +138,4 @@ Default to PHP. Parse quantity and unit price as exact decimals of up to four fr
 
 ## Integration and release acceptance
 
-Use the [Batch 3 architecture](ARCHITECTURE.md#batch-3-planned-integration) and [Batch 3 acceptance plan](TEST_PLAN.md#batch-3-acceptance-plan). Retain existing tool behavior, record and backup compatibility, local processing, and the applicable release workflow. Prototype results guide implementation. Acceptance requires the integrated application and representative physical-device checks.
+Use the [Batch 3 architecture](ARCHITECTURE.md#batch-3-integration) and [Batch 3 acceptance plan](TEST_PLAN.md#batch-3-acceptance-plan). Retain existing tool behavior, record and backup compatibility, local processing, and the applicable release workflow. Prototype results guide implementation. Acceptance requires the integrated application and representative physical-device checks.

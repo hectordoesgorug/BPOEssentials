@@ -1,7 +1,8 @@
 import { backupLimit, bytes, fields, isUtc, empty, serialized, settings, storageLimit, validRecords, validSettings, type Collections, type Item, type Store, type Settings } from "./records";
 export { backupLimit } from "./records";
 import { cities, cityLimit } from "./clock";
-import { tools, type Tool } from "./tools";
+import { tools, batch3ToolIds, type Tool } from "./tools";
+import { minorUnits, type Currency } from "./batch3/invoice-calculation";
 
 export const storageKey = "bpo-essentials:state";
 
@@ -10,8 +11,51 @@ const defaultCityIds = ["manila", "new-york", "london", "sydney"];
 const maxRecents = 20;
 const toolIds = tools.map((tool) => tool.id);
 
+type BatchPreferences = {
+  imageFormat?: "image/jpeg" | "image/png" | "image/webp";
+  imageQuality?: number;
+  pdfDpi?: number;
+  fontSize?: number;
+  invoiceCurrency?: Currency;
+  paper?: "A4" | "Letter";
+};
+
+const batchDefaults = { imageFormat: "image/png", imageQuality: 85, pdfDpi: 150, fontSize: 26, invoiceCurrency: "PHP", paper: "A4" } as const;
+
+export function batchSettings(state: Preferences): Required<BatchPreferences> {
+  return { ...batchDefaults, ...state.batch3 };
+}
+
+export function withBatchSettings(state: Preferences, patch: BatchPreferences): Preferences {
+  const batch3 = { ...state.batch3, ...patch };
+  for (const key of Object.keys(batchDefaults) as Array<keyof BatchPreferences>) {
+    if (batch3[key] === batchDefaults[key]) delete batch3[key];
+  }
+  if (Object.keys(batch3).length) return { ...state, batch3 };
+  const next = { ...state };
+  delete next.batch3;
+  return next;
+}
+
+function validBatch(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const bounded = (n: unknown, min: number, max: number) => typeof n === "number" && Number.isInteger(n) && n >= min && n <= max;
+  return Object.entries(value).every(([key, field]) => {
+    switch (key) {
+      case "imageFormat": return ["image/jpeg", "image/png", "image/webp"].includes(String(field)) && typeof field === "string";
+      case "imageQuality": return bounded(field, 5, 95);
+      case "pdfDpi": return bounded(field, 72, 300);
+      case "fontSize": return bounded(field, 12, 96);
+      case "invoiceCurrency": return typeof field === "string" && Object.hasOwn(minorUnits, field);
+      case "paper": return field === "A4" || field === "Letter";
+      default: return false;
+    }
+  });
+}
+
 export type Preferences = Settings & {
-  schemaVersion: 2;
+  schemaVersion: 3;
+  batch3?: BatchPreferences;
   theme: "system" | "light" | "dark";
   favorites: string[];
   recents: { toolId: string; lastVisited: string }[];
@@ -20,7 +64,7 @@ export type Preferences = Settings & {
 
 export function defaults(): Preferences {
   return {
-    schemaVersion: 2, ...settings(),
+    schemaVersion: 3, ...settings(),
     theme: "system",
     favorites: [],
     recents: [],
@@ -36,14 +80,16 @@ function uniqueIds(value: unknown, known: string[], limit: number) {
 const originalIds = ["word-character-counter","case-converter","text-cleaner","world-clock","caption-formatter","hashtag-organizer","json-formatter-validator","base64-encoder-decoder","url-encoder-decoder"];
 export function migrate(value: unknown): Preferences | null {
   if (!fields(value, ["schemaVersion","theme","favorites","recents","worldClock"]) || value.schemaVersion !== 1) return null;
-  const next = { ...defaults(), ...value, schemaVersion: 2 };
+  const next = { ...defaults(), ...value, schemaVersion: 3 };
   return isPreferences(next) && next.favorites.every(id => originalIds.includes(id)) &&
     next.recents.every(r => originalIds.includes(r.toolId)) ? next : null;
 }
 export function isPreferences(value: unknown): value is Preferences {
-  if (!fields(value, Object.keys(defaults())) || !validSettings(value)) return false;
+  const optional = typeof value === "object" && value !== null && Object.hasOwn(value, "batch3");
+  if (!fields(value, [...Object.keys(defaults()), ...(optional ? ["batch3"] : [])]) ||
+      (optional && !validBatch(value.batch3)) || !validSettings(value)) return false;
   const { schemaVersion, theme, favorites, recents, worldClock } = value;
-  if (schemaVersion !== 2 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
+  if (schemaVersion !== 3 || (theme !== "system" && theme !== "light" && theme !== "dark") ||
       !uniqueIds(favorites, toolIds, toolIds.length) ||
       !fields(worldClock, ["cityIds", "format"]) ||
       !uniqueIds(worldClock.cityIds, cityIds, cityLimit) ||
@@ -58,6 +104,13 @@ export function isPreferences(value: unknown): value is Preferences {
     seen.add(entry.toolId);
   }
   return true;
+}
+
+export function migrateV2(value: unknown): Preferences | null {
+  if (!fields(value, Object.keys(defaults())) || value.schemaVersion !== 2) return null;
+  const next = { ...value, schemaVersion: 3 };
+  return isPreferences(next) && !next.favorites.some(id => batch3ToolIds.has(id)) &&
+    !next.recents.some(entry => batch3ToolIds.has(entry.toolId)) ? next : null;
 }
 
 export function setFavorite(state: Preferences, tool: Tool, selected: boolean): Preferences {
@@ -78,7 +131,7 @@ export function recordVisit(state: Preferences, tool: Tool, now = new Date()): P
 export function backup(state: Preferences, data = empty()) {
   const payload = serialized(state, data);
   if (!isPreferences(state) || bytes(payload) > storageLimit || !validRecords(data,true)) throw Error("Invalid data");
-  return { format: "bpo-essentials-backup", backupVersion: 2, exportedAt: new Date().toISOString(), ...JSON.parse(payload) };
+  return { format: "bpo-essentials-backup", backupVersion: 3, exportedAt: new Date().toISOString(), ...JSON.parse(payload) };
 }
 
 export function importData(text: string): { next: Preferences; records: Collections; version: number } {
@@ -90,11 +143,12 @@ export function importData(text: string): { next: Preferences; records: Collecti
     const next = migrate(data.state);
     if (next) return { next, records: empty(), version: 1 };
   }
-  if (data.backupVersion === 2 && fields(data,[...keys,...Object.keys(empty())]) &&
-      isPreferences(data.state) && validRecords(data,false)) {
-    const { state, templates, notes, checklists } = data;
+  if (fields(data,[...keys,...Object.keys(empty())]) && validRecords(data,false)) {
+    const next = data.backupVersion === 2 ? migrateV2(data.state) :
+      data.backupVersion === 3 && isPreferences(data.state) ? data.state : null;
+    const { templates, notes, checklists } = data;
     const records = { templates, notes, checklists } as Collections;
-    if (bytes(serialized(state,records)) <= storageLimit) return { next: state, records, version: 2 };
+    if (next && bytes(serialized(next,records)) <= storageLimit) return { next, records, version: Number(data.backupVersion) };
   }
   throw Error("Invalid or unsupported backup");
 }
@@ -168,7 +222,7 @@ export function update(state: Preferences, op: Mutation): Preferences | null {
 export function matchesConfirmation(current: Snapshot, op: Mutation) {
   if (!("original" in op)) return true;
   const { original } = op;
-  if (current.status === "unavailable" || original.status === "unavailable") return false;
+  if (current.status === "unavailable" || (current.status === "unsupported" && current.source === "database") || original.status === "unavailable") return false;
   if (op.action === "recent") {
     return current.status === "ready" && original.status === "ready" &&
       JSON.stringify(current.state.recents) === JSON.stringify(original.state.recents);

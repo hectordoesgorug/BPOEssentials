@@ -176,6 +176,7 @@ test("notes autosave, export, conflict and failed edit retention", async ({ page
   await expect(other.getByText(/Record changed or was deleted/)).toBeVisible();
   await expect(other.getByLabel("Note body")).toHaveValue("retain draft");
   await other.close();
+  await page.bringToFront();
   await abortWrite(page);
   await page.getByLabel("Note body").fill("another change");
   await expect(page.getByText(/Save failed or conflicting/)).toBeVisible();
@@ -193,7 +194,7 @@ test("saved checklist, transactional restore, legacy replacement and clear", asy
   await expect(page.getByRole("checkbox", { name: "Read email" })).toBeChecked();
   await expect(page.getByText(/1 of 1 complete/)).toBeVisible();
   const file = await backup(page);
-  expect(file.backupVersion).toBe(2);
+  expect(file.backupVersion).toBe(3);
   expect(file.checklists[0].tasks[0].completed).toBe(true);
   const legacy = { format: file.format, backupVersion: 1, state: JSON.parse(legacyData(defaults())), exportedAt: file.exportedAt };
   await importFile(page, legacy);

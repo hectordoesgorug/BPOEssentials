@@ -56,7 +56,8 @@ export function LocalData() {
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
-  const unavailable = !snapshot || snapshot.status === "unavailable";
+  const unavailable = !snapshot || snapshot.status === "unavailable" ||
+    (snapshot.status === "unsupported" && snapshot.source === "database");
   const busy = !!outstanding || saving || reading;
   const bytes = new TextEncoder().encode(snapshot?.raw ?? "").length;
   const confirmation = pending && confirmations[pending.action];
@@ -132,7 +133,7 @@ export function LocalData() {
       const next = importData(text);
       if (dialog.current) ask({ action: "restore", ...next });
     } catch {
-      setFailure("Cannot read this backup. Choose a valid BPO Essentials version 1 or 2 JSON backup.");
+      setFailure("Cannot read this backup. Choose a valid BPO Essentials version 1, 2 or 3 JSON backup.");
     } finally {
       setReading(false);
     }

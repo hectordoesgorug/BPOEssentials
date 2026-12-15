@@ -179,6 +179,10 @@ Repository reconciliation completed at `c93c1535c312c07548f760d93d6819a1fe81dfc2
 
 M13 feasibility and specification are complete. [DD059–DD090](docs/DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) approve the [eleven-tool scope](docs/BATCH_3_SPEC.md), bounded processing and the [IndexedDB and backup version 3 contract](docs/FOUNDATION_SPEC.md#batch-3-storage-and-backup). The [test plan](docs/TEST_PLAN.md#batch-3-feasibility-and-acceptance) distinguishes isolated prototype evidence from implementation and release checks.
 
+## Batch 3 development build
+
+The 0.3.0-dev.1 checkout includes the eleven Batch 3 routes, the v3 migration and backup import compatibility. The font catalog serves 100 families from the application origin. [DD080](docs/DESIGN_DECISIONS.md#dd080--consolidated-implementation-one-release) combines M14 and M15 and retains M16 and M17 as separate gates.
+
 ## Current state
 
 | Area | Status |
@@ -194,18 +198,18 @@ M13 feasibility and specification are complete. [DD059–DD090](docs/DESIGN_DECI
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 19 tools across seven categories in 0.2.1 |
+| Tool registry | 30 tools across eleven categories in development. 19 across seven categories in public 0.2.1 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1 and 2 released |
+| Application implementation | Batches 1 and 2 released. Batch 3 implemented in development |
 | Automated tests/builds and CI | CI passed on develop, the pull request and the published merge commit. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
 
 ## Next steps
 
-M14 is next, subject to implementation authorization. Follow the [Batch 3 roadmap](docs/ROADMAP.md#batch-3-milestones-dd080) and the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
+M16 covers release readiness, including protected-preview checks, native Safari and physical devices, and outstanding redistribution questions. Follow the [Batch 3 roadmap](docs/ROADMAP.md#batch-3-milestones-dd080) and the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.

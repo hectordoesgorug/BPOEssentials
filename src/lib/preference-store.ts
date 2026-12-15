@@ -1,7 +1,7 @@
 import { bytes, empty, fields, serialized, storageLimit, stores, validRecords, type Collections, type Item } from "./records";
 import { resetDue } from "./productivity";
 import {
-  migrate, defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
+  migrate, migrateV2, defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
   type Mutation, type Preferences, type Snapshot,
 } from "./preferences";
 
@@ -10,7 +10,7 @@ const key = "state";
 
 export function openPreferences(disconnected: (message: string) => void): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 2);
+    const request = indexedDB.open("bpo-essentials", 3);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
@@ -20,6 +20,30 @@ export function openPreferences(disconnected: (message: string) => void): Promis
       const tx = request.transaction!;
       if (blocked) return tx.abort();
       const db = request.result;
+      if (event.oldVersion === 2) {
+        if (db.objectStoreNames.length !== 4 || ![storeName, ...stores].every(name => db.objectStoreNames.contains(name))) return tx.abort();
+        const records = empty();
+        for (const name of stores) {
+          const all = tx.objectStore(name).getAll();
+          all.onsuccess = () => { records[name] = all.result; };
+        }
+        const request = tx.objectStore(storeName).openCursor(key);
+        request.onsuccess = () => {
+          const cursor = request.result;
+          const entry = cursor?.value;
+          if (!cursor) {
+            if (stores.some(name => records[name].length)) tx.abort();
+            return;
+          }
+          const state = migrateV2(entry?.state);
+          if (!fields(entry, ["state", "revision", "generation"]) || !state ||
+              typeof entry.revision !== "number" || !Number.isSafeInteger(entry.revision + 1) || entry.revision < 1 ||
+              typeof entry.generation !== "number" || !Number.isSafeInteger(entry.generation + 1) || entry.generation < 0 ||
+              !validRecords(records,true) || bytes(serialized(state,records)) > storageLimit) return tx.abort();
+          cursor.update({ state, revision: entry.revision + 1, generation: entry.generation + 1 });
+        };
+        return;
+      }
       if (event.oldVersion === 0) db.createObjectStore(storeName);
       if (db.objectStoreNames.length !== 1 || !db.objectStoreNames.contains(storeName)) return tx.abort();
       for (const name of stores) db.createObjectStore(name, { keyPath: "id" });
@@ -65,7 +89,7 @@ function decode(value: unknown, records: Collections): Snapshot {
   const version = entry?.state?.schemaVersion;
   return {
     state: defaults(), revision, source: "database", raw: JSON.stringify({value,records}),
-    status: Number.isInteger(version) && version !== 2 ? "unsupported" : "invalid",
+    status: Number.isInteger(version) && version !== 3 ? "unsupported" : "invalid",
   };
 }
 
