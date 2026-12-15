@@ -34,6 +34,44 @@ function confirm(page: Page, name: string) {
   return page.getByRole("dialog").getByRole("button", { name, exact: true });
 }
 
+for (const [trigger, title, detail, action, feedback] of [
+  ["Clear Recently Used", "Clear Recently Used?", "Your favorites and other preferences will stay the same.", "Clear Recently Used", "Recently Used cleared."],
+  ["Clear All Data", "Clear all BPO Essentials data?", "This removes templates, notes, checklists", "Clear All Data", "Local data cleared."],
+  ["Restore backup", "Replace local data?", "This replaces all saved records and preferences.", "Replace local data", "Backup restored."],
+]) {
+  test(`reopened confirmation keeps its warning and action for ${trigger}`, async ({ page }) => {
+    await seed(page);
+    await ready(page);
+    const before = await page.context().storageState({ indexedDB: true });
+    const dialog = page.getByRole("dialog");
+    const opener = mode(page, trigger);
+    const restored = { ...defaults(), theme: "light" as const };
+    const open = () => trigger === "Restore backup"
+      ? selectFile(page, JSON.stringify(backup(restored)))
+      : opener.press("Enter");
+
+    await open();
+    await expect(dialog).toHaveAccessibleName(title);
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    await open();
+    await expect(dialog).toBeVisible();
+    // Deliver the previous close after reopening, even when native events ran sooner.
+    await dialog.dispatchEvent("close");
+    await expect(dialog.getByRole("heading")).toHaveText(title);
+    await expect(dialog).toHaveAccessibleDescription(new RegExp(detail));
+    await expect(confirm(page, action)).toBeVisible();
+    expect(await page.context().storageState({ indexedDB: true })).toEqual(before);
+    await confirm(page, action).press("Enter");
+    await expect(page.getByText(feedback, { exact: true })).toBeVisible();
+    await expect(page.locator("#local-title")).toBeFocused();
+    const expected = trigger === "Restore backup" ? restored
+      : trigger === "Clear Recently Used" ? { ...saved, recents: [] } : defaults();
+    expect(await read(page)).toEqual(expected);
+    expect(await page.evaluate(() => localStorage.getItem("unrelated"))).toBe("private");
+  });
+}
+
 test("backup export contains only approved data and restores after cancellation", async ({ page }) => {
   await seed(page);
   await page.goto("/");

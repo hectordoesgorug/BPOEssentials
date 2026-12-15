@@ -188,7 +188,9 @@ export function LocalData() {
 
       <dialog ref={dialog} aria-labelledby="confirm-title" aria-describedby="confirm-detail"
         className="panel m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground backdrop:bg-black/50"
-        onClose={() => {
+        onClose={event => {
+          // Escape can queue a close event that arrives after the next confirmation opens.
+          if (event.currentTarget.open) return;
           if (pending?.action === "restore" && document.activeElement === document.body) restoreButton.current?.focus();
           setPending(null);
         }}>

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Keep navigation open when the screen narrows and the drawer opens before the browser reports the layout change.
+- Preserve the warning and action button when a clear or restore confirmation reopens immediately after Escape.
+
 ## 0.2.0 — 2026-12-15
 
 [GitHub Release v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) was published at 07:16:58 PHT. The [production build](docs/DEPLOYMENT.md#batch-2-publication) adds ten utilities, bringing the directory to 19 tools across seven categories.

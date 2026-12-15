@@ -196,4 +196,6 @@ M12 publication is complete. [Production](https://bpo-essentials.vercel.app/) se
 
 ## Next steps
 
-Repository synchronization remains pending. At publication, the checkout on `develop` was at `28eb09d` and `main` was at the published `7193f54`. The trees matched. After authorization, fast-forward `develop`, submit the publication records through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow), then synchronize the branches after merge. Preserve the live deployment and tag.
+At publication, the checkout on `develop` was at `28eb09d` and `main` was at the published `7193f54`. The trees matched. After PR #4, both branches synchronized at `c6e8723`. The synchronization run exposed intermittent navigation and confirmation failures.
+
+Review the [local fixes and regression results](docs/TEST_PLAN.md#post-release-lifecycle-checks) and verify them in hosted CI through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.0 at `7193f54`. DD058 limitations still apply.

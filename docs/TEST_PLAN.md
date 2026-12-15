@@ -241,6 +241,29 @@ See [Batch 1 specifications](BATCH_1_SPEC.md) for tool-specific inputs, outputs,
 
 Initial automated smoke coverage focuses on Chromium, expanding Firefox and WebKit coverage as appropriate. Record actual browser/platform versions and verification gaps; Playwright WebKit does not establish actual Safari verification. See [Batch 1](BATCH_1_SPEC.md) and [Batch 2](BATCH_2_SPEC.md) for utility acceptance cases. Record actual test results, environment, commit and limitations; do not mark unexecuted checks as passed.
 
+## Post-release lifecycle checks
+
+[PR #4](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49436870631) timed out on Clear Recently Used on desktop and mobile. The second attempt passed without source changes. The [synchronization run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49439727952) failed on desktop navigation focus and tablet Clear All Data. Each failed attempt passed 280 of 282 Chromium tests.
+
+- **Navigation.** After resizing from 1920 to 320 pixels, Enter could open the drawer before the browser delivered the narrow-layout change. The listener then closed it. It now closes the drawer only when the desktop query matches. Local diagnostics reproduced this sequence. The hosted trace did not establish its precise event order. M7-F014 concerned activation before hydration attached the handler. The [readiness safeguard](#navigation-readiness) remains in place.
+- **Confirmations.** Escape could queue a close event that cleared the next confirmation's state, leaving an open dialog without its warning or named action. The close handler now ignores events while the dialog is open. This also protects Restore backup, which uses the same dialog.
+
+The regression tests combine keyboard interaction with deliberately late change and close events. Check drawer focus, Escape, reopening and desktop closure. For Clear Recently Used, Clear All Data and Restore backup, check the warning, accessible action, unchanged storage after cancellation, confirmed result and focus recovery using synthetic data.
+
+Local Chromium results across desktop, tablet and mobile, before and after the fixes on `c6e8723` (passes per run):
+
+| Exercise | Baseline | Corrected |
+| --- | ---: | ---: |
+| Original two tests, five repetitions per viewport | 30/30 | 30/30 |
+| Immediate navigation | 10/45 | 45/45 |
+| Immediate Clear Recently Used reopening | 6/30 | 30/30 |
+| Immediate Clear All Data reopening | 5/30 | 30/30 |
+| Same interactions after two animation frames | 105/105 | 105/105 |
+
+The same probe recorded late events in 31 navigation, 25 Recently Used and 26 Clear All Data cases after correction. All passed. The two-frame wait applied only to the comparison arm.
+
+Local verification on 2026-12-15 used a fresh production build. Lint, type checking and all 202 Vitest tests passed. All 12 new Chromium cases passed separately and the full Chromium suite passed 294/294. The two original tests and four new cases passed across all three viewports in Firefox (18/18) and WebKit (18/18). No failures, skips or retries occurred in these local runs. Hosted CI for the fixes is pending. DD058 remains unchanged.
+
 ## Final 0.2.0 verification
 
 The published version differs from 0.2.0-rc.1 at `8dfa6bf` only in version metadata and documentation. The application reads its version from package.json. The candidate's [migration, rollback and capacity measurements](#migration-and-capacity) still apply. No application code, tests, security policies, dependencies or storage formats changed.
