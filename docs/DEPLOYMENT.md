@@ -1,6 +1,19 @@
 # Deployment
 
-**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.2.0. Previews remain protected and production promotion requires explicit approval.
+**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.2.1. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
+
+## Patch 0.2.1 publication
+
+[PR #5](https://github.com/hectordoesgorug/BPOEssentials/pull/5) merged `develop` at `1b1ad9c` into `main`. Both revisions have the same committed tree. The protected preview and staged production build passed acceptance. Manual promotion assigned the public domain to the deployment below. [Public acceptance](TEST_PLAN.md#hosted-verification-and-acceptance-for-021) passed.
+
+| Publication record | Value |
+| --- | --- |
+| Published commit | `6acbe25c3cfa7042714fcc5f3bbd0e78eb2e8446` |
+| Production deployment | `dpl_52PwBZmgDY9eS5wzzehAUCF3d6aU` |
+| Annotated tag | `v0.2.1` points to the published commit through tag object `a9c57315ff4610d4c096d48d7e20762b5a7e472a` |
+| [GitHub Release v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) | ID `482690565`, published December 15, 2026 at 12:45:20 PHT (04:45:20 UTC) |
+
+Keep documentation-only builds staged during [final reconciliation](../PROGRESS.md#next-steps). The published commit and deployment remain the release reference after the branches advance.
 
 ## Batch 2 release preparation
 
@@ -93,5 +106,5 @@ Do not enable application analytics, usage telemetry or external error reporting
 | Privacy and accessibility | Synthetic data checks and owner review passed within the recorded scope. A saved appearance may apply after first paint. | Review provider log access and retention. Retain [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations) and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) limitations. |
 | Security | Sampled preview and [public responses](TEST_PLAN.md#public-production-inspection) matched the configured policy. Inline scripts remain allowed. | Check the staged candidate before promotion and the public domain afterward. Review domain scope before changing HSTS. |
 | Distribution | [Browser-hosted assessment](../THIRD_PARTY_NOTICES.md) accepted with limitations. | Reassess before distributing server binaries. |
-| GitHub | DD040 verified. Release CI passed for 0.1.0 and 0.2.0. | Require fresh CI for subsequent revisions. |
+| GitHub | DD040 verified. Release CI passed for 0.1.0, 0.2.0 and 0.2.1. | Require fresh CI for subsequent revisions. |
 | Production | Git-triggered staging and manual promotion verified. | Verify the recovery target and preference compatibility. Keep each new production build staged until separately approved. |

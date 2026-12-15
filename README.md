@@ -2,11 +2,9 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.2.0 offers 19 browser-based utilities across seven categories. No account is required.
+[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.2.1 offers 19 browser-based utilities across seven categories. No account is required.
 
-[v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) was published on December 15, 2026. See the [release notes](CHANGELOG.md#020--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
-
-[Version 0.2.1](CHANGELOG.md#021--prepared-for-release) is prepared locally and has not been published. It fixes navigation and confirmation issues during rapid keyboard interaction.
+[v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published on December 15, 2026. It fixes unexpected drawer closure on narrow screens and missing warnings when a confirmation reopens immediately after Escape. See the [release notes](CHANGELOG.md#021--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
 ## Original nine tools
 
@@ -55,10 +53,10 @@ The timer runs across pages in the same tab. Reloading stops it. A suspended tab
 
 ## Local data
 
-In 0.2.0, Settings estimates serialized usage across preferences, custom template definitions, checklists and notes. These share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
+Settings estimates serialized usage across preferences, custom template definitions, checklists and notes. These share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
 
 - **Export backup** requests a dated JSON download. Keep it private. Version 2 backups contain saved notes, checklists and custom template definitions. They exclude transient inputs, placeholder values, generated responses, active timers, unsaved drafts and unrelated browser data.
-- **Restore backup** checks a local JSON file up to 12 MiB in 0.2.0 (1 MiB in 0.1.0) before asking to replace all app data. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
+- **Restore backup** checks a local JSON file up to 12 MiB in 0.2.1 (1 MiB in 0.1.0) before asking to replace all app data. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
 - **Clear Recently Used** removes only visit history. **Clear All Data** removes saved records, resets preferences to defaults, returns to System appearance and then removes any older localStorage copy. A revision stays in IndexedDB to prevent reimport. Both require confirmation. Downloaded files remain on disk.
 
 Saving requires writable IndexedDB. If storage is unavailable, changes are temporary. You can export temporary preferences, but restore and clearing require access. Allow site storage and reload to resume saving.
@@ -75,7 +73,7 @@ Tabs use BroadcastChannel to announce changes. If unavailable, another tab may s
 
 Close or refresh older tabs. The first launch imports valid preferences from localStorage once and keeps that copy until **Clear All Data**. New changes live in IndexedDB. Older tabs can still modify their own copy. Those edits won’t be merged. If cleanup fails after reset, the app reports it and continues using the reset values.
 
-Before opening 0.2.0 on the same origin, export a version 1 backup from 0.1.0. The upgrade preserves valid preferences. Rolling back the website leaves the browser database upgraded. Version 0.1.0 cannot open that database or read a version 2 backup. Keep a current version 2 export for use in a compatible build.
+Before upgrading from 0.1.0 to 0.2.0 or 0.2.1 on the same origin, export a version 1 backup. The upgrade preserves valid preferences. Rolling back the website leaves the browser database upgraded. Version 0.1.0 cannot open that database or read a version 2 backup. Keep a current version 2 export for use in a compatible build.
 
 If saved data is unreadable or from an unsupported version, ordinary edits leave it untouched. If Settings allows recovery, restore a compatible backup or confirm a reset. For a blocked upgrade close old tabs. If migration fails, use a compatible build to inspect the original data.
 
@@ -85,7 +83,7 @@ We target current Chrome, Edge, Firefox and Safari. Local Windows checks cover C
 
 ## First release
 
-The first public release launched with nine utilities and displayed `In development · v0.1.0`. Version 0.2.0 displays `v0.2.0` without the development label. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
+The first public release launched with nine utilities and displayed `In development · v0.1.0`. [Version 0.2.0](CHANGELOG.md#020--2026-12-15) displayed `v0.2.0` without the development label. The annotated tag and [GitHub Release v0.1.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.1.0) were published on December 14, 2026. See the [deployment record](docs/DEPLOYMENT.md#first-public-release).
 
 ## Planning documentation
 

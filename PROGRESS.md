@@ -169,9 +169,9 @@ M12 publication is complete. [Production](https://bpo-essentials.vercel.app/) se
 
 At publication, the checkout on `develop` was at `28eb09d` and `main` was at the published `7193f54`. The trees matched. After PR #4, both branches synchronized at `c6e8723`. The synchronization run exposed intermittent navigation and confirmation failures.
 
-## 2026-12-15 — Version 0.2.1 prepared locally
+## 2026-12-15 — Version 0.2.1 published
 
-[Hosted CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49448908756) passed on `develop` at `981bb50` for the navigation and confirmation fixes. The [prepared patch](CHANGELOG.md#021--prepared-for-release) changes only version metadata and documentation from that revision. See the [diagnostics and verification results](docs/TEST_PLAN.md#post-release-lifecycle-checks).
+[Hosted CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49448908756) passed on `develop` at `981bb50` for the navigation and confirmation fixes. The versioned revision `1b1ad9c` changed only metadata and documentation. [PR #5](https://github.com/hectordoesgorug/BPOEssentials/pull/5) merged it into `main` at `6acbe25`. [Hosted checks and browser acceptance](docs/TEST_PLAN.md#hosted-verification-and-acceptance-for-021) passed. After manual promotion, GitHub published [v0.2.1](docs/DEPLOYMENT.md#patch-021-publication) at 12:45:20 PHT. Patch publication is complete.
 
 ## Current state
 
@@ -188,7 +188,7 @@ At publication, the checkout on `develop` was at `28eb09d` and `main` was at the
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 19 tools across seven categories in 0.2.0 |
+| Tool registry | 19 tools across seven categories in 0.2.1 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
@@ -198,8 +198,8 @@ At publication, the checkout on `develop` was at `28eb09d` and `main` was at the
 | Application implementation | Batches 1 and 2 released |
 | Automated tests/builds and CI | CI passed on develop, the pull request and the published merge commit. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
-| Releases | Website, annotated tags and GitHub Releases published for 0.1.0 and 0.2.0. |
+| Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
 
 ## Next steps
 
-Review the prepared patch and run fresh CI on the versioned revision through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow) after authorization. Production remains on v0.2.0 at `7193f54` until explicit promotion approval. DD058 limitations still apply.
+Final repository reconciliation is pending. After approval, fast-forward `develop` to the published merge, submit the publication records through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow) and synchronize the branches after CI passes. Leave documentation-only production builds unpromoted. DD058 limitations still apply.

@@ -268,7 +268,15 @@ Local verification on 2026-12-15 used a fresh production build. Lint, type check
 
 ### Local 0.2.1 verification
 
-On December 15, 2026, the prepared patch passed lint, type checking, 202 Vitest tests, a production build and all 294 Chromium tests. The local build displayed `v0.2.1` and listed 19 distinct utilities across seven categories. Hosted CI for the versioned patch is pending. Production still serves v0.2.0.
+On December 15, 2026, the prepared patch passed lint, type checking, 202 Vitest tests, a production build and all 294 Chromium tests. The local build displayed `v0.2.1` and listed 19 distinct utilities across seven categories.
+
+### Hosted verification and acceptance for 0.2.1
+
+After the correction run above, [versioned development CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49450570733) and [PR #5 checks](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49453169348) passed for `1b1ad9c`. [Post-merge CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49457048132) passed on `main` at `6acbe25`. The 240 diagnostic executions above were local.
+
+Manual browser acceptance and targeted preview checks were separate from hosted regression tests. The protected preview admitted authenticated access and redirected anonymous requests to sign-in. Live Chrome checks confirmed drawer focus, Escape focus restoration and closure at desktop width. Isolated Chromium used the preview's Settings page and assets with synthetic data. Both clear confirmations retained their warnings and actions after immediate reopening, and cancellation preserved storage.
+
+Staged production and public browser acceptance passed. After [manual promotion](DEPLOYMENT.md#patch-021-publication), the public site served v0.2.1 with 19 utilities across seven categories. All six [DD058 limitations](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) remain in effect.
 
 ## Final 0.2.0 verification
 
