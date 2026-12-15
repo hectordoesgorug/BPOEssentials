@@ -80,8 +80,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useLayoutEffect(closeDrawer, [closeDrawer, path]);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 56rem)");
-    desktop.addEventListener("change", closeDrawer);
-    return () => desktop.removeEventListener("change", closeDrawer);
+    const handleChange = () => {
+      if (desktop.matches) closeDrawer();
+    };
+    desktop.addEventListener("change", handleChange);
+    return () => desktop.removeEventListener("change", handleChange);
   }, [closeDrawer]);
 
   return (

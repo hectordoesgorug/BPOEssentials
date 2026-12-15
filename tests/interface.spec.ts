@@ -192,3 +192,32 @@ test("long confirmations start at the warning and return to a usable location", 
     await expect(page.locator("#local-title")).toBeFocused();
   }
 });
+
+test("a late mobile breakpoint event keeps keyboard navigation open until desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 740 });
+  await page.addInitScript(() => {
+    // Share the real query so we can deliver its change after the drawer opens.
+    const match = window.matchMedia.bind(window);
+    const desktop = match("(min-width: 56rem)");
+    window.matchMedia = query => query === desktop.media ? desktop : match(query);
+  });
+  await page.goto("/settings");
+  await ready(page);
+  await page.setViewportSize({ width: 320, height: 480 });
+  const open = page.getByRole("button", { name: "Open navigation" });
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  await open.press("Enter");
+  await expect(drawer).toBeVisible();
+  await page.evaluate(() => {
+    const query = window.matchMedia("(min-width: 56rem)");
+    query.dispatchEvent(new MediaQueryListEvent("change", { matches: query.matches, media: query.media }));
+  });
+  await expect(drawer.getByRole("button", { name: "Close navigation" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await open.press("Enter");
+  await expect(drawer).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+});

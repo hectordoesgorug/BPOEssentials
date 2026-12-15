@@ -6,6 +6,8 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 
 [v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) was published on December 15, 2026. See the [release notes](CHANGELOG.md#020--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
+[Version 0.2.1](CHANGELOG.md#021--prepared-for-release) is prepared locally and has not been published. It fixes navigation and confirmation issues during rapid keyboard interaction.
+
 ## Original nine tools
 
 | Tool | Route | Behavior |

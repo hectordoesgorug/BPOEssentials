@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 — Prepared for release
+
+This patch is unpublished. [Production](https://bpo-essentials.vercel.app/) continues to serve v0.2.0 until an approved promotion.
+
+- Fixed a race that could close the navigation drawer just after it opened on a narrow screen.
+- Fixed a race that could remove the warning and action label when a clear or restore confirmation reopened immediately after Escape.
+
+Four new [regression cases](docs/TEST_PLAN.md#post-release-lifecycle-checks) cover keyboard interaction, focus and confirmation behavior. No features, dependencies or storage schemas changed. Existing saved data and backups remain compatible. [DD058 limitations](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) still apply.
+
 ## 0.2.0 — 2026-12-15
 
 [GitHub Release v0.2.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.0) was published at 07:16:58 PHT. The [production build](docs/DEPLOYMENT.md#batch-2-publication) adds ten utilities, bringing the directory to 19 tools across seven categories.

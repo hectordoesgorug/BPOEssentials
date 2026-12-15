@@ -46,7 +46,7 @@ M0 through M8 are complete for Batch 1.
 | M11 | Integration, verification and release readiness | 0.2.0-rc.1 |
 | M12 | Public release | 0.2.0 |
 
-M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication is complete. [Branch synchronization](../PROGRESS.md#next-steps) remains pending.
+M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and branch synchronization for 0.2.0 are complete. The [0.2.1 patch](../CHANGELOG.md#021--prepared-for-release) is prepared locally and awaits release approval.
 
 1. Storage and backup foundation.
 2. Four Time & Scheduling utilities.
