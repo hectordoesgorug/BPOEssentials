@@ -14,6 +14,8 @@ Preserve calculation precision until display and round ties away from zero. Impl
 
 Choose one source and multiple destinations by searching city names and IANA zones. Reuse the World Clock catalog. Automatically convert edits to source date, time or location. Show each local date and time, UTC offset, signed offset difference from the source at that instant and relative day (including previous and next day). Offer 12h/24h and individual or combined copying. Save only locations and display format. No history or saved conversions.
 
+Provide a Now action that captures the current instant rounded to a minute, converts it into the selected source zone and refreshes destinations. On a repeated source time, select the occurrence matching the captured instant. Never use device-zone wall time for a different source zone.
+
 Reject nonexistent wall times. For a repeated time show both offsets and instants and require a choice before conversion. Clear that choice when the source changes. Never silently substitute the device zone.
 
 - Both tools support dates in 2000–2099 and up to 20 locations including the source or reference. Input precision is one minute. Start with catalog cities and recognized named zones. Flag unsupported zones without changing stored selections. Use the [architecture feasibility checks](ARCHITECTURE.md#batch-2-integration).
@@ -22,6 +24,8 @@ Reject nonexistent wall times. For a repeated time show both offsets and instant
 ## Meeting Planner (DD044)
 
 Compare a reference location and date with multiple participant locations in a local-time timetable. Use the [meeting planner](https://www.timeanddate.com/worldclock/meeting.html) as a functional reference only. Use the app’s own layout, code, artwork and branding. Provide previous/next reference date controls, 15-, 30- and 60-minute rows, meeting duration and per-location working days and hours.
+
+Present a horizontal schedule grid with locations in rows and chronological candidate starts in columns. Keep location labels sticky while scrolling horizontally. Show local dates and times in each location’s row, including date transitions, and mark the selected start across every row. Distinguish a start that fits the entire meeting from ordinary working-hour cells.
 
 - Show working, sleeping and remaining non-working periods with color **and** text or accessible symbols. Default work is Monday–Friday 09:00–17:00. Sleeping hours are 22:00–07:00. Configured work takes priority. Show local dates, offsets and repeated times distinctly. Skip nonexistent times and explain skipped dates.
 - Highlight a start only when **every minute** of the meeting fits work for every location including the reference. Evaluate the actual interval across rows, midnight, offset changes and the edge of the displayed day. Mark partial rows accurately. Copy a summary with dates, zones, offsets, start and end for each location and elapsed duration.

@@ -24,6 +24,29 @@ async function backup(p: Page) {
 async function importFile(p: Page, data: unknown) {
   await p.getByLabel("Backup file").setInputFiles({ name: "sample.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
 }
+function parseCalendar(text: string) {
+  expect(text.endsWith("\r\n")).toBe(true);
+  const physical = text.slice(0, -2).split("\r\n");
+  expect(physical.every(line => Buffer.byteLength(line, "utf8") <= 75)).toBe(true);
+  const lines: string[] = [];
+  for (const line of physical) {
+    if (line.startsWith(" ")) {
+      expect(lines.length).toBeGreaterThan(0);
+      lines[lines.length - 1] += line.slice(1);
+    } else lines.push(line);
+  }
+  expect(lines[0]).toBe("BEGIN:VCALENDAR");
+  expect(lines.at(-1)).toBe("END:VCALENDAR");
+  expect(lines.filter(line => line === "BEGIN:VEVENT")).toHaveLength(1);
+  expect(lines.filter(line => line === "END:VEVENT")).toHaveLength(1);
+  const property = (name: string) => lines.find(line => line.startsWith(name + ":"))?.slice(name.length + 1) ?? "";
+  const uid = property("UID");
+  expect(uid).toMatch(/^[\da-f-]{36}$/i);
+  expect(property("DTSTART")).toMatch(/^\d{8}T\d{6}Z$/);
+  expect(property("DTEND")).toMatch(/^\d{8}T\d{6}Z$/);
+  const description = property("DESCRIPTION").replace(/\\([\\,;n])/g, (_, code: string) => code === "n" ? "\n" : code);
+  return { uid, start: property("DTSTART"), end: property("DTEND"), description };
+}
 test("new routes, mobile width, discovery and saved links", async ({ page }) => {
   test.setTimeout(60000);
   const errors: string[] = [];
@@ -67,11 +90,16 @@ test("convert gap and repeated times, plan a DST meeting and download", async ({
   await page.getByLabel("Add participant").selectOption("city:london");
   await ready(page);
   await page.getByLabel("Date", { exact: true }).fill("2026-03-08");
-  await expect(page.locator("tbody tr")).toHaveCount(46);
-  await page.locator("tbody button").nth(3).click();
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  await page.getByRole("button", { name: /New York, 2026-03-08 01:30 UTC−05:00/ }).click();
   const ics = await exportFile(page, "Export .ics");
-  expect(ics).toContain("DTSTART:20260308T063000Z");
-  expect(ics).toContain("DTEND:20260308T070000Z");
+  const event = parseCalendar(ics);
+  expect(event.start).toBe("20260308T063000Z");
+  expect(event.end).toBe("20260308T070000Z");
+  expect(event.description).toContain("New York:");
+  expect(event.description).toContain("London:");
+  const nextEvent = parseCalendar(await exportFile(page, "Export .ics"));
+  expect(nextEvent.uid).not.toBe(event.uid);
   expect(JSON.stringify(await backup(page))).not.toContain("2026-03-08");
 });
 test("repeated planner starts remain readable and distinguishable by keyboard", async ({ page }) => {
@@ -80,14 +108,66 @@ test("repeated planner starts remain readable and distinguishable by keyboard", 
   await page.getByLabel("Add participant").selectOption("city:london");
   await page.getByLabel("Date", { exact: true }).fill("2026-11-01");
   const table = page.getByRole("region", { name: "Meeting timetable" });
-  await expect(table.locator("tbody tr")).toHaveCount(50);
+  await expect(table.locator("tbody tr")).toHaveCount(2);
   for (const offset of ["−04:00", "−05:00"]) {
-    const start = table.getByRole("button", { name: "Outside work 01:30 UTC" + offset });
+    const start = table.getByRole("button", { name: new RegExp(`New York, 2026-11-01 01:30 UTC${offset}`) });
     await start.focus();
     await start.press("Enter");
     await expect(page.locator("output")).toContainText("01:30 UTC" + offset);
     expect(await start.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight < 120)).toBe(true);
   }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("converter Now uses the source zone and preserves the captured repeated-time occurrence", async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: "Asia/Singapore" });
+  try {
+    const page = await context.newPage();
+    await page.clock.install({ time: new Date("2026-11-01T06:30:49Z") });
+    await open(page, "time-zone-converter");
+    await page.getByLabel("Choose source").selectOption("city:new-york");
+    await page.getByLabel("Add destination").selectOption("city:kathmandu");
+    await ready(page);
+    await page.getByRole("button", { name: "Now", exact: true }).click();
+    await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2026-11-01");
+    await expect(page.getByLabel("Source time")).toHaveValue("01:30");
+    await expect(page.getByLabel(/Repeated time/)).toHaveValue(String(Date.parse("2026-11-01T06:30:00Z")));
+    await expect(main(page).getByText(/Kathmandu.*12:15/)).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test("converter Now honors a matching device zone, fractional offset and local date rollover", async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: "Asia/Singapore" });
+  try {
+    const page = await context.newPage();
+    await page.clock.install({ time: new Date("2026-12-31T16:45:45Z") });
+    await open(page, "time-zone-converter");
+    await page.getByLabel("Choose source").selectOption("city:singapore");
+    await page.getByLabel("Add destination").selectOption("city:kathmandu");
+    await ready(page);
+    await page.getByRole("button", { name: "Now", exact: true }).click();
+    await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2027-01-01");
+    await expect(page.getByLabel("Source time")).toHaveValue("00:45");
+    await expect(main(page).getByText(/Kathmandu.*2026-12-31 10:30 PM UTC\+05:45/)).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test("meeting grid labels work, outside-work and sleep cells and keeps date changes local", async ({ page }) => {
+  await open(page, "meeting-planner");
+  await page.getByLabel("Reference location").selectOption("city:new-york");
+  await page.getByLabel("Add participant").selectOption("city:london");
+  await page.getByLabel("Date", { exact: true }).fill("2026-03-09");
+  const table = page.getByRole("region", { name: "Meeting timetable" });
+  await expect(table.locator("tbody tr")).toHaveCount(2);
+  await expect(table.getByRole("button", { name: /New York, 2026-03-09 .*Working hours/ }).first()).toBeVisible();
+  await expect(table.getByRole("button", { name: /New York, 2026-03-09 .*Outside working hours/ }).first()).toBeVisible();
+  await expect(table.getByRole("button", { name: /New York, 2026-03-09 .*Sleep hours/ }).first()).toBeVisible();
+  const suitable = table.getByRole("button", { name: /New York, 2026-03-09 09:00 UTC−04:00, Working hours, suitable full meeting start/ });
+  await suitable.click();
+  await expect(suitable).toHaveAttribute("aria-pressed", "true");
+  await expect(table.getByRole("button", { name: /London, 2026-03-10 00:00 UTC\+00:00/ })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await table.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

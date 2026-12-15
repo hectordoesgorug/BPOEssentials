@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { dates, hours, shift } from "./schedule";
-import { calendar, instants, period, timetable, wall } from "./zones";
+import { calendar, instants, local, period, relativeOffset, timetable, wall } from "./zones";
 
 test.each([true, false])("DST gap, fold, skipped date and quarter offset (native %s)", native => {
   const zone = "America/New_York";
@@ -18,7 +18,24 @@ test("full elapsed windows across a gap and a fold", () => {
   expect(spring[3].fits).toBe(false);
   expect(timetable("2026-11-01", [work], 60, 300)).toHaveLength(25);
   expect(period({ ...work, start: "22:00", end: "06:00" }, { weekday: 1, time: "05:59", offset: 0, date: "" })).toBe("Work");
+  const overnight = { ...work, days: [1], start: "22:00", end: "06:00" };
+  expect(period(overnight, { weekday: 2, time: "05:59", offset: 0, date: "" })).toBe("Work");
+  expect(period(overnight, { weekday: 2, time: "06:00", offset: 0, date: "" })).toBe("Sleep");
+  expect(period({ ...work, start: "09:00", end: "17:00" }, { weekday: 7, time: "09:00", offset: 0, date: "" })).toBe("Work");
+  expect(period({ ...work, start: "09:00", end: "17:00" }, { weekday: 7, time: "17:00", offset: 0, date: "" })).toBe("Off");
   expect(() => timetable("2011-12-30", [{ ...work, location: "zone:Pacific/Apia" }], 30, 30)).toThrow();
+});
+test("relative clock offsets use actual offset differences including fractional zones", () => {
+  expect(relativeOffset(0)).toBe("Same time zone offset as you");
+  expect(relativeOffset(780)).toBe("13 hours ahead of you");
+  expect(relativeOffset(-330)).toBe("5 hours 30 minutes behind you");
+  expect(relativeOffset(45)).toBe("45 minutes ahead of you");
+  expect(relativeOffset(-30)).toBe("30 minutes behind you");
+});
+test("local offsets remain whole minutes when live clock instants include seconds", () => {
+  const instant = wall("2026-12-13", "12:30") + 40_000;
+  expect(local(instant, "Australia/Sydney").offset).toBe(660);
+  expect(local(instant, "UTC").offset).toBe(0);
 });
 test("calendar text escaping and UTF-8 folding", () => {
   const event = calendar(wall("2026-03-08", "06:30"), 120, "a,b;c\\d\nX:" + "界".repeat(90));

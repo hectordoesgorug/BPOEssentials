@@ -87,6 +87,15 @@ export function Converter() {
             setTime(e.target.value);
           }} />
         </label>
+        <button type="button" disabled={!source} onClick={() => {
+          if (!source) return;
+          const now = Math.floor(Date.now() / minute) * minute;
+          const current = local(now, locationZone(source));
+          setDate(current.date);
+          setTime(current.time);
+          const occurrences = instants(current.date, current.time, locationZone(source));
+          choose(occurrences.length > 1 ? String(now) : "");
+        }}>Now</button>
         <label>Display
           <select value={format} onChange={e => update({ format: e.target.value === "12h" ? "12h" : "24h" })}><option>12h</option><option>24h</option>
           </select>
@@ -206,26 +215,43 @@ export function Planner() {
               } catch { report("Calendar download failed."); }
             }}>Export .ics</button>
         </div></>}
-        <div className="max-h-[65vh] overflow-auto" tabIndex={0} role="region" aria-label="Meeting timetable">
-          <table className="w-full text-left text-sm tabular-nums">
+        <div className="max-h-[65vh] max-w-full overflow-auto" tabIndex={0} role="region" aria-label="Meeting timetable">
+          <table className="w-max min-w-full text-left text-sm tabular-nums">
             <thead className="sticky top-0 z-10 bg-surface">
-              <tr><th className="sticky left-0 min-w-32 bg-surface">Start</th>
-                {locations.map(s => <th className="min-w-40 p-2" key={s.location}>{title(s.location)}</th>)}
+              <tr><th scope="col" className="sticky left-0 z-20 min-w-36 bg-surface p-2">Location · local time</th>
+                {table.value.map(row => {
+                  const reference = row.cells[0].text;
+                  return <th scope="col" key={row.ms} className="min-w-36 border-l p-2 text-center">
+                    <span className="block">{reference.slice(0, 10)}</span>
+                    <span className="block whitespace-nowrap">{reference.slice(11)}</span>
+                    {row.fits && <span className="block text-success">Suitable start</span>}
+                  </th>;
+                })}
               </tr>
             </thead>
             <tbody>
-              {table.value.map(row => <tr key={row.ms} className="border-t">
-                <td className="sticky left-0 bg-surface p-1">
-                  <button aria-pressed={slot === row.ms} className={row.fits ? "text-success" : ""} onClick={() => select(row.ms)}>
-                    <span className="block whitespace-nowrap">{row.fits ? "Suitable" : "Outside work"}</span>
-                    {row.cells[0].text.slice(11)}
-                  </button>
-                </td>
-                {row.cells.map((cell, i) => <td
-                  key={i}
-                  className={"p-2 " + (cell.kind === "Work" ? "bg-selected text-accent" : cell.kind === "Sleep" ? "bg-background text-muted-foreground" : "bg-surface")}>
-                  <strong>{cell.kind}</strong><br />{cell.text}
-                </td>)}
+              {locations.map((location, locationIndex) => <tr key={location.location} className="border-t">
+                <th scope="row" className="sticky left-0 z-10 min-w-36 bg-surface p-2 text-left">
+                  <span className="block">{locationIndex === 0 ? "Reference · " : ""}{title(location.location)}</span>
+                  {table.value[0]?.cells[locationIndex] && <span className="text-xs font-normal text-muted-foreground">{table.value[0].cells[locationIndex].text}</span>}
+                </th>
+                {table.value.map((row, rowIndex) => {
+                  const cell = row.cells[locationIndex];
+                  const parts = cell.kind.split(" / ");
+                  const category = parts.length > 1 ? "Mixed hours" : parts[0] === "Work" ? "Working hours" : parts[0] === "Sleep" ? "Sleep hours" : "Outside working hours";
+                  const tone = parts.includes("Sleep") ? "bg-error/15" : parts.length > 1 || parts[0] === "Off" ? "bg-amber-500/15" : "bg-success/15";
+                  const dayChanged = rowIndex === 0 || table.value[rowIndex - 1].cells[locationIndex].text.slice(0, 10) !== cell.text.slice(0, 10);
+                  const selection = slot === row.ms;
+                  const label = `${title(location.location)}, ${cell.text}, ${category}${row.fits ? ", suitable full meeting start" : ""}`;
+                  return <td key={row.ms} className={`border-l p-1 ${tone} ${selection ? "ring-2 ring-inset ring-accent" : ""}`}>
+                    <button type="button" aria-label={label} aria-pressed={selection} onClick={() => select(row.ms)} className="flex min-h-16 w-full min-w-32 flex-col justify-center rounded px-2 py-1 text-left hover:bg-hover">
+                      {dayChanged && <span className="whitespace-nowrap text-xs text-muted-foreground">{cell.text.slice(0, 10)}</span>}
+                      <span className="whitespace-nowrap font-semibold">{cell.text.slice(11)}</span>
+                      <span className="text-xs">{category}</span>
+                      {row.fits && <span className="text-xs font-semibold text-success">✓ Suitable start</span>}
+                    </button>
+                  </td>;
+                })}
               </tr>)}
             </tbody>
           </table>

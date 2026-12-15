@@ -34,6 +34,7 @@ export function Days({ days, change }: { days: number[]; change: (next: number[]
     {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name, i) =>
       <button
         key={name}
+        aria-label={["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i]}
         aria-pressed={days.includes(i + 1)}
         onClick={() => change(days.includes(i + 1) ? days.filter(d => d !== i + 1) : [...days, i + 1])}>{name}
       </button>)}
