@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Eleven more are available in the Batch 3 development build. The inventory counts the tools named in each batch.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Eleven more are implemented in the 0.3.0-rc.1 candidate, which includes 31 utilities across eleven categories. Protected-preview and manual acceptance remain pending. The inventory counts the tools named in each batch.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -58,11 +58,11 @@ The [Batch 2 tools](BATCH_2_SPEC.md) bring 0.2.0 to 19 tools across seven catego
 | Notes | Productivity | DD051 |
 | Performance Metrics Calculator | Performance Metrics | DD052 |
 
-The candidate also includes Holiday Calendar in Time & Scheduling. It uses [bundled dates and coverage notes](HOLIDAY_CALENDAR_DATA.md), including partial and unavailable country years.
+The candidate also includes Holiday Calendar in Time & Scheduling. The historical batch queue counts above predate this addition. It uses [bundled dates and coverage notes](HOLIDAY_CALENDAR_DATA.md), including partial and unavailable country years.
 
 ### Batch 3 — File, image, design and document utilities (11)
 
-The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The development build offers 31 utilities across eleven categories. Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
+The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The 0.3.0-rc.1 candidate offers 31 utilities across eleven categories and has passed [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49835021121). Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
 
 | Utility | Category | Decision |
 | --- | --- | --- |
@@ -72,11 +72,11 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14�
 | Image Format Converter | Image Utilities | DD063 |
 | Font Browser and Preview | Design Utilities | DD064 |
 | Image Color Analysis | Design Utilities | DD065 |
-| PDF Merger | Document Utilities | DD066 |
-| PDF Splitter | Document Utilities | DD067 |
-| Sign PDF | Document Utilities | DD068 |
-| PDF-to-Image Converter | Document Utilities | DD069 |
-| Invoice Generator | Document Utilities | DD070 |
+| PDF Merger | PDF Utilities | DD066 |
+| PDF Splitter | PDF Utilities | DD067 |
+| Sign PDF | PDF Utilities | DD068 |
+| PDF-to-Image Converter | PDF Utilities | DD069 |
+| Invoice Generator | Work & Billing | DD070 |
 
 ### Batch 4 — Advanced utilities (7)
 

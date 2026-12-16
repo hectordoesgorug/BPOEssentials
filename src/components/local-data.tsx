@@ -133,7 +133,7 @@ export function LocalData() {
       const next = importData(text);
       if (dialog.current) ask({ action: "restore", ...next });
     } catch {
-      setFailure("Cannot read this backup. Choose a valid BPO Essentials version 1, 2 or 3 JSON backup.");
+      setFailure("Cannot read this backup. Choose a valid BPO Essentials version 1, 2, 3 or 4 JSON backup.");
     } finally {
       setReading(false);
     }

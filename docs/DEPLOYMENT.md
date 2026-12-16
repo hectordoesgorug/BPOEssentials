@@ -4,7 +4,7 @@
 
 ## Batch 3 candidate
 
-Version 0.3.0-rc.1 is local. After separate authorization, verify the protected deployment against its exact commit and run the [candidate checklist](TEST_PLAN.md#batch-3-candidate-checklist). Use an isolated profile with synthetic records. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications. Keep the public alias on v0.2.1 until release approval.
+Version 0.3.0-rc.1 is committed on develop. Verify the protected deployment against its exact commit and run the [candidate checklist](TEST_PLAN.md#batch-3-candidate-checklist) before release approval. Use an isolated profile with synthetic records. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications. Keep the public alias on v0.2.1 until release approval.
 
 ## Patch 0.2.1 publication
 
@@ -81,7 +81,9 @@ The first public release requires the shared foundation and all nine Batch 1 too
 
 Once the [Batch 2 migration](FOUNDATION_SPEC.md#batch-2-storage-and-backup) runs, rolling back production leaves each browser’s IndexedDB at version 2. The tagged 0.1.0 build reported unavailable storage in the [local rollback exercise](TEST_PLAN.md#release-candidate-verification). Returning to a compatible build on the same origin restored access. If this happens, stop editing in the older app, keep site data intact and return to a compatible build. Changes made in temporary storage will not migrate. Version 0.1.0 cannot import v2 backups. Check the recovery build against upgraded profiles before promotion. Retain a pre-upgrade v1 backup and preserve newer records in a v2 export for a compatible build. Never automatically downgrade or delete a database to recover access.
 
-For Batch 3, check recovery against the [version 3 storage contract](FOUNDATION_SPEC.md#batch-3-storage-and-backup) before promotion. Recommend a v0.2.1 backup before upgrading. A website rollback leaves IndexedDB at version 3 once migrated. Reopen a v3-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a compatible older environment.
+The [current persistence contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) uses IndexedDB v4, preference schema 4 and backup format 4. The five stores share a 10 MiB saved-data budget. Backup imports accept formats 1–4 up to 12 MiB.
+
+Recommend exporting a v0.2.1 backup before upgrading and closing older tabs. A deployment rollback does not downgrade IndexedDB. Version 0.2.1 cannot open the upgraded database or import a v4 backup. Keep site data intact and return to a v4-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a build that supports its format. Never automatically downgrade or delete the database.
 
 ## Continuous integration
 

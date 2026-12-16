@@ -1,12 +1,12 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. Batch 3 scope and specifications are approved. Batch 4 remains provisional.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. The 0.3.0-rc.1 candidate implements 31 utilities across eleven categories. Batch 4 remains provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1 and 2 complete |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1 and 2 released; Batch 3 implemented in the candidate |
 | 3 | Advanced utility feasibility and later batches | Planned |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
@@ -68,7 +68,7 @@ The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M
 | M16 | Integration and release readiness | 0.3.0-rc.1 |
 | M17 | Public release | 0.3.0 |
 
-The local 0.3.0-rc.1 build is awaiting [protected preview and device acceptance](TEST_PLAN.md#batch-3-candidate-checklist). The verification limits accepted for earlier releases do not waive Batch 3 checks.
+The committed 0.3.0-rc.1 candidate has passed CI and is awaiting [protected preview and device acceptance](TEST_PLAN.md#batch-3-candidate-checklist). The verification limits accepted for earlier releases do not waive Batch 3 checks.
 
 ## Post-v0.3.0 — CI optimization
 

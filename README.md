@@ -6,18 +6,18 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 
 [v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published on December 15, 2026. It fixes unexpected drawer closure on narrow screens and missing warnings when a confirmation reopens immediately after Escape. See the [release notes](CHANGELOG.md#021--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
-## Local release candidate
+## Release candidate
 
 Version 0.3.0-rc.1 adds [eleven file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11); the current candidate exposes 31 utilities across eleven categories. The Holiday Calendar bundles verified 2026–2027 dates where official schedules are available and labels partial or unavailable country/year coverage. Its [coverage record](docs/HOLIDAY_CALENDAR_DATA.md) documents jurisdiction limits, sources and update steps. [Device and protected preview acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist) is pending. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
 
-**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The candidate upgrades IndexedDB to version 4, imports backup versions 1–3 and writes version 4. Version 0.2.1 cannot open the upgraded database or restore a version 4 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
+**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The candidate upgrades IndexedDB to version 4, uses preference schema 4, imports backup versions 1–4 and writes version 4. Version 0.2.1 cannot open the upgraded database or restore a version 4 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
 
 ## Original nine tools
 
 | Tool | Route | Behavior |
 | --- | --- | --- |
 | Word and Character Counter | `/tools/word-character-counter` | Live counts and reading and speaking estimates |
-| Case Converter | `/tools/case-converter` | Live conversion in seven formats with a separate output |
+| Case Converter | `/tools/case-converter` | Live conversion in nine formats with a separate output |
 | Text Cleaner | `/tools/text-cleaner` | Choose operations and select **Clean Text**. Editing the source or options clears the previous result. |
 | World Clock | `/tools/world-clock` | Filter 30 cities by name and select **Add City**. Keep up to 20 clocks in order and choose 12-hour or 24-hour time. |
 | Caption Formatter | `/tools/caption-formatter` | Preview three spacing presets and count output characters |
@@ -59,10 +59,10 @@ The timer runs across pages in the same tab. Reloading stops it. A suspended tab
 
 ## Local data
 
-Settings estimates serialized usage across preferences, custom template definitions, checklists and notes. These share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
+Settings estimates serialized usage across preferences, custom template definitions, checklists, notes and saved hashtag collections. These five IndexedDB stores share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
 
-- **Export backup** requests a dated JSON download. Keep it private. Version 2 backups contain saved notes, checklists and custom template definitions. They exclude transient inputs, placeholder values, generated responses, active timers, unsaved drafts and unrelated browser data.
-- **Restore backup** checks a local JSON file up to 12 MiB in 0.2.1 (1 MiB in 0.1.0) before asking to replace all app data. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
+- **Export backup** requests a dated JSON download. Keep it private. Version 4 backups contain preferences, saved notes, checklists, custom template definitions and hashtag collections. They exclude transient inputs, placeholder values, generated responses, active timers, unsaved drafts and unrelated browser data.
+- **Restore backup** checks a local JSON file up to 12 MiB before asking to replace all app data. The candidate accepts backup formats 1–4. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
 - **Clear Recently Used** removes only visit history. **Clear All Data** removes saved records, resets preferences to defaults, returns to System appearance and then removes any older localStorage copy. A revision stays in IndexedDB to prevent reimport. Both require confirmation. Downloaded files remain on disk.
 
 Saving requires writable IndexedDB. If storage is unavailable, changes are temporary. You can export temporary preferences, but restore and clearing require access. Allow site storage and reload to resume saving.

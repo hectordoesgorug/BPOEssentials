@@ -135,7 +135,7 @@ test("invalid and oversized files never reach confirmation", async ({ page }) =>
     })),
     JSON.stringify({ ...backup(saved), state: { ...saved, favorites: ["unknown"] } })]) {
     await selectFile(page, text);
-    await expect(page.getByText(/Cannot read this backup/)).toBeVisible();
+    await expect(page.getByText("Cannot read this backup. Choose a valid BPO Essentials version 1, 2, 3 or 4 JSON backup.")).toBeVisible();
     await expect(page.getByRole("dialog")).toBeHidden();
     expect(await raw(page)).toBe(JSON.stringify(saved));
   }

@@ -185,7 +185,7 @@ Version 0.3.0-dev.1 introduced the eleven Batch 3 routes, the v3 migration and b
 
 [DD091](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) replaces the invoice’s custom font embedding with standard PDF Helvetica and Helvetica Bold. The earlier bundled fontkit notice issue no longer applies to the development build. The Font Browser catalog remains available.
 
-## Local candidate 0.3.0-rc.1
+## Release candidate 0.3.0-rc.1
 
 The local candidate includes restricted note formatting, expanded communication templates, weekday shift defaults, independent metric cards and a tabbed invoice editor with session-only Work Hours import. PDF utilities provide clearing and clearer diagnostics, and the merger provides ordered thumbnails. PDF writes support restricted web links and consented removal of navigation and recognized Content Credentials. Unsupported attachments and annotations remain restricted.
 
@@ -202,21 +202,21 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | One preference record and separate template, checklist and note stores (DD053 and DD055) |
+| Data storage and privacy | IndexedDB v4 with one preference record and separate template, checklist, note and hashtag collection stores. Backups use format 4 and accept formats 1–4 |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 31 tools across eleven categories in development. 19 across seven categories in public 0.2.1 |
+| Tool registry | 31 implemented utilities across eleven categories in 0.3.0-rc.1. Public 0.2.1 offers 19 across seven categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1 and 2 released. Batch 3 in local candidate acceptance |
-| Automated tests/builds and CI | Published 0.2.1 passed CI. Local refinements are uncommitted and have no hosted CI result. |
+| Application implementation | Batches 1 and 2 released. Batch 3 implementation complete in the candidate; protected-preview and manual acceptance remain pending |
+| Automated tests/builds and CI | Candidate checks passed at [3a8e8e4](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49830078606). The documentation-only revision [e7af219](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49835021121) also passed CI |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
 
@@ -224,4 +224,4 @@ The local candidate also includes theme-aware template and clock accents, aligne
 
 The local 0.3.0-rc.1 candidate includes categorized templates, additional paid overtime, invoice clearing, responsive metrics, expanded image presets and compression formats, a progressive font catalog and pattern-based renaming. Eligible PDF navigation and strictly recognized Content Credentials can be removed with separate acknowledgment. Other attachments and unsupported visible annotations remain restricted. Raster inspection permits the recognized manifest without authenticating it. See [utility specifications](docs/BATCH_3_SPEC.md) and [verification](docs/TEST_PLAN.md#local-utility-refinement-checks).
 
-The directory, navigation, Notes and Sign PDF refinements are implemented locally. Category expansion stays in shell memory and signing supports keyboard repositioning. See [verification results](docs/TEST_PLAN.md#interface-refinement-verification). Review the development preview and complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
+The directory, navigation, Notes and Sign PDF refinements are included in the candidate. Category expansion stays in shell memory and signing supports keyboard repositioning. See [verification results](docs/TEST_PLAN.md#interface-refinement-verification). Review the protected development preview and complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
