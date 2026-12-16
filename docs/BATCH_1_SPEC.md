@@ -94,14 +94,14 @@ Acceptance cases: at 2026-12-13T12:30:00Z, Manila displays 20:30 UTC+08:00, New 
 
 Purpose: format existing social captions for copy and paste.
 
-- Input: multiline plain text. Update a separate plain-text preview and output character count automatically after edits or preset selection. Provide copy and clear/reset controls.
+- Input: multiline plain text. Update the selectable output and character count automatically after edits or preset selection. Provide copy and clear/reset controls.
 - Presets: Preserve paragraph spacing trims outer whitespace, treats one or more blank/whitespace-only lines as a paragraph boundary, and joins nonempty paragraphs with one blank line, preserving internal nonblank line breaks. Compact lines trims each line, removes blank lines and joins with LF. Single paragraph collapses whitespace runs to one space and trims outer whitespace.
 - Technical baseline: normalize CRLF and CR to LF for processing; preserve original source text. Count output Unicode code points including whitespace, consistent with DD019. Default to Preserve paragraph spacing. The approved refinement below supersedes the earlier prohibition on platform limit guidance; a count is not a publishing guarantee.
 - Keep input, output and per-use formatting selection temporary. No AI generation, social accounts, platform integrations or publishing.
 
 Acceptance cases: input "Hello\n\n\nWorld" produces "Hello\n\nWorld", "Hello\nWorld" or "Hello World" respectively, with output character counts 12, 11 and 11. Verify mixed newline conventions, whitespace-only input, emoji/combining marks, live preview, source preservation, copy failure handling and absence of persistent content.
 
-The approved caption refinement adds a selection-aware toolbar for Unicode bold, italic, bold italic and monospace, combining-mark strikethrough and underline, removal of supported decorative forms, and a small local emoji palette. Preserve unsupported characters. Styling uses Unicode characters rather than platform rich text, which can affect assistive-technology pronunciation, search, counting and rendering. Preserve all three paragraph presets. A shared platform selector, custom limit, live count/progress, hashtags and mention counts, literal generic preview, full output and explicit **Copy Caption** action refer to the same formatted output. Use the shared catalog above; show unsupported limits as unverified. Keep all input and settings temporary.
+The approved caption refinement adds a selection-aware toolbar for Unicode bold, italic, bold italic and monospace, combining-mark strikethrough and underline, removal of supported decorative forms, and a small local emoji palette. Preserve unsupported characters. Styling uses Unicode characters rather than platform rich text, which can affect assistive-technology pronunciation, search, counting and rendering. Preserve all three paragraph presets. A shared platform selector, custom limit, live count/progress, hashtags and mention counts, selectable output and explicit **Copy Caption** action refer to the same formatted output. The compact limit display uses the shared catalog without individual descriptions or links. Keep all input and settings temporary.
 
 ## Hashtag Organizer (DD024)
 

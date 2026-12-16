@@ -299,14 +299,12 @@ test("caption formatting, emoji insertion and copied output stay in sync", async
   await page.goto(route("caption-formatter"));
   await ready(page);
   const input = source(page);
-  const preview = page.getByLabel("Social post preview");
   const outputField = output(page);
   await input.fill("Hello 😀 #tag @client");
   await input.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(0, 5));
   await button(page, "Bold").click();
   await expect(input).toHaveValue("𝐇𝐞𝐥𝐥𝐨 😀 #tag @client");
   await expect(outputField).toHaveValue("𝐇𝐞𝐥𝐥𝐨 😀 #tag @client");
-  await expect(preview).toContainText("𝐇𝐞𝐥𝐥𝐨 😀 #tag @client");
   await input.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(0, 10));
   await button(page, "Remove formatting").click();
   await expect(input).toHaveValue("Hello 😀 #tag @client");

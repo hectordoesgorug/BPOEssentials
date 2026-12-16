@@ -4,7 +4,7 @@ import { metrics, metric, formula, unit } from "@/lib/metrics";
 import { Panel, Copy, attempt } from "./workbench";
 
 export function Metrics() {
-  return <div className="grid gap-3">{metrics.map(([name], i) => <MetricCard key={name} i={i}/>)}</div>;
+  return <div className="grid items-start gap-3 md:grid-cols-2">{metrics.map(([name], i) => <MetricCard key={name} i={i}/>)}</div>;
 }
 
 function MetricCard({ i }: { i: number }) {

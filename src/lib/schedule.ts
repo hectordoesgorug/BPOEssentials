@@ -33,7 +33,7 @@ export function dates(mode: string, start: string, end: string, amount: string, 
   return { result: isoDay(to), calendar, working };
 }
 export const shift = { startDate: "", endDate: "", start: "09:00", end: "17:00", paid: "0", unpaid: "0" };
-export type ShiftInput = typeof shift & { task?: string };
+export type ShiftInput = typeof shift & { task?: string; extra?: string };
 export type OvertimeMode = "per-shift" | "total-period";
 export type ShiftMinutes = { gross: number; net: number; regular: number; overtime: number };
 export type HoursResult = { rows: ShiftMinutes[]; total: ShiftMinutes; threshold: number; mode: OvertimeMode };
@@ -42,6 +42,7 @@ export function calculateHours(rows: ShiftInput[], threshold: string, mode: Over
   const limit = integer(threshold, 0, mode === "per-shift" ? 1440 : 100 * 1440);
   if (!rows.length || rows.length > 100) throw Error("Use 1–100 shifts.");
   const dated: number[][] = [];
+  const extras: number[] = [];
   const calculated = rows.map(row => {
     const { startDate, endDate, start, end } = row;
     if (!!startDate !== !!endDate) throw Error("Enter both dates or neither.");
@@ -53,9 +54,13 @@ export function calculateHours(rows: ShiftInput[], threshold: string, mode: Over
     let b = wall(endDate || "2000-01-01", end);
     if (!startDate && b < a) b += day;
     if (b <= a || b - a > day) throw Error("Use a positive shift up to 24 hours. Enter both dates for 24 hours.");
+    const extra = integer(row.extra?.trim() || "0", 0, 1440);
+    extras.push(extra);
+    const effectiveEnd = b + extra * minute;
+    if (effectiveEnd - a > day) throw Error("A shift including additional overtime cannot exceed 24 hours.");
     if (startDate) {
-      if (dated.some(([x, y]) => a < y && b > x)) throw Error("Dated shifts overlap.");
-      dated.push([a, b]);
+      if (dated.some(([x, y]) => a < y && effectiveEnd > x)) throw Error("Dated shifts overlap.");
+      dated.push([a, effectiveEnd]);
     }
     const gross = (b - a) / minute;
     const unpaid = integer(row.unpaid, 0, gross);
@@ -64,10 +69,12 @@ export function calculateHours(rows: ShiftInput[], threshold: string, mode: Over
     return { gross, net, regular: 0, overtime: 0 };
   });
   let remaining = limit;
-  for (const row of calculated) {
+  for (const [index, row] of calculated.entries()) {
     const regular = mode === "per-shift" ? Math.min(row.net, limit) : Math.min(row.net, remaining);
     row.regular = regular;
-    row.overtime = row.net - regular;
+    row.overtime = row.net - regular + extras[index];
+    row.gross += extras[index];
+    row.net += extras[index];
     if (mode === "total-period") remaining -= regular;
   }
   const total = calculated.reduce((sum, row) => ({

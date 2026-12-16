@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
 import { Panel } from "../workbench";
 import { usePreferences } from "../preferences";
 import { batchSettings, withBatchSettings } from "@/lib/preferences";
@@ -120,6 +121,13 @@ function SignatureOverlay({items,active,box,move}:{items:Visual[];active:number;
 }
 
 export function PdfTools({mode}:{mode:Mode}) {
+  const [layoutMobile,setLayoutMobile]=useState(false);
+  useEffect(()=>{
+    const update=()=>setLayoutMobile(mobileLayout());
+    update();window.addEventListener("resize",update);
+    return ()=>window.removeEventListener("resize",update);
+  },[]);
+  const displayLimits=pdfLimits(layoutMobile);
   const prefs=usePreferences();
   const [docs,setDocs]=useState<Document[]>([]);
   const [limits,setLimits]=useState<PdfLimits|null>(null);
@@ -276,7 +284,10 @@ export function PdfTools({mode}:{mode:Mode}) {
   return <>
     <Panel>
       {mode==="signature"&&<p>Place a visual signature on a copy of the PDF.</p>}
-      {mode==="raster"&&<small>Images render page content without annotations or interactive actions.</small>}
+      {mode==="raster"&&<div className="grid gap-1 text-sm text-muted-foreground">
+        <p>Limit for this layout · {displayLimits.input/1048576} MiB per PDF, {displayLimits.total/1048576} MiB combined, {displayLimits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/1048576} MiB per document.</p>
+        <p>Decoded content can exceed the budget even in a small PDF. Embedded files and other unsupported features can prevent conversion. Images render page content without annotations or interactive actions.</p>
+      </div>}
       <Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"}
         disabled={job.busy} onFiles={load}/>
       <div className="actions"><button type="button" onClick={clear}>Clear</button></div>

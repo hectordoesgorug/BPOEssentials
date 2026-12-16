@@ -79,7 +79,7 @@ export const tools: readonly Tool[] = [
   {
     id: "work-hours-calculator",
     name: "Work Hours Calculator",
-    description: "Total shifts, breaks, regular hours and overtime.",
+    description: "Calculate shifts, breaks, additional overtime and estimated earnings.",
     category: "Work & Billing",
     route: "/tools/work-hours-calculator",
     icon: ClockArrowUp,
@@ -109,7 +109,7 @@ export const tools: readonly Tool[] = [
   {
     id: "communication-templates",
     name: "Communication Templates",
-    description: "Prepare replies from built-in or custom templates.",
+    description: "Browse categorized templates and prepare replies.",
     category: "Communication",
     route: "/tools/communication-templates",
     icon: MessagesSquare,
@@ -169,7 +169,7 @@ export const tools: readonly Tool[] = [
   {
     id: "caption-formatter",
     name: "Caption Formatter",
-    description: "Style selected text, check platform limits and preview captions.",
+    description: "Style captions and check platform limits.",
     category: "Social Media",
     route: "/tools/caption-formatter",
     icon: Captions,
@@ -179,7 +179,7 @@ export const tools: readonly Tool[] = [
   {
     id: "hashtag-organizer",
     name: "Hashtag Organizer",
-    description: "Sort tags and remove duplicates.",
+    description: "Sort tags, remove duplicates and save collections.",
     category: "Social Media",
     route: "/tools/hashtag-organizer",
     icon: Hash,
@@ -219,7 +219,7 @@ export const tools: readonly Tool[] = [
   {
     id: "bulk-file-renamer",
     name: "Bulk File Renamer",
-    description: "Rename copies of multiple files with ordered rules.",
+    description: "Rename file copies with patterns and preview collisions.",
     category: "File Utilities",
     route: "/tools/bulk-file-renamer",
     icon: ListChecks,
@@ -229,7 +229,7 @@ export const tools: readonly Tool[] = [
   {
     id: "image-compressor",
     name: "Image Compressor",
-    description: "Reduce image file sizes while preserving dimensions.",
+    description: "Adjust image format and quality while preserving dimensions.",
     category: "Image Utilities",
     route: "/tools/image-compressor",
     icon: Copy,
@@ -259,7 +259,7 @@ export const tools: readonly Tool[] = [
   {
     id: "font-browser-preview",
     name: "Font Browser and Preview",
-    description: "Browse and compare self-hosted fonts with your own text.",
+    description: "Preview a local font catalog with your own text.",
     category: "Design Utilities",
     route: "/tools/font-browser-preview",
     icon: CaseSensitive,
@@ -319,7 +319,7 @@ export const tools: readonly Tool[] = [
   {
     id: "invoice-generator",
     name: "Invoice Generator",
-    description: "Calculate and export a multipage invoice.",
+    description: "Edit, preview and export a multipage invoice.",
     category: "Work & Billing",
     route: "/tools/invoice-generator",
     icon: FileText,

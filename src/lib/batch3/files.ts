@@ -29,7 +29,7 @@ export function extensionParts(name: string): [string, string] {
 }
 
 const utf8 = new TextEncoder();
-function numbered(stem: string, suffix: string, ext: string) {
+export function numbered(stem: string, suffix: string, ext: string) {
   let remaining = 240 - utf8.encode(ext + suffix).length;
   if (remaining < 1) throw Error("The file extension is too long for portable export.");
   let fit = "";

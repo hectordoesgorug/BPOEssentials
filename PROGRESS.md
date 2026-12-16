@@ -220,4 +220,6 @@ The candidate resolves indirect PDF names during admission. A synthetic over-lim
 
 ## Next steps
 
+The local 0.3.0-rc.1 candidate includes categorized templates, additional paid overtime, invoice clearing, responsive metrics, expanded image presets and compression formats, a progressive font catalog and pattern-based renaming. Simple web links have a restricted PDF copy path. Internal navigation, unsupported annotations and embedded files remain restricted. See [utility specifications](docs/BATCH_3_SPEC.md) and [verification](docs/TEST_PLAN.md#local-utility-refinement-checks).
+
 The interface refinements are implemented locally; see [verification results](docs/TEST_PLAN.md#interface-refinement-verification). Review the development preview and complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.

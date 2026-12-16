@@ -1,5 +1,15 @@
 # Test plan
 
+## Local utility refinement checks
+
+Exercise category expansion and custom template search, additional overtime in both threshold modes, overlap validation, earnings and invoice import. Clear a populated invoice during preview preparation and confirm that the Work Hours session remains available. Check metric card sizing at desktop and mobile widths.
+
+Test PNG transparency, JPEG background compositing, explicit format changes and target-missed consent. Verify preset dimensions and manual edits, compact caption limits, hashtag saving, progressive font requests and filtering, and keyboard navigation for segmented selectors.
+
+Test rename tokens, ordering, sanitization, collisions, input limits and byte-identical downloads and ZIP entries. Reopen PDF copies with simple web links and reject unsafe schemes, internal destinations, unsupported annotations, scripts, forms, attachments and signed modifications. Exercise the 32 MiB decoded budget with shared and distinct streams. Inspect affected screens in Light and Dark at desktop and mobile widths.
+
+Local verification passed lint, typecheck, 256 Vitest tests, the production build and 432 Chromium tests across desktop, tablet and mobile. After a template-selection adjustment, the build and all 15 focused template, compression, font and renamer browser cases passed again. Desktop and mobile layouts were inspected in Light and Dark using Chromium. The original reported PDF and image files remain unavailable for exact reproduction. Physical devices and native Safari were not tested.
+
 **Status:** [Utility polishing verification](#utility-polishing-verification) and [interface refinement verification](#interface-refinement-verification) cover the 0.3.0-rc.1 working tree. [Local candidate verification](#batch-3-local-candidate) and [public verification](#hosted-verification-and-acceptance-for-021) record earlier checks. DD041 and DD058 apply to earlier releases only.
 
 ## Utility polishing verification

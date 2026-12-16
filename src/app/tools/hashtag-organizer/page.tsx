@@ -129,11 +129,11 @@ export default function HashtagOrganizer() {
       <p className="text-sm text-muted-foreground">Save explicitly. Working input and output stay temporary. Up to 100 collections, 500 tags each, and 100 characters per normalized tag.</p>
       {!snapshot ? <p>Loading collections…</p> : !durable ? <p>Storage unavailable. Saved collections cannot be changed.</p> : null}
       {message && <p role="status" aria-live="polite" className={message.endsWith(".") && !message.startsWith("Collection") ? "text-error" : "text-success"}>{message}</p>}
-      <form className="actions" onSubmit={createCollection}>
-        <label className="flex-1">Collection name
+      <form className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={createCollection}>
+        <label>Collection name
           <input value={newName} maxLength={100} onChange={event => setNewName(event.target.value)} />
         </label>
-        <button disabled={!durable || !!pending}>Save current hashtags</button>
+        <button className="h-11" disabled={!durable || !!pending}>Save</button>
       </form>
       {!collections.length && <p className="rounded-lg border border-dashed p-4 text-muted-foreground">No saved collections yet. Enter hashtags and save a named collection.</p>}
       <div className="grid gap-3 md:grid-cols-2">

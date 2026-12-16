@@ -2,6 +2,11 @@
 
 ## 0.3.0-rc.1 — Unreleased
 
+- Add additional paid overtime, invoice draft clearing, categorized templates and responsive metric cards.
+- Expand image formats and presets, simplify caption and hashtag controls, and load the font catalog progressively.
+- Replace rename rules with literal patterns and preserve simple web links in PDF copies. Show PDF raster limits before selection.
+- Add shared segmented selectors for clock format, note sorting, invoice tabs and text tools.
+
 - Add restricted Markdown editing and preview for notes, and expand the communication template bank with optional subjects.
 - Start Work Hours with weekday shifts, give performance metrics independent cards and add session-only Work Hours invoice imports.
 - Organize invoice details into tabs and structured contact fields. Add PDF workspace clearing, merge ordering and clearer admission diagnostics. Rename the signature placement utility to Sign PDF.

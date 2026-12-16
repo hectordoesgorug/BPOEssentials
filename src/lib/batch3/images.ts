@@ -82,6 +82,7 @@ export type ImageOptions = {
 };
 
 export async function processImage(file: Blob, options: ImageOptions, signal?: AbortSignal) {
+  if (options.target !== undefined && (!Number.isSafeInteger(options.target) || options.target <= 0)) throw Error("Enter a positive target size.");
   const { bitmap, info } = await decode(file,options.limits);
   const type = options.type ?? info.mime;
   let canvas: ImageCanvas | undefined;

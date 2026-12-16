@@ -7,6 +7,7 @@ import { AccentSelector, accentClass } from "./accent-selector";
 import { Copy as CopyIcon, Download, Pin, Trash2 } from "lucide-react";
 import { Panel, download } from "./workbench";
 import { NoteBody } from "./note-body";
+import { Segmented } from "./segmented";
 
 type Edit = { note: Note; generation: number };
 function useEditor(path: string) {
@@ -113,13 +114,9 @@ export function Notes() {
             disabled={!durable || !!draft}
             onClick={() => edit({ ...fresh(), title: "", body: "", pinned: false, accent: "neutral" }, true)}>New note</button>
           <label>Search notes<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
-          <label>Sort by
-            <select value={sort} onChange={e => order(e.target.value)}>
-              <option value="updatedAt">Last modified</option>
-              <option value="createdAt">Created</option>
-              <option value="title">Title</option>
-            </select>
-          </label>
+          <Segmented label="Sort by" options={["Last modified","Created","Title"]}
+            value={sort==="updatedAt"?"Last modified":sort==="createdAt"?"Created":"Title"}
+            onChange={value=>order(value==="Last modified"?"updatedAt":value==="Created"?"createdAt":"title")}/>
           {!visible.length && <small>{!snapshot ? "Loading notes…" : !durable ? "Storage unavailable." : "No notes found."}</small>}
           {visible.map(n => <button
             key={n.id}

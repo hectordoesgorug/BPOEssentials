@@ -8,7 +8,7 @@ import { Copy, download, Panel } from "./workbench";
 import { useHoursSession } from "./hours-session";
 import { Copy as CopyIcon, Trash2 } from "lucide-react";
 
-type ShiftRow = typeof shift & { task: string; key: number; day: string };
+type ShiftRow = typeof shift & { task: string; extra?: string; key: number; day: string };
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const defaults = (): ShiftRow[] => weekdays.map((day, key) => ({ ...shift, unpaid: "60", task: "", day, key }));
 type Calculation = { key: string; result: ReturnType<typeof calculateHours>; earnings: Earnings | null; summary: string; csv: string };
@@ -24,7 +24,7 @@ export function WorkHours() {
   const [multiplier, setMultiplier] = useState(snapshot?.multiplier ?? "1.5");
   const [error, setError] = useState("");
   const threshold = mode === "per-shift" ? perShift : period;
-  const inputRows: ShiftInput[] = rows.map(({ task, startDate, endDate, start, end, paid, unpaid }) => ({ task, startDate, endDate, start, end, paid, unpaid }));
+  const inputRows: ShiftInput[] = rows.map(({ task, startDate, endDate, start, end, paid, unpaid, extra }) => ({ task, startDate, endDate, start, end, paid, unpaid, extra }));
   const calculationKey = JSON.stringify([inputRows, mode, threshold, rate, currency, multiplier]);
   const [calculation, setCalculation] = useState<Calculation | undefined>(() => {
     if (!snapshot) return undefined;
@@ -116,6 +116,7 @@ export function WorkHours() {
             <label>End time<input type="time" value={row.end} onChange={event => updateRow(i, { end: event.target.value })} /></label>
             <label>Paid break (min)<input type="number" min="0" step="1" value={row.paid} onChange={event => updateRow(i, { paid: event.target.value })} /></label>
             <label>Unpaid break (min)<input type="number" min="0" step="1" value={row.unpaid} onChange={event => updateRow(i, { unpaid: event.target.value })} /></label>
+            <label>Additional overtime (min)<input type="number" min="0" max="1440" step="1" value={row.extra ?? ""} onChange={event => updateRow(i, { extra: event.target.value })} /></label>
             <div className="flex flex-wrap items-end gap-2">
               <button type="button" title="Duplicate shift" aria-label={"Duplicate shift " + (i + 1)} disabled={rows.length >= 100} onClick={() => duplicateRow(i)}><CopyIcon size={16}/></button>
               <button type="button" title="Delete shift" aria-label={"Delete shift " + (i + 1)} onClick={() => { invalidate(); setRows(before => before.filter((_, index) => index !== i)); }}><Trash2 size={16}/></button>

@@ -127,22 +127,14 @@ export default function CaptionFormatter() {
         {tooLong && <p role="alert" className="mt-2 text-sm text-error">Edit rejected. The limit is 200,000 UTF-16 units. Some emoji use more than one.</p>}
       </section>
 
-      <section className="panel mt-4 p-4 sm:p-5" aria-labelledby="caption-output-title">
+      <section className="panel mt-4 p-4 sm:p-5" aria-label="Caption platform and output">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="caption-output-title" className="text-lg font-semibold">Formatted caption</h2>
+          <label className="text-lg font-semibold" htmlFor="caption-output">Output</label>
           <button {...controlledButton} className="text-action bg-selected text-accent enabled:hover:underline" type="button" onClick={() => void copyCaption()} disabled={!output}>
             <Copy size={16} aria-hidden /> Copy Caption
           </button>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className="min-w-0 rounded-xl border bg-background" aria-label="Social post preview">
-            <div className="border-b px-4 py-3 text-sm font-semibold">Post preview</div>
-            <div className="min-h-40 whitespace-pre-wrap break-words p-4">{output || <span className="text-muted-foreground">Your caption preview appears here.</span>}</div>
-          </section>
-          <label className="grid min-w-0 gap-2 text-sm font-semibold" htmlFor="caption-output">Output
-            <textarea id="caption-output" className="text-editor min-h-40" readOnly value={output} placeholder="Your formatted caption appears here." />
-          </label>
-        </div>
+        <textarea id="caption-output" className="text-editor min-h-24" readOnly value={output} placeholder="Your formatted caption appears here." />
         <p role="status" aria-live="polite" className="mt-2 min-h-6 text-sm text-muted-foreground">{status}</p>
       </section>
 
@@ -160,7 +152,7 @@ export default function CaptionFormatter() {
           <p className="text-sm tabular-nums">Output characters <strong>{characters.toLocaleString()}</strong></p>
           <p className="text-sm">{tags.hashtags} hashtags · {tags.mentions} mentions</p>
         </div>
-        <div className="mt-4 max-w-3xl"><LimitMeter item={limit} count={characters} /></div>
+        <div className="mt-4 max-w-3xl"><LimitMeter item={limit} count={characters} compact /></div>
       </section>
     </TextWorkspace>
   );

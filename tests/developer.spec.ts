@@ -9,8 +9,8 @@ const url = "/tools/url-encoder-decoder";
 const button = (page: Page, name: string) => page.getByRole("main").getByRole("button", { name, exact: true });
 const source = (page: Page) => page.getByLabel("Original text", { exact: true });
 const output = (page: Page) => page.getByLabel("Output", { exact: true });
-const operation = (page: Page) => page.getByLabel("Operation");
-const mode = (page: Page) => page.getByLabel("URI mode");
+const operation = (page: Page, name = "Encode") => page.getByRole("radio", { name, exact: true });
+const mode = (page: Page, name = "Component") => page.getByRole("radio", { name, exact: true });
 const copy = (page: Page) => button(page, "Copy Output");
 
 test.afterEach(async ({ page }) => {
@@ -20,9 +20,9 @@ test.afterEach(async ({ page }) => {
 test("JSON only processes on request and invalidates results after every change", async ({ page }) => {
   await page.goto(json);
   await ready(page);
-  const indent = page.getByLabel("Indentation");
+  const indent = (name: string) => page.getByRole("radio", { name, exact: true });
   const input = '{"id":9007199254740993, "a":1,"a":2}';
-  await expect(indent).toHaveValue("Two spaces");
+  await expect(indent("Two spaces")).toBeChecked();
   await button(page, "Validate").click();
   await expect(page.getByText("Enter a JSON value first.")).toBeVisible();
   await source(page).fill(input);
@@ -31,7 +31,7 @@ test("JSON only processes on request and invalidates results after every change"
   await button(page, "Format").press("Enter");
   await expect(output(page)).toHaveValue('{\n  "id": 9007199254740993,\n  "a": 1,\n  "a": 2\n}');
   for (const [name, unit] of [["Four spaces", "    "], ["Tab", "\t"]]) {
-    await indent.selectOption(name);
+    await indent(name).check();
     await expect(output(page)).toHaveValue("");
     await expect(copy(page)).toBeDisabled();
     await button(page, "Format").click();
@@ -54,13 +54,13 @@ test("JSON only processes on request and invalidates results after every change"
   await source(page).fill("[".repeat(129) + "]".repeat(129));
   await button(page, "Format").click();
   await expect(page.getByText(/Valid JSON.*128/)).toBeVisible();
-  await indent.selectOption("Four spaces");
+  await indent("Four spaces").check();
   await source(page).fill("[" + "0,".repeat(72000) + "0]");
   await button(page, "Format").click();
   await expect(page.getByText(/Valid JSON.*500,000/)).toBeVisible();
   await expect(copy(page)).toBeDisabled();
   await button(page, "Clear").click();
-  await expect(indent).toHaveValue("Two spaces");
+  await expect(indent("Two spaces")).toBeChecked();
   await expect(source(page)).toHaveValue("");
   await expect(page.getByText(/Valid JSON/)).toHaveCount(0);
 });
@@ -70,7 +70,7 @@ test("Base64 converts live and rejects invalid UTF-8 and noncanonical padding", 
   await ready(page);
   await source(page).fill("Hello, BPO!");
   await expect(output(page)).toHaveValue("SGVsbG8sIEJQTyE=");
-  await operation(page).selectOption("Decode");
+  await operation(page, "Decode").check();
   await expect(source(page)).toHaveValue("Hello, BPO!");
   await expect(output(page)).toHaveValue("");
   await source(page).fill("77u/YQ==");
@@ -82,7 +82,7 @@ test("Base64 converts live and rejects invalid UTF-8 and noncanonical padding", 
   await source(page).fill("/w==");
   await expect(page.getByText(/not valid UTF-8/)).toBeVisible();
   await button(page, "Clear").click();
-  await expect(operation(page)).toHaveValue("Encode");
+  await expect(operation(page)).toBeChecked();
   await expect(source(page)).toHaveValue("");
   await expect(page.getByText(/not valid UTF-8/)).toHaveCount(0);
 });
@@ -93,22 +93,22 @@ test("URI selectors preserve source, reserved escapes and literal plus signs", a
   const input = "https://example.invalid/a b?q=x&y=z";
   await source(page).fill(input);
   await expect(output(page)).toHaveValue(encodeURIComponent(input));
-  await mode(page).selectOption("Complete URI");
+  await mode(page, "Complete URI").check();
   await expect(output(page)).toHaveValue(encodeURI(input));
-  await operation(page).selectOption("Decode");
+  await operation(page, "Decode").check();
   await expect(source(page)).toHaveValue(input);
   await source(page).fill("%2F%26+%2520");
   await expect(output(page)).toHaveValue("%2F%26+%20");
-  await mode(page).selectOption("Component");
+  await mode(page, "Component").check();
   await expect(output(page)).toHaveValue("/&+%20");
-  await mode(page).selectOption("Complete URI");
+  await mode(page, "Complete URI").check();
   await source(page).fill("%FF");
   await expect(page.getByText(/Cannot decode/)).toBeVisible();
   await expect(copy(page)).toBeDisabled();
   await expect(output(page)).toHaveValue("");
   await button(page, "Clear").click();
-  await expect(operation(page)).toHaveValue("Encode");
-  await expect(mode(page)).toHaveValue("Component");
+  await expect(operation(page)).toBeChecked();
+  await expect(mode(page)).toBeChecked();
   await expect(page.getByText(/Cannot decode/)).toHaveCount(0);
   await expect(source(page)).toHaveValue("");
 });
@@ -157,18 +157,18 @@ test("developer content and options stay out of storage, backups, URLs, requests
     await page.goto(route);
     await ready(page);
     if (route === json) {
-      await page.getByLabel("Indentation").selectOption("Tab");
+      await page.getByRole("radio", { name: "Tab", exact: true }).check();
       await source(page).fill(JSON.stringify([text]));
       await button(page, "Format").click();
       await expect(output(page)).toHaveValue('[\n\t"' + text + '"\n]');
     } else if (route === base64) {
       await source(page).fill(text);
       await expect(output(page)).toHaveValue(encoded);
-      await operation(page).selectOption("Decode");
+      await operation(page, "Decode").check();
       await source(page).fill(encoded);
       await expect(output(page)).toHaveValue(text);
     } else {
-      await mode(page).selectOption("Complete URI");
+      await mode(page, "Complete URI").check();
       const input = "https://" + host + "/" + text;
       await source(page).fill(input);
       await expect(output(page)).toHaveValue(encodeURI(input));

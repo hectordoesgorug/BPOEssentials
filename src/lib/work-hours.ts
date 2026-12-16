@@ -43,12 +43,12 @@ function csvCell(value: string, protectFormula = false) {
 
 export function workHoursCsv(rows: ShiftInput[], result: HoursResult, rateRaw: string, currency: Currency, multiplierRaw: string) {
   const header = ["Entry", "Task/client", "Start date", "End date", "Start time", "End time", "Paid break (minutes)", "Unpaid break (minutes)",
-    "Gross (minutes)", "Net (minutes)", "Regular (minutes)", "Overtime (minutes)", "Overtime mode", "Threshold (minutes)", "Hourly rate", "Currency", "Overtime multiplier",
+    "Additional overtime (minutes)", "Gross (minutes)", "Net (minutes)", "Regular (minutes)", "Overtime (minutes)", "Overtime mode", "Threshold (minutes)", "Hourly rate", "Currency", "Overtime multiplier",
     "Regular earnings", "Overtime earnings", "Total earnings"];
   const line = (name: string, label: string, input: Partial<ShiftInput>, value: ShiftMinutes) => {
     const earnings = earningsEstimate(value, rateRaw, currency, multiplierRaw);
     return [name, label, input.startDate ?? "", input.endDate ?? "", input.start ?? "", input.end ?? "", input.paid ?? "", input.unpaid ?? "",
-      String(value.gross), String(value.net), String(value.regular), String(value.overtime), result.mode, String(result.threshold), rateRaw, currency, multiplierRaw,
+      input.extra || "0", String(value.gross), String(value.net), String(value.regular), String(value.overtime), result.mode, String(result.threshold), rateRaw, currency, multiplierRaw,
       earnings ? moneyOrCode(earnings.regular, earnings.minor, currency) : "",
       earnings ? moneyOrCode(earnings.overtime, earnings.minor, currency) : "",
       earnings ? moneyOrCode(earnings.total, earnings.minor, currency) : ""];
@@ -61,7 +61,7 @@ export function workHoursCsv(rows: ShiftInput[], result: HoursResult, rateRaw: s
 export function workHoursSummary(rows: ShiftInput[], result: HoursResult, rateRaw: string, currency: Currency, multiplierRaw: string, earnings: Earnings | null) {
   const entries = rows.map((row, i) => {
     const minutes = result.rows[i];
-    return [`Shift ${i + 1}${row.task?.trim() ? ` · ${row.task.trim()}` : ""}: ${row.startDate || "Undated"} ${row.start}–${row.endDate || ""} ${row.end} · Paid break ${row.paid} min · Unpaid break ${row.unpaid} min`,
+    return [`Shift ${i + 1}${row.task?.trim() ? ` · ${row.task.trim()}` : ""}: ${row.startDate || "Undated"} ${row.start}–${row.endDate || ""} ${row.end} · Paid break ${row.paid} min · Unpaid break ${row.unpaid} min · Additional overtime ${row.extra || "0"} min`,
       `Gross ${formatDuration(minutes.gross)} · Net ${formatDuration(minutes.net)} · Regular ${formatDuration(minutes.regular)} · Overtime ${formatDuration(minutes.overtime)}`].join("\n");
   });
   const threshold = result.mode === "per-shift" ? `${result.threshold} minutes per shift` : `${result.threshold} minutes for the entered group of shifts`;

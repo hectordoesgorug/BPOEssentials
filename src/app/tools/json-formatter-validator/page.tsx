@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { OutputText, SourceText, TextWorkspace } from "@/components/text-workspace";
 import { indentation, processJson, type Indent } from "@/lib/json";
+import { Segmented } from "@/components/segmented";
 
 export default function JsonFormatter() {
   const [source, setSource] = useState("");
@@ -18,15 +19,8 @@ export default function JsonFormatter() {
     <TextWorkspace id="json-formatter-validator">
       <div className="panel mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="mr-auto flex flex-wrap items-center gap-2 font-medium">
-            Indentation
-            <select className="tool-field" value={indent} onChange={(event) => {
-              setIndent(event.target.value as Indent);
-              setResult(null);
-            }}>
-              {Object.keys(indentation).map((label) => <option key={label}>{label}</option>)}
-            </select>
-          </label>
+          <Segmented label="Indentation" options={Object.keys(indentation) as Indent[]} value={indent}
+            onChange={value=>{setIndent(value);setResult(null);}}/>
           <div className="flex flex-wrap gap-2">
             {(["Format", "Minify", "Validate"] as const).map((action) => (
               <button key={action} className={action === "Format"

@@ -6,7 +6,7 @@ import { defaults } from "../src/lib/preferences";
 
 const route = "/tools/world-clock";
 const names = (page: Page) => page.locator("main article h2");
-const format = (page: Page) => page.getByRole("combobox", { name: "Time format" });
+const format = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
 const add = (page: Page) => page.getByRole("button", { name: "Add City", exact: true });
 const initial = ["Manila", "New York", "London", "Sydney"];
 
@@ -16,25 +16,25 @@ test("all zones work, city order and format survive reload and synchronize acros
   expect(await page.evaluate((catalog) => catalog.map(({ zone }) =>
     new Intl.DateTimeFormat("en", { timeZone: zone }).format(0)), cities)).toHaveLength(30);
   await expect(names(page)).toHaveText(initial);
-  await expect(format(page)).toHaveValue("12h");
+  await expect(format(page, "12h")).toBeChecked();
   const filter = page.getByRole("searchbox");
   await filter.fill("MANILA");
   await expect(add(page)).toBeDisabled();
   await filter.fill("kAtH");
   await expect(add(page)).toBeEnabled();
   await add(page).press("Enter");
-  await format(page).selectOption("24h");
-  await expect(format(page)).toHaveValue("24h");
+  await format(page, "24h").click();
+  await expect(format(page, "24h")).toBeChecked();
   await page.reload();
   await expect(names(page)).toHaveText([...initial, "Kathmandu"]);
-  await expect(format(page)).toHaveValue("24h");
+  await expect(format(page, "24h")).toBeChecked();
   const other = await context.newPage();
   await other.goto(route);
   await expect(names(other)).toHaveCount(5);
   await other.getByRole("button", { name: "Remove London" }).click();
   await expect(names(page)).toHaveText(["Manila", "New York", "Sydney", "Kathmandu"]);
-  await format(page).selectOption("12h");
-  await expect(format(other)).toHaveValue("12h");
+  await format(page, "12h").click();
+  await expect(format(other, "12h")).toBeChecked();
 });
 
 test("twenty cities, empty selection, reload, adding again and failed saves", async ({ page }) => {

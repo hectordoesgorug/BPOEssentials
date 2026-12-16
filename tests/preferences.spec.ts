@@ -83,11 +83,11 @@ for (const count of [0, 19]) {
     await button(page, "Add City").click();
     await queue(1, false);
     await button(other, "Add City").click();
-    await page.getByLabel("Time format").selectOption("24h");
+    await page.getByRole("radio", { name: "24h", exact: true }).click();
     await queue(3);
     const expected = cities.slice(0, Math.min(count + 2, 20));
     for (const tab of [page, other]) {
-      await expect(tab.getByLabel("Time format")).toHaveValue("24h");
+      await expect(tab.getByRole("radio", { name: "24h", exact: true })).toBeChecked();
       await expect(tab.locator("main article h2")).toHaveText(expected.map(c => c.name));
       expect((await read(tab))?.worldClock).toEqual({ cityIds: expected.map(c => c.id), format: "24h" });
     }

@@ -1,64 +1,93 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Panel, attempt } from "../workbench";
-import { checkFiles, MiB, mobileLayout } from "@/lib/batch3/files";
-import { renameFiles, ruleTypes, type Rule } from "@/lib/batch3/rename";
+import { mobileLayout, MiB } from "@/lib/batch3/files";
+import { checkRenameFiles, defaultRename, renameLimits, renamePatternFiles, renamePatterns, renameTokens, type RenameOptions } from "@/lib/batch3/rename-pattern";
 import { Downloads, JobStatus, Picker, useJob } from "./shared";
 
-export function Renamer() {
-  const job = useJob();
-  const [files,setFiles] = useState<File[]>([]);
-  const [limit,setLimit] = useState(125 * MiB);
-  const [sort,setSort] = useState<"input" | "ascending" | "descending">("input");
-  const [rules,setRules] = useState<(Rule & {id:number})[]>([]);
-  const [next,setNext] = useState(0);
-  const preview = attempt(() => renameFiles(files,rules,sort));
-  const replace = (index:number, patch:Partial<Rule>) => setRules(current=>current.map((rule,i)=>i===index?{ ...rule,...patch }:rule));
-
+export function Renamer(){
+  const job=useJob(), patternField=useRef<HTMLInputElement>(null);
+  const [files,setFiles]=useState<File[]>([]),[now,setNow]=useState(0);
+  const [options,setOptions]=useState<RenameOptions>(defaultRename);
+  const [mobile,setMobile]=useState(false);
+  useEffect(()=>{
+    const update=()=>setMobile(mobileLayout());
+    update();window.addEventListener("resize",update);
+    return ()=>window.removeEventListener("resize",update);
+  },[]);
+  const cap=renameLimits(mobile);
+  function change<K extends keyof RenameOptions>(key:K,value:RenameOptions[K]){
+    setOptions(before=>({...before,[key]:value}));
+  }
+  const preview=attempt(()=>renamePatternFiles(files,options,now));
+  const choices=<K extends keyof RenameOptions,>(key:K,label:string,values:readonly (readonly [RenameOptions[K],string])[])=>
+    <label>{label}<select disabled={job.busy} value={String(options[key])} onChange={event=>change(key,event.target.value as RenameOptions[K])}>
+      {values.map(([value,title])=><option key={String(value)} value={String(value)}>{title}</option>)}
+    </select></label>;
+  function insert(token:string){
+    const field=patternField.current;
+    const start=field?.selectionStart??options.pattern.length,end=field?.selectionEnd??start;
+    const value="{"+token+"}";
+    change("pattern",options.pattern.slice(0,start)+value+options.pattern.slice(end));
+    requestAnimationFrame(()=>{field?.focus();field?.setSelectionRange(start+value.length,start+value.length);});
+  }
   return <>
     <Panel>
-      <Picker label="Source files" multiple disabled={job.busy} onFiles={selected => {
-        try {
-          const cap = (mobileLayout() ? 60 : 125) * MiB;
-          checkFiles(selected,100,cap,cap,true);
-          if (files.length && !window.confirm("Replace the current file selection?")) return;
-          setFiles(selected); setLimit(cap); job.setError("");
-        } catch(error) { job.setError((error as Error).message); }
+      <p className="text-sm text-muted-foreground">Up to {cap.count} files · {cap.input/MiB} MiB combined input · {cap.zip/MiB} MiB ZIP. ZIP headers also count toward the output limit.</p>
+      <Picker label="Source files" multiple disabled={job.busy} onFiles={selected=>{
+        try{
+          checkRenameFiles(selected,mobileLayout());
+          if(files.length&&!window.confirm("Replace the current file selection?"))return;
+          setFiles(selected);setNow(Date.now());job.setError("");
+        }catch(error){job.setError((error as Error).message);}
       }}/>
-      <label className="grid gap-1">File order<select value={sort} disabled={job.busy}
-        onChange={event=>setSort(event.target.value as typeof sort)}>
-        <option value="input">Selection order</option><option value="ascending">Name ascending</option><option value="descending">Name descending</option>
-      </select></label>
-      <h2 className="text-lg font-semibold">Renaming rules</h2>
-      <ol className="grid gap-3">{rules.map((rule,i)=><li key={rule.id} className="grid gap-2 rounded-lg border p-3">
-        <label className="grid gap-1">Rule {i+1}<select aria-label={"Rule "+(i+1)} value={rule.kind} disabled={job.busy} onChange={event=>{
-          const kind = event.target.value as Rule["kind"];
-          replace(i,{ kind,value:kind==="Number"?"1":"",replacement:kind==="Number"?"3":"" });
-        }}>{ruleTypes.map(kind=><option key={kind}>{kind}</option>)}</select></label>
-        {rule.kind!=="Uppercase" && rule.kind!=="Lowercase" && <label className="grid gap-1">
-          {rule.kind==="Number"?"Starting number":rule.kind==="Find and replace"?"Find":rule.kind}
-          <input disabled={job.busy} maxLength={240} value={rule.value} onChange={event=>replace(i,{value:event.target.value})}/></label>}
-        {(rule.kind==="Number"||rule.kind==="Find and replace") && <label className="grid gap-1">
-          {rule.kind==="Number"?"Padding":"Replacement"}
-          <input disabled={job.busy} maxLength={240} value={rule.replacement} onChange={event=>replace(i,{replacement:event.target.value})}/></label>}
-        <div className="actions">
-          <button type="button" disabled={job.busy||i===0} aria-label={"Move rule "+(i+1)+" up"} onClick={()=>setRules(current=>{
-            const next=[...current]; [next[i-1],next[i]]=[next[i],next[i-1]]; return next;
-          })}>Move up</button>
-          <button type="button" disabled={job.busy} aria-label={"Remove rule "+(i+1)} onClick={()=>setRules(current=>current.filter((_,index)=>index!==i))}>Remove</button>
+      <fieldset disabled={job.busy} className="grid gap-4">
+        <div className="grid gap-2">
+          <label>New name pattern<input ref={patternField} maxLength={240} value={options.pattern} onChange={event=>change("pattern",event.target.value)}/></label>
+          <div className="flex flex-wrap gap-2">{renameTokens.map(token=><button type="button" key={token} onClick={()=>insert(token)}>{"{"+token+"}"}</button>)}</div>
+          <div className="flex flex-wrap items-center gap-2 text-sm"><span>Try</span>{Object.entries(renamePatterns).map(([label,pattern])=>
+            <button type="button" key={label} onClick={()=>change("pattern",pattern)}>{label}</button>)}</div>
+          <small>Tokens are literal. The original extension is appended unless the pattern includes {"{ext}"} or already ends in that extension.</small>
         </div>
-      </li>)}</ol>
-      <div className="actions"><button type="button" disabled={job.busy||rules.length>=30} onClick={()=>{
-        setRules(current=>[...current,{id:next,kind:"Prefix",value:"",replacement:""}]); setNext(next+1);
-      }}>Add rule</button></div>
-      {preview.error && <p role="alert" className="text-error">{preview.error}</p>}
+        <div className="grid gap-2 border-t pt-3">
+          <h2 className="font-semibold">Find &amp; replace</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label>Find text<input maxLength={240} value={options.find} onChange={event=>change("find",event.target.value)}/></label>
+            <label>Replacement<input maxLength={240} value={options.replacement} onChange={event=>change("replacement",event.target.value)}/></label>
+          </div>
+          <label><input type="checkbox" checked={options.matchCase} onChange={event=>change("matchCase",event.target.checked)}/> Match case</label>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {choices("casing","Case",[["keep","Keep as is"],["lower","Lowercase"],["upper","Uppercase"],["capitalize","Capitalize words"]])}
+            {choices("spaces","Spaces",[["keep","Keep"],["hyphen","Hyphens"],["underscore","Underscores"],["remove","Remove"]])}
+          </div>
+          <small>Replacement, case and space settings apply to {"{name}"} before token expansion. {"{original}"} stays unchanged.</small>
+        </div>
+        <div className="grid gap-2 border-t pt-3">
+          <h2 className="font-semibold">Numbering</h2>
+          <div className="grid gap-2 sm:grid-cols-3">{(["start","step","digits"] as const).map(key=><label key={key}>
+            {key==="start"?"Starting number":key==="step"?"Step":"Digits"}
+            <input type="number" min={key==="digits"?1:0} value={options[key]} onChange={event=>change(key,event.target.value)}/>
+          </label>)}</div>
+        </div>
+        <div className="grid gap-2 border-t pt-3 sm:grid-cols-2">
+          {choices("order","Order",[["input","Selection order"],["name","Name"],["date","Modification date"],["size","Size"]])}
+          <label><input type="checkbox" checked={options.reverse} onChange={event=>change("reverse",event.target.checked)}/> Reverse order</label>
+          {choices("dateFormat","Date format",[["iso","YYYY-MM-DD"],["compact","YYYYMMDD"],["us","MM-DD-YYYY"]])}
+          {choices("extension","Extension",[["keep","Preserve original"],["lower","Lowercase"],["upper","Uppercase"]])}
+        </div>
+        <label><input type="checkbox" checked={options.suffix} onChange={event=>change("suffix",event.target.checked)}/> Add (2), (3)… when names clash</label>
+      </fieldset>
+      {preview.error&&<p role="alert" className="text-error">{preview.error}</p>}
     </Panel>
-    {preview.value?.length ? <Panel><h2 className="text-lg font-semibold">Filename preview</h2>
-      <dl className="grid gap-2 break-all">{preview.value.map((item,index)=><div key={index} className="grid gap-1 border-b pb-2 sm:grid-cols-2">
-        <dt>{item.file.name}</dt><dd className="font-semibold">{item.name}</dd>
-      </div>)}</dl></Panel>:null}
-    <Downloads entries={preview.value??[]} limit={limit} job={job}/>
+    {!!files.length&&preview.value?.length&&<Panel><h2 className="text-lg font-semibold">Filename preview</h2>
+      <ol className="grid gap-2 break-all">{preview.value.map(item=><li key={item.sequence} className="grid gap-1 border-b pb-2 sm:grid-cols-[auto_1fr_1fr]">
+        <span>{item.sequence}</span><span>{item.file.name}</span><strong>{item.name}</strong>
+        {!!item.warnings.length&&<small className="sm:col-span-full">{item.warnings.join(" · ")}</small>}
+      </li>)}</ol>
+      <p className="text-sm text-muted-foreground">Downloads retain the original file bytes. Changing an extension’s case does not convert the file.</p>
+    </Panel>}
+    <Downloads entries={preview.value??[]} limit={cap.zip} job={job}/>
     <JobStatus job={job}/>
   </>;
 }

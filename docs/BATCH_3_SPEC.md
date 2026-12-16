@@ -44,9 +44,11 @@ These ceilings guide implementation and acceptance. Check decoded resource sizes
 
 ### Bulk File Renamer (DD060)
 
-Select multiple files, sort them and apply ordered prefix, suffix, find and replace, case conversion and full-name replacement rules. Offer sequential numbering with configurable padding. Work on the basename while preserving its extension. Define and test dotfiles, extensionless files and commonly encountered compound extensions. Preview original and proposed names, sanitization and any collision suffixes in output order. Downloads copy the original bytes under the proposed names. Export files individually or in a ZIP. Original files stay intact.
+Select multiple files and expand a literal name pattern using {name}, {n}, {date}, {today}, {original} and {ext}. Modification and current dates use local time, with the current date captured when files are selected. Apply literal replacement, case conversion and space handling to the original stem before expanding {name}. The {original} token retains the original stem. Append the original extension unless {ext} is present or the result already ends in that extension. Extension case can be preserved, lowered or raised. No format conversion occurs.
 
-**Acceptance** — Exercise ordered rules and sorting, numbering, extension edge cases, Unicode-equivalent names, reserved names and case-insensitive collisions. Reopen ZIPs independently and compare output names, order, entry count and file bytes. Check empty files, cancellation and batch limits.
+Offer selection, name, date and size ordering, reversal, a starting number, step and padding. Preview sequence, original and proposed names, and sanitization or collision warnings. Add deterministic suffixes when enabled and block conflicts when disabled. Preserve dotfiles and compound extensions. Downloads retain original bytes. ZIP headers count toward the separate output limit.
+
+**Acceptance** — Exercise token expansion, literal replacement, ordering, numbering, extension edge cases, Unicode-equivalent names, reserved names and case-insensitive collisions. Reopen ZIPs independently and compare output names, order, entry count and file bytes. Check empty files, cancellation and batch limits.
 
 ### Image admission and output (DD075, DD081, DD087–DD089)
 
@@ -56,11 +58,15 @@ Support still JPEG, PNG and WebP as inputs and outputs. Validate signatures, con
 
 Compress one file or a batch while preserving the oriented pixel dimensions. Show before-and-after previews, byte sizes and the percentage saved, including output growth. Provide JPEG and WebP quality from 5% to 95% and optional target size. Try at most eight quality settings and select the highest tested quality that meets the target. If none fits, show the smallest observed result and require explicit acceptance for its download. PNG uses lossless re-encoding. Output dimensions remain fixed during target-size trials. Offer individual downloads and ZIP.
 
+Keep the original format by default and allow explicit JPEG, PNG or WebP output. PNG ignores quality and may grow after re-encoding. JPEG composites transparency over the selected background. Show target achievement and distinguish reductions, unchanged sizes and increases. The reported identical PNG sizes cannot be reproduced exactly without the source image.
+
 **Acceptance** — Verify dimensions, alpha and JPEG background, quality choices, a reachable and unreachable target, larger-than-source output, acceptance before download and ZIP integrity.
 
 ### Image Resizer (DD062)
 
 Resize one file or a batch by pixels, percentage or preset. Provide aspect-ratio lock, fit, padded fit, center fill, stretch and optional upscaling prevention. Round positive dimensions to the nearest integer with a minimum of one pixel. Fit uses fitted dimensions. Padded fit uses the requested output canvas and centers the image. Center fill crops from the center to the requested dimensions. Report a conflict when fill requires upscaling and upscaling is disabled. Stretch can constrain each axis independently when upscaling is disabled.
+
+The [configured presets](../src/lib/batch3/image-presets.ts) group 22 labeled dimensions by Instagram, Facebook, LinkedIn, X / Twitter, YouTube, Pinterest, TikTok and Other. These are drafting conveniences. Manual dimension changes clear the selected preset.
 
 **Acceptance** — Check exact dimensions and representative pixel positions for each mode, including a narrow aspect ratio, one-pixel output, padding, crop anchor and the upscaling conflict.
 
@@ -72,7 +78,7 @@ Convert individual files or batches with a common output format or a per-file ov
 
 ### Font Browser and Preview (DD064, DD074, DD085)
 
-Provide search, category filters, custom preview text and typography controls for size, supported weights and styles, and spacing. Let users set text and background colors and compare up to four families side by side. Show license and source information for each family. Offer approved downloads or official source links. Prefer official sources for complete downloadable packages.
+Provide search, category filters, custom preview text and typography controls for size, supported weights and styles, spacing and colors. Show a card for every matching family, with its license and official source links. Use a responsive grid of up to four columns. Load same-origin font assets as cards approach the viewport, with at most four concurrent loads and one registration per face. Report unavailable previews. Keep preview text temporary.
 
 | Category | Target families |
 | --- | ---: |
@@ -82,7 +88,7 @@ Provide search, category filters, custom preview text and typography controls fo
 | Handwriting | 15 |
 | Monospace | 10 |
 
-Target approximately 100 families, 15 MiB of catalog assets and 500 KiB for a typical cold load of four compared families. Fetch previews on demand from the same origin. Record source, license, available faces and glyph coverage, with notices for each redistributed asset.
+The catalog contains approximately 100 families. Verify that opening the catalog does not fetch every asset and that scrolling loads nearby previews within the concurrency limit. Record source, license, available faces and glyph coverage, with notices for each redistributed asset.
 
 **Acceptance** — Verify filtering, keyboard-accessible comparison and controls, honest style and glyph coverage, asset budgets, on-demand loading and license links. Verify custom text remains temporary.
 
@@ -104,7 +110,9 @@ PDF admission rejects an inline-image operator (`BI`) detected in inspected page
 
 The decoded budget is cumulative per document across distinct page and Form streams. Shared stream objects are inspected once. Synthetic tests cover shared streams and distinct streams over the limit. No increase to the budget is approved. The original reported failure still requires a nonconfidential sample to establish its cause.
 
-Static annotations, URI links, internal links and outlines remain outside the write path. Page copying can retain annotation objects while losing document outlines and leaving navigation references unresolved. Splitting can also exclude a destination. The static raster path disables annotation rendering and external actions. Scripts, automatic actions, attachments, interactive forms and rich media are rejected. Digital signatures prevent modification. Any future flattening or navigation-remapping option requires a disclosed scope and approval.
+Simple link annotations containing only a direct HTTP or HTTPS URI and basic appearance properties can be copied. Reject credentials, control characters, additional actions and unrecognized link properties. Other annotations, internal links and outlines remain outside the write path. Page copying can retain annotation objects while losing document outlines and leaving navigation references unresolved. Splitting can also exclude a destination. The static raster path disables annotation rendering and external actions. Scripts, automatic actions, attachments, interactive forms and rich media are rejected. Digital signatures prevent modification. Any future flattening or navigation-remapping option requires a disclosed scope and approval.
+
+Rasterization also rejects embedded files. Ignoring an unused attachment name tree may be possible for read-only rendering, but the current inspection does not establish that every attachment is unused by page content or annotations. Retain the prohibition until rendering completeness and safety have been verified and a change approved. For decoded-budget failures, request a nonconfidential source with the same page and Form streams, or a structurally equivalent reproduction.
 
 ### PDF Merger (DD066)
 
@@ -135,6 +143,8 @@ Select pages from thumbnails and render them sequentially. Provide resolution pr
 **Acceptance** — Verify selected-page order, output signatures, dimensions and representative fidelity at 72, 150 and 300 DPI. Check that excessive page dimensions and PDF resources cannot produce seemingly successful incomplete output.
 
 ### Invoice Generator (DD070, DD077, DD084)
+
+Clear resets the draft, logo, imported items and preview after confirmation when populated. It retains currency and paper preferences and the separate Work Hours session snapshot. In-flight preview work is invalidated.
 
 Provide issuer and client details, optional logo, invoice number and dates, currency, up to 100 line items, fixed or percentage discount, one optional percentage tax, payment instructions and notes. Support A4 and US Letter, an accent color, live preview and multipage PDF export. Render the preview from the same bytes offered for download, with wrapped descriptions, repeated table headers and readable totals. Display ISO currency codes in the PDF.
 

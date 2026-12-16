@@ -22,9 +22,7 @@ test("renamer exports collision-safe byte-identical ZIP and individual downloads
   await page.goto("/tools/bulk-file-renamer");
   await page.getByLabel("Source files").setInputFiles([{name:"one.txt",mimeType:"text/plain",buffer:Buffer.from("first")},
     {name:"two.txt",mimeType:"text/plain",buffer:Buffer.from("second")}]);
-  await button(page,"Add rule").click();
-  await page.getByRole("combobox",{name:"Rule 1",exact:true}).selectOption("Replace name");
-  await page.getByLabel("Replace name",{exact:true}).fill("CON");
+  await page.getByLabel("New name pattern").fill("CON");
   const exact=await download(page,"_CON.txt",info);
   expect(exact.content.toString()).toBe("first");
   const archive=await download(page,"Download ZIP",info);
@@ -76,18 +74,20 @@ test("compression requires consent for an unmet target, resize and palettes expo
   expect(JSON.parse(palette.content.toString()).length).toBeGreaterThanOrEqual(2);
 });
 
-test("font browser loads selected faces only and keeps custom text temporary",async({page})=>{
+test("font catalog loads nearby faces and keeps custom text temporary",async({page})=>{
   const fontRequests=new Set<string>();
   page.on("request",request=>{if(/\.woff2$|\.ttf$/.test(request.url()))fontRequests.add(request.url());});
   await page.goto("/");
   expect(fontRequests.size).toBe(0);
   await page.goto("/tools/font-browser-preview");
-  await expect.poll(()=>fontRequests.size).toBe(1);
+  await page.getByRole("heading",{name:"Atkinson Hyperlegible",exact:true}).scrollIntoViewIfNeeded();
+  await expect.poll(()=>fontRequests.size).toBeGreaterThan(0);
+  expect(fontRequests.size).toBeLessThan(100);
   await page.getByLabel("Preview text").fill("SYNTHETIC PRIVATE FONT PREVIEW");
-  await expect(page.locator("div").filter({hasText:/^SYNTHETIC PRIVATE FONT PREVIEW$/})).toBeVisible();
+  await expect(page.getByText("SYNTHETIC PRIVATE FONT PREVIEW",{exact:true}).first()).toBeVisible();
   await page.getByLabel("Search fonts").fill("Merriweather");
-  await page.getByLabel("Merriweather",{exact:true}).check();
-  await expect.poll(()=>fontRequests.size).toBe(2);
+  await expect(page.getByRole("heading",{name:"Merriweather",exact:true})).toBeVisible();
+  await expect(page.getByText("SYNTHETIC PRIVATE FONT PREVIEW",{exact:true}).first()).toBeVisible();
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain("SYNTHETIC PRIVATE FONT PREVIEW");
   expect([...fontRequests].every(url=>url.startsWith(page.url().split("/tools/")[0]))).toBe(true);
 });

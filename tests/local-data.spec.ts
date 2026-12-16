@@ -115,16 +115,16 @@ test("restored clock preferences keep their order until confirmed reset", async 
   expect(await raw(page)).toBe(JSON.stringify(state));
   await page.goto("/tools/world-clock");
   const names = page.locator("main article h2");
-  const format = page.getByRole("combobox", { name: "Time format" });
+  const format = (name: string) => page.getByRole("radio", { name, exact: true });
   await expect(names).toHaveText(["Dubai", "Tokyo", "Manila"]);
-  await expect(format).toHaveValue("24h");
+  await expect(format("24h")).toBeChecked();
   await page.goto("/settings");
   await page.getByRole("button", { name: "Clear All Data" }).click();
   await confirm(page, "Clear All Data").click();
   await expect(page.getByText("Local data cleared.")).toBeVisible();
   await page.goto("/tools/world-clock");
   await expect(names).toHaveText(["Manila", "New York", "London", "Sydney"]);
-  await expect(format).toHaveValue("12h");
+  await expect(format("12h")).toBeChecked();
 });
 
 test("invalid and oversized files never reach confirmation", async ({ page }) => {

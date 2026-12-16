@@ -1,11 +1,8 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, degrees, type PDFObject } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, PDFString, PDFHexString, degrees, type PDFObject } from "pdf-lib";
 import { checkFiles, MiB } from "./files";
 
-export function pdfLimits(mobile: boolean) {
-  return mobile
-    ? { input:25*MiB,total:50*MiB,pages:150,output:50*MiB,pixels:10e6,side:4096 }
-    : { input:50*MiB,total:100*MiB,pages:300,output:100*MiB,pixels:16e6,side:8192 };
-}
+import { pdfLimits, pdfInspectionBudget } from "./pdf-limits";
+export { pdfLimits } from "./pdf-limits";
 export type PdfLimits = ReturnType<typeof pdfLimits>;
 export type PageGroup = {document:number;pages:number[]};
 export type Placement = {page:number;x:number;y:number;width:number;height:number;rotation:number;opacity:number;image:number};
@@ -19,6 +16,24 @@ const decoder = new TextDecoder("latin1");
 const forbiddenActions = new Set(["JavaScript","Launch","GoToR","GoToE","SubmitForm","ImportData","Rendition","RichMediaExecute","SetOCGState","Named","ResetForm","Movie","Sound","Hide"]);
 const forbiddenAnnotations = new Set(["RichMedia","Screen","Movie","Sound","3D","FileAttachment"]);
 const sourceImagePixels = 16e6;
+
+function staticWebLink(annotation:PDFObject|undefined) {
+  if(!(annotation instanceof PDFDict)||caption(annotation.lookup(name("Subtype")))!=="Link")return;
+  const allowed=new Set(["Type","Subtype","Rect","Border","C","H","F","A"]);
+  if(annotation.keys().some(key=>!allowed.has(key.decodeText())))return;
+  const rect=annotation.lookup(name("Rect")),action=annotation.lookup(name("A"));
+  if(!(rect instanceof PDFArray)||rect.size()!==4||!(action instanceof PDFDict)||
+    action.keys().some(key=>!["S","URI"].includes(key.decodeText()))||caption(action.lookup(name("S")))!=="URI")return;
+  const uri=action.lookup(name("URI"));
+  if(!(uri instanceof PDFString||uri instanceof PDFHexString))return;
+  const text=uri.decodeText();
+  if(text.length>2048||Array.from(text).some(char=>char.charCodeAt(0)<=32||char.charCodeAt(0)===127))return;
+  try{
+    const url=new URL(text);
+    if(!["https:","http:"].includes(url.protocol)||!url.hostname||url.username||url.password)return;
+  }catch{return;}
+  return action;
+}
 
 function hasInlineImage(data: string) {
   // Scan tokens outside comments, literal strings, names and hex strings.
@@ -111,7 +126,13 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
   if(objects.length>50_000) throw Error("The PDF has too many objects to inspect.");
   const pending:PDFObject[]=objects.map(([,object])=>object);
   const seen=new Set<PDFObject>(), content=new Set<PDFStream>();
+  const allowedLinks=new Set<PDFDict>(),allowedActions=new Set<PDFDict>();
   for(const page of pages) {
+    const annotations=page.node.lookup(name("Annots"));
+    if(annotations instanceof PDFArray)for(let i=0;i<annotations.size();i++){
+      const annotation=annotations.lookup(i),action=staticWebLink(annotation);
+      if(action&&annotation instanceof PDFDict){allowedLinks.add(annotation);allowedActions.add(action);}
+    }
     const streams=page.node.lookup(name("Contents"));
     if(streams instanceof PDFStream)content.add(streams);
     else if(streams instanceof PDFArray) for(let i=0;i<streams.size();i++){
@@ -140,7 +161,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       if(type==="EmbeddedFile"||subtype==="FileAttachment"||object.has(name("EF")))throw Error("Embedded PDF files are unsupported.");
       if(forbiddenAnnotations.has(subtype))throw Error("Rich media and other active PDF annotations are unsupported.");
       if(forbiddenActions.has(action))throw Error("Executable or unsupported PDF action detected.");
-      if(action==="URI"||subtype==="Link"||action==="GoTo"){unsupportedNavigation=true;navigation.add("links");}
+      if(action==="URI"&&!allowedActions.has(object)||subtype==="Link"&&!allowedLinks.has(object)||action==="GoTo"){unsupportedNavigation=true;navigation.add("links");}
       if(subtype==="Image"){
         const width=object.lookup(name("Width")),height=object.lookup(name("Height"));
         const w=width?.toString(),h=height?.toString();
@@ -154,15 +175,19 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
         if(["EmbeddedFiles","AF"].includes(label)) throw Error("Embedded PDF files are unsupported.");
         if(label==="XFA") throw Error("Interactive PDF forms are unsupported.");
         if(label==="Outlines") { unsupportedNavigation=true; navigation.add("bookmarks"); }
-        if(label==="Annots"&&(!(doc.context.lookup(value) instanceof PDFArray) ||
-          (doc.context.lookup(value) as PDFArray).size()>0)) { unsupportedNavigation=true; navigation.add("annotations"); }
+        if(label==="Annots"){
+          const annotations=doc.context.lookup(value);
+          if(!(annotations instanceof PDFArray)||Array.from({length:annotations.size()},(_,i)=>annotations.lookup(i)).some(item=>!(item instanceof PDFDict)||!allowedLinks.has(item))){
+            unsupportedNavigation=true;navigation.add("annotations");
+          }
+        }
         pending.push(value);
       }
     }
   }
   if(!readOnly && signed)throw Error("Digitally signed PDFs cannot be modified.");
   if(!readOnly && unsupportedNavigation)throw Error("PDF "+[...navigation].join(", ")+" cannot be preserved reliably in this write operation. Use a document without these features.");
-  let budget=32*MiB;
+  let budget=pdfInspectionBudget;
   for(const stream of content){
     signal?.throwIfAborted();
     budget-=await inspectContent(stream,budget);

@@ -4,6 +4,7 @@ import { Moon, Plus, Sun, X } from "lucide-react";
 import { controlledButton } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { usePreferences } from "@/components/preferences";
+import { Segmented } from "@/components/segmented";
 import { useRemovalFocus } from "@/components/use-removal-focus";
 import { TextWorkspace } from "@/components/text-workspace";
 import { cities, cityLimit, clockFormatter, clockReading } from "@/lib/clock";
@@ -121,14 +122,8 @@ export default function WorldClock() {
             }}>
             <Plus size={18} aria-hidden /> Add City
           </button>
-          <label className="grid gap-2 font-medium">
-            Time format
-            <select autoComplete="off" className="tool-field" disabled={!snapshot} value={format} onChange={(event) =>
-              void save({ action: "format", format: event.target.value === "24h" ? "24h" : "12h" })}>
-              <option value="12h">12-hour</option>
-              <option value="24h">24-hour</option>
-            </select>
-          </label>
+          <Segmented label="Time format" options={["12h","24h"]} value={format} disabled={!snapshot}
+            onChange={value=>void save({action:"format",format:value})}/>
         </div>
         <p role="status" className="mt-3 text-sm text-muted-foreground">
           {full ? "20-city limit reached. Remove a city to add another." :

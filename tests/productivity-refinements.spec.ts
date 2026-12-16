@@ -240,13 +240,13 @@ test("note accent edits made during an in-flight save keep the latest draft and 
 
 test("hashtag collections normalize, copy, merge, edit, duplicate, restore and clear", async ({ page }) => {
   await open(page, "hashtag-organizer");
-  await button(page, "Save current hashtags").click();
+  await button(page, "Save").click();
   await expect(page.getByText("Enter a name for the collection.")).toBeVisible();
   await page.getByLabel("Collection name").fill("Client A");
-  await button(page, "Save current hashtags").click();
+  await button(page, "Save").click();
   await expect(page.getByText("Enter at least one hashtag before saving.")).toBeVisible();
   await page.getByLabel("Original text").fill("#BPO #bpo #RemoteWork");
-  await button(page, "Save current hashtags").click();
+  await button(page, "Save").click();
   const collection = (name: string) => main(page).getByRole("article", { name: `Saved collection: ${name}`, exact: true });
   await expect(collection("Client A")).toContainText("#BPO · #RemoteWork");
   await expect(page.getByText("Candidates").locator(".." )).toContainText("3");
@@ -307,7 +307,7 @@ test("hashtag collections reject stale edits across tabs without overwriting the
   await open(page, "hashtag-organizer");
   await page.getByLabel("Collection name").fill("Shared");
   await page.getByLabel("Original text").fill("#One #Two");
-  await button(page, "Save current hashtags").click();
+  await button(page, "Save").click();
   await expect(main(page).getByRole("article", { name: "Saved collection: Shared", exact: true })).toBeVisible();
 
   const stale = await context.newPage();
@@ -355,7 +355,7 @@ test("an over-budget collection write keeps the previous records intact", async 
   const tags = Array.from({ length: 500 }, (_, index) => "#" + index.toString().padStart(3, "0") + "x".repeat(80));
   const source = tags.join(" ");
   await page.getByLabel("Original text").fill(source);
-  await button(page, "Save current hashtags").click();
+  await button(page, "Save").click();
   await expect(page.locator("p[role=alert]")).toContainText("10 MiB storage limit");
   await expect(page.getByLabel("Original text")).toHaveValue(source);
   const retained = await exportBackup(page);

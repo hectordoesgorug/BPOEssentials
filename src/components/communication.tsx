@@ -33,11 +33,15 @@ export function Templates() {
   const { snapshot, save, pending } = usePreferences();
   const custom = snapshot?.records?.templates ?? [];
   const all = [...builtins, ...custom];
-  const [q, search] = useState(""), [category, filter] = useState(""), [id, select] = useState("0");
+  const [q, search] = useState(""), [id, select] = useState("0");
+  const [expanded,setExpanded]=useState<string[]>(["Email"]);
   const [draft, set] = useState<Template>(), [message, report] = useState("");
   const selected = all.find(v => v.id === id);
   const saved = custom.find(v => v.id === id);
-  const matches = all.filter(v => (!category || category === v.category) && (v.title + " " + v.body).toLowerCase().includes(q.toLowerCase()));
+  const standard=["Email","Live Chat","Customer Support","Call Scripts","General Professional Communication"];
+  const categoryName=(value:string)=>standard.find(c=>c.toLowerCase()===value.toLowerCase())??value;
+  const categories=[...new Set([...standard,...all.map(v=>categoryName(v.category))])];
+  const matches = all.filter(v => (v.title + " " + v.body + " " + v.category).toLowerCase().includes(q.trim().toLowerCase()));
   const durable = snapshot?.status === "ready";
   const error = draft ? attempt(() => templateTokens(draft.body, draft.subject)).error : "";
   async function commit(item: Template, remove = false) {
@@ -47,7 +51,7 @@ export function Templates() {
       select(remove ? "0" : item.id);
       report(remove ? "Template deleted." : "Template saved.");
       search("");
-      filter("");
+      if(!remove)setExpanded(before=>[...new Set([...before,categoryName(item.category)])]);
     } else report("Could not save. Keep a copy or review the latest version.");
   }
   if (draft) return <Panel>
@@ -87,18 +91,20 @@ export function Templates() {
           set({ ...fresh(), title: "", category: "", body: "" });
         }}>New template</button>
       <label>Search templates<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
-      <label>Category
-        <select value={category} onChange={e => filter(e.target.value)}>
-          <option value="">All categories</option>
-          {[...new Set(all.map(v => v.category))].map(c => <option key={c}>{c}</option>)}
-        </select>
-      </label>
-      {matches.map(v => <button className="text-left" aria-pressed={v.id === id} key={v.id} onClick={() => {
-        select(v.id);
-        report("");
-      }}>{v.title}<br />
-        <small>{v.category}</small>
-      </button>)}
+      {selected&&<p className="text-sm text-muted-foreground">Selected · {selected.title}</p>}
+      {categories.map(category=>{
+        const entries=matches.filter(v=>categoryName(v.category)===category);
+        if(q.trim()&&!entries.length)return null;
+        const open=expanded.includes(category)||!!q.trim();
+        return <div key={category} className="rounded-lg border p-2">
+          <button className="w-full text-left font-semibold" aria-expanded={open} onClick={()=>{
+            if(open){setExpanded(before=>before.filter(c=>c!==category));}
+            else setExpanded(before=>[...before,category]);
+          }}>{category} · {entries.length}</button>
+          {open&&<div className="mt-2 grid gap-1">{entries.map(v=><button className="text-left" aria-pressed={v.id===id} key={v.id}
+            onClick={()=>{select(v.id);setExpanded(before=>[...new Set([...before,category])]);report("");}}>{v.title}</button>)}</div>}
+        </div>;
+      })}
       {!matches.length && <p>No matching templates.</p>}
     </Panel>
     <Panel>

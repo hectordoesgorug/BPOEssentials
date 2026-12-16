@@ -10,6 +10,7 @@ import type { InvoiceDraft } from "@/lib/batch3/invoice-layout";
 import type { PdfHandle } from "@/lib/batch3/pdf-client";
 import { Picker } from "./shared";
 import { HoursImport } from "./hours-import";
+import { SegmentedTabs } from "../segmented";
 
 const blankLine = ():InvoiceLine=>({description:"",quantity:"1",unitPrice:"0"});
 const smallPreview={input:0,total:0,pages:100,output:0,pixels:2e6,side:1600};
@@ -38,6 +39,18 @@ export function InvoiceGenerator(){
   const work=useRef<Promise<void>>(Promise.resolve());
   const canvas=useRef<HTMLCanvasElement>(null);
   const revision=useRef(0);
+  function clear(){
+    const populated=Object.entries(fields).some(([key,value])=>value!==emptyFields[key as keyof DraftFields])||
+      [...Object.values(issuer),...Object.values(client)].some(Boolean)||!!logo||items.length!==1||
+      items.some(item=>item.description||item.quantity!=="1"||item.unitPrice!=="0")||
+      discount.kind!=="fixed"||discount.value!=="0"||tax!=="0";
+    if(populated&&!window.confirm("Clear this invoice draft and its preview?"))return;
+    revision.current++;
+    setFields(emptyFields);setIssuer({name:"",company:"",email:"",phone:"",address:""});
+    setClient({name:"",company:"",email:"",phone:"",address:""});
+    setItems([blankLine()]);setDiscount({kind:"fixed",value:"0"});setTax("0");setLogo(undefined);
+    setRendered(undefined);setFailure(undefined);setPage(1);setRenderError("");setTab("Details");
+  }
   const incomplete=!(fields.invoiceNumber.trim()&&issuer.name.trim()&&client.name.trim()&&fields.issueDate&&fields.dueDate&&items.every(item=>item.description.trim()));
   const required = [
     ...([["invoiceNumber","Invoice number",fields.invoiceNumber],["issueDate","Issue date",fields.issueDate],["dueDate","Due date",fields.dueDate],
@@ -107,17 +120,8 @@ export function InvoiceGenerator(){
   const tabs = ["Details", "Items", "Payment & notes"] as const;
   return <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel className="lg:order-2">
-      <div role="tablist" aria-label="Invoice editor" className="flex flex-wrap gap-2">
-        {tabs.map((name, i) => <button key={name} id={"invoice-tab-" + i} role="tab" aria-selected={tab === name}
-          aria-controls="invoice-editor" onClick={() => setTab(name)}
-          onKeyDown={e => {
-            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-              e.preventDefault();
-              const next = (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
-              setTab(tabs[next]); document.getElementById("invoice-tab-" + next)?.focus();
-            }
-          }}>{name}</button>)}
-      </div>
+      <div className="actions"><button type="button" onClick={clear}>Clear invoice</button></div>
+      <SegmentedTabs label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
       <div id="invoice-editor" role="tabpanel" aria-labelledby={"invoice-tab-" + tabs.indexOf(tab)} className="grid gap-4">
       {tab === "Details" && <>
         <h2 className="font-semibold">Invoice</h2>
