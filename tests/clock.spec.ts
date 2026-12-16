@@ -112,108 +112,45 @@ test("clock ticks, resamples on resume and releases the interval on navigation",
   await expect.poll(count).toBe(0);
 });
 
-test("clock schedule edits persist, report relative offsets and support overnight windows", async ({ browser }) => {
-  const context = await browser.newContext({ timezoneId: "UTC" });
-  try {
-    const page = await context.newPage();
-    await page.clock.install({ time: new Date("2026-12-13T12:30:40Z") });
-    await page.addInitScript(() => {
-      const Native = Intl.DateTimeFormat;
-      Object.defineProperty(window, "__deviceZone", { value: "UTC", writable: true });
-      const wrap = (formatted: Intl.DateTimeFormat, args: unknown[]) => {
-        if ((args[1] as Intl.DateTimeFormatOptions | undefined)?.timeZone) return formatted;
-        return new Proxy(formatted, { get(instance, key) {
-          if (key === "resolvedOptions") return () => ({ ...instance.resolvedOptions(), timeZone: (window as Window & { __deviceZone?: string }).__deviceZone ?? "UTC" });
-          return Reflect.get(instance, key, instance);
-        } });
-      };
-      Intl.DateTimeFormat = new Proxy(Native, {
-        apply(target, receiver, args) { return wrap(Reflect.apply(target, receiver, args), args); },
-        construct(target, args, newTarget) { return wrap(Reflect.construct(target, args, newTarget), args); },
-      });
-    });
-    await page.goto(route);
-    await ready(page);
-    const card = page.locator("main article").filter({ has: page.getByRole("heading", { name: "Manila" }) });
-    await expect(card.getByText("8 hours ahead of you")).toBeVisible();
-    await expect(card.getByText("Outside configured working hours")).toBeVisible();
-    await card.getByText("Working schedule").click();
-    await card.getByRole("button", { name: "Sunday" }).click();
-    await card.getByLabel("Manila work start").fill("20:00");
-    await card.getByLabel("Manila work end").fill("02:00");
-    await card.getByRole("button", { name: "Save schedule" }).click();
-    await expect(card.getByText("Within configured working hours")).toBeVisible();
-    await page.evaluate(() => { (window as Window & { __deviceZone?: string }).__deviceZone = "Asia/Singapore"; });
-    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-    await expect(card.getByText("Same time zone offset as you")).toBeVisible();
-    await expect.poll(async () => (await read(page))?.clockSchedules?.manila).toEqual({ days: [1, 2, 3, 4, 5, 7], start: "20:00", end: "02:00" });
-    await page.reload();
-    await expect(page.locator("main article").filter({ has: page.getByRole("heading", { name: "Manila" }) }).getByText("Within configured working hours")).toBeVisible();
-  } finally { await context.close(); }
-});
-
-test("backup restores customized city working schedules", async ({ page }) => {
+test("World Clock uses weekdays 9 AM through 5 PM in each city's local time", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-14T01:00:00Z") });
   await page.goto(route);
   await ready(page);
   const card = page.locator("main article").filter({ has: page.getByRole("heading", { name: "Manila" }) });
-  await card.getByText("Working schedule").click();
-  await card.getByRole("button", { name: "Saturday" }).click();
-  await card.getByLabel("Manila work start").fill("10:00");
-  await card.getByLabel("Manila work end").fill("18:00");
-  await card.getByRole("button", { name: "Save schedule" }).click();
-  await expect.poll(async () => (await read(page))?.clockSchedules?.manila).toEqual({ days: [1, 2, 3, 4, 5, 6], start: "10:00", end: "18:00" });
+  await expect(card.getByText("Within working hours", { exact: true })).toBeVisible();
+  await expect(card.getByText("Working schedule", { exact: true })).toHaveCount(0);
+  await page.clock.setSystemTime(new Date("2026-12-14T09:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(card.getByText("Outside working hours", { exact: true })).toBeVisible();
+  await page.clock.setSystemTime(new Date("2026-12-14T15:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(card.getByText("Outside working hours · typical sleep period", { exact: true })).toBeVisible();
+});
+
+test("legacy city schedules remain in settings and backups but no longer affect World Clock", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-14T13:00:00Z") });
+  await page.goto(route);
+  await ready(page);
+  const schedule = { days: [1, 2, 3, 4, 5], start: "20:00", end: "22:00" };
+  await page.evaluate(schedule => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open("bpo-essentials", 4);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result, tx = db.transaction("preferences", "readwrite"), store = tx.objectStore("preferences");
+      const get = store.get("state");
+      get.onsuccess = () => { const record = get.result; record.state.clockSchedules.manila = schedule; store.put(record, "state"); };
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+    };
+  }), schedule);
+  await page.reload();
+  await ready(page);
+  const card = page.locator("main article").filter({ has: page.getByRole("heading", { name: "Manila" }) });
+  await expect(card.getByText("Outside working hours", { exact: true })).toBeVisible();
+  expect((await read(page))?.clockSchedules.manila).toEqual(schedule);
   await page.goto("/settings");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const backup = JSON.parse(await readFile(await (await download).path(), "utf8"));
-  expect(backup.state.clockSchedules.manila).toEqual({ days: [1, 2, 3, 4, 5, 6], start: "10:00", end: "18:00" });
-  await page.getByRole("button", { name: "Clear All Data" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Clear All Data" }).click();
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Restore backup" }).click();
-  await (await chooser).setFiles({ name: "clock-backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
-  await page.getByRole("dialog").getByRole("button", { name: "Replace local data" }).click();
-  await expect(page.getByText("Backup restored.")).toBeVisible();
-  await expect.poll(async () => (await read(page))?.clockSchedules?.manila).toEqual({ days: [1, 2, 3, 4, 5, 6], start: "10:00", end: "18:00" });
-});
-
-test("concurrent clock schedules preserve city and format edits across tabs", async ({ page, context }) => {
-  const other = await context.newPage();
-  const manager = await context.newPage();
-  await Promise.all([page.goto(route), other.goto(route), manager.goto(route)]);
-  await Promise.all([ready(page), ready(other), ready(manager)]);
-  const manila = page.locator("main article").filter({ has: page.getByRole("heading", { name: "Manila" }) });
-  const newYork = other.locator("main article").filter({ has: other.getByRole("heading", { name: "New York" }) });
-  await manila.getByText("Working schedule").click();
-  await newYork.getByText("Working schedule").click();
-  await manila.getByRole("button", { name: "Monday" }).click();
-  await newYork.getByRole("button", { name: "Sunday" }).click();
-  await manila.getByLabel("Manila work start").fill("08:00");
-  await manila.getByLabel("Manila work end").fill("16:00");
-  await newYork.getByLabel("New York work start").fill("20:00");
-  await newYork.getByLabel("New York work end").fill("02:00");
-  await Promise.all([
-    manila.getByRole("button", { name: "Save schedule" }).click(),
-    newYork.getByRole("button", { name: "Save schedule" }).click(),
-    manager.getByRole("combobox", { name: "Time format" }).selectOption("24h"),
-    add(manager).click(),
-  ]);
-  await Promise.all([
-    expect(manila.getByRole("status")).toHaveText("Schedule saved. Overnight hours are supported."),
-    expect(newYork.getByRole("status")).toHaveText("Schedule saved. Overnight hours are supported."),
-  ]);
-  await Promise.all([ready(page), ready(other), ready(manager)]);
-  await expect(newYork.getByLabel("New York work start")).toHaveValue("20:00");
-  await expect(newYork.getByLabel("New York work end")).toHaveValue("02:00");
-  await expect.poll(async () => read(page)).toMatchObject({
-    clockSchedules: {
-      manila: { days: [2, 3, 4, 5], start: "08:00", end: "16:00" },
-      "new-york": { days: [1, 2, 3, 4, 5, 7], start: "20:00", end: "02:00" },
-    },
-    worldClock: { format: "24h", cityIds: expect.arrayContaining(["singapore"]) },
-  });
-  await other.reload();
-  await expect(names(manager)).toHaveText([...initial, "Singapore"]);
-  await expect(format(manager)).toHaveValue("24h");
-  await expect.poll(async () => (await read(page))?.clockSchedules?.["new-york"]?.end).toBe("02:00");
+  expect(backup.state.clockSchedules.manila).toEqual(schedule);
 });

@@ -129,7 +129,7 @@ export const tools: readonly Tool[] = [
   {
     id: "focus-break-timer",
     name: "Focus & Break Timer",
-    description: "Run a countdown, Pomodoro session or workplace break.",
+    description: "Run a countdown, Pomodoro session, break or lunch timer.",
     category: "Productivity",
     route: "/tools/focus-break-timer",
     icon: Timer,

@@ -3,7 +3,7 @@ export type PlatformLimit = {
   name: string;
   contentType: string;
   limit: number | null;
-  kind: "restriction" | "guideline" | "unverified" | "custom";
+  kind: "restriction" | "guideline" | "comparison" | "unverified" | "custom";
   source?: string;
   relatedSource?: string;
   verifiedOn: string;
@@ -13,10 +13,10 @@ export type PlatformLimit = {
 // Checked against the linked primary documentation on 2026-12-15. Unknown values stay unknown.
 export const platformLimits: readonly PlatformLimit[] = [
   { id: "x-post", name: "X / Twitter post", contentType: "Standard post", limit: 280, kind: "restriction", source: "https://help.x.com/en/using-x/how-to-post", verifiedOn: "2026-12-15", caveat: "X applies weighted counting to some content, including URLs; this Unicode code-point count is an estimate. Longer posts require an eligible subscription." },
-  { id: "instagram-caption", name: "Instagram caption", contentType: "Post caption", limit: null, kind: "unverified", verifiedOn: "2026-12-15", caveat: "A current authoritative character limit could not be verified. Set a custom limit if needed." },
+  { id: "instagram-caption", name: "Instagram caption", contentType: "Post caption", limit: 2200, kind: "comparison", verifiedOn: "2026-12-15", caveat: "Configured comparison value; not independently verified as an official limit." },
   { id: "linkedin-post", name: "LinkedIn post", contentType: "Post", limit: 3000, kind: "restriction", source: "https://www.linkedin.com/help/linkedin/answer/a528176", verifiedOn: "2026-12-15", caveat: "Counts Unicode code points here; LinkedIn may apply different counting rules." },
-  { id: "facebook-post", name: "Facebook post", contentType: "Text post", limit: null, kind: "unverified", verifiedOn: "2026-12-15", caveat: "A current authoritative character limit could not be verified. Set a custom limit if needed." },
-  { id: "tiktok-caption", name: "TikTok caption", contentType: "Video caption", limit: null, kind: "unverified", verifiedOn: "2026-12-15", caveat: "A current authoritative character limit could not be verified. Limits may vary by post type or account. Set a custom limit if needed." },
+  { id: "facebook-post", name: "Facebook post", contentType: "Text post", limit: 63206, kind: "comparison", verifiedOn: "2026-12-15", caveat: "Configured comparison value; not independently verified as an official limit." },
+  { id: "tiktok-caption", name: "TikTok caption", contentType: "Video caption", limit: 4000, kind: "comparison", verifiedOn: "2026-12-15", caveat: "Configured comparison value; not independently verified as an official limit." },
   { id: "threads-post", name: "Threads post", contentType: "Main post text", limit: 500, kind: "restriction", source: "https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/", relatedSource: "https://about.fb.com/news/2025/09/attach-text-threads-posts-share-longer-perspectives/", verifiedOn: "2026-12-15", caveat: "Long text attachments are a separate feature and can contain up to 10,000 characters; availability and post-body count differ." },
   { id: "pinterest-description", name: "Pinterest description", contentType: "Image or video Pin description", limit: 800, kind: "restriction", source: "https://help.pinterest.com/en/article/review-pin-specs", verifiedOn: "2026-12-15", caveat: "Pinterest lists this limit for Pin descriptions; other Pin fields have separate limits." },
   { id: "youtube-title", name: "YouTube title", contentType: "Video title", limit: 100, kind: "restriction", source: "https://support.google.com/youtubecreatorstudio/answer/57404?co=GENIE.Platform%3DDesktop&hl=en", verifiedOn: "2026-12-15", caveat: "This is a title limit. YouTube descriptions have a separate 5,000-character limit." },

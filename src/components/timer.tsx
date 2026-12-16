@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { createContext, useContext, useState, useRef, useEffect, useEffectEvent, type ReactNode } from "react";
-import { idle, tick, phases, timerProgress, type Phase } from "@/lib/productivity";
+import { idle, tick, phases, timerProgress, type Phase, type TimerMode } from "@/lib/productivity";
 import { usePreferences } from "./preferences";
 import { Panel } from "./workbench";
 
@@ -74,9 +74,10 @@ function useClock() {
     }
     set({ ...timer, paused: timer.deadline - at, deadline: 0 });
   }
-  function reset(phase: Phase) {
+  function reset(mode: TimerMode) {
     if ((active || timer.paused) && !confirm("Reset the current timer and cycle?")) return;
-    set({ ...idle, phase });
+    const phase = mode === "pomodoro" ? "focus" : mode === "lunch" ? "workplace" : mode;
+    set({ ...idle, mode, phase });
     warn("");
   }
   return { timer, active, display, progress, start, pause, reset, warning, enable };
@@ -98,10 +99,10 @@ export function TimerTool() {
   const settings = state.timer;
   const change = (patch: Partial<typeof settings>) => save({ action: "settings", change: s => ({ ...s, timer: { ...s.timer, ...patch } }) });
   return <Panel>
-    <div className="actions">
-      {(["countdown", "focus", "workplace"] as const).map(p =>
-        <button key={p} aria-pressed={p === timer.phase || (p === "focus" && timer.phase.endsWith("Break"))} onClick={() => reset(p)}>
-          {p === "focus" ? "Pomodoro" : phases[p]}
+    <div className="actions justify-center">
+      {(["countdown", "pomodoro", "shortBreak", "longBreak", "lunch"] as const).map(mode =>
+        <button key={mode} aria-pressed={mode === timer.mode} onClick={() => reset(mode)}>
+          {mode === "pomodoro" ? "Pomodoro" : mode === "lunch" ? "Lunch" : phases[mode]}
         </button>)}
     </div>
     <div className="summary text-center">
@@ -114,13 +115,13 @@ export function TimerTool() {
       {active && <p>Finishes {new Date(timer.deadline).toLocaleString()}</p>}
       {timer.paused > 0 && <p>Paused</p>}
       <p role="status">{timer.message} {warning}</p>
-      {["focus", "shortBreak", "longBreak"].includes(timer.phase) && <p>{timer.completed} of 4 focus sessions complete</p>}
+      {timer.mode === "pomodoro" && <p>{timer.completed} of 4 focus sessions complete</p>}
     </div>
-    <div className="actions">
+    <div className="actions justify-center">
       <button className="primary" onClick={active ? pause : start}>
         {active ? "Pause" : timer.paused ? "Resume" : "Start"}
       </button>
-      <button onClick={() => reset(timer.phase.endsWith("Break") ? "focus" : timer.phase)}>Reset</button>
+      <button onClick={() => reset(timer.mode)}>Reset</button>
     </div>
     <h2>Durations in minutes</h2>
     <div className="fields">

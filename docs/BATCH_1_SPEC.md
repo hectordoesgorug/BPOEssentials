@@ -31,7 +31,10 @@ The shared [platform-limit catalog](../src/lib/platform-limits.ts) records sourc
 | Content type | Limit | Classification and source |
 | --- | ---: | --- |
 | Standard X post | 280 | Platform limit; [X Help](https://help.x.com/en/using-x/how-to-post). X's weighted treatment of URLs and some Unicode means this tool's code-point count can differ. |
+| Instagram caption | 2,200 | Configured comparison value; not independently verified as an official limit. |
 | LinkedIn post | 3,000 | Platform limit; [LinkedIn Help](https://www.linkedin.com/help/linkedin/answer/a528176). |
+| Facebook post | 63,206 | Configured comparison value; not independently verified as an official limit. |
+| TikTok caption | 4,000 | Configured comparison value; not independently verified as an official limit. |
 | Main Threads post text | 500 | Platform limit; [Meta](https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/). Longer text attachments are separate and have a distinct 10,000-character limit. |
 | Pinterest Pin description | 800 | Platform limit; [Pinterest Help](https://help.pinterest.com/en/article/review-pin-specs). |
 | YouTube video title | 100 | Platform limit; [YouTube Help](https://support.google.com/youtubecreatorstudio/answer/57404?co=GENIE.Platform%3DDesktop&hl=en). A description instead has a 5,000-character limit. |
@@ -39,7 +42,7 @@ The shared [platform-limit catalog](../src/lib/platform-limits.ts) records sourc
 | SEO meta description | 160 | Desktop drafting guideline, not a Google restriction; [Ahrefs](https://ahrefs.com/seo/glossary/meta-description) describes 160 as optimal for desktop and 120 for mobile. [Google Search Central](https://developers.google.com/search/docs/appearance/snippet) documents no fixed maximum and says snippets can be truncated to fit. |
 | One SMS segment | 160 | GSM-7 reference guideline; [Twilio](https://www.twilio.com/docs/glossary/what-sms-character-limit). UCS-2 permits 70 characters in one segment; concatenated segment capacities are lower. |
 
-The current authoritative character limits for Instagram captions, Facebook posts and TikTok captions could not be verified for this catalog. They remain explicitly unverified and have no displayed maximum; a custom limit is available. The counter measures Unicode code points, not grapheme clusters, weighted URL units, SMS encoding units or every platform's own count.
+Platform Limits cards show counts, limits and progress without individual descriptions or source links. The catalog retains source metadata and caveats for other consumers. A custom limit is available. The counter measures Unicode code points, not grapheme clusters, weighted URL units, SMS encoding units or every platform's own count.
 
 ## Case Converter (DD020)
 
@@ -76,10 +79,12 @@ Purpose: check local times across work locations without a network time service.
 - Display each selected city's name, local time, local calendar date, current UTC offset and day/night indicator. Allow adding and removing cities from a small bundled list of named locations mapped to IANA time-zone identifiers, and switching between 12- and 24-hour display.
 - Update automatically from the device clock, using browser time-zone APIs for the same current instant across all cities. Recalculate from the current instant after a suspended or backgrounded tab resumes; do not accumulate timer drift. DST and historical offset accuracy depend on the browser's time-zone data. Display an explicit error or limitation for an unsupported zone.
 - Technical baseline: start with Manila, New York, London and Sydney as illustrated in the approved concept; use Asia/Manila, America/New_York, Europe/London and Australia/Sydney. Prevent duplicate city entries. Use a fixed local-hour day/night convention (06:00–17:59 day, otherwise night), explicitly described as approximate rather than a sunrise/sunset calculation. Display current offsets including fractional-hour offsets.
-- Persist selected city identifiers, time format and each city’s working weekdays and local start/end times in the existing preference settings. Defaults are Monday–Friday, 09:00–17:00; earlier end times run overnight. Show whether the configured schedule currently applies, whether the city is outside its configured working hours, and the offset difference from the device zone at the same instant (including half-hour and quarter-hour differences). Day/night remains an independent approximate indicator. Schedule status does not represent a person’s actual availability. Include preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. The default is 12-hour time. Select up to 20 cities. No clock history is stored.
+- Persist selected city identifiers and time format. Keep legacy city schedules in the existing preference settings for backup compatibility. Show whether fixed local working hours currently apply and the offset difference from the device zone at the same instant (including half-hour and quarter-hour differences). Day/night remains an independent approximate indicator. Schedule status does not represent a person’s actual availability. Include preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. The default is 12-hour time. Select up to 20 cities. No clock history is stored.
 - No meeting planner, conversion of arbitrary dates/times, geolocation permissions or external time service. Time accuracy depends on the device clock.
 
 The [bundled catalog](../src/lib/clock.ts) maps 30 stable IDs to IANA zones. Filter by city name and add cities in display order. Each clock shows seconds. Midnight in 24-hour mode is `00:00:00`.
+
+World Clock uses fixed Monday–Friday 09:00–17:00 hours in each city, inclusive at 09:00 and exclusive at 17:00. Show working, outside working, or outside working during the typical sleep period. Existing custom clock schedules remain valid in preferences and backups but are no longer applied or edited here. Meeting Planner schedules remain configurable.
 
 Supported cities include Manila, Singapore, Hong Kong, Tokyo, Seoul, Taipei, Kuala Lumpur, Bangkok, Jakarta, Mumbai, Kathmandu, Dubai, London, Dublin, Paris, Berlin, Amsterdam, Madrid, Johannesburg, New York, Chicago, Denver, Los Angeles, Toronto, Vancouver, Mexico City, São Paulo, Perth, Sydney and Auckland.
 

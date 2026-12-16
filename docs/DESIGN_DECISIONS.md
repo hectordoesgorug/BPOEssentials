@@ -1176,6 +1176,16 @@ Use `StandardFonts.Helvetica` and `StandardFonts.HelveticaBold` through the appr
 
 Measure and wrap the same NFC-normalized WinAnsi text that the PDF writes. Report unsupported code points before export. Preserve the six approved language samples, all 20 currencies and the shared invoice preview and download. The PDF references standard font names without embedding font programs. Viewers can substitute a local or built-in font. See the [invoice specification](BATCH_3_SPEC.md#invoice-generator-dd070-dd077-dd084) and [distribution inventory](../THIRD_PARTY_NOTICES.md#batch-3-development-distribution).
 
+## DD092 — Candidate interface refinements
+
+- **Status:** Accepted for the unreleased 0.3.0 candidate
+
+Align directory cards by grid row and link Settings from the header. Show compact platform counts, including configured comparison limits for Instagram, Facebook and TikTok. These three values are not independently verified official limits.
+
+World Clock uses fixed local weekday hours from 09:00 to 17:00. Retain legacy clock schedule preferences for backup compatibility; Meeting Planner continues to use configurable schedules. Use reference terminology in the converter and a time-row timetable in the planner, with confirmed location reset.
+
+Provide independent timer modes for short breaks, long breaks and lunch. Reuse the existing `workplace` duration for Lunch, defaulting to 60 minutes on fresh installations. Use independently collapsible checklist cards and a compact note action toolbar. Notes remain plain text under DD051; [formatting feasibility](BATCH_2_SPEC.md#notes-dd051) is a proposal requiring review.
+
 ## Pending details
 
 The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. External integrations and future promotions require separate approval.

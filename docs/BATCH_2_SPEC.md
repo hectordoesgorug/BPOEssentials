@@ -12,9 +12,9 @@ Preserve calculation precision until display and round ties away from zero. Impl
 
 ## Time Zone Converter (DD043)
 
-Choose one source and multiple destinations by searching city names and IANA zones. Reuse the World Clock catalog. Automatically convert edits to source date, time or location. Show each local date and time, UTC offset, signed offset difference from the source at that instant and relative day (including previous and next day). Offer 12h/24h and individual or combined copying. Save only locations and display format. No history or saved conversions.
+Choose one reference location and multiple destinations by searching city names and IANA zones. Reuse the World Clock catalog. Automatically convert edits to reference date, time or location. Show each local date and time, UTC offset, signed offset difference from the reference at that instant and relative day (including previous and next day). Offer 12h/24h and individual or combined copying. Save only locations and display format. No history or saved conversions.
 
-Provide a Now action that captures the current instant rounded to a minute, converts it into the selected source zone and refreshes destinations. On a repeated source time, select the occurrence matching the captured instant. Never use device-zone wall time for a different source zone.
+Provide a Now action beside the date that captures the current instant rounded to a minute, converts it into the selected reference zone and refreshes destinations. Reset clears the date and time. On a repeated reference time, select the occurrence matching the captured instant. Never use device-zone wall time for a different reference zone.
 
 Reject nonexistent wall times. For a repeated time show both offsets and instants and require a choice before conversion. Clear that choice when the source changes. Never silently substitute the device zone.
 
@@ -25,9 +25,9 @@ Reject nonexistent wall times. For a repeated time show both offsets and instant
 
 Compare a reference location and date with multiple participant locations in a local-time timetable. Use the [meeting planner](https://www.timeanddate.com/worldclock/meeting.html) as a functional reference only. Use the app’s own layout, code, artwork and branding. Provide previous/next reference date controls, 15-, 30- and 60-minute rows, meeting duration and per-location working days and hours.
 
-Present a horizontal schedule grid with locations in rows and chronological candidate starts in columns. Keep location labels sticky while scrolling horizontally. Show local dates and times in each location’s row, including date transitions, and mark the selected start across every row. Distinguish a start that fits the entire meeting from ordinary working-hour cells.
+Present a schedule grid with the reference location first in the columns and chronological candidate starts in rows. Keep the header and time-slot column visible while scrolling. Show local times in 12-hour format and date transitions as needed. Distinguish a start that fits the entire meeting from ordinary working-hour cells. Reset confirms clearing saved locations and transient selection and result state, preserving unrelated preferences.
 
-- Show working, sleeping and remaining non-working periods with color **and** text or accessible symbols. Default work is Monday–Friday 09:00–17:00. Sleeping hours are 22:00–07:00. Configured work takes priority. Show local dates, offsets and repeated times distinctly. Skip nonexistent times and explain skipped dates.
+- Show working, sleeping and remaining non-working periods with a compact color legend and accessible cell descriptions. Default work is Monday–Friday 09:00–17:00. Sleeping hours are 22:00–07:00. Configured work takes priority. Distinguish repeated times. Skip nonexistent times and explain skipped dates.
 - Highlight a start only when **every minute** of the meeting fits work for every location including the reference. Evaluate the actual interval across rows, midnight, offset changes and the edge of the displayed day. Mark partial rows accurately. Copy a summary with dates, zones, offsets, start and end for each location and elapsed duration.
 - Generate starts from the reference day’s real instants, one row per selected elapsed interval. Use half-open intervals including start and excluding end. An overnight window belongs to its starting weekday. Monday 22:00–06:00 covers Tuesday until 06:00 even if Tuesday is unchecked. Reject equal endpoints. Defaults are 30-minute rows and a 30-minute meeting. Allow 1–1,440 elapsed minutes independent of row size. Recalculate on edits. Keep only locations, weekly windows, row interval and preferred duration. Exclude date, selected slot and summary. No saved meetings, participant profiles, invitations, calendar APIs or cloud scheduling.
 
@@ -48,6 +48,8 @@ Enter one or more shifts with local start/end times, optional dates, paid and un
 ## Date and Working Days Calculator (DD046)
 
 Offer Date Difference, Add/Subtract Calendar Days and Add/Subtract Working Days. Show calendar days, weeks and remaining days, working days and the resulting date where applicable. Use Gregorian date arithmetic independent of the device zone. Apply selected excluded weekdays and manually entered holiday dates once each. Persist only preferred excluded weekdays. No holiday service or history.
+
+Present the date, calendar days and working days in distinct result blocks. Keep the plain-text summary available for copying.
 
 - Calculate on request for valid dates in 1900–2199. Reject reversed difference ranges, invalid dates, fractional steps, results outside range and all seven days excluded for working-day calculations. Bound signed steps to ±100,000 and holidays to 1,000. Default exclusions are Saturday and Sunday. Collapse duplicate holidays and ignore holidays on excluded weekdays.
 - Date Difference includes both endpoints in inclusive mode. Exclusive mode includes the start and excludes the end. Apply weekday and holiday exclusions to that same interval. For both arithmetic modes the start is day zero. Count calendar days or eligible working days strictly after the start when adding and strictly before it when subtracting. Zero returns the input date unchanged. Weeks use complete groups of seven calendar days.
@@ -73,8 +75,12 @@ Provide a responsive searchable grid by letter or word using the [NATO spelling 
 | Mode | Approved default |
 | --- | --- |
 | Countdown | 15 minutes |
-| Pomodoro | 25 minutes focus, 5 minutes short break, 15 minutes long break |
-| Workplace break | 15 minutes |
+| Pomodoro focus | 25 minutes |
+| Short Break | 5 minutes |
+| Long Break | 15 minutes |
+| Lunch | 60 minutes for new installations |
+
+Countdown, Short Break, Long Break and Lunch run independently. Only Pomodoro shows cycle progress and advances through its phases. The legacy `workplace` preference retains its saved duration and supplies the Lunch duration.
 
 Configure durations, audible completion and optional automatic Pomodoro transitions. After four completed focuses use a long break and start the next cycle. Supply start, pause, resume and reset. Show remaining time, expected local completion while running and a global active indicator across internal navigation. One active timer per tab. Save preferences only. Reload or tab closure loses active state and cycle progress. No session history, service workers, notification permissions or external dependencies.
 
@@ -87,6 +93,8 @@ Configure durations, audible completion and optional automatic Pomodoro transiti
 
 Create, rename, duplicate and delete named lists. Add, edit, reorder and delete tasks with keyboard support. Toggle completion both ways. Show completed/total and percentage. Save definitions, order, completion and reset settings. Offer manual reset and optional daily reset at a configurable local time for overnight workers. No history, deadlines, reminders, subtasks or collaboration.
 
+Render independently collapsible cards with accent, count and progress. Keep each card's unsaved input when collapsed. Use a compact add button for recurring tasks and accessible swatches for accents.
+
 - Show 0% for an empty list, otherwise round completed ÷ total × 100 to nearest integer, ties up. Duplicate with new IDs and unchecked tasks. Confirm manual reset and deletion. Automatic reset starts disabled. When enabled, set the baseline to the latest local scheduled boundary at or before now. Changing settings establishes a new baseline without clearing tasks.
 - Each list may use one of the shared neutral, teal, blue, green, orange, purple, pink or amber accents. Existing lists default to neutral. A duplicate retains its accent, copies recurring tasks with new IDs and unchecked completion, and starts without one-off tasks. Deleting a list confirms that both its recurring and associated one-off tasks will be removed.
 - Keep one-off tasks in the owning checklist's separate `oneOffTasks` array. Show recurring and one-off completion totals separately. Users can add, edit, reorder, complete, uncomplete, delete and explicitly clear completed one-off tasks. Daily and manual recurring resets never change one-off completion; clearing completed one-off tasks preserves unfinished items and every recurring task.
@@ -95,11 +103,16 @@ Create, rename, duplicate and delete named lists. Add, edit, reorder and delete 
 
 ## Notes (DD051)
 
-Create, edit, duplicate, pin and delete plain-text notes. Search titles and bodies. Sort by title, creation or modification date. Show both timestamps and live word and character counts using [Batch 1 conventions](BATCH_1_SPEC.md#word-and-character-counter-dd019). Provide explicit copy and individual UTF-8 `.txt` download. Confirm deletion. Use separate list and editor views on constrained screens. No markup rendering, attachments, nested folders, revision history or sync.
+Create, edit, pin and delete plain-text notes. Search titles and bodies. Sort by title, creation or modification date. Show both timestamps and live word and character counts using [Batch 1 conventions](BATCH_1_SPEC.md#word-and-character-counter-dd019). Provide pin, download, copy and delete icons in the editor toolbar with accessible labels and tooltips. Confirm deletion. Use separate list and editor views on constrained screens. No markup rendering, attachments, nested folders, revision history or sync.
 
 - Allow up to 500 notes with bodies of up to 200,000 UTF-16 units. Autosave after 500 ms idle. Flush pending edits before internal navigation or editor exit where possible. Preserve unsaved edits across navigation and failed writes. Show unsaved, saving, saved, conflict or failed according to transaction state. Offer retry, copy and export after failure. Warn before leaving with unsaved changes where supported. Forced closure may lose them.
-- Each note may use the shared accent palette. Existing notes default to neutral. Accent changes use the same draft and autosave path as title and body edits; duplicates retain the accent with a fresh identity and timestamps. Accents are included in validated backup export and restore.
-- Pin first then selected sort with stable ID tie-break. New explicitly creates a note, allowing an empty body and untitled display. Opening the tool creates nothing. Duplicate with fresh identity and timestamps. Search case-insensitively. Copy/export the body, using a safe generated filename.
+- Each note may use the shared accent swatches. Existing notes default to neutral. Accent changes use the same draft and autosave path as title and body edits. Accents are included in validated backup export and restore.
+- Pin first then selected sort with stable ID tie-break. New explicitly creates a note, allowing an empty body and untitled display. Opening the tool creates nothing. Search case-insensitively. Copy/export the body, using a safe generated filename.
+
+Formatting remains a proposal: a small toolbar could insert restricted Markdown markers into the plain-text body using the textarea selection. H1/H2 would insert heading prefixes; Normal text would remove heading prefixes; Bold, Italic, Underline and Bullets would insert supported markers. A preview could render only explicitly allowed elements with text children. Never interpret raw HTML or accept arbitrary attributes or URLs.
+
+Keep the existing body string and autosave path. No migration, backup version change or editor dependency is required for this approach. Existing notes and older backups remain readable; older builds and text exports or copies show the markers, and search matches them literally. Review selection handling, escaping and preview behavior before implementation. A structured rich text format would require a separate schema and backup compatibility plan.
+
 - Acceptance — edit during an in-flight save and confirm the newer text remains dirty. Exercise concurrent edits, quota failure, retry, reload, pin and sort, Unicode counts, canceled deletion and mobile list return without losing draft text.
 
 ## Performance Metrics Calculator (DD052)

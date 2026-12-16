@@ -13,6 +13,13 @@ const date = new Date("2026-12-13T09:10:11.123Z");
 const recent = { toolId: first.id, lastVisited: date.toISOString() };
 const populated = recordVisit(setFavorite(defaults(), first, true), second, date);
 
+test("Lunch reuses the saved Workplace break setting without changing backup shape", () => {
+  expect(defaults().timer.workplace).toBe(60);
+  const saved = { ...defaults(), timer: { ...defaults().timer, workplace: 24 } };
+  expect(isPreferences(saved)).toBe(true);
+  expect(parseBackup(JSON.stringify(backup(saved))).timer.workplace).toBe(24);
+});
+
 test("version 2 accepts all catalog IDs in order up to twenty and preserves legacy selections", () => {
   const ids = cities.map(({ id }) => id).reverse();
   for (const cityIds of [["manila", "new-york", "london", "sydney"], ids.slice(0, 20), ids.slice(20)]) {

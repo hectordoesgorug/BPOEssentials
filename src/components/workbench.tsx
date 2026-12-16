@@ -44,12 +44,12 @@ export function attempt<T>(run: () => T) {
   try { return { value: run(), error: "" }; }
   catch (e) { return { value: undefined, error: e instanceof Error ? e.message : "Check your inputs." }; }
 }
-export function Calculate({ run }: { run: () => string }) {
+export function Calculate({ run, render }: { run: () => string; render?: (value: string) => ReactNode }) {
   const [result, set] = useState({ value: "" as string | undefined, error: "" });
   return <><div className="actions">
     <button className="primary" onClick={() => set(attempt(run))}>Calculate</button>
     {result.value && <Copy label="Copy summary" value={result.value} />}
   </div>
     {result.error && <p role="alert" className="text-error">{result.error}</p>}
-    {result.value && <output className="summary">{result.value}</output>}</>;
+    {result.value && <output className={render ? "" : "summary"}>{render ? render(result.value) : result.value}</output>}</>;
 }

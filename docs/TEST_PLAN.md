@@ -1,6 +1,14 @@
 # Test plan
 
-**Status:** [Local candidate verification](#batch-3-local-candidate) covers 0.3.0-rc.1. [Public verification](#hosted-verification-and-acceptance-for-021) covers 0.2.1. DD041 and DD058 apply to earlier releases only.
+**Status:** [Interface refinement verification](#interface-refinement-verification) covers the current 0.3.0-rc.1 working tree. [Local candidate verification](#batch-3-local-candidate) and [public verification](#hosted-verification-and-acceptance-for-021) record earlier checks. DD041 and DD058 apply to earlier releases only.
+
+## Interface refinement verification
+
+On Windows, the 0.3.0-rc.1 working tree passed `npm run lint`, `npm run typecheck`, `npm test` (244 tests) and `npm run build`. The full `npm run test:e2e` Chromium run passed 399 tests across desktop, tablet and mobile. Focused desktop Firefox and WebKit runs passed 9 tests each. A final selector change was checked with the checklist test on all three Chromium viewports.
+
+Earlier Chromium runs had 15 failures from outdated selectors and expectations, then one intermittent Notes storage-abort failure. The focused Notes rerun and subsequent full runs passed. The first focused WebKit run had one ambiguous checklist selector; the corrected run passed. A later Chromium run was stopped before completion to rebuild after restoring Caption Formatter details.
+
+Inspected desktop and mobile layouts in Light and Dark with synthetic data, including the timetable, calendar, results and checklist controls. Physical devices, native Safari, spoken assistive technology, hosted preview and CI acceptance remain unverified. Playwright WebKit is not native Safari.
 
 ## Batch 3 local candidate
 
@@ -417,7 +425,7 @@ The calendar tests inspected downloaded UTC values, escaping, folding and line e
 Use the following criteria for regression and to revisit deferred checks. Retain Batch 1 regression coverage and [DD041 limitations](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
 
 - Compare native Temporal where available and the bounded Intl fallback on supported desktop and mobile browsers. Record versions, capability gaps and consistent results for the same instants across conversion, planner rows and exported events. Test nonexistent and repeated local times, fractional offsets, date boundaries, overnight schedules and meetings spanning both DST transitions. Verify elapsed duration and UTC endpoints in calendar clients. Report failures and alternatives before seeking dependency approval.
-- Verify World Clock compares offsets at a shared instant across device zones, saves per-city weekday/start/end schedules, reports schedule and sleep status, and handles inclusive starts, exclusive ends and overnight weekdays. For converter Now, use a browser zone different from the source, include a repeated source time, and confirm the selected occurrence matches the rounded captured instant. Check planner location rows, chronological columns, date transitions, sticky labels, keyboard selection, selected-slot emphasis and distinct full-duration suitability at desktop and mobile widths.
+- Verify World Clock compares offsets at a shared instant across device zones, applies fixed weekdays and 09:00–17:00 hours, and preserves legacy schedules in backups. For converter Now, use a browser zone different from the reference, include a repeated reference time, and confirm the selected occurrence matches the rounded captured instant. Check planner location columns, chronological rows, date transitions, sticky labels, keyboard selection, selected-slot emphasis and distinct full-duration suitability at desktop and mobile widths. Confirm reset clears locations and selection.
 - Verify 24 hours requires dates, paid breaks stay in net time and each shift gets its own threshold. Distinguish Friday-to-Saturday exclusive working days from Saturday-to-Sunday. Test signed arithmetic from day zero, holiday deduplication, exact rounding ties in both directions and conversions exceeding opportunities even when the displayed rate would round to 100%.
 - Suspend across several Pomodoro phases and count only one completion on return. Verify automatic restart time and blocked alerts. Test a checklist reset in a repeated hour, recovery after missed days and zone changes without double clearing. Check repeated and missing placeholder names and inert HTML or expressions.
 - Translate each [utility acceptance case](BATCH_2_SPEC.md) into Vitest checks for calculations, validation and lifecycle rules plus Playwright coverage of the controls. Independently calculate fixtures for all 16 metrics. Exercise both DST directions, unusual offsets, skipped dates, overlapping shifts, holiday arithmetic, literal substitutions, spelling, suspended timers, missed resets and conflicting note saves. Import generated calendar files in representative clients.

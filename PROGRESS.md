@@ -204,7 +204,7 @@ The candidate resolves indirect PDF names during admission. A synthetic over-lim
 | Versioning | SemVer (DD010). First public version 0.1.0 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 30 tools across eleven categories in development. 19 across seven categories in public 0.2.1 |
+| Tool registry | 31 tools across eleven categories in development. 19 across seven categories in public 0.2.1 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
@@ -218,4 +218,4 @@ The candidate resolves indirect PDF names during admission. A synthetic over-lim
 
 ## Next steps
 
-Complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) and record any unresolved checks before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
+The interface refinements are implemented locally; see [verification results](docs/TEST_PLAN.md#interface-refinement-verification). Review the development preview and complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.

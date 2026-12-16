@@ -1,6 +1,7 @@
 import { tools } from "../src/lib/tools";
 import { expect, test, type Page } from "@playwright/test";
 import { version } from "../package.json";
+import { ready } from "./storage";
 
 let errors: string[];
 
@@ -29,6 +30,41 @@ async function navigation(page: Page) {
   if (await open.isVisible()) await open.click();
   return page.getByRole("navigation", { name: "Main" });
 }
+
+test("homepage category cards share row bottoms and the header opens Settings", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await ready(page);
+  const cards = page.getByRole("main").locator(".category-card");
+  const bottoms = await cards.evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom };
+  }));
+  const firstRow = bottoms.filter(rect => Math.abs(rect.top - bottoms[0].top) < 1);
+  expect(firstRow.length).toBeGreaterThan(1);
+  expect(Math.max(...firstRow.map(rect => rect.bottom)) - Math.min(...firstRow.map(rect => rect.bottom))).toBeLessThan(1);
+  const settings = page.getByRole("banner").getByRole("link", { name: "Settings" });
+  await expect(settings).toHaveAttribute("href", "/settings");
+  await expect(settings).toHaveAttribute("title", "Settings");
+  await settings.click();
+  await expect(page).toHaveURL(/\/settings$/);
+});
+
+test("platform limit cards show compact comparison values and retain progress", async ({ page }) => {
+  await page.goto("/tools/word-character-counter");
+  await ready(page);
+  const limits = page.getByRole("main").locator(".limit-meter");
+  const instagram = limits.filter({ has: page.getByRole("heading", { name: "Instagram caption" }) });
+  await expect(instagram).toContainText("0 / 2,200 · Comparison limit");
+  await expect(instagram.getByRole("link")).toHaveCount(0);
+  await expect(instagram.locator("p")).toHaveCount(0);
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook post" }) })).toContainText("0 / 63,206 · Comparison limit");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok caption" }) })).toContainText("0 / 4,000 · Comparison limit");
+  await expect(page.getByText("Platform counting rules may differ from this Unicode code-point count.")).toBeVisible();
+  await page.getByLabel("Original text").fill("a".repeat(2201));
+  await expect(instagram.getByRole("progressbar")).toHaveJSProperty("value", 2200);
+  await expect(instagram.getByRole("status")).toContainText("Over the 2,200 character limit");
+});
 
 test("the directory loads with branding and exposes the 31 registered utilities", async ({ page }) => {
   const response = await page.goto("/");
@@ -109,6 +145,13 @@ test("Holiday Calendar renders the approved countries, coverage, sources and loc
   await expect(holidayList.getByText("Christmas Day", { exact: true })).toBeVisible();
   await expect(holidayList.getByText(/Federal holiday/)).toBeVisible();
   await expect(holidayList.getByRole("link", { name: /U\.S\. Office of Personnel Management/ })).toHaveAttribute("href", /opm\.gov/);
+  const christmas = page.getByRole("button", { name: /December 25, 2026: Christmas Day/ });
+  await expect(christmas).toHaveClass(/has-holiday/);
+  await christmas.focus();
+  await expect(page.getByRole("region", { name: "Holidays on selected date" })).toContainText("Christmas Day");
+  await christmas.press("Enter");
+  await expect(page.getByRole("region", { name: "Holidays on selected date" })).toContainText("Christmas Day");
+  await expect(page.getByText("Observed or replacement date", { exact: true })).toHaveCount(0);
   await country.selectOption("IN");
   const unavailable = holidayList.getByRole("status");
   await expect(unavailable).toContainText("Holiday data is unavailable");

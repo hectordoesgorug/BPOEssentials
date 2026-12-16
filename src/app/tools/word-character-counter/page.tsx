@@ -49,10 +49,10 @@ export default function Counter() {
       <section className="panel mt-6 p-4 sm:p-5" aria-labelledby="platform-limits-title">
         <div className="mb-4">
           <h2 id="platform-limits-title" className="text-lg font-semibold">Platform Limits</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Compare the current text with verified limits and clearly labeled drafting guidelines. Platform counting can differ from Unicode code points, especially for URLs, emoji and SMS.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Platform counting rules may differ from this Unicode code-point count.</p>
         </div>
         <div className="limit-grid">
-          {platformLimits.filter((item) => item.id !== "youtube-description").map((item) => <LimitMeter key={item.id} item={item} count={counts.characters} />)}
+          {platformLimits.filter((item) => item.id !== "youtube-description").map((item) => <LimitMeter key={item.id} item={item} count={counts.characters} compact />)}
         </div>
         <div className="mt-4 grid gap-3 rounded-xl border bg-background p-3 sm:grid-cols-[minmax(10rem,1fr)_minmax(12rem,2fr)] sm:items-start">
           <label className="grid gap-1 text-sm font-medium" htmlFor="custom-character-limit">
@@ -60,7 +60,7 @@ export default function Counter() {
             <input id="custom-character-limit" className="tool-field" type="number" min={1} max={200000} step={1}
               value={customLimit} onChange={(event) => setCustomLimit(Math.max(1, Math.min(200000, Number(event.target.value) || 1)))} />
           </label>
-          <LimitMeter label="Custom limit" item={{ id: "custom", name: "Custom", contentType: "Custom", limit: customLimit, kind: "custom", verifiedOn: "", caveat: "Counts Unicode code points, consistent with this tool." }} count={counts.characters} />
+          <LimitMeter label="Custom limit" item={{ id: "custom", name: "Custom", contentType: "Custom", limit: customLimit, kind: "custom", verifiedOn: "", caveat: "Counts Unicode code points, consistent with this tool." }} count={counts.characters} compact />
         </div>
       </section>
       <section className="panel mt-4 p-4 sm:p-5" aria-labelledby="top-keywords-title">

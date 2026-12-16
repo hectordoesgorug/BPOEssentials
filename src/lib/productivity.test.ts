@@ -23,7 +23,7 @@ test("daily reset changes recurring tasks and keeps one-off task completion unch
 });
 test("late return counts one focus and auto-starts at wake, fourth leads to long break", () => {
   const config = { ...settings().timer, autoTransition: true };
-  let t: Timer = { ...idle, phase: "focus", deadline: 10 };
+  let t: Timer = { ...idle, mode: "pomodoro", phase: "focus", deadline: 10 };
   for (let n = 1; n <= 4; n++) {
     const at = t.deadline + 99999999;
     t = tick(t, at, config);
@@ -36,6 +36,14 @@ test("late return counts one focus and auto-starts at wake, fourth leads to long
   expect(t.completed).toBe(0);
   expect(t.phase).toBe("focus");
   expect(tick(t, t.deadline, settings().timer).deadline).toBe(0);
+});
+test("standalone breaks complete without advancing Pomodoro cycle state", () => {
+  const config = { ...settings().timer, autoTransition: true };
+  const timer: Timer = { ...idle, mode: "shortBreak", phase: "shortBreak", completed: 3, deadline: 10 };
+  expect(tick(timer, 10, config)).toMatchObject({ mode: "shortBreak", phase: "shortBreak", completed: 3, deadline: 0, message: "Short Break complete." });
+});
+test("new installations use 60 minutes for Lunch", () => {
+  expect(settings().timer).toMatchObject({ countdown: 15, focus: 25, shortBreak: 5, longBreak: 15, workplace: 60 });
 });
 test("timer progress derives from duration, deadline and paused remainder", () => {
   const running: Timer = { ...idle, phase: "focus", deadline: 60_000, duration: 60_000 };

@@ -121,7 +121,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="version-label hidden text-sm text-muted-foreground sm:inline">v{version}</span>
             <TimerBadge />
             <ThemePicker compact />
-            <Link aria-label="Settings" href="/settings" className="icon-button sm:hidden">
+            <Link aria-label="Settings" title="Settings" href="/settings" className="icon-button">
               <Settings size={21} aria-hidden />
             </Link>
           </div>

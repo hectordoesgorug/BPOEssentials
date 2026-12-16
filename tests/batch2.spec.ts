@@ -75,14 +75,14 @@ test("new routes, mobile width, discovery and saved links", async ({ page }) => 
 });
 test("convert gap and repeated times, plan a DST meeting and download", async ({ page }) => {
   await open(page, "time-zone-converter");
-  await page.getByLabel("Choose source").selectOption("city:new-york");
+  await page.getByLabel("Choose reference").selectOption("city:new-york");
   const destination = page.getByLabel("Add destination");
   await destination.selectOption(await destination.locator("option").filter({ hasText: /Kat[h]?mandu/ }).first().getAttribute("value") as string);
   await page.getByLabel("Date", { exact: true }).fill("2026-03-08");
-  await page.getByLabel("Source time").fill("02:30");
+  await page.getByLabel("Reference time").fill("02:30");
   await expect(page.getByText(/does not exist/)).toBeVisible();
   await page.getByLabel("Date", { exact: true }).fill("2026-11-01");
-  await page.getByLabel("Source time").fill("01:30");
+  await page.getByLabel("Reference time").fill("01:30");
   await page.getByLabel(/Repeated time/).selectOption({ index: 2 });
   await expect(main(page).getByText(/difference.*10:45/)).toBeVisible();
   await open(page, "meeting-planner");
@@ -90,8 +90,9 @@ test("convert gap and repeated times, plan a DST meeting and download", async ({
   await page.getByLabel("Add participant").selectOption("city:london");
   await ready(page);
   await page.getByLabel("Date", { exact: true }).fill("2026-03-08");
-  await expect(page.locator("tbody tr")).toHaveCount(2);
-  await page.getByRole("button", { name: /New York, 2026-03-08 01:30 UTC−05:00/ }).click();
+  await expect(page.locator("thead th")).toHaveCount(3);
+  await expect(page.locator("tbody tr")).not.toHaveCount(0);
+  await page.getByRole("button", { name: /New York, 2026-03-08 1:30 AM/ }).click();
   const ics = await exportFile(page, "Export .ics");
   const event = parseCalendar(ics);
   expect(event.start).toBe("20260308T063000Z");
@@ -108,15 +109,37 @@ test("repeated planner starts remain readable and distinguishable by keyboard", 
   await page.getByLabel("Add participant").selectOption("city:london");
   await page.getByLabel("Date", { exact: true }).fill("2026-11-01");
   const table = page.getByRole("region", { name: "Meeting timetable" });
-  await expect(table.locator("tbody tr")).toHaveCount(2);
+  await expect(table.locator("thead th")).toHaveCount(3);
   for (const offset of ["−04:00", "−05:00"]) {
-    const start = table.getByRole("button", { name: new RegExp(`New York, 2026-11-01 01:30 UTC${offset}`) });
+    const occurrence = offset === "−04:00" ? "first" : "second";
+    const start = table.getByRole("button", { name: new RegExp(`New York, 2026-11-01 1:30 AM,.*${occurrence} occurrence`) });
     await start.focus();
     await start.press("Enter");
-    await expect(page.locator("output")).toContainText("01:30 UTC" + offset);
+    await expect(page.locator("output")).toContainText("01:30");
     expect(await start.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight < 120)).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("planner reset clears saved locations and selection after confirmation", async ({ page }) => {
+  await open(page, "meeting-planner");
+  await page.getByLabel("Reference location").selectOption("city:manila");
+  await ready(page);
+  await page.getByLabel("Add participant").selectOption("city:london");
+  await ready(page);
+  await page.getByLabel("Date", { exact: true }).fill("2026-12-16");
+  await page.getByRole("region", { name: "Meeting timetable" }).getByRole("button", { name: /Manila/ }).first().click();
+  await expect(page.locator("output")).toBeVisible();
+  page.once("dialog", dialog => dialog.dismiss());
+  await button(page, "Reset").click();
+  await expect(page.locator("output")).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await button(page, "Reset").click();
+  await ready(page);
+  await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
+  await expect(page.locator("output")).toHaveCount(0);
+  const data = await backup(page);
+  expect(data.state.planner.locations).toEqual([]);
 });
 
 test("converter Now uses the source zone and preserves the captured repeated-time occurrence", async ({ browser }) => {
@@ -125,12 +148,12 @@ test("converter Now uses the source zone and preserves the captured repeated-tim
     const page = await context.newPage();
     await page.clock.install({ time: new Date("2026-11-01T06:30:49Z") });
     await open(page, "time-zone-converter");
-    await page.getByLabel("Choose source").selectOption("city:new-york");
+    await page.getByLabel("Choose reference").selectOption("city:new-york");
     await page.getByLabel("Add destination").selectOption("city:kathmandu");
     await ready(page);
     await page.getByRole("button", { name: "Now", exact: true }).click();
     await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2026-11-01");
-    await expect(page.getByLabel("Source time")).toHaveValue("01:30");
+    await expect(page.getByLabel("Reference time")).toHaveValue("01:30");
     await expect(page.getByLabel(/Repeated time/)).toHaveValue(String(Date.parse("2026-11-01T06:30:00Z")));
     await expect(main(page).getByText(/Kathmandu.*12:15/)).toBeVisible();
   } finally { await context.close(); }
@@ -142,14 +165,32 @@ test("converter Now honors a matching device zone, fractional offset and local d
     const page = await context.newPage();
     await page.clock.install({ time: new Date("2026-12-31T16:45:45Z") });
     await open(page, "time-zone-converter");
-    await page.getByLabel("Choose source").selectOption("city:singapore");
+    await page.getByLabel("Choose reference").selectOption("city:singapore");
     await page.getByLabel("Add destination").selectOption("city:kathmandu");
     await ready(page);
     await page.getByRole("button", { name: "Now", exact: true }).click();
     await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2027-01-01");
-    await expect(page.getByLabel("Source time")).toHaveValue("00:45");
+    await expect(page.getByLabel("Reference time")).toHaveValue("00:45");
     await expect(main(page).getByText(/Kathmandu.*2026-12-31 10:30 PM UTC\+05:45/)).toBeVisible();
   } finally { await context.close(); }
+});
+
+test("converter reset clears the date and time while retaining locations and format", async ({ page }) => {
+  await open(page, "time-zone-converter");
+  await page.getByLabel("Choose reference").selectOption("city:manila");
+  await ready(page);
+  await page.getByLabel("Add destination").selectOption("city:london");
+  await ready(page);
+  await page.getByLabel("Display").selectOption("24h");
+  await ready(page);
+  await button(page, "Now").click();
+  await expect(main(page).getByText(/London ·/)).toBeVisible();
+  await button(page, "Reset").click();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Reference time")).toHaveValue("");
+  await expect(page.getByLabel("Display")).toHaveValue("24h");
+  await expect(main(page).getByText("Reference location · Manila")).toBeVisible();
+  await expect(button(page, "Remove London")).toBeVisible();
 });
 
 test("meeting grid labels work, outside-work and sleep cells and keeps date changes local", async ({ page }) => {
@@ -158,14 +199,14 @@ test("meeting grid labels work, outside-work and sleep cells and keeps date chan
   await page.getByLabel("Add participant").selectOption("city:london");
   await page.getByLabel("Date", { exact: true }).fill("2026-03-09");
   const table = page.getByRole("region", { name: "Meeting timetable" });
-  await expect(table.locator("tbody tr")).toHaveCount(2);
+  await expect(table.locator("thead th")).toHaveCount(3);
   await expect(table.getByRole("button", { name: /New York, 2026-03-09 .*Working hours/ }).first()).toBeVisible();
   await expect(table.getByRole("button", { name: /New York, 2026-03-09 .*Outside working hours/ }).first()).toBeVisible();
   await expect(table.getByRole("button", { name: /New York, 2026-03-09 .*Sleep hours/ }).first()).toBeVisible();
-  const suitable = table.getByRole("button", { name: /New York, 2026-03-09 09:00 UTC−04:00, Working hours, suitable full meeting start/ });
+  const suitable = table.getByRole("button", { name: /New York, 2026-03-09 9:00 AM, Working hours, suitable full meeting start/ });
   await suitable.click();
   await expect(suitable).toHaveAttribute("aria-pressed", "true");
-  await expect(table.getByRole("button", { name: /London, 2026-03-10 00:00 UTC\+00:00/ })).toBeVisible();
+  await expect(table.getByRole("button", { name: /London, 2026-03-10 12:00 AM/ })).toBeVisible();
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await table.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -184,7 +225,12 @@ test("shift, holiday and negative NPS calculations", async ({ page }) => {
   await page.getByLabel("Days (negative").fill("-1");
   await page.getByLabel("Holidays").fill("2026-01-02");
   await button(page, "Calculate").click();
-  await expect(page.locator("output")).toContainText("2026-01-01");
+  const result = page.locator("output");
+  await expect(result).toContainText("2026-01-01");
+  await expect(result).toContainText("Output Date");
+  await expect(result).toContainText("Calendar Days");
+  await expect(result).toContainText("Working Days");
+  await expect(result.locator(".grid > div")).toHaveCount(3);
   await open(page, "performance-metrics-calculator");
   const tops = await main(page).locator("input").evaluateAll(inputs => inputs.map(input => input.getBoundingClientRect().top));
   if (page.viewportSize()!.width >= 1280) expect(new Set(tops).size).toBe(1);
@@ -232,7 +278,7 @@ test("timer stays in the shell and expires once", async ({ page }) => {
   await page.getByRole("link", { name: "BPO Essentials home" }).click();
   await expect(page.getByRole("heading", { name: "Tool directory" })).toBeVisible();
   await page.clock.fastForward(3600000);
-  await page.locator("header").getByRole("link", { name: /Short break/ }).click();
+  await page.locator("header").getByRole("link", { name: /Short Break/ }).click();
   await expect(main(page).getByText("1 of 4 focus sessions complete")).toBeVisible();
   await expect(progress).toHaveJSProperty("value", 0);
   await button(page, "Pause").click();
@@ -240,13 +286,33 @@ test("timer stays in the shell and expires once", async ({ page }) => {
   await page.reload();
   await expect(button(page, "Start")).toBeVisible();
 });
+test("standalone breaks and Lunch run independently from Pomodoro", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-16T00:00:00Z") });
+  await open(page, "focus-break-timer");
+  await expect(page.getByLabel("Lunch", { exact: true })).toHaveValue("60");
+  const cycle = page.getByText(/\d of 4 focus sessions complete/);
+  await expect(cycle).toHaveCount(0);
+  await button(page, "Short Break").click();
+  await page.getByLabel("Short Break", { exact: true }).fill("1");
+  await page.getByLabel("Short Break", { exact: true }).blur();
+  await ready(page);
+  await button(page, "Start").click();
+  await page.clock.fastForward(60_000);
+  await expect(main(page).getByText("Short Break complete.")).toBeVisible();
+  await expect(cycle).toHaveCount(0);
+  await button(page, "Pomodoro").click();
+  await expect(page.getByText("0 of 4 focus sessions complete")).toBeVisible();
+  await button(page, "Lunch").click();
+  await expect(page.getByRole("timer")).toHaveText("60:00");
+  await expect(cycle).toHaveCount(0);
+});
 test("notes autosave, export, conflict and failed edit retention", async ({ page, context }) => {
   await open(page, "notes");
   await button(page, "New note").click();
   await page.getByLabel("Note title").fill("Meeting");
   await page.getByLabel("Note body").fill("<b>synthetic</b>");
   await expect(main(page).getByText("Saved", { exact: true })).toBeVisible();
-  expect(await exportFile(page, "Export .txt")).toBe("<b>synthetic</b>");
+  expect(await exportFile(page, "Download note as text")).toBe("<b>synthetic</b>");
   const other = await context.newPage();
   await open(other, "notes");
   await main(other).getByRole("button", { name: /Meeting/ }).click();
@@ -280,8 +346,8 @@ test("notes autosave, export, conflict and failed edit retention", async ({ page
 });
 test("saved checklist, transactional restore, legacy replacement and clear", async ({ page }) => {
   await open(page, "daily-checklist");
-  await page.getByLabel("Checklist name").fill("Start");
-  await button(page, "Create list").click();
+  await page.getByLabel("New checklist").fill("Start");
+  await button(page, "New checklist").click();
   await ready(page);
   await page.getByLabel("New recurring task").fill("Read email");
   await button(page, "Add recurring task").click();
@@ -353,8 +419,8 @@ for (const action of ["delete", "restore", "reset"]) test("stale note cannot und
 
 test("missed checklist resets apply once across two tabs", async ({ page, context }) => {
   await open(page, "daily-checklist");
-  await page.getByLabel("Checklist name").fill("Daily");
-  await button(page, "Create list").click();
+  await page.getByLabel("New checklist").fill("Daily");
+  await button(page, "New checklist").click();
   await ready(page);
   await page.getByLabel("New recurring task").fill("Sample");
   await button(page, "Add recurring task").click();
@@ -376,6 +442,7 @@ test("missed checklist resets apply once across two tabs", async ({ page, contex
   await importFile(page, data);
   await button(page, "Replace local data").click();
   await expect(page.getByText("Backup restored.")).toBeVisible();
+  await main(second).getByRole("article", { name: "Checklist: Daily" }).getByRole("button", { name: /Daily/ }).click();
   await expect(second.getByRole("checkbox", { name: "Sample" })).not.toBeChecked();
   await expect(second.getByRole("checkbox", { name: "Do not reset this task" })).toBeChecked();
   await second.getByRole("checkbox", { name: "Sample" }).click();
@@ -385,6 +452,7 @@ test("missed checklist resets apply once across two tabs", async ({ page, contex
   await expect(second.getByRole("checkbox", { name: "Sample" })).not.toBeChecked();
   await expect(second.getByRole("checkbox", { name: "Do not reset this task" })).toBeChecked();
   await second.reload();
+  await main(second).getByRole("article", { name: "Checklist: Daily" }).getByRole("button", { name: /Daily/ }).click();
   await expect(second.getByRole("checkbox", { name: "Sample" })).not.toBeChecked();
   await expect(second.getByRole("checkbox", { name: "Do not reset this task" })).toBeChecked();
 });

@@ -22,22 +22,20 @@ export function AccentSelector({ value, name, onChange }: {
   name: string;
   onChange: (accent: Accent) => void;
 }) {
-  const selected = accentChoices.find(choice => choice.id === value) ?? accentChoices[0];
   return <fieldset className="accent-selector">
-    <legend>Accent color</legend>
+    <legend className="sr-only">Accent color</legend>
     <div className="flex flex-wrap gap-2">
-      {accentChoices.map(choice => <label key={choice.id} className={`accent-choice ${accentClass(choice.id)}`}>
+      {accentChoices.map(choice => <label key={choice.id} title={choice.label} className={`accent-choice ${accentClass(choice.id)}`}>
         <input
           className="sr-only"
           type="radio"
           name={name}
           value={choice.id}
-          checked={selected.id === choice.id}
+          checked={(value ?? "neutral") === choice.id}
           onChange={() => onChange(choice.id)} />
         <span className="accent-swatch" aria-hidden="true" />
-        <span>{choice.label}</span>
+        <span className="sr-only">{choice.label}</span>
       </label>)}
     </div>
-    <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">Selected: {selected.label}</p>
   </fieldset>;
 }

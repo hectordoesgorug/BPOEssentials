@@ -6,6 +6,8 @@
 
 The calendar stores Gregorian date-only records, source IDs and country/year coverage metadata in `src/lib/holiday-calendar.ts`. Country and month selection are temporary. No holiday preference or history is written to IndexedDB, localStorage or backups.
 
+Holiday dates have a red surface in both themes. Hover, focus or select a highlighted date to see all names for that date, including observed or replacement details. The monthly list retains sources and coverage information.
+
 ## Coverage matrix
 
 “Verified” means the listed dates and the stated jurisdiction are supported by the linked official schedule. “Partial” means the displayed subset has verified sources but does not represent every applicable regional rule, employee schedule or later announcement. “Unavailable” means no dates are supplied; it never means there are no holidays.

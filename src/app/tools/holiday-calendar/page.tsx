@@ -21,6 +21,9 @@ export default function HolidayCalendar() {
   const today = new Date();
   const [country, setCountry] = useState<string>(holidayCountries[0].code);
   const [month, setMonth] = useState({ year: today.getFullYear(), month: today.getMonth() });
+  const [selectedDate, setSelectedDate] = useState("");
+  const [previewDate, setPreviewDate] = useState("");
+  const shownDate = previewDate || selectedDate;
   const monthLabel = localMonthLabel(month.year, month.month);
   const countryName = holidayCountries.find((entry) => entry.code === country)?.name ?? holidayCountries[0].name;
   const days = calendarMonthDays(month.year, month.month);
@@ -32,6 +35,8 @@ export default function HolidayCalendar() {
   function shiftMonth(amount: number) {
     const next = new Date(month.year, month.month + amount, 1);
     setMonth({ year: next.getFullYear(), month: next.getMonth() });
+    setSelectedDate("");
+    setPreviewDate("");
   }
 
   return (
@@ -39,7 +44,7 @@ export default function HolidayCalendar() {
       <div className="panel mb-5 flex flex-wrap items-end gap-3 p-4 sm:p-5">
         <label className="grid min-w-0 flex-auto gap-2 font-medium" htmlFor="holiday-country">
           Country
-          <select id="holiday-country" className="tool-field" value={country} onChange={(event) => setCountry(event.target.value)}>
+          <select id="holiday-country" className="tool-field" value={country} onChange={(event) => { setCountry(event.target.value); setSelectedDate(""); setPreviewDate(""); }}>
             {holidayCountries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
           </select>
         </label>
@@ -50,6 +55,8 @@ export default function HolidayCalendar() {
           <button {...controlledButton} className="data-action" onClick={() => {
             const now = new Date();
             setMonth({ year: now.getFullYear(), month: now.getMonth() });
+            setSelectedDate("");
+            setPreviewDate("");
           }}>
             <CalendarDays size={18} aria-hidden /> Today
           </button>
@@ -73,22 +80,31 @@ export default function HolidayCalendar() {
               {days.slice(row * 7, row * 7 + 7).map((cell, column) => {
                 const matching = cell ? monthHolidays.filter((holiday) => holiday.date === cell.date) : [];
                 return <td key={column} className="p-0.5 align-top">
-                  {cell ? <div className="mx-auto grid min-h-12 w-full max-w-20 justify-items-center rounded-lg p-1">
-                    <time dateTime={cell.date} aria-current={cell.date === todayDate ? "date" : undefined}
-                      aria-label={`${localDateLabel(cell.date)}${matching.length ? `, ${matching.map((holiday) => holiday.name).join(", ")}` : ""}`}
-                      className={`grid size-8 place-items-center rounded-full tabular-nums ${cell.date === todayDate ? "bg-selected font-semibold text-accent" : ""}`}>
-                      {cell.day}
-                    </time>
-                    {matching.length > 0 && <span aria-hidden className="mt-0.5 flex gap-0.5">
-                      {matching.slice(0, 3).map((holiday) => <span key={holiday.id} className={`size-1.5 rounded-full ${holiday.observed ? "bg-warning" : "bg-accent"}`} />)}
-                    </span>}
-                  </div> : <span aria-hidden className="block min-h-12" />}
+                  {cell ? matching.length ? <button type="button" className={`holiday-date has-holiday ${cell.date === todayDate ? "is-today" : ""} ${cell.date === selectedDate ? "is-selected" : ""}`}
+                    aria-current={cell.date === todayDate ? "date" : undefined}
+                    aria-label={`${localDateLabel(cell.date)}: ${matching.map(holiday => `${holiday.name}${holiday.observed ? ", observed or replacement date" : ""}`).join("; ")}`}
+                    title={matching.map(holiday => `${holiday.name}${holiday.observed ? " (observed or replacement date)" : ""}`).join("\n")}
+                    aria-pressed={selectedDate === cell.date}
+                    onMouseEnter={() => setPreviewDate(cell.date)} onMouseLeave={() => setPreviewDate("")}
+                    onFocus={() => setPreviewDate(cell.date)} onBlur={() => setPreviewDate("")}
+                    onClick={() => setSelectedDate(current => current === cell.date ? "" : cell.date)}>
+                    <time dateTime={cell.date} className={`grid size-8 place-items-center rounded-full tabular-nums ${cell.date === todayDate ? "bg-selected text-accent" : ""}`}>{cell.day}</time>
+                  </button> : <div className={`holiday-date ${cell.date === todayDate ? "is-today" : ""}`}><time dateTime={cell.date} aria-current={cell.date === todayDate ? "date" : undefined} className="grid size-8 place-items-center rounded-full tabular-nums">{cell.day}</time></div> : <span aria-hidden className="block min-h-12" />}
                 </td>;
               })}
             </tr>)}
           </tbody>
         </table>
       </section>
+
+      {shownDate && <section className="panel mt-3 p-4" aria-live="polite" aria-label="Holidays on selected date">
+        <h2 className="font-semibold">{localDateLabel(shownDate)}</h2>
+        <ul className="mt-2 list-inside list-disc">
+          {monthHolidays.filter(holiday => holiday.date === shownDate).map(holiday => <li key={holiday.id}>
+            {holiday.name}{holiday.observed && <span className="ml-2 text-sm text-warning">Observed or replacement date</span>}
+          </li>)}
+        </ul>
+      </section>}
 
       <section className="panel mt-5 p-4 sm:p-5" aria-labelledby="holiday-list-heading">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -115,15 +131,6 @@ export default function HolidayCalendar() {
         </ul> : <p role="status" className="mt-4 rounded-lg border border-border p-3 text-sm text-muted-foreground">
           No listed holidays for this month within the coverage shown. This does not exclude holidays outside that coverage.
         </p>}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-xs text-muted-foreground" aria-label="Calendar marker legend">
-          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-accent" /> Holiday date</span>
-          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-warning" /> Observed or replacement date</span>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {country === "PH"
-            ? "Philippine labels distinguish regular holidays, special non-working days, additional special non-working days and special working days."
-            : "Classification names follow the selected jurisdiction’s official schedule; they are not interchangeable between countries."}
-        </p>
         {sources.length > 0 && <div className="mt-4 border-t border-border pt-3">
           <h3 className="text-sm font-semibold">Official sources</h3>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">

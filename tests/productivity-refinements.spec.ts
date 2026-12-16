@@ -34,38 +34,38 @@ async function importBackup(page: Page, data: unknown) {
 
 test("checklists keep accents and manage one-off tasks independently from recurring work", async ({ page }) => {
   await open(page, "daily-checklist");
-  await page.getByLabel("Checklist name").fill("Client A");
-  await button(page, "Create list").click();
+  await page.getByLabel("New checklist").fill("Client A");
+  await button(page, "New checklist").click();
   await ready(page);
-  const card = () => main(page).getByRole("region", { name: "Checklist card: Client A" });
+  const card = () => main(page).getByRole("article", { name: "Checklist: Client A", exact: true });
   await expect(card()).toBeVisible();
-  await expect(page.getByText("Selected: Default")).toBeVisible();
+  await expect(card().getByRole("button", { name: /Client A/ })).toHaveAttribute("aria-expanded", "true");
   for (const accent of ["Default", "Teal", "Blue", "Green", "Orange", "Purple", "Pink", "Amber"]) {
     const choice = page.getByRole("radio", { name: accent });
     await chooseAccent(page, accent);
     await expect(choice).toBeChecked();
-    await expect(page.getByText(`Selected: ${accent}`)).toBeVisible();
+    await expect(page.getByText(`Selected: ${accent}`)).toHaveCount(0);
   }
   const amber = page.getByRole("radio", { name: "Amber" });
   await amber.focus();
   await expect(amber).toBeFocused();
   await amber.press("ArrowLeft");
   await expect(page.getByRole("radio", { name: "Pink" })).toBeChecked();
-  await expect(page.getByText("Selected: Pink")).toBeVisible();
+  await expect(page.getByText("Selected: Pink")).toHaveCount(0);
   await ready(page);
   await chooseAccent(page, "Teal");
 
   await page.getByLabel("New recurring task").fill("Review inbox");
   await button(page, "Add recurring task").click();
   await ready(page);
-  await expect(page.getByText("0 of 1 complete · 0%")).toBeVisible();
+  await expect(page.getByText("0 of 1 complete").first()).toBeVisible();
   await page.getByLabel("New one-off task").fill("Wait for approval");
   await button(page, "Add one-off task").click();
   await ready(page);
   await page.getByLabel("New one-off task").fill("Send report");
   await button(page, "Add one-off task").click();
   await ready(page);
-  const oneOff = () => main(page).getByRole("region", { name: "One-off tasks for Client A" });
+  const oneOff = () => main(page).getByRole("region", { name: "Client A one-off tasks" });
   await expect(oneOff().getByText("0 of 2 complete")).toBeVisible();
   await oneOff().getByRole("button", { name: "Move up one-off task Send report" }).click();
   await expect.poll(() => oneOff().getByRole("checkbox").evaluateAll(items => items.map(item => (item as HTMLInputElement).labels?.[0]?.textContent?.trim()))).toEqual(["Send report", "Wait for approval"]);
@@ -105,11 +105,11 @@ test("checklists keep accents and manage one-off tasks independently from recurr
   await expect(oneOff().getByRole("checkbox", { name: "Wait for approval" })).not.toBeChecked();
 
   await card().getByRole("button", { name: "Duplicate" }).click();
-  await expect(main(page).getByRole("heading", { name: "Client A copy", exact: true })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Teal" })).toBeChecked();
-  await expect(page.getByLabel("Checklist").locator("option")).toHaveCount(2);
-  await expect(main(page).getByText("0 of 0 complete")).toBeVisible();
-  const copyCard = () => main(page).getByRole("region", { name: "Checklist card: Client A copy" });
+  const copyCard = () => main(page).getByRole("article", { name: "Checklist: Client A copy", exact: true });
+  await expect(copyCard()).toBeVisible();
+  await copyCard().getByRole("button", { name: /Client A copy/ }).click();
+  await expect(copyCard().getByRole("radio", { name: "Teal" })).toBeChecked();
+  await expect(copyCard().getByText("0/1")).toBeVisible();
   let deleteMessage = "";
   page.once("dialog", dialog => { deleteMessage = dialog.message(); void dialog.dismiss(); });
   await copyCard().getByRole("button", { name: "Delete list" }).click();
@@ -117,7 +117,7 @@ test("checklists keep accents and manage one-off tasks independently from recurr
   await expect(copyCard()).toBeVisible();
   page.once("dialog", dialog => dialog.accept());
   await copyCard().getByRole("button", { name: "Delete list" }).click();
-  await expect(main(page).getByRole("heading", { name: "Client A", exact: true })).toBeVisible();
+  await expect(card().getByRole("button", { name: /Client A/ })).toBeVisible();
   await expect(oneOff().getByRole("checkbox", { name: "Wait for approval" })).toBeVisible();
   page.once("dialog", dialog => dialog.dismiss());
   await oneOff().getByRole("button", { name: "Delete", exact: true }).last().click();
@@ -133,8 +133,8 @@ test("checklists keep accents and manage one-off tasks independently from recurr
 
 test("automatic checklist reset and manual recurring reset leave one-off completion intact", async ({ page }) => {
   await open(page, "daily-checklist");
-  await page.getByLabel("Checklist name").fill("Daily sample");
-  await button(page, "Create list").click();
+  await page.getByLabel("New checklist").fill("Daily sample");
+  await button(page, "New checklist").click();
   await page.getByLabel("New recurring task").fill("Recurring item");
   await button(page, "Add recurring task").click();
   await ready(page);
@@ -154,6 +154,7 @@ test("automatic checklist reset and manual recurring reset leave one-off complet
   const second = await page.context().newPage();
   await open(second, "daily-checklist");
   await importBackup(page, data);
+  await main(second).getByRole("button", { name: /Daily sample/ }).click();
   await expect(second.getByRole("checkbox", { name: "Recurring item" })).not.toBeChecked();
   await expect(second.getByRole("checkbox", { name: "One-off item" })).toBeChecked();
   await second.getByRole("checkbox", { name: "Recurring item" }).click();
@@ -164,10 +165,34 @@ test("automatic checklist reset and manual recurring reset leave one-off complet
   await expect(second.getByRole("checkbox", { name: "Recurring item" })).not.toBeChecked();
   await expect(second.getByRole("checkbox", { name: "One-off item" })).toBeChecked();
   await second.reload();
+  await main(second).getByRole("button", { name: /Daily sample/ }).click();
   await expect(second.getByRole("checkbox", { name: "One-off item" })).toBeChecked();
 });
 
-test("note accent changes autosave with current text, survive reload and duplicate independently", async ({ page }) => {
+test("checklists stay expanded independently and retain each card's task draft", async ({ page }) => {
+  await open(page, "daily-checklist");
+  const create = async (name: string) => {
+    await page.getByLabel("New checklist").fill(name);
+    await button(page, "New checklist").click();
+    await ready(page);
+    return main(page).getByRole("article", { name: `Checklist: ${name}` });
+  };
+  const first = await create("Client A");
+  await first.getByLabel("New recurring task").fill("Draft for A");
+  const second = await create("Client B");
+  await expect(first.getByRole("button", { name: /Client A/ })).toHaveAttribute("aria-expanded", "true");
+  await expect(second.getByRole("button", { name: /Client B/ })).toHaveAttribute("aria-expanded", "true");
+  await first.getByRole("button", { name: /Client A/ }).click();
+  await expect(second.getByRole("button", { name: /Client B/ })).toHaveAttribute("aria-expanded", "true");
+  await first.getByRole("button", { name: /Client A/ }).click();
+  await expect(first.getByLabel("New recurring task")).toHaveValue("Draft for A");
+  await first.getByRole("button", { name: "Add recurring task" }).click();
+  await ready(page);
+  await expect(first.getByRole("checkbox", { name: "Draft for A" })).toBeVisible();
+  await expect(second.getByRole("checkbox", { name: "Draft for A" })).toHaveCount(0);
+});
+
+test("note accent changes autosave with current text and survive reload", async ({ page }) => {
   await open(page, "notes");
   await button(page, "New note").click();
   await expect(main(page).getByText("Saved", { exact: true })).toBeVisible();
@@ -183,15 +208,16 @@ test("note accent changes autosave with current text, survive reload and duplica
   await listEntry.click();
   await expect(page.getByRole("radio", { name: "Purple" })).toBeChecked();
   await expect(page.locator("main section.record-accent-border.record-accent-purple")).toBeVisible();
-  await button(page, "Duplicate").click();
-  await expect(main(page).getByText("Saved", { exact: true })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Purple" })).toBeChecked();
+  const toolbar = main(page).getByRole("toolbar", { name: "Note actions" });
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole("button")).toHaveCount(4);
+  for (const name of ["Pin note", "Download note as text", "Copy note", "Delete note"])
+    await expect(toolbar.getByRole("button", { name })).toBeVisible();
+  await expect(toolbar.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
   const backup = await exportBackup(page);
   expect(backup.backupVersion).toBe(4);
-  expect(backup.notes).toHaveLength(2);
-  expect(new Set(backup.notes.map((note: { id: string }) => note.id)).size).toBe(2);
-  expect(backup.notes.map((note: { accent: string }) => note.accent)).toEqual(["purple", "purple"]);
-  expect(backup.notes.every((note: { body: string }) => note.body === "Newest text stays with the color.")).toBe(true);
+  expect(backup.notes).toHaveLength(1);
+  expect(backup.notes[0]).toMatchObject({ accent: "purple", body: "Newest text stays with the color." });
 });
 
 test("note accent edits made during an in-flight save keep the latest draft and revision", async ({ page }) => {

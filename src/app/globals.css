@@ -70,10 +70,10 @@ body:has(dialog[open]) { overflow: hidden; }
   .category-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    align-items: start;
+    align-items: stretch;
     gap: 1rem;
   }
-  .category-card { @apply min-w-0 overflow-hidden rounded-2xl border bg-surface; }
+  .category-card { @apply flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-surface; }
   .category-heading {
     @apply flex min-h-20 items-center gap-3 border-b px-4 py-3 sm:px-5;
     border-top: 3px solid var(--category-color);
@@ -109,6 +109,15 @@ body:has(dialog[open]) { overflow: hidden; }
   .limit-progress::-moz-progress-bar { @apply rounded-full bg-accent; }
   .emoji-button { @apply grid size-11 place-items-center rounded-lg border border-control bg-background text-xl hover:bg-hover; }
   .clock-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); }
+  .clock-grid > .panel { @apply flex flex-col; }
+  .clock-status { @apply min-h-11; }
+  .clock-relative { @apply mt-auto; }
+  .checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: 1rem; }
+  .checklist-card { @apply border-t-4; border-top-color: var(--record-accent-color); border-inline-start-width: 1px; }
+  .holiday-date { @apply grid min-h-12 w-full place-items-center rounded-lg p-1 text-center; }
+  .holiday-date.has-holiday { @apply border border-red-300 bg-red-100 text-red-950 hover:bg-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-red-900 dark:bg-red-950/50 dark:text-red-100 dark:hover:bg-red-900/70; }
+  .holiday-date.is-today { @apply font-semibold ring-2 ring-inset ring-accent; }
+  .holiday-date.is-selected { @apply ring-2 ring-inset ring-foreground; }
   @media (width < 80rem) {
     .clock-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13.5rem, 40%)), 1fr)); }
   }
@@ -138,7 +147,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .record-accent-card { @apply min-w-0 rounded-xl border bg-surface p-4 sm:p-5; border-inline-start: 4px solid var(--record-accent-color); }
   .record-accent-heading { color: var(--record-accent-color); }
   .accent-choice {
-    @apply inline-flex min-h-10 items-center gap-2 rounded-full border bg-surface px-3 py-1 text-sm;
+    @apply grid size-10 place-items-center rounded-full border bg-surface p-1;
     &:has(input:checked) { border-color: var(--focus); background: var(--selected); font-weight: 600; }
     &:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
   }

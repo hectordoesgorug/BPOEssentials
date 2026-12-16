@@ -42,14 +42,14 @@ Text stays in the browser. The app doesn’t save drafts, outputs or text format
 | Date and Working Days Calculator | `/tools/date-working-days-calculator` | Compare dates or add and subtract calendar or working days. |
 | Communication Templates | `/tools/communication-templates` | Prepare replies from built-in or custom templates. |
 | Phonetic Alphabet | `/tools/phonetic-alphabet` | Spell letters and numbers using a searchable reference. |
-| Focus & Break Timer | `/tools/focus-break-timer` | Run a countdown, Pomodoro session or workplace break. |
+| Focus & Break Timer | `/tools/focus-break-timer` | Run a countdown, Pomodoro session, short or long break, or lunch timer. |
 | Daily Checklist | `/tools/daily-checklist` | Organize reusable tasks and reset completion on your schedule. |
 | Notes | `/tools/notes` | Write, pin and export plain-text notes in this browser. |
 | Performance Metrics Calculator | `/tools/performance-metrics-calculator` | Calculate sixteen contact center metrics with explained formulas. |
 
 Use the [Batch 2 specifications](docs/BATCH_2_SPEC.md) for calculation conventions and limits. Select an occurrence when the same local time happens twice. Meeting Planner checks the whole meeting, including overnight work, and downloads a local calendar file. Work Hours uses wall-clock time, so a daylight saving transition may change actual elapsed time.
 
-The timer runs across pages in the same tab. Reloading stops it. A suspended tab can alert late and sound may be blocked. Daily resets use the device clock and catch up once after missed days. Notes autosave after 500 ms idle. Wait for **Saved** before closing the tab. If saving fails, keep the tab open and copy or download the draft before recovery.
+The timer runs across pages in the same tab. Reloading stops it. A suspended tab can alert late and sound may be blocked. World Clock uses fixed Monday–Friday, 9 AM–5 PM hours in each city; Meeting Planner retains configurable schedules. Checklist cards can be expanded independently. Daily resets use the device clock and catch up once after missed days. Notes autosave after 500 ms idle. Wait for **Saved** before closing the tab. If saving fails, keep the tab open and copy or download the draft before recovery.
 
 ## Using the shell
 

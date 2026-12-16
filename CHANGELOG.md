@@ -2,6 +2,9 @@
 
 ## 0.3.0-rc.1 — Unreleased
 
+- Align directory cards, add header Settings access and simplify platform limit cards. Label Instagram, Facebook and TikTok values as comparisons.
+- Use fixed World Clock hours, reference terminology in the converter and a time-row meeting timetable with confirmed reset. Clarify date results and highlight holiday dates.
+- Add independent break and lunch timer modes, collapsible checklist cards and a compact Notes toolbar. Preserve existing timer and clock preferences and the plain-text notes format.
 - Prepared the eleven Batch 3 tools for [candidate acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist). Public production remains on 0.2.1.
 - Fixed a PDF preflight gap that let an oversized image with an indirect subtype disappear from a successful raster export. Admission now resolves indirect names before checking images, Form streams, actions and fields.
 - **Before upgrading**, export a backup from 0.2.1. The database upgrade is one-way. See [rollback guidance](docs/DEPLOYMENT.md#database-compatibility-during-rollback).

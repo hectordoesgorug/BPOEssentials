@@ -4,7 +4,8 @@ import { fresh, type Note } from "@/lib/records";
 import { countText } from "@/lib/text";
 import { usePreferences } from "./preferences";
 import { AccentSelector, accentClass } from "./accent-selector";
-import { Panel, Copy, download } from "./workbench";
+import { Copy as CopyIcon, Download, Pin, Trash2 } from "lucide-react";
+import { Panel, download } from "./workbench";
 
 type Edit = { note: Note; generation: number };
 function useEditor(path: string) {
@@ -90,6 +91,7 @@ export function Notes() {
   const { snapshot, save, pending } = usePreferences();
   const { selected, select, draft, edit, status, flush, close, report } = useContext(Context)!;
   const [q, search] = useState(""), [sort, order] = useState("updatedAt");
+  const [copyMessage, setCopyMessage] = useState("");
   const rows = snapshot?.records?.notes ?? [];
   const note = draft?.note ?? rows.find(n => n.id === selected);
   const visible = rows.filter(n => (n.title + " " + n.body).toLowerCase().includes(q.toLowerCase())).sort((a, b) =>
@@ -133,11 +135,21 @@ export function Notes() {
         </Panel>
       </div>
       {note && <Panel className={`record-accent-border ${accentClass(note.accent)}`}>
-        <div className="actions">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button disabled={!!pending} onClick={close}>Back to notes</button>
-          <button aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
-            {note.pinned ? "Unpin" : "Pin"}
-          </button>
+          <div className="flex shrink-0 items-center gap-1" role="toolbar" aria-label="Note actions">
+            <button className="icon-button" title={note.pinned ? "Unpin note" : "Pin note"} aria-label={note.pinned ? "Unpin note" : "Pin note"} aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
+              <Pin size={20} fill={note.pinned ? "currentColor" : "none"} aria-hidden />
+            </button>
+            <button className="icon-button" title="Download note as text" aria-label="Download note as text" onClick={() => {
+              try { download("note-" + note.id + ".txt", note.body, "text/plain"); } catch { report("Download failed. Copy the note instead."); }
+            }}><Download size={20} aria-hidden /></button>
+            <button className="icon-button" title="Copy note" aria-label="Copy note" disabled={!note.body} onClick={async () => {
+              try { await navigator.clipboard.writeText(note.body); setCopyMessage("Copied"); }
+              catch { setCopyMessage("Copy blocked. Select the note and copy manually."); }
+            }}><CopyIcon size={20} aria-hidden /></button>
+            <button className="icon-button text-error" title="Delete note" aria-label="Delete note" disabled={!!draft || !durable || !!pending} onClick={() => remove(note)}><Trash2 size={20} aria-hidden /></button>
+          </div>
         </div>
         <AccentSelector name="note-accent" value={note.accent ?? "neutral"}
           onChange={accent => edit({ ...note, accent })} />
@@ -151,17 +163,8 @@ export function Notes() {
           {new Date(note.createdAt).toLocaleString()}<br />Modified
           {new Date(note.updatedAt).toLocaleString()}
         </small>
-        <p role="status">{status}</p>
-        <div className="actions">
-          {draft && <button disabled={!!pending} onClick={() => flush()}>Save now</button>}
-          <Copy value={note.body} label="Copy note" />
-          <button
-            onClick={() => {
-              try { download("note-" + note.id + ".txt", note.body, "text/plain"); } catch { report("Download failed. Copy the note instead."); }
-            }}>Export .txt</button>
-          <button disabled={!!draft || !durable} onClick={() => edit({ ...note, ...fresh() }, true)}>Duplicate</button>
-          <button className="text-error" disabled={!!draft || !durable || !!pending} onClick={() => remove(note)}>Delete note</button>
-        </div>
+        <p role="status">{status} {copyMessage}</p>
+        {draft && <button disabled={!!pending} onClick={() => flush()}>Save now</button>}
       </Panel>}
     </div>
   </>;

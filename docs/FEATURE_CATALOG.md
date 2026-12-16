@@ -58,9 +58,11 @@ The [Batch 2 tools](BATCH_2_SPEC.md) bring 0.2.0 to 19 tools across seven catego
 | Notes | Productivity | DD051 |
 | Performance Metrics Calculator | Performance Metrics | DD052 |
 
+The candidate also includes Holiday Calendar in Time & Scheduling. It uses [bundled dates and coverage notes](HOLIDAY_CALENDAR_DATA.md), including partial and unavailable country years.
+
 ### Batch 3 — File, image, design and document utilities (11)
 
-The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The development build offers 30 utilities across eleven categories. Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
+The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The development build offers 31 utilities across eleven categories. Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
 
 | Utility | Category | Decision |
 | --- | --- | --- |

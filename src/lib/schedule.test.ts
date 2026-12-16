@@ -11,6 +11,14 @@ test.each([true, false])("DST gap, fold, skipped date and quarter offset (native
   expect(instants("2026-04-05", "01:45", "Australia/Lord_Howe", native)).toHaveLength(2);
 });
 const work = { location: "city:new-york", days: [7], start: "00:00", end: "04:00" };
+test("World Clock fixed weekday hours include 9 AM and exclude 5 PM", () => {
+  const fixed = { location: "", days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" };
+  expect(period(fixed, { weekday: 1, time: "08:59", offset: 0, date: "" })).toBe("Off");
+  expect(period(fixed, { weekday: 1, time: "09:00", offset: 0, date: "" })).toBe("Work");
+  expect(period(fixed, { weekday: 1, time: "16:59", offset: 0, date: "" })).toBe("Work");
+  expect(period(fixed, { weekday: 1, time: "17:00", offset: 0, date: "" })).toBe("Off");
+  expect(period(fixed, { weekday: 6, time: "10:00", offset: 0, date: "" })).toBe("Off");
+});
 test("full elapsed windows across a gap and a fold", () => {
   const spring = timetable("2026-03-08", [work], 30, 120);
   expect(spring).toHaveLength(46);

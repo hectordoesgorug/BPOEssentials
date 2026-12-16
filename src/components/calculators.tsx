@@ -50,6 +50,14 @@ export function DateCalculator() {
       run={() => {
         const v = dates(mode, start, end, amount, inclusive, excluded, holidays);
         return "Result: " + v.result + " · Calendar days: " + v.calendar + " (" + Math.floor(v.calendar / 7) + " weeks, " + v.calendar % 7 + " days) · Working days: " + v.working;
+      }} render={value => {
+        const [dateLabel, calendarLabel, workingLabel] = value.split(" · ");
+        const date = dateLabel.replace("Result: ", "");
+        return <div className="grid gap-3 rounded-xl border border-accent/30 bg-selected p-4 sm:grid-cols-3 sm:p-5">
+          <div><h3 className="text-sm font-medium text-muted-foreground">{mode === "Date Difference" ? "End Date" : "Output Date"}</h3><p className="mt-1 text-2xl font-bold tabular-nums">{date}</p></div>
+          <div><h3 className="text-sm font-medium text-muted-foreground">Calendar Days</h3><p className="mt-1 text-xl font-semibold tabular-nums">{calendarLabel.replace("Calendar days: ", "")}</p></div>
+          <div><h3 className="text-sm font-medium text-muted-foreground">Working Days</h3><p className="mt-1 text-xl font-semibold tabular-nums">{workingLabel.replace("Working days: ", "")}</p></div>
+        </div>;
       }} />
   </Panel>;
 }

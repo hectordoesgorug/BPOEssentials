@@ -38,7 +38,7 @@ export function settings(): Settings {
     converter: { source: null, destinations: [], format: "12h" },
     planner: { locations: [], intervalMinutes: 30, durationMinutes: 30 },
     workingDays: { excludedWeekdays: [6, 7] },
-    timer: { countdown: 15, focus: 25, shortBreak: 5, longBreak: 15, workplace: 15, sound: false, autoTransition: false },
+    timer: { countdown: 15, focus: 25, shortBreak: 5, longBreak: 15, workplace: 60, sound: false, autoTransition: false },
     clockSchedules: {},
   };
 }
