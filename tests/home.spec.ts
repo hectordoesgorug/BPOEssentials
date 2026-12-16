@@ -83,18 +83,39 @@ test("the directory loads with branding and exposes the 31 registered utilities"
   await expect(main.getByRole("link", { name: /Holiday Calendar/ })).toBeVisible();
 });
 
-test("Holiday Calendar has stable metadata, local month navigation and an explicit unavailable-data state", async ({ page }) => {
+test("Holiday Calendar renders the approved countries, coverage, sources and local month navigation", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-16T12:00:00Z") });
+  const externalRequests: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).hostname !== "127.0.0.1") externalRequests.push(request.url());
+  });
   const response = await page.goto("/tools/holiday-calendar");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("Holiday Calendar · BPO Essentials");
   await expect(page.getByRole("heading", { level: 1, name: "Holiday Calendar" })).toBeVisible();
   const country = page.getByRole("combobox", { name: "Country" });
   await expect(country.locator("option")).toHaveCount(12);
+  const coverageLabels = new Map([
+    ["PH", "Verified coverage"], ["US", "Verified coverage"], ["GB", "Partial coverage"], ["CA", "Partial coverage"],
+    ["AU", "Partial coverage"], ["NZ", "Partial coverage"], ["SG", "Verified coverage"], ["IN", "Unavailable"],
+    ["JP", "Verified coverage"], ["DE", "Partial coverage"], ["FR", "Partial coverage"], ["AE", "Partial coverage"],
+  ]);
+  const holidayList = page.getByRole("region", { name: "Holidays this month" });
+  for (const [code, label] of coverageLabels) {
+    await country.selectOption(code);
+    await expect(holidayList.getByText(label, { exact: true })).toBeVisible();
+  }
   await country.selectOption("US");
-  const unavailable = page.getByRole("region", { name: "Holidays this month" }).getByRole("status");
+  await expect(holidayList.getByText("Christmas Day", { exact: true })).toBeVisible();
+  await expect(holidayList.getByText(/Federal holiday/)).toBeVisible();
+  await expect(holidayList.getByRole("link", { name: /U\.S\. Office of Personnel Management/ })).toHaveAttribute("href", /opm\.gov/);
+  await country.selectOption("IN");
+  const unavailable = holidayList.getByRole("status");
   await expect(unavailable).toContainText("Holiday data is unavailable");
-  await expect(unavailable).toContainText("United States");
+  await expect(unavailable).toContainText("India");
   await expect(unavailable).toContainText("This does not mean there are no holidays");
+  await country.selectOption("JP");
+  await expect(holidayList.getByRole("status")).toContainText("No listed holidays for this month");
   const month = page.getByRole("heading", { name: /202\d/ });
   const initialMonth = await month.textContent();
   await page.getByRole("button", { name: "Previous month" }).click();
@@ -111,8 +132,26 @@ test("Holiday Calendar has stable metadata, local month navigation and an explic
   await page.goto("/tools/holiday-calendar");
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Holiday Calendar" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Country" })).toHaveValue("PH");
+  await expect(month).toHaveText("December 2026");
   await expect(page.getByRole("button", { name: /Add Holiday Calendar to favorites|Remove Holiday Calendar from favorites/ })).toBeVisible();
   expect(await page.locator("[data-theme]").getAttribute("data-theme")).toBeTruthy();
+  expect(externalRequests).toEqual([]);
+});
+
+test("Holiday Calendar keeps date-only holiday dates stable across device time zones", async ({ browser }) => {
+  for (const timezoneId of ["Pacific/Honolulu", "Pacific/Kiritimati"]) {
+    const context = await browser.newContext({ baseURL: "http://127.0.0.1:3100", timezoneId });
+    const page = await context.newPage();
+    await page.clock.install({ time: new Date("2026-12-16T12:00:00Z") });
+    await page.goto("/tools/holiday-calendar");
+    await page.getByRole("combobox", { name: "Country" }).selectOption("US");
+    const christmas = page.getByRole("table").locator('time[datetime="2026-12-25"]');
+    await expect(christmas).toBeVisible();
+    await expect(christmas).toHaveAttribute("datetime", "2026-12-25");
+    await expect(page.getByRole("region", { name: "Holidays this month" }).locator('time[datetime="2026-12-25"]')).toHaveText(/December 25, 2026/);
+    await context.close();
+  }
 });
 
 for (const [route, title, message] of [

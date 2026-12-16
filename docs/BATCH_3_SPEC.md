@@ -4,6 +4,12 @@
 
 ## Shared requirements
 
+### Holiday Calendar
+
+The Calendar is an approved M16 utility under Time & Scheduling. Its country catalog is fixed at Philippines, United States, United Kingdom, Canada, Australia, New Zealand, Singapore, India, Japan, Germany, France and United Arab Emirates. Bundle verified 2026 and 2027 holiday facts locally; do not use a runtime holiday API. Show a Monday-first current-month grid, month navigation, Today, marked dates, a chronological list, country-appropriate classifications, actual/observed distinctions, jurisdiction coverage, and links to the official sources.
+
+Coverage is explicit per country and year: verified, partial or unavailable. A verified month with no listed holidays may say so only within its stated jurisdiction and coverage. Partial or unavailable data must never be presented as a holiday-free month. Omit dates pending official confirmation and regional-only dates outside the stated scope. The Philippines uses regular holiday, special non-working day, additional special non-working day and special working day labels. Other countries retain their own statutory or administrative terms. The dataset validator checks Gregorian dates, country/year coverage, identifiers, required fields and source references. Country and month selection remain temporary. See the [coverage record and update process](HOLIDAY_CALENDAR_DATA.md).
+
 - Use the existing shell, typed registry, route metadata, search, favorites, recents, themes and responsive navigation. Group tools under File Utilities, Image Utilities, Design Utilities and Document Utilities. Keep unfinished routes out of production discovery.
 - Process user files locally. Keep source files, filenames, working rules, custom preview text, signatures, invoice contents, palettes and generated outputs temporary. Keep temporary work across theme and viewport changes. Confirm destructive workspace actions where practical and explain what navigation or reload may discard. Persist only the approved preferences in the [Batch 3 storage contract](FOUNDATION_SPEC.md#batch-3-storage-and-backup).
 - Provide labeled native file selection alongside drop support. Make reordering, selection, sampling, placement and download controls usable with keyboard and touch. Provide visible focus, status and actionable error feedback, including on narrow layouts. Reuse controls with shared behavior.

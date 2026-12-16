@@ -4,12 +4,17 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { TextWorkspace } from "@/components/text-workspace";
 import { controlledButton } from "@/lib/utils";
-import { calendarMonthDays, holidayCountries } from "@/lib/holiday-calendar";
+import { calendarMonthDays, getHolidayCoverage, getMonthHolidays, holidayCountries, holidaySources } from "@/lib/holiday-calendar";
 
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function localMonthLabel(year: number, month: number) {
   return new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date(year, month, 1));
+}
+
+function localDateLabel(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(year, month - 1, day));
 }
 
 export default function HolidayCalendar() {
@@ -19,6 +24,9 @@ export default function HolidayCalendar() {
   const monthLabel = localMonthLabel(month.year, month.month);
   const countryName = holidayCountries.find((entry) => entry.code === country)?.name ?? holidayCountries[0].name;
   const days = calendarMonthDays(month.year, month.month);
+  const coverage = getHolidayCoverage(country, month.year);
+  const monthHolidays = getMonthHolidays(country, month.year, month.month);
+  const sources = coverage?.sourceIds.map((id) => holidaySources.find((source) => source.id === id)).filter((source) => source !== undefined) ?? [];
   const todayDate = `${today.getFullYear().toString().padStart(4, "0")}-${(today.getMonth() + 1).toString().padStart(2, "0")}-${today.getDate().toString().padStart(2, "0")}`;
 
   function shiftMonth(amount: number) {
@@ -62,22 +70,66 @@ export default function HolidayCalendar() {
           </thead>
           <tbody>
             {Array.from({ length: days.length / 7 }, (_, row) => <tr key={row}>
-              {days.slice(row * 7, row * 7 + 7).map((cell, column) => <td key={column} className="p-0.5 align-top">
-                {cell ? <time dateTime={cell.date} aria-current={cell.date === todayDate ? "date" : undefined}
-                  className={`mx-auto grid min-h-10 w-full max-w-12 place-items-center rounded-lg tabular-nums ${cell.date === todayDate ? "bg-selected font-semibold text-accent" : ""}`}>
-                  {cell.day}
-                </time> : <span aria-hidden className="block min-h-10" />}
-              </td>)}
+              {days.slice(row * 7, row * 7 + 7).map((cell, column) => {
+                const matching = cell ? monthHolidays.filter((holiday) => holiday.date === cell.date) : [];
+                return <td key={column} className="p-0.5 align-top">
+                  {cell ? <div className="mx-auto grid min-h-12 w-full max-w-20 justify-items-center rounded-lg p-1">
+                    <time dateTime={cell.date} aria-current={cell.date === todayDate ? "date" : undefined}
+                      aria-label={`${localDateLabel(cell.date)}${matching.length ? `, ${matching.map((holiday) => holiday.name).join(", ")}` : ""}`}
+                      className={`grid size-8 place-items-center rounded-full tabular-nums ${cell.date === todayDate ? "bg-selected font-semibold text-accent" : ""}`}>
+                      {cell.day}
+                    </time>
+                    {matching.length > 0 && <span aria-hidden className="mt-0.5 flex gap-0.5">
+                      {matching.slice(0, 3).map((holiday) => <span key={holiday.id} className={`size-1.5 rounded-full ${holiday.observed ? "bg-warning" : "bg-accent"}`} />)}
+                    </span>}
+                  </div> : <span aria-hidden className="block min-h-12" />}
+                </td>;
+              })}
             </tr>)}
           </tbody>
         </table>
       </section>
 
       <section className="panel mt-5 p-4 sm:p-5" aria-labelledby="holiday-list-heading">
-        <h2 id="holiday-list-heading" className="text-lg font-semibold">Holidays this month</h2>
-        <p role="status" className="mt-3 text-sm text-muted-foreground">
-          Holiday data is unavailable for {countryName} in {monthLabel}. This does not mean there are no holidays. No dates are marked until verified data is available.
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="holiday-list-heading" className="text-lg font-semibold">Holidays this month</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{countryName} · {coverage?.jurisdiction ?? "No supported coverage"}</p>
+          </div>
+          {coverage && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${coverage.status === "verified" ? "bg-success/15 text-success" : coverage.status === "partial" ? "bg-warning/15 text-warning" : "bg-muted text-muted-foreground"}`}>
+            {coverage.status === "verified" ? "Verified coverage" : coverage.status === "partial" ? "Partial coverage" : "Unavailable"}
+          </span>}
+        </div>
+        {coverage?.note && <p className="mt-3 text-sm text-muted-foreground">{coverage.note}</p>}
+        {coverage?.status === "unavailable" || !coverage ? <p role="status" className="mt-3 rounded-lg border border-border p-3 text-sm text-muted-foreground">
+          Holiday data is unavailable for {countryName} in {monthLabel}. This does not mean there are no holidays.
+        </p> : monthHolidays.length > 0 ? <ul className="mt-4 divide-y divide-border" aria-label={`Holidays in ${monthLabel}`}>
+          {monthHolidays.map((holiday) => <li key={holiday.id} className="flex flex-wrap items-start justify-between gap-2 py-3 first:pt-0 last:pb-0">
+            <div className="min-w-0">
+              <p className="font-medium">{holiday.name}{holiday.observed && <span className="ml-2 rounded bg-warning/15 px-2 py-0.5 text-xs text-warning">Observed</span>}</p>
+              {holiday.observedFor && <p className="text-xs text-muted-foreground">In lieu of {localDateLabel(holiday.observedFor)}</p>}
+              <p className="mt-1 text-sm text-muted-foreground">{holiday.classification} · {holiday.jurisdiction}</p>
+            </div>
+            <time dateTime={holiday.date} className="shrink-0 text-sm tabular-nums text-muted-foreground">{localDateLabel(holiday.date)}</time>
+          </li>)}
+        </ul> : <p role="status" className="mt-4 rounded-lg border border-border p-3 text-sm text-muted-foreground">
+          No listed holidays for this month within the coverage shown. This does not exclude holidays outside that coverage.
+        </p>}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-xs text-muted-foreground" aria-label="Calendar marker legend">
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-accent" /> Holiday date</span>
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-warning" /> Observed or replacement date</span>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {country === "PH"
+            ? "Philippine labels distinguish regular holidays, special non-working days, additional special non-working days and special working days."
+            : "Classification names follow the selected jurisdiction’s official schedule; they are not interchangeable between countries."}
         </p>
+        {sources.length > 0 && <div className="mt-4 border-t border-border pt-3">
+          <h3 className="text-sm font-semibold">Official sources</h3>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {sources.map((source) => <li key={source.id}><a className="link" href={source.url} target="_blank" rel="noreferrer">{source.organization}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
+          </ul>
+        </div>}
       </section>
     </TextWorkspace>
   );

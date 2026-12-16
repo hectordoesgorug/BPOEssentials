@@ -104,6 +104,8 @@ Load processors lazily on feature use and serve workers and version-matched asse
 
 Before persisting Batch 3 settings or tool IDs, use the [version 3 storage contract](FOUNDATION_SPEC.md#batch-3-storage-and-backup). Preserve the existing stores and transactional boundaries. Keep user content and generated assets outside persistent state and backups.
 
+The Holiday Calendar uses a small, validated, statically bundled date-only dataset. It does not fetch a calendar service or persist the selected country or month. Every supported country/year has explicit coverage metadata, a stated jurisdiction, verification date and source links; partial and unavailable coverage must never be rendered as a verified empty month. Keep observed dates separate from actual dates and use local Gregorian date construction for display. See the [coverage and source record](HOLIDAY_CALENDAR_DATA.md) and [calendar acceptance cases](TEST_PLAN.md#holiday-calendar).
+
 ## Engineering principles (DD008)
 
 Prefer straightforward, maintainable solutions. Introduce shared abstractions, dependencies, services and infrastructure only when required by approved functionality. Add lightweight CI with the first runnable application checks; expand verification as the application grows. See [Deployment](DEPLOYMENT.md).

@@ -482,6 +482,14 @@ The 2026-12-16 v0.3.0-rc.1 working tree used synthetic records and disposable br
 
 The new checks cover all eight accent choices, keyboard selection and visible focus styling, reload and backup persistence, checklist duplication and deletion, one-off task editing, ordering, completion, uncompletion, deletion and confirmed clearing, recurring reset isolation, note autosave during an in-flight write, independent note duplication and saved collection create/use/add/copy/edit/rename/duplicate/delete, backup restore, clear, stale cross-tab edits, and a 500-tag collection write rejected at the 10 MiB boundary while preserving prior records. Unit coverage checks accent and one-off validation, hashtag collection normalization, name and count bounds, plus shared serialized storage and backup limits. Evidence screenshots use synthetic content at desktop and mobile viewport sizes in ignored `test-results/evidence/`. Physical devices, native Safari, screen-reader output, real browser quota exhaustion and manual acceptance remain unverified.
 
+### Holiday Calendar
+
+- Verify all 12 approved countries and both supported years against the [coverage record](HOLIDAY_CALENDAR_DATA.md). Confirm jurisdiction notes, coverage status, source links and the Philippines-specific holiday categories.
+- Check representative fixed and movable dates, Philippine Eid proclamations, Japanese substitute dates, U.S. federal observed dates, Singapore replacement dates, and New Zealand conditional Mondayisation. Check that two distinct events on one date both appear.
+- Navigate across year boundaries, reset to Today, and inspect leap February. Validate a verified month with no listed dates, partial coverage and India’s unavailable state; missing data must not become a verified empty message.
+- Run the dataset validator against invalid dates, a missing source, duplicate IDs, unsupported country/year records and valid same-day distinct records. Verify date-only rendering under positive and negative device time zones.
+- Check country changes do not persist, source links are keyboard-accessible, markers have accessible names, theme contrast is readable, and the table has no horizontal overflow at 320 CSS pixels. Confirm there are no holiday data network requests.
+
 ### Batch 3 acceptance plan
 
 - **File, image and design tools.** Exercise each [tool-specific acceptance case](BATCH_3_SPEC.md#file-image-and-design-utilities), including portable naming, independent ZIP extraction, image signature and MIME checks, animation and ambiguous orientation rejection, transparency, metadata inspection, target-size handling, geometry and palette reproducibility. Measure typical and near-limit workflows on representative devices. Verify font provenance, licenses, approved catalog coverage, cold comparison transfer and lazy loading.
