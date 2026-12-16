@@ -40,28 +40,25 @@ test("navigation removal requires acknowledgement and preserves output",async({p
   await page.getByLabel("PDF document").setInputFiles(await sample());
   const proceed=page.getByRole("button",{name:"Remove navigation and continue"});
   await expect(proceed).toBeDisabled();
-  await expect(page.getByRole("button",{name:"Split PDF"})).toBeDisabled();
-  await page.getByRole("checkbox",{name:/I understand and acknowledge/}).check();
+  await expect(page.getByRole("button",{name:"Split and Download"})).toBeDisabled();
+  await page.getByRole("checkbox",{name:/I acknowledge navigation loss/}).check();
   await proceed.click();
-  await page.getByRole("button",{name:"Split PDF"}).click();
-  await expect(page.getByRole("button",{name:"sample-1.pdf"})).toBeEnabled();
+  await page.getByRole("button",{name:"Split and Download"}).click();
+  await expect(page.getByRole("button",{name:"Download sample-split.pdf"})).toBeEnabled();
 });
 
 test("raster credentials notice, navigation alignment and clear",async({page})=>{
   await page.goto("/tools/pdf-to-image-converter");
   await page.getByLabel("PDF document").setInputFiles(await sample(true));
-  await expect(page.getByText(/This document contains Content Credentials metadata/)).toBeVisible();
-  const prev=await page.getByRole("button",{name:"Previous page"}).boundingBox();
-  const next=await page.getByRole("button",{name:"Next page"}).boundingBox();
-  const input=await page.getByLabel("Page",{exact:true}).boundingBox();
-  expect(Math.abs(prev!.y+prev!.height-input!.y-input!.height)).toBeLessThanOrEqual(2);
-  expect(Math.abs(next!.y+next!.height-input!.y-input!.height)).toBeLessThanOrEqual(2);
-  await page.getByRole("button",{name:"Next page"}).click();
-  await expect(page.getByLabel("Page",{exact:true})).toHaveValue("2");
+  await expect(page.getByText(/Content Credentials will not be carried/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Select page 2"})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Select page 2"}).click();
+  await expect(page.getByRole("button",{name:"Select page 2"})).toHaveAttribute("aria-pressed","false");
+  await expect(page.getByRole("radio",{name:"Pick pages"})).toBeChecked();
   page.once("dialog",dialog=>dialog.accept());
   await page.getByRole("button",{name:"Clear",exact:true}).click();
   await expect(page.getByLabel("Page",{exact:true})).toHaveCount(0);
-  await expect(page.getByText(/Content Credentials metadata/)).toHaveCount(0);
+  await expect(page.getByText(/Content Credentials will not be carried/)).toHaveCount(0);
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
 });
 
@@ -78,13 +75,13 @@ test("files remain removable when rename rules produce a collision",async({page}
 test("visual signature placement works after acknowledged navigation removal",async({page})=>{
   await page.goto("/tools/pdf-signature-placement");
   await page.getByLabel("PDF document").setInputFiles(await sample());
-  await page.getByRole("checkbox",{name:/I understand and acknowledge/}).check();
+  await page.getByRole("checkbox",{name:/I acknowledge navigation loss/}).check();
   await page.getByRole("button",{name:"Remove navigation and continue"}).click();
   await page.getByLabel("Signature source").selectOption("typed");
   await page.getByLabel("Signature text").fill("Sample signer");
   await page.getByRole("button",{name:"Add signature placement"}).click();
   await expect(page.getByRole("combobox",{name:/Placement/})).toBeVisible();
-  await page.getByRole("button",{name:"Export signed copy"}).click();
-  await expect(page.getByRole("button",{name:"sample-signed.pdf"})).toBeEnabled();
+  await page.getByRole("button",{name:"Download signed PDF"}).click();
+  await expect(page.getByRole("button",{name:"Download sample-signed.pdf"})).toBeEnabled();
 });
 

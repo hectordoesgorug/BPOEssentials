@@ -52,6 +52,7 @@ export function Renamer(){
           job.reset();setSources(selected.map(file=>({id:crypto.randomUUID(),file})));setNow(Date.now());
         }catch(error){job.setError((error as Error).message);}
       }}/>
+      <div className="actions"><button type="button" className="border border-control" onClick={clear}>Clear</button></div>
       {!!files.length&&<p>{files.length} files · {(files.reduce((sum,file)=>sum+file.size,0)/MiB).toFixed(2)} MiB combined input</p>}
       <fieldset disabled={job.busy} className="grid gap-4">
         <div className="grid gap-2">
@@ -105,7 +106,6 @@ export function Renamer(){
         <span>{source.file.name}</span><button type="button" aria-label={"Remove "+source.file.name+" from batch"} onClick={()=>removeSource(source.id)}><X size={16} aria-hidden/></button>
       </div>)}
     </Panel>}
-    <div className="actions"><button type="button" className="border border-control" onClick={clear}>Clear</button></div>
     <Downloads entries={preview.value??[]} limit={cap.zip} job={job} zipOnly/>
     <JobStatus job={job}/>
   </>;

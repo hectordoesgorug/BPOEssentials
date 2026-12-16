@@ -2,6 +2,8 @@
 
 ## 0.3.0-rc.1 — Unreleased
 
+- Add consented removal of recognized PDF Content Credentials, compact PDF controls, visual text and date placement, and automatic downloads with recovery. Refine converter page selection and resolution presets.
+
 - Add individual rename exclusions, consented PDF navigation removal and a read-only Content Credentials exception for raster conversion. Align PDF page controls and reset pending work on Clear.
 
 - Refine template and clock colors, work-hour controls, image workspace clearing and target sizes, rename export controls and JSON actions. Assess PDF navigation removal in synthetic tests only.

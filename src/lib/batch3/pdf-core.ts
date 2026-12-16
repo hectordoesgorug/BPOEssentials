@@ -9,7 +9,7 @@ export type PdfLimits = ReturnType<typeof pdfLimits>;
 export type PageGroup = {document:number;pages:number[]};
 export type Placement = {page:number;x:number;y:number;width:number;height:number;rotation:number;opacity:number;image:number};
 export type PdfTask = { files:Blob[]; limits:PdfLimits } & (
-  {kind:"inspect"; readOnly:boolean; raster?:boolean; assessNavigation?:boolean} | {kind:"copy"; groups:PageGroup[][]; removeNavigation?:boolean} | {kind:"sign"; placements:Placement[]; images:Blob[]; removeNavigation?:boolean}
+  {kind:"inspect"; readOnly:boolean; raster?:boolean; assessNavigation?:boolean; assessCredentials?:boolean} | {kind:"copy"; groups:PageGroup[][]; removeNavigation?:boolean; removeCredentials?:boolean} | {kind:"sign"; placements:Placement[]; images:Blob[]; removeNavigation?:boolean; removeCredentials?:boolean}
 );
 
 const name = PDFName.of;
@@ -114,7 +114,7 @@ async function inspectContent(stream: PDFStream, budget: number) {
   return total;
 }
 
-async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:AbortSignal, options:{raster?:boolean;assessNavigation?:boolean}={}) {
+async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:AbortSignal, options:{raster?:boolean;assessNavigation?:boolean;assessCredentials?:boolean}={}) {
   const data = new Uint8Array(await file.arrayBuffer());
   signal?.throwIfAborted();
   if (!/^%PDF-[12]\.\d/.test(decoder.decode(data.subarray(0,16))) ||
@@ -124,7 +124,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
   catch(error) { throw Error(/encrypt/i.test(String(error))?"Encrypted PDFs are unsupported.":"PDF structural parsing failed. The file may be malformed or use an unsupported structure.",{cause:error}); }
   const pages=doc.getPages();
   if (!pages.length || pages.length>limits.pages) throw Error("The PDF page count exceeds the limit.");
-  const credentials=readOnly&&options.raster?credentialObjects(doc):new Map<PDFObject,string>();
+  const credentials=(readOnly&&options.raster||options.assessCredentials)?credentialObjects(doc):new Map<PDFObject,string>();
   const objects=doc.context.enumerateIndirectObjects();
   if(objects.length>50_000) throw Error("The PDF has too many objects to inspect.");
   const pending:PDFObject[]=objects.map(([,object])=>object);
@@ -193,6 +193,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       }
     }
   }
+  if(!readOnly && credentials.size && !options.assessCredentials)throw Error("Embedded PDF files are unsupported.");
   if(!readOnly && signed)throw Error("Digitally signed PDFs cannot be modified.");
   if(!readOnly && unsupportedNavigation && (!options.assessNavigation||!navigationSafe))throw Error("PDF "+[...navigation].join(", ")+" cannot be preserved reliably in this write operation. Use a document without these features.");
   let budget=pdfInspectionBudget;
@@ -211,11 +212,11 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
   for(const [index,file] of files.entries()){
     signal?.throwIfAborted();
     report?.("Checking document "+(index+1)+" of "+files.length);
-    const admitted=await admit(file,task.kind==="inspect"&&task.readOnly,limits,signal,task.kind==="inspect"?task:{assessNavigation:!!task.removeNavigation});
+    const admitted=await admit(file,task.kind==="inspect"&&task.readOnly,limits,signal,task.kind==="inspect"?task:{assessNavigation:!!task.removeNavigation,assessCredentials:!!task.removeCredentials});
     let {doc}=admitted;
     navigation.push(admitted.navigation);credentials.push(admitted.credentials);
-    if(task.kind!=="inspect"&&task.removeNavigation&&admitted.navigation){
-      removeNavigation(doc);
+    if(task.kind!=="inspect"&&(task.removeNavigation&&admitted.navigation||task.removeCredentials&&admitted.credentials)){
+      if(task.removeNavigation&&admitted.navigation)removeNavigation(doc);
       const rebuilt=await PDFDocument.create({updateMetadata:false});
       for(const page of await rebuilt.copyPages(doc,doc.getPageIndices()))rebuilt.addPage(page);
       const bytes=await rebuilt.save({updateFieldAppearances:false});

@@ -63,3 +63,38 @@ test("navigation removal requires opt-in and preserves page content while reject
   page.node.set(key("Annots"),ctx.obj([ctx.register(ctx.obj({Type:"Annot",Subtype:"Text",Rect:[0,0,10,10]}))]));
   await expect(processPdf({kind:"copy",files:[await asBlob(doc)],limits,removeNavigation:true,groups:[[{document:0,pages:[0]}]]})).rejects.toThrow(/cannot be preserved/);
 });
+
+test("credential removal requires explicit write consent and preserves page content",async()=>{
+  const {doc}=await credentials();
+  const page=doc.getPage(0),ctx=doc.context;
+  page.node.set(key("Annots"),ctx.obj([ctx.register(ctx.obj({Type:"Annot",Subtype:"Link",Rect:[0,0,10,10],Border:[0,0,0],Dest:[page.ref,"Fit"]}))]));
+  const file=await asBlob(doc),original=new Uint8Array(await file.arrayBuffer());
+  await expect(processPdf({kind:"inspect",files:[file],limits,readOnly:false,assessNavigation:true,assessCredentials:true}))
+    .resolves.toMatchObject({navigation:[true],credentials:[true]});
+  for(const flags of [{},{removeNavigation:true},{removeCredentials:true}]){
+    await expect(processPdf({kind:"copy",files:[file],limits,...flags,groups:[[{document:0,pages:[0]}]]})).rejects.toThrow();
+  }
+  const result=await processPdf({kind:"copy",files:[file],limits,removeNavigation:true,removeCredentials:true,groups:[[{document:0,pages:[0]}]]});
+  const reopened=await PDFDocument.load(await result.files[0].arrayBuffer());
+  expect(reopened.getPageCount()).toBe(1);
+  for(const label of ["AF","Names","Outlines"])expect(reopened.catalog.has(key(label))).toBe(false);
+  expect(reopened.getPage(0).node.has(key("Annots"))).toBe(false);
+  await expect(processPdf({kind:"inspect",files:result.files,limits,readOnly:false})).resolves.toMatchObject({counts:[1]});
+  expect(new Uint8Array(await file.arrayBuffer())).toEqual(original);
+  const signed=await processPdf({kind:"sign",files:[file],limits,removeNavigation:true,removeCredentials:true,images:[],placements:[]});
+  await expect(processPdf({kind:"inspect",files:signed.files,limits,readOnly:false})).resolves.toMatchObject({credentials:[false]});
+});
+
+test("write consent never permits disguised attachments, scripts, signatures or excessive pages",async()=>{
+  for(const variant of ["attachment","disguise","script","signature","annotation","limit"]){
+    const {doc,ctx,spec}=await credentials();
+    if(variant==="attachment")await doc.attach(new Uint8Array([9]),"ordinary.txt");
+    if(variant==="disguise")(ctx.lookup(spec) as PDFDict).set(key("AFRelationship"),key("Data"));
+    if(variant==="script")doc.catalog.set(key("OpenAction"),ctx.obj({S:"JavaScript",JS:PDFString.of("test")}));
+    if(variant==="signature")doc.catalog.set(key("Test"),ctx.obj({Type:"Sig",ByteRange:[0,1,2,3]}));
+    if(variant==="annotation")doc.getPage(0).node.set(key("Annots"),ctx.obj([ctx.register(ctx.obj({Type:"Annot",Subtype:"Text",Rect:[0,0,10,10]}))]));
+    if(variant==="limit")doc.addPage();
+    await expect(processPdf({kind:"copy",files:[await asBlob(doc)],limits:variant==="limit"?{...limits,pages:1}:limits,
+      removeNavigation:true,removeCredentials:true,groups:[[{document:0,pages:[0]}]]})).rejects.toThrow();
+  }
+});

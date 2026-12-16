@@ -1202,7 +1202,9 @@ Use shared, keyboard-accessible segmented selectors for clock format, note sorti
 
 ## Interface refinements and PDF assessment
 
-Use theme-aware category and clock status accents with visible text labels. Keep temporary image workspace clearing separate from saved preferences. The [PDF assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) informed an opt-in navigation-removal path. Require acknowledgment of navigation and document-level losses, inspect the source and validate reconstructed output. Allow a structurally recognized C2PA manifest for read-only raster inspection only. Generated images omit the original credentials and do not authenticate provenance.
+Use theme-aware category and clock status accents with visible text labels. Keep temporary image workspace clearing separate from saved preferences. The [PDF assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) informed an opt-in navigation-removal path. Require acknowledgment of navigation and document-level losses, inspect the source and validate reconstructed output. Allow a structurally recognized C2PA manifest for read-only raster inspection. Generated images omit the original credentials and do not authenticate provenance.
+
+For PDF writes, allow removal of the same strictly recognized credential manifest after separate acknowledgment. Reconstruct pages and validate the output with the normal write checks. Disclose possible loss of catalog information and preserve the original source. Continue rejecting other attachments and unsupported content. Use automatic downloads with recovery actions, bounded page previews and shared visual placement controls for signatures, text and dates.
 
 ## Pending details
 

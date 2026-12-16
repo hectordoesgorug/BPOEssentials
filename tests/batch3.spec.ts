@@ -18,6 +18,14 @@ async function download(page:Page,name:string,info?:TestInfo) {
   return {name:result.suggestedFilename(),content};
 }
 
+async function generate(page:Page,action:string,name:string,info?:TestInfo){
+  const [result]=await Promise.all([page.waitForEvent("download",{timeout:30000}),button(page,action).click()]);
+  expect(result.suggestedFilename()).toBe(name);
+  const target=await result.path(),content=await readFile(target);
+  if(info)await info.attach(name,{path:target,contentType:"application/octet-stream"});
+  return {name,content};
+}
+
 test("renamer exports collision-safe byte-identical ZIP only",async({page},info)=>{
   await page.goto("/tools/bulk-file-renamer");
   await page.getByLabel("Source files").setInputFiles([{name:"one.txt",mimeType:"text/plain",buffer:Buffer.from("first")},
@@ -97,17 +105,17 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
   await page.getByLabel("PDF documents").setInputFiles(path("protected.pdf"));
   await expect(page.getByRole("alert").filter({hasText:"Encrypted"})).toBeVisible();
   await page.getByLabel("PDF documents").setInputFiles(["office-a.pdf","scan.pdf"].map(path));
-  await expect(page.getByLabel("Export pages")).toHaveCount(2);
+  await expect(page.getByLabel("Export pages")).toBeVisible();
   await page.getByLabel("Export pages").first().fill("2, 1");
-  await button(page,"Merge PDFs").click();
-  const merged=await PDFDocument.load((await download(page,"merged.pdf",info)).content);
+  const merged=await PDFDocument.load((await generate(page,"Merge and Download","merged.pdf",info)).content);
   expect(merged.getPageCount()).toBe(3);
   expect(merged.getPage(0).getRotation().angle).toBe(90);
   await page.goto("/tools/pdf-splitter");
   await page.getByLabel("PDF document").setInputFiles(path("office-a.pdf"));
   await page.getByLabel("Page groups (comma separated)").fill("2-3,4");
-  await button(page,"Split PDF").click();
-  expect((await PDFDocument.load((await download(page,"office-a-1.pdf",info)).content)).getPageCount()).toBe(2);
+  const split=await generate(page,"Split and Download","office-a-split.zip",info);
+  const parts=unzipSync(split.content);
+  expect((await PDFDocument.load(parts["office-a-split-01.pdf"])).getPageCount()).toBe(2);
   await page.goto("/tools/pdf-signature-placement");
   await page.getByLabel("PDF document").setInputFiles(path("signed-marker.pdf"));
   await expect(page.getByRole("alert").filter({hasText:"Digitally signed"})).toBeVisible();
@@ -118,8 +126,7 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
   await button(page,"Add signature placement").click();
   await page.getByLabel("Rotation (degrees)").fill("27");
   await page.getByLabel("Opacity (%)").fill("65");
-  await button(page,"Export signed copy").click();
-  const signed=await PDFDocument.load((await download(page,"office-a-signed.pdf",info)).content);
+  const signed=await PDFDocument.load((await generate(page,"Download signed PDF","office-a-signed.pdf",info)).content);
   expect(signed.getPageCount()).toBe(4);
   expect(signed.getPage(1).getRotation().angle).toBe(90);
   expect(signed.getPage(1).getCropBox()).toEqual({x:34,y:26,width:632,height:448});
@@ -128,10 +135,9 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
 test("PDF raster export renders scan content and respects requested page dimensions",async({page},info)=>{
   await page.goto("/tools/pdf-to-image-converter");
   await page.getByLabel("PDF document").setInputFiles(path("scan.pdf"));
-  await expect(page.getByLabel("Export pages")).toHaveValue("1");
+  await expect(page.getByText("1 selected pages")).toBeVisible();
   await expect(page.getByText("750 × 525 pixels")).toBeVisible();
-  await button(page,"Render selected pages").click();
-  const raster=await download(page,"page-001.png",info);
+  const raster=await generate(page,"Convert and Download","scan-page-01.png",info);
   expect(inspect(raster.content)).toMatchObject({mime:"image/png",w:750,h:525});
   const pixel=await page.evaluate(async data=>{
     const bitmap=await createImageBitmap(new Blob([new Uint8Array(data)],{type:"image/png"}));
@@ -144,11 +150,10 @@ test("PDF raster export renders scan content and respects requested page dimensi
   },[...raster.content]);
   expect(pixel[2]).toBeGreaterThan(pixel[0]+30);
   page.once("dialog",dialog=>dialog.accept());
-  await page.getByLabel("PDF document").setInputFiles(path("scan-jpx.pdf"));
+  await page.getByLabel("Change").setInputFiles(path("scan-jpx.pdf"));
   await expect(page.getByText(/^scan-jpx.pdf ·/)).toBeVisible();
-  await expect(page.getByLabel("Export pages")).toHaveValue("1");
-  await button(page,"Render selected pages").click();
-  const jpx=await download(page,"page-001.png",info);
+  await expect(page.getByText("1 selected pages")).toBeVisible();
+  const jpx=await generate(page,"Convert and Download","scan-jpx-page-01.png",info);
   expect(inspect(jpx.content).mime).toBe("image/png");
   expect(jpx.content.length).toBeGreaterThan(1000);
   expect(jpx.content.equals(raster.content)).toBe(false);
