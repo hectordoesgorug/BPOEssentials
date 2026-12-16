@@ -205,23 +205,27 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Data storage and privacy | IndexedDB v4 with one preference record and separate template, checklist, note and hashtag collection stores. Backups use format 4 and accept formats 1–4 |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
-| Versioning | SemVer (DD010). Version 0.3.0 prepared locally; public release remains 0.2.1 |
+| Versioning | SemVer (DD010). Version 0.3.0 published December 17, 2026 PHT |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 31 implemented utilities across eleven categories in the prepared 0.3.0 release. Public 0.2.1 offers 19 across seven categories |
+| Tool registry | 31 public utilities across eleven categories in 0.3.0 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1 and 2 released. Batch 3 and Holiday Calendar implemented. M16 complete within accepted limitations; M17 publication pending |
+| Application implementation | Batches 1–3 and Holiday Calendar released. M16 complete within accepted limitations; M17 publication complete |
 | Automated tests/builds and CI | [Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063) passed at 1ac9158. Local release verification is recorded in the [test plan](docs/TEST_PLAN.md#release-preparation-and-acceptance) |
-| Vercel setup and deployment | Production serves v0.2.1. The maintainer confirmed Standard Protection, disabled automatic production domain assignment and manual promotion |
-| Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
+| Vercel setup and deployment | Production serves v0.3.0. The maintainer confirmed Standard Protection, disabled automatic production domain assignment and manual promotion |
+| Releases | Website, annotated tags and GitHub Releases published through 0.3.0. |
 
 ## Release preparation
 
-The prepared 0.3.0 release includes categorized templates, additional paid overtime, invoice clearing, responsive metrics, expanded image presets and compression formats, a progressive font catalog and pattern-based renaming. Eligible PDF navigation and strictly recognized Content Credentials can be removed with separate acknowledgment. Other attachments and unsupported visible annotations remain restricted. Raster inspection permits the recognized manifest without authenticating it. See [utility specifications](docs/BATCH_3_SPEC.md) and [verification](docs/TEST_PLAN.md#local-utility-refinement-checks).
+Version 0.3.0 includes categorized templates, additional paid overtime, invoice clearing, responsive metrics, expanded image presets and compression formats, a progressive font catalog and pattern-based renaming. Eligible PDF navigation and strictly recognized Content Credentials can be removed with separate acknowledgment. Other attachments and unsupported visible annotations remain restricted. Raster inspection permits the recognized manifest without authenticating it. See [utility specifications](docs/BATCH_3_SPEC.md) and [verification](docs/TEST_PLAN.md#local-utility-refinement-checks).
 
-The directory, navigation, Notes and Sign PDF refinements are included in the candidate. Category expansion stays in shell memory and signing supports keyboard repositioning. See [verification results](docs/TEST_PLAN.md#interface-refinement-verification). M16 is complete. Protected-preview acceptance passed and deployment controls were confirmed by the maintainer. Native-browser and manual accessibility limitations were explicitly accepted. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow) for separately authorized publication. Production remains on v0.2.1.
+The directory, navigation, Notes and Sign PDF refinements are included in the release. Category expansion stays in shell memory and signing supports keyboard repositioning. See [verification results](docs/TEST_PLAN.md#interface-refinement-verification). M16 is complete. Protected-preview acceptance passed and deployment controls were confirmed by the maintainer. Native-browser and manual accessibility limitations were explicitly accepted.
+
+## 2026-12-17 — Version 0.3.0 published
+
+M17 publication is complete. [PR #7](https://github.com/hectordoesgorug/BPOEssentials/pull/7) merged the release at `afc82a1ef808daaf779ce6907110bb2d9eac465c`; [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed. The approved production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` serves the public site. [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published at 02:11:21 PHT. The annotated tag resolves to the published revision. See the [deployment record](docs/DEPLOYMENT.md#version-030-publication) for recovery guidance and publication details.

@@ -2,15 +2,15 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.2.1 offers 19 browser-based utilities across seven categories. No account is required.
+[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.3.0 offers 31 browser-based utilities across eleven categories. No account is required.
 
-[v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published on December 15, 2026. It fixes unexpected drawer closure on narrow screens and missing warnings when a confirmation reopens immediately after Escape. See the [release notes](CHANGELOG.md#021--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
+[v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published on December 17, 2026 PHT. See the [release notes](CHANGELOG.md#030--2026-12-17) and [deployment record](docs/DEPLOYMENT.md#version-030-publication).
 
-## Prepared release
+## Version 0.3.0
 
-The locally prepared 0.3.0 release adds twelve utilities, including [file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11) and Holiday Calendar. It contains 31 utilities across eleven categories. Publication is pending. The Holiday Calendar bundles verified 2026–2027 dates where official schedules are available and labels partial or unavailable country/year coverage. Its [coverage record](docs/HOLIDAY_CALENDAR_DATA.md) documents jurisdiction limits, sources and update steps. [Release acceptance](docs/TEST_PLAN.md#release-preparation-and-acceptance) is complete within the recorded limitations. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
+Version 0.3.0 adds twelve utilities, including [file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11) and Holiday Calendar. The Holiday Calendar bundles 2026–2027 dates where official schedules are available and labels partial or unavailable country/year coverage. Its [coverage record](docs/HOLIDAY_CALENDAR_DATA.md) documents jurisdiction limits, sources and update steps. [Release acceptance](docs/TEST_PLAN.md#release-preparation-and-acceptance) is complete within the recorded limitations. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
 
-**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The prepared release upgrades IndexedDB to version 4, uses preference schema 4, imports backup versions 1–4 and writes version 4. Version 0.2.1 cannot open the upgraded database or restore a version 4 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
+**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. Version 0.3.0 upgrades IndexedDB to version 4, uses preference schema 4, imports backup versions 1–4 and writes version 4. Version 0.2.1 cannot open the upgraded database or restore a version 4 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
 
 ## Original nine tools
 

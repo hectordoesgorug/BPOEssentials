@@ -1,16 +1,16 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. The prepared 0.3.0 release contains 31 utilities across eleven categories. Publication is pending. Batch 4 remains provisional.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. Batch 4 remains provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1 and 2 released; Batch 3 implemented in the candidate |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–3 released |
 | 3 | Advanced utility feasibility and later batches | Planned |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
-| 6 | Release readiness, documentation and authorized production deployments | Versions 0.1.0, 0.2.0 and 0.2.1 published |
+| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.3.0 published |
 | 7 | Ongoing maintenance and future feature evaluation | Planned |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -59,16 +59,16 @@ These steps imply no separate releases or required commit boundaries. Follow the
 
 ## Batch 3 milestones (DD080)
 
-The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M15 form one development milestone. M16 readiness is complete. M17 publication remains a separate approval gate.
+The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M15 form one development milestone. M16 readiness and M17 publication are complete.
 
 | Milestone | Scope | Target version |
 | --- | --- | --- |
 | M13 | Feasibility and specification | 0.2.1 |
 | M14–M15 | Shared foundations and all eleven Batch 3 utilities | 0.3.0-dev.1 |
 | M16 | Integration and release readiness, complete | 0.3.0-rc.1 |
-| M17 | Local release preparation complete; publication pending | 0.3.0 |
+| M17 | Release preparation and publication complete | 0.3.0 |
 
-The [candidate acceptance](TEST_PLAN.md#release-preparation-and-acceptance) covers automated checks, same-origin recovery and the maintainer-reported protected-preview review. Native-browser and manual accessibility limitations were explicitly accepted. The public site remains on v0.2.1 pending release approval.
+The [candidate acceptance](TEST_PLAN.md#release-preparation-and-acceptance) covers automated checks, same-origin recovery and the maintainer-reported protected-preview review. Native-browser and manual accessibility limitations were explicitly accepted. The public site serves v0.3.0.
 
 ## Post-v0.3.0 — CI optimization
 
