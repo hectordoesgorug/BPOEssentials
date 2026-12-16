@@ -31,11 +31,11 @@ function ClockFace({ zone, instant, format }: {
       <p className="text-sm text-muted-foreground">{date}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between border-t pt-3 text-sm">
         <span>{offset}</span>
-        <span className="flex items-center gap-2 text-accent">
+        <span className={"flex items-center gap-2 "+(day?"text-[var(--clock-day)]":"text-[var(--clock-night)]")}>
           <Icon size={17} aria-hidden /> {day ? "Day" : "Night"}
         </span>
       </div>
-      <p className="clock-status mt-2 text-sm" aria-live="off">{availability === "Work" ? "Within working hours" : availability === "Sleep" ? "Outside working hours · typical sleep period" : "Outside working hours"}</p>
+      <p className={"clock-status mt-2 text-sm "+(availability==="Work"?"text-[var(--record-green)]":availability==="Sleep"?"text-error":"text-[var(--record-orange)]")} aria-live="off">{availability === "Work" ? "Within working hours" : availability === "Sleep" ? "Outside working hours · typical sleep period" : "Outside working hours"}</p>
       <p className="clock-relative text-sm text-muted-foreground">{relativeOffset(cityLocal.offset - deviceOffset)}</p>
     </>
   );

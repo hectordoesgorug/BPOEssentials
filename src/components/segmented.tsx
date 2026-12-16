@@ -6,15 +6,15 @@ const base="inline-flex min-h-9 cursor-pointer items-center justify-center round
 const selected="border-accent bg-selected font-semibold text-accent";
 const idle="border-control bg-surface text-muted-foreground hover:bg-hover";
 
-export function Segmented<T extends string>({label,options,value,onChange,disabled=false}:{
-  label:string;options:readonly T[];value:T;onChange:(value:T)=>void;disabled?:boolean;
+export function Segmented<T extends string>({label,options,value,onChange,disabled=false,labels}:{
+  label:string;options:readonly T[];value:T;onChange:(value:T)=>void;disabled?:boolean;labels?:Partial<Record<T,string>>;
 }){
   const id=useId();
   return <fieldset disabled={disabled} className="min-w-0"><legend className="mb-1 text-sm font-medium">{label}</legend>
     <div className="flex flex-wrap gap-1">{options.map(option=><label key={option} className="relative">
       <input type="radio" name={id} value={option} checked={value===option} onChange={()=>onChange(option)}
         className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"/>
-      <span className={`${base} ${value===option?selected:idle} peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent`}>{option}</span>
+        <span className={`${base} ${value===option?selected:idle} peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent`}>{labels?.[option]??option}</span>
     </label>)}</div>
   </fieldset>;
 }

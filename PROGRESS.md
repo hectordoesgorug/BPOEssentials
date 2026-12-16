@@ -191,6 +191,8 @@ The local candidate includes restricted note formatting, expanded communication 
 
 The candidate resolves indirect PDF names during admission. A synthetic over-limit scan that previously exported as a blank PNG now fails before rendering. [Local verification](docs/TEST_PLAN.md#batch-3-local-candidate) covers the integrated build and synthetic storage recovery.
 
+The local candidate also includes theme-aware template and clock accents, aligned shift and image controls, cancellable image workspaces, ZIP-only renaming and aligned JSON actions. A synthetic PDF navigation-removal assessment is recorded in the [document specification](docs/BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082). Production behavior remains unchanged pending approval of the preservation tradeoffs.
+
 ## Current state
 
 | Area | Status |

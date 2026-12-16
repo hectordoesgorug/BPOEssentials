@@ -110,6 +110,8 @@ test("segmented selectors support arrow keys and retain their values",async({pag
 
 test("compressor preserves original formats and dimensions for a reachable target",async({page})=>{
   await page.goto("/tools/image-compressor");
+  await expect(page.getByLabel("Output format")).toHaveValue("image/webp");
+  await page.getByLabel("Output format").selectOption("");
   await page.getByLabel("Images",{exact:true}).setInputFiles(["alpha.png","o6.jpg","alpha.webp"].map(name=>"tests/fixtures/batch3/"+name));
   await page.getByLabel("Target size in KiB (optional)").fill("500");
   await page.getByRole("button",{name:"Compress images"}).click();

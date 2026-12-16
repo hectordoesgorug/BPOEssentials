@@ -46,7 +46,7 @@ These ceilings guide implementation and acceptance. Check decoded resource sizes
 
 Select multiple files and expand a literal name pattern using {name}, {n}, {date}, {today}, {original} and {ext}. Modification and current dates use local time, with the current date captured when files are selected. Apply literal replacement, case conversion and space handling to the original stem before expanding {name}. The {original} token retains the original stem. Append the original extension unless {ext} is present or the result already ends in that extension. Extension case can be preserved, lowered or raised. No format conversion occurs.
 
-Offer selection, name, date and size ordering, reversal, a starting number, step and padding. Preview sequence, original and proposed names, and sanitization or collision warnings. Add deterministic suffixes when enabled and block conflicts when disabled. Preserve dotfiles and compound extensions. Downloads retain original bytes. ZIP headers count toward the separate output limit.
+Offer selection, name, date and size ordering, reversal, a starting number, step and padding. Preview sequence, original and proposed names, and sanitization or collision warnings. Add deterministic suffixes when enabled and block conflicts when disabled. Preserve dotfiles and compound extensions. Downloads retain original bytes. Provide ZIP-only export. ZIP headers count toward the separate output limit. Use grouped segmented controls and confirm before clearing meaningful work, including the preview and date snapshot.
 
 **Acceptance** — Exercise token expansion, literal replacement, ordering, numbering, extension edge cases, Unicode-equivalent names, reserved names and case-insensitive collisions. Reopen ZIPs independently and compare output names, order, entry count and file bytes. Check empty files, cancellation and batch limits.
 
@@ -58,7 +58,7 @@ Support still JPEG, PNG and WebP as inputs and outputs. Validate signatures, con
 
 Compress one file or a batch while preserving the oriented pixel dimensions. Show before-and-after previews, byte sizes and the percentage saved, including output growth. Provide JPEG and WebP quality from 5% to 95% and optional target size. Try at most eight quality settings and select the highest tested quality that meets the target. If none fits, show the smallest observed result and require explicit acceptance for its download. PNG uses lossless re-encoding. Output dimensions remain fixed during target-size trials. Offer individual downloads and ZIP.
 
-Keep the original format by default and allow explicit JPEG, PNG or WebP output. PNG ignores quality and may grow after re-encoding. JPEG composites transparency over the selected background. Show target achievement and distinguish reductions, unchanged sizes and increases. The reported identical PNG sizes cannot be reproduced exactly without the source image.
+Default to WebP and allow explicit JPEG, PNG, WebP or original format. Show the selected format before processing. PNG ignores quality and may grow after re-encoding. Recommend WebP or JPEG when PNG misses the target, without changing the selection. JPEG composites transparency over the selected background. Show target achievement and distinguish reductions, unchanged sizes and increases. The reported identical PNG sizes cannot be reproduced exactly without the source image.
 
 **Acceptance** — Verify dimensions, alpha and JPEG background, quality choices, a reachable and unreachable target, larger-than-source output, acceptance before download and ZIP integrity.
 
@@ -66,13 +66,13 @@ Keep the original format by default and allow explicit JPEG, PNG or WebP output.
 
 Resize one file or a batch by pixels, percentage or preset. Provide aspect-ratio lock, fit, padded fit, center fill, stretch and optional upscaling prevention. Round positive dimensions to the nearest integer with a minimum of one pixel. Fit uses fitted dimensions. Padded fit uses the requested output canvas and centers the image. Center fill crops from the center to the requested dimensions. Report a conflict when fill requires upscaling and upscaling is disabled. Stretch can constrain each axis independently when upscaling is disabled.
 
-The [configured presets](../src/lib/batch3/image-presets.ts) group 22 labeled dimensions by Instagram, Facebook, LinkedIn, X / Twitter, YouTube, Pinterest, TikTok and Other. These are drafting conveniences. Manual dimension changes clear the selected preset.
+The [configured presets](../src/lib/batch3/image-presets.ts) group 22 labeled dimensions by Instagram, Facebook, LinkedIn, X / Twitter, YouTube, Pinterest, TikTok and Other. These are drafting conveniences. Manual dimension changes clear the selected preset. Align pixel dimensions, sizing mode and background on wide layouts and wrap on narrow screens. Compressor, resizer and converter Clear actions cancel or invalidate active work and reset temporary workspace controls without changing saved preferences.
 
 **Acceptance** — Check exact dimensions and representative pixel positions for each mode, including a narrow aspect ratio, one-pixel output, padding, crop anchor and the upscaling conflict.
 
 ### Image Format Converter (DD063)
 
-Convert individual files or batches with a common output format or a per-file override. Expose lossy quality where supported and allow a configurable background when removing transparency. Show previews and compare sizes. Offer individual downloads and ZIP.
+Convert individual files or batches with a common output format or a per-file override. Expose lossy quality where supported and allow a configurable background when removing transparency. Reuse bounded target-size trials for JPEG and WebP, including per-file overrides. Report PNG target misses and require explicit acceptance of missed targets before download. Show previews and compare sizes. Offer individual downloads and ZIP.
 
 **Acceptance** — Reopen outputs from all nine supported format pairs and verify format, dimensions, alpha or compositing, metadata stripping and output byte counts. Test encoder fallback and a batch with a failed item.
 
@@ -103,6 +103,8 @@ Provide interactive pixel sampling with keyboard and pointer controls. Show HEX,
 ### PDF admission, preview and export (DD076, DD082)
 
 Support ordinary unencrypted workplace PDFs. Preserve supported selectable text, vectors, scans, page boxes and rotation in written PDFs. Reject files that are encrypted, malformed, interactive forms, or contain active actions, scripts or attachments outside the verified support boundary. Reject detected digitally signed PDFs for modification. Static rendering gives no assurance of signature validity. Keep annotation, hyperlink and bookmark preservation outside the initial write path unless verified within the approved scope. Reject or clearly warn before export where content cannot be reliably retained. Never carry forward unreviewed actions.
+
+A test-only navigation-removal experiment reconstructed synthetic PDFs after read-only admission. Simple borderless links and outlines were removed; page operators, geometry, rotation, rendered pixels and selectable text matched, and the result passed write admission. Unrelated text annotations were retained and still failed write admission. Scripts, attachments, forms and signed fixtures were rejected. Reconstruction also drops catalog-level features such as page labels, named destinations and metadata. The experiment does not establish safety for arbitrary PDFs. Documents with unrelated annotations still fail the current write checks. Production navigation removal remains disabled pending explicit approval. A future implementation should strictly validate navigation and document features, reconstruct only eligible pages with consent, and run full admission on the output.
 
 Use static Canvas previews, without interactive PDF scripting or external actions. Check source resources as well as output page geometry. If a source image exceeds the rendering limit, reject or clearly fail the affected output. A renderer that completes after omitting content has failed the operation. Start without WASM and review the exact PDF.js font and decoder assets needed before redistribution. Reopen generated PDFs and verify structure, page ordering and representative content independently.
 

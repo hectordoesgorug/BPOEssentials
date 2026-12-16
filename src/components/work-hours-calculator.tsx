@@ -107,7 +107,7 @@ export function WorkHours() {
       {mode === "total-period" && <p className="text-sm text-muted-foreground">The entered group is the calculation period; it is not assumed to be a calendar week. Individual regular/overtime minutes are allocated in entry order.</p>}
       <div className="grid gap-3">
           {!rows.length && <p>No shifts. Add a shift to calculate hours.</p>}
-          {rows.map((row, i) => <fieldset key={row.key} className="grid min-w-0 grid-cols-2 items-end gap-3 rounded-lg border p-3 md:grid-cols-4 xl:grid-cols-[minmax(120px,1.6fr)_minmax(140px,1fr)_minmax(140px,1fr)_minmax(85px,.7fr)_minmax(85px,.7fr)_auto]">
+          {rows.map((row, i) => <fieldset key={row.key} className="grid min-w-0 grid-cols-2 items-end gap-3 rounded-lg border p-3 md:grid-cols-4 @3xl:grid-cols-[minmax(110px,1.6fr)_minmax(105px,1fr)_minmax(105px,1fr)_minmax(65px,.65fr)_minmax(65px,.65fr)_minmax(65px,.65fr)_auto]">
             <legend className="px-1 font-semibold">Shift {i + 1}{row.day ? " · " + row.day : ""}</legend>
             <label className="col-span-2 xl:col-span-1">Task/client (optional)
               <input maxLength={200} value={row.task} onChange={event => updateRow(i, { task: event.target.value })} />
@@ -116,8 +116,8 @@ export function WorkHours() {
             <label>End time<input type="time" value={row.end} onChange={event => updateRow(i, { end: event.target.value })} /></label>
             <label>Paid break (min)<input type="number" min="0" step="1" value={row.paid} onChange={event => updateRow(i, { paid: event.target.value })} /></label>
             <label>Unpaid break (min)<input type="number" min="0" step="1" value={row.unpaid} onChange={event => updateRow(i, { unpaid: event.target.value })} /></label>
-            <label>Additional overtime (min)<input type="number" min="0" max="1440" step="1" value={row.extra ?? ""} onChange={event => updateRow(i, { extra: event.target.value })} /></label>
-            <div className="flex flex-wrap items-end gap-2">
+            <label>Overtime (min)<input aria-label="Overtime" type="number" min="0" max="1440" step="1" value={row.extra ?? ""} onChange={event => updateRow(i, { extra: event.target.value })} /></label>
+            <div className="flex flex-nowrap items-center gap-1">
               <button type="button" title="Duplicate shift" aria-label={"Duplicate shift " + (i + 1)} disabled={rows.length >= 100} onClick={() => duplicateRow(i)}><CopyIcon size={16}/></button>
               <button type="button" title="Delete shift" aria-label={"Delete shift " + (i + 1)} onClick={() => { invalidate(); setRows(before => before.filter((_, index) => index !== i)); }}><Trash2 size={16}/></button>
             </div>

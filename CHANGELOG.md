@@ -2,6 +2,8 @@
 
 ## 0.3.0-rc.1 — Unreleased
 
+- Refine template and clock colors, work-hour controls, image workspace clearing and target sizes, rename export controls and JSON actions. Assess PDF navigation removal in synthetic tests only.
+
 - Add additional paid overtime, invoice draft clearing, categorized templates and responsive metric cards.
 - Expand image formats and presets, simplify caption and hashtag controls, and load the font catalog progressively.
 - Replace rename rules with literal patterns and preserve simple web links in PDF copies. Show PDF raster limits before selection.

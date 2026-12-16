@@ -6,6 +6,10 @@ import { builtins } from "@/lib/builtin-templates";
 import { usePreferences } from "./preferences";
 import { Panel, Copy, attempt } from "./workbench";
 
+const categoryColors:Record<string,string>={
+  Email:"blue","Live Chat":"teal","Customer Support":"orange","Call Scripts":"purple",
+  "General Professional Communication":"green",
+};
 function Preview({ body, subject = "" }: { body: string; subject?: string }) {
   const [values, set] = useState<Record<string, string>>({});
   const names = templateTokens(body, subject);
@@ -96,8 +100,8 @@ export function Templates() {
         const entries=matches.filter(v=>categoryName(v.category)===category);
         if(q.trim()&&!entries.length)return null;
         const open=expanded.includes(category)||!!q.trim();
-        return <div key={category} className="rounded-lg border p-2">
-          <button className="w-full text-left font-semibold" aria-expanded={open} onClick={()=>{
+        return <div key={category} className={"record-accent-card p-2 record-accent-"+(categoryColors[category]??"neutral")}>
+          <button className="record-accent-heading w-full text-left font-semibold" aria-expanded={open} onClick={()=>{
             if(open){setExpanded(before=>before.filter(c=>c!==category));}
             else setExpanded(before=>[...before,category]);
           }}>{category} · {entries.length}</button>

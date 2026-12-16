@@ -46,7 +46,7 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
   const [overrides,setOverrides]=useState<Record<number,ImageFormat>>({});
   const [target,setTarget]=useState("");
   const [format,setFormat]=useState<ImageFormat>();
-  const [compressionFormat,setCompressionFormat]=useState<ImageFormat|"">("");
+  const [compressionFormat,setCompressionFormat]=useState<ImageFormat|"">("image/webp");
   const [preset,setPreset]=useState("");
   const [quality,setQuality]=useState<number>();
   const [background,setBackground]=useState("#ffffff");
@@ -55,10 +55,17 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
   const [resize,setResize]=useState<ResizeOptions>({width:1280,height:720,mode:"fit",lock:true});
   const job=useJob();
   const visible=results[selected], q=quality??settings.imageQuality, type=format??settings.imageFormat;
+  const lossy=mode==="compress"?(compressionFormat?compressionFormat!=="image/png":!files.length||files.some(file=>file.type!=="image/png")):
+    files.length?files.some((_,i)=>(overrides[i]??type)!=="image/png"):type!=="image/png";
   const zipCap=sizes(typeof window !== "undefined" && mobileLayout()).total;
-  const backgroundField=<label className="grid gap-1">Background<input className="max-w-32" type="color" value={background}
+  const backgroundField=<label className="grid gap-1">Background<input className="w-full" type="color" value={background}
     onChange={event=>{setBackground(event.target.value);invalidate();}}/></label>;
   function invalidate(){setResults([]);setFailures([]);setAcceptMiss(false);setSelected(0);}
+  function clear(){
+    job.reset();setFiles([]);invalidate();setOverrides({});setTarget("");setFormat(undefined);
+    setCompressionFormat("image/webp");setQuality(undefined);setBackground("#ffffff");setPreset("");
+    setUnits("pixels");setPercent(50);setResize({width:1280,height:720,mode:"fit",lock:true});
+  }
   function start(){
     const mobile=mobileLayout(), limits=sizes(mobile);
     void job.run(async(signal,report)=>{
@@ -73,7 +80,7 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
             type:mode==="convert"?overrides[index]??type:mode==="compress"?compressionFormat||undefined:undefined,
             quality:q/100,background,limits:limits.pixels,outputLimit:limits.output,
             resize:mode==="resize"?{...resize,percent:units==="percent"?percent:undefined}:undefined,
-            target:mode==="compress"&&target ? Math.round(Number(target)*1024) : undefined
+            target:mode!=="resize"&&target ? Math.round(Number(target)*1024) : undefined
           },signal);
           if(bytes+result.blob.size>limits.total)throw Error("Retained output limit reached.");
           bytes+=result.blob.size;
@@ -95,47 +102,53 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
         }catch(error){job.setError((error as Error).message);}
       }}/>
       {!!files.length&&<p>{files.length} {files.length===1?"image":"images"} selected</p>}
-      <fieldset disabled={job.busy} className="grid gap-3 sm:grid-cols-2">
-        {mode==="convert"&&<label className="grid gap-1 sm:col-span-2">Output format<select value={type} onChange={event=>{
-          const value=event.target.value as ImageFormat; setFormat(value);invalidate();
+      <fieldset disabled={job.busy} className="grid gap-4">
+        {mode==="convert"&&<label className="grid gap-1">Output format<select value={type} onChange={event=>{
+          const value=event.target.value as ImageFormat;setFormat(value);invalidate();
           void prefs.save({action:"settings",change:state=>withBatchSettings(state,{imageFormat:value})});
         }}>{imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}</select></label>}
-        {mode==="compress"&&<label className="sm:col-span-2">Output format<select value={compressionFormat} onChange={event=>{setCompressionFormat(event.target.value as ImageFormat|"");invalidate();}}>
-          <option value="">Keep original format</option>{imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}</select></label>}
-        {mode!=="resize"&&(mode==="compress"?compressionFormat?compressionFormat!=="image/png":!files.length||files.some(file=>file.type!=="image/png"):type!=="image/png"||Object.values(overrides).some(value=>value!=="image/png"))&&
-          <label className={"grid gap-1 "+(mode==="compress"?"sm:col-span-2":"")}>JPEG/WebP quality ({q}%)<input type="range" min={5} max={95} value={q}
-            onChange={event=>{setQuality(Number(event.target.value));invalidate();}}
-            onBlur={()=>{if(quality!==undefined)void prefs.save({action:"settings",change:state=>withBatchSettings(state,{imageQuality:quality})});}}/></label>}
-        {mode==="compress"&&<label className="grid gap-1">Target size in KiB (optional)<input type="number" min={1} value={target}
-          onChange={event=>{setTarget(event.target.value);invalidate();}}/></label>}
-        {mode!=="resize"&&backgroundField}
-        {mode==="compress"&&<p className="text-sm text-muted-foreground sm:col-span-2">PNG is lossless and does not use the quality setting. Choose JPEG or WebP to adjust quality. Keeping the original format preserves each image’s format and dimensions.</p>}
+        {mode==="compress"&&<label className="grid gap-1">Output format<select value={compressionFormat} onChange={event=>{setCompressionFormat(event.target.value as ImageFormat|"");invalidate();}}>
+          {imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}
+          <option value="">Keep original format</option></select></label>}
+        {mode!=="resize"&&<>
+          <div className="grid items-end gap-3 sm:grid-cols-2 @2xl:grid-cols-3">
+            <label className="grid gap-1">JPEG/WebP quality ({q}%)<input type="range" min={5} max={95} value={q} disabled={!lossy}
+              onChange={event=>{setQuality(Number(event.target.value));invalidate();}}
+              onBlur={()=>{if(quality!==undefined)void prefs.save({action:"settings",change:state=>withBatchSettings(state,{imageQuality:quality})});}}/></label>
+            <label className="grid gap-1">Target size in KiB (optional)<input type="number" min={1} value={target}
+              onChange={event=>{setTarget(event.target.value);invalidate();}}/></label>
+            {backgroundField}
+          </div>
+          <p className="text-sm text-muted-foreground">PNG is lossless. Quality adjustments cannot guarantee a smaller PNG. Choose WebP or JPEG for lossy compression. Dimensions are preserved.</p>
+        </>}
         {mode==="resize"&&<>
           <label className="grid gap-1">Resize units<select value={units} onChange={event=>{setPreset("");setUnits(event.target.value);invalidate();}}>
             <option value="pixels">Pixels</option><option value="percent">Percentage</option></select></label>
-          {units==="percent"?<><label>Percentage <input type="number" min={1} value={percent} onChange={event=>{setPreset("");setPercent(Number(event.target.value));invalidate();}}/></label>{backgroundField}</>:<>
-            <div className="grid gap-2 sm:col-span-2"><h3 className="font-semibold">Presets</h3>
-              <small>Convenient dimensions for drafting. Platform requirements may change.</small>
-              {Object.entries(imagePresets).map(([category,entries])=><div key={category}><p className="text-sm font-semibold">{category}</p>
-                <div className="flex flex-wrap gap-2">{entries.map(([name,width,height])=>{
-                  const id=category+":"+name;
-                  return <button type="button" key={id} aria-pressed={preset===id} onClick={()=>{
-                    setPreset(id);setResize({...resize,width,height,lock:false});invalidate();
-                  }}>{name} <small>{width} × {height}</small></button>;
-                })}</div></div>)}</div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label>Width <input type="number" min={1} value={resize.width}
+          {units==="pixels"&&<div className="grid gap-2"><h3 className="font-semibold">Presets</h3>
+            <small>Convenient dimensions for drafting. Platform requirements may change.</small>
+            {Object.entries(imagePresets).map(([category,entries])=><div key={category}><p className="text-sm font-semibold">{category}</p>
+              <div className="flex flex-wrap gap-2">{entries.map(([name,width,height])=>{
+                const id=category+":"+name;
+                return <button type="button" key={id} aria-pressed={preset===id} onClick={()=>{
+                  setPreset(id);setResize({...resize,width,height,lock:false});invalidate();
+                }}>{name} <small>{width} × {height}</small></button>;
+              })}</div></div>)}</div>}
+          <div className="grid items-end gap-3 sm:grid-cols-2 @3xl:grid-cols-4">
+            {units==="pixels"?<>
+              <label className="grid gap-1">Width<input type="number" min={1} value={resize.width}
                 onChange={event=>{setPreset("");setResize({...resize,width:Number(event.target.value),axis:"width"});invalidate();}}/></label>
-              <label>Height <input type="number" min={1} value={resize.height}
+              <label className="grid gap-1">Height<input type="number" min={1} value={resize.height}
                 onChange={event=>{setPreset("");setResize({...resize,height:Number(event.target.value),axis:"height"});invalidate();}}/></label>
-              {backgroundField}
-            </div>
-            <label><input type="checkbox" checked={resize.lock} onChange={event=>{setPreset("");setResize({...resize,lock:event.target.checked});invalidate();}}/> Lock aspect ratio</label>
-          </>}
-          <label className="grid gap-1">Sizing mode<select value={resize.pad?"pad":resize.mode} onChange={event=>{
-            const value=event.target.value;setResize({...resize,mode:value==="pad"?"fit":value as ResizeOptions["mode"],pad:value==="pad"});invalidate();
-          }}><option value="fit">Fit</option><option value="pad">Padded fit</option><option value="fill">Center fill</option><option value="stretch">Stretch</option></select></label>
-          <label><input type="checkbox" checked={!!resize.noUpscale} onChange={event=>{setResize({...resize,noUpscale:event.target.checked});invalidate();}}/> Prevent upscaling</label>
+            </>:<label className="grid gap-1">Percentage<input type="number" min={1} value={percent} onChange={event=>{setPercent(Number(event.target.value));invalidate();}}/></label>}
+            <label className="grid gap-1">Sizing mode<select value={resize.pad?"pad":resize.mode} onChange={event=>{
+              const value=event.target.value;setResize({...resize,mode:value==="pad"?"fit":value as ResizeOptions["mode"],pad:value==="pad"});invalidate();
+            }}><option value="fit">Fit</option><option value="pad">Padded fit</option><option value="fill">Center fill</option><option value="stretch">Stretch</option></select></label>
+            {backgroundField}
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            <label className="check"><input type="checkbox" checked={resize.lock} onChange={event=>{setPreset("");setResize({...resize,lock:event.target.checked});invalidate();}}/> Lock aspect ratio</label>
+            <label className="check"><input type="checkbox" checked={!!resize.noUpscale} onChange={event=>{setResize({...resize,noUpscale:event.target.checked});invalidate();}}/> Prevent upscaling</label>
+          </div>
         </>}
         {mode==="convert"&&files.map((file,index)=><label key={index} className="grid gap-1 break-all">Format for {file.name}
           <select value={overrides[index]??""} onChange={event=>{
@@ -144,7 +157,8 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
           }}><option value="">Use batch format</option>{imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}</select></label>)}
       </fieldset>
       <div className="actions"><button type="button" className="primary" disabled={!files.length||job.busy} onClick={start}>
-        {mode==="compress"?"Compress images":mode==="resize"?"Resize images":"Convert images"}</button></div>
+        {mode==="compress"?"Compress images":mode==="resize"?"Resize images":"Convert images"}</button>
+        <button type="button" onClick={clear}>Clear</button></div>
       <JobStatus job={job}/>
       {!!failures.length&&<ul role="alert" className="break-all text-error">{failures.map((entry,i)=><li key={i}>{entry}</li>)}</ul>}
     </Panel>
@@ -155,8 +169,10 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
         <div><p>Output · {visible.result.blob.size.toLocaleString()} bytes · {visible.result.width} × {visible.result.height}</p>
           <CanvasPreview file={visible.result.blob} description="Processed image"/></div>
       </div>
-      {mode==="compress"&&<><p>{visible.result.blob.size===visible.original.size?"Size unchanged":visible.result.blob.size<visible.original.size?"Size reduction: "+(100*(1-visible.result.blob.size/visible.original.size)).toFixed(1)+"%":"Size increase: "+(100*(visible.result.blob.size/visible.original.size-1)).toFixed(1)+"%"}</p>
-        {target&&<p>{visible.result.missed?"Target missed":"Target achieved"}</p>}</>}
+      {mode!=="resize"&&<><p>Format: {label(visible.result.type)}</p>
+        <p>{visible.result.blob.size===visible.original.size?"Size unchanged":visible.result.blob.size<visible.original.size?"Size reduction: "+(100*(1-visible.result.blob.size/visible.original.size)).toFixed(1)+"%":"Size increase: "+(100*(visible.result.blob.size/visible.original.size-1)).toFixed(1)+"%"}</p>
+        {target&&<p>{visible.result.missed?"Target missed":"Target achieved"}</p>}
+        {visible.result.missed&&visible.result.type==="image/png"&&<p>For a smaller file, consider selecting WebP or JPEG if the format suits your image.</p>}</>}
       {results.some(item=>item.result.missed)&&<label><input type="checkbox" checked={acceptMiss} onChange={event=>setAcceptMiss(event.target.checked)}/> Accept the smallest available result for images that missed the target.</label>}
     </Panel>}
     <Downloads entries={uniqueOutputNames(results.filter(item=>!item.result.missed||acceptMiss).map(item=>({name:item.name,file:item.result.blob})))} limit={zipCap} job={job} zipSingle/>

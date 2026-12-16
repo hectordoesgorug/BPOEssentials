@@ -22,6 +22,8 @@
   --record-purple: light-dark(#7e22ce, #d8b4fe);
   --record-pink: light-dark(#be185d, #f9a8d4);
   --record-amber: light-dark(#a16207, #fcd34d);
+  --clock-day: light-dark(#854d0e, #fde047);
+  --clock-night: light-dark(#0e7490, #67e8f9);
 }
 
 :root:has([data-theme="light"]) { color-scheme: light; }

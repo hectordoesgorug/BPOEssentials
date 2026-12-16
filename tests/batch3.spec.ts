@@ -18,16 +18,16 @@ async function download(page:Page,name:string,info?:TestInfo) {
   return {name:result.suggestedFilename(),content};
 }
 
-test("renamer exports collision-safe byte-identical ZIP and individual downloads",async({page},info)=>{
+test("renamer exports collision-safe byte-identical ZIP only",async({page},info)=>{
   await page.goto("/tools/bulk-file-renamer");
   await page.getByLabel("Source files").setInputFiles([{name:"one.txt",mimeType:"text/plain",buffer:Buffer.from("first")},
     {name:"two.txt",mimeType:"text/plain",buffer:Buffer.from("second")}]);
   await page.getByLabel("New name pattern").fill("CON");
-  const exact=await download(page,"_CON.txt",info);
-  expect(exact.content.toString()).toBe("first");
+  await expect(button(page,"_CON.txt")).toHaveCount(0);
   const archive=await download(page,"Download ZIP",info);
   const entries=unzipSync(archive.content);
   expect(Object.keys(entries)).toEqual(["_CON.txt","_CON (2).txt"]);
+  expect(Buffer.from(entries["_CON.txt"]).toString()).toBe("first");
   expect(Buffer.from(entries["_CON (2).txt"]).toString()).toBe("second");
 });
 

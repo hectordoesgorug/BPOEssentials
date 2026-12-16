@@ -55,7 +55,12 @@ export function useJob() {
       }
     }
   }
-  return { busy,status,error,setError,run,cancel:() => {
+  function reset(){
+    const controller=active.current;
+    active.current=null;controller?.abort();
+    setBusy(false);setStatus("");setError("");
+  }
+  return { busy,status,error,setError,run,reset,cancel:() => {
     if (active.current) { active.current.abort(); setStatus("Cancelling…"); }
     else setStatus("");
   } };
@@ -70,14 +75,14 @@ export function JobStatus({job}: {job: Job}) {
   </div>;
 }
 
-export function Downloads({entries, limit, job, zipSingle = false}: {entries:OutputFile[];limit:number;job:Job;zipSingle?:boolean}) {
+export function Downloads({entries, limit, job, zipSingle = false, zipOnly = false}: {entries:OutputFile[];limit:number;job:Job;zipSingle?:boolean;zipOnly?:boolean}) {
   if (!entries.length) return null;
   return <Panel><h2 className="text-lg font-semibold">Downloads</h2>
-    {(entries.length > 1 || zipSingle) && <div className="actions"><button type="button" disabled={job.busy}
+    {(entries.length > 1 || zipSingle || zipOnly) && <div className="actions"><button type="button" disabled={job.busy}
       onClick={() => void job.run((signal,report)=>storeZip(entries,limit,signal,report),file=>downloadFile({name:"exports.zip",file}))}>Download ZIP</button></div>}
-    <ul className="grid gap-2">{entries.map((entry,index)=><li key={index} className="flex flex-wrap items-center gap-2 break-all">
+    {!zipOnly&&<ul className="grid gap-2">{entries.map((entry,index)=><li key={index} className="flex flex-wrap items-center gap-2 break-all">
       <button type="button" onClick={()=>downloadFile(entry)}>{entry.name}</button>
       <small className="text-muted-foreground">{entry.file.size.toLocaleString()} bytes</small>
-    </li>)}</ul>
+    </li>)}</ul>}
   </Panel>;
 }

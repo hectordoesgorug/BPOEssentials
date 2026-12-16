@@ -5,6 +5,7 @@ import { Panel, attempt } from "../workbench";
 import { mobileLayout, MiB } from "@/lib/batch3/files";
 import { checkRenameFiles, defaultRename, renameLimits, renamePatternFiles, renamePatterns, renameTokens, type RenameOptions } from "@/lib/batch3/rename-pattern";
 import { Downloads, JobStatus, Picker, useJob } from "./shared";
+import { Segmented } from "../segmented";
 
 export function Renamer(){
   const job=useJob(), patternField=useRef<HTMLInputElement>(null);
@@ -32,6 +33,10 @@ export function Renamer(){
     change("pattern",options.pattern.slice(0,start)+value+options.pattern.slice(end));
     requestAnimationFrame(()=>{field?.focus();field?.setSelectionRange(start+value.length,start+value.length);});
   }
+  function clear(){
+    if((files.length||job.busy||JSON.stringify(options)!==JSON.stringify(defaultRename))&&!window.confirm("Clear this rename workspace?"))return;
+    job.reset();setFiles([]);setNow(0);setOptions(defaultRename);
+  }
   return <>
     <Panel>
       <p className="text-sm text-muted-foreground">Up to {cap.count} files · {cap.input/MiB} MiB combined input · {cap.zip/MiB} MiB ZIP. ZIP headers also count toward the output limit.</p>
@@ -50,33 +55,34 @@ export function Renamer(){
             <button type="button" key={label} onClick={()=>change("pattern",pattern)}>{label}</button>)}</div>
           <small>Tokens are literal. The original extension is appended unless the pattern includes {"{ext}"} or already ends in that extension.</small>
         </div>
-        <div className="grid gap-2 border-t pt-3">
-          <h2 className="font-semibold">Find &amp; replace</h2>
-          <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid items-start gap-5 border-t pt-3 @2xl:grid-cols-2">
+          <div className="grid gap-3">
+            <h2 className="font-semibold">Find &amp; replace</h2>
             <label>Find text<input maxLength={240} value={options.find} onChange={event=>change("find",event.target.value)}/></label>
             <label>Replacement<input maxLength={240} value={options.replacement} onChange={event=>change("replacement",event.target.value)}/></label>
+            <label className="check"><input type="checkbox" checked={options.matchCase} onChange={event=>change("matchCase",event.target.checked)}/> Match case</label>
+            <Segmented label="Case" options={["keep","lower","upper","capitalize"]} labels={{keep:"Keep as is",lower:"Lowercase",upper:"Uppercase",capitalize:"Capitalize words"}}
+              value={options.casing} onChange={value=>change("casing",value)}/>
+            <Segmented label="Spaces" options={["keep","hyphen","underscore","remove"]} labels={{keep:"Keep",hyphen:"Hyphens",underscore:"Underscores",remove:"Remove"}}
+              value={options.spaces} onChange={value=>change("spaces",value)}/>
+            <small>Replacement, case and space settings apply to {"{name}"} before token expansion. {"{original}"} stays unchanged.</small>
           </div>
-          <label><input type="checkbox" checked={options.matchCase} onChange={event=>change("matchCase",event.target.checked)}/> Match case</label>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {choices("casing","Case",[["keep","Keep as is"],["lower","Lowercase"],["upper","Uppercase"],["capitalize","Capitalize words"]])}
-            {choices("spaces","Spaces",[["keep","Keep"],["hyphen","Hyphens"],["underscore","Underscores"],["remove","Remove"]])}
+          <div className="grid gap-3">
+            <h2 className="font-semibold">Numbering</h2>
+            <div className="grid gap-2 sm:grid-cols-3">{(["start","step","digits"] as const).map(key=><label key={key}>
+              {key==="start"?"Starting number":key==="step"?"Step":"Digits"}
+              <input type="number" min={key==="digits"?1:0} value={options[key]} onChange={event=>change(key,event.target.value)}/>
+            </label>)}</div>
+            <div className="flex flex-wrap items-end gap-3">
+              <Segmented label="Order" options={["input","name","date","size"]} labels={{input:"Selection",name:"Name",date:"Date",size:"Size"}}
+                value={options.order} onChange={value=>change("order",value)}/>
+              <label className="check"><input type="checkbox" checked={options.reverse} onChange={event=>change("reverse",event.target.checked)}/> Reverse order</label>
+            </div>
+            {choices("dateFormat","Date format",[["iso","YYYY-MM-DD"],["compact","YYYYMMDD"],["us","MM-DD-YYYY"]])}
+            {choices("extension","Extension",[["keep","Preserve original"],["lower","Lowercase"],["upper","Uppercase"]])}
+            <label className="check"><input type="checkbox" checked={options.suffix} onChange={event=>change("suffix",event.target.checked)}/> Add (2), (3)… when names clash</label>
           </div>
-          <small>Replacement, case and space settings apply to {"{name}"} before token expansion. {"{original}"} stays unchanged.</small>
         </div>
-        <div className="grid gap-2 border-t pt-3">
-          <h2 className="font-semibold">Numbering</h2>
-          <div className="grid gap-2 sm:grid-cols-3">{(["start","step","digits"] as const).map(key=><label key={key}>
-            {key==="start"?"Starting number":key==="step"?"Step":"Digits"}
-            <input type="number" min={key==="digits"?1:0} value={options[key]} onChange={event=>change(key,event.target.value)}/>
-          </label>)}</div>
-        </div>
-        <div className="grid gap-2 border-t pt-3 sm:grid-cols-2">
-          {choices("order","Order",[["input","Selection order"],["name","Name"],["date","Modification date"],["size","Size"]])}
-          <label><input type="checkbox" checked={options.reverse} onChange={event=>change("reverse",event.target.checked)}/> Reverse order</label>
-          {choices("dateFormat","Date format",[["iso","YYYY-MM-DD"],["compact","YYYYMMDD"],["us","MM-DD-YYYY"]])}
-          {choices("extension","Extension",[["keep","Preserve original"],["lower","Lowercase"],["upper","Uppercase"]])}
-        </div>
-        <label><input type="checkbox" checked={options.suffix} onChange={event=>change("suffix",event.target.checked)}/> Add (2), (3)… when names clash</label>
       </fieldset>
       {preview.error&&<p role="alert" className="text-error">{preview.error}</p>}
     </Panel>
@@ -87,7 +93,8 @@ export function Renamer(){
       </li>)}</ol>
       <p className="text-sm text-muted-foreground">Downloads retain the original file bytes. Changing an extension’s case does not convert the file.</p>
     </Panel>}
-    <Downloads entries={preview.value??[]} limit={cap.zip} job={job}/>
+    <div className="actions"><button type="button" onClick={clear}>Clear</button></div>
+    <Downloads entries={preview.value??[]} limit={cap.zip} job={job} zipOnly/>
     <JobStatus job={job}/>
   </>;
 }

@@ -18,10 +18,10 @@ export default function JsonFormatter() {
   return (
     <TextWorkspace id="json-formatter-validator">
       <div className="panel mb-5 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented label="Indentation" options={Object.keys(indentation) as Indent[]} value={indent}
             onChange={value=>{setIndent(value);setResult(null);}}/>
-          <div className="flex flex-wrap gap-2">
+          <div className="ml-auto flex flex-wrap gap-2">
             {(["Format", "Minify", "Validate"] as const).map((action) => (
               <button key={action} className={action === "Format"
                 ? "text-action bg-accent text-surface hover:underline"

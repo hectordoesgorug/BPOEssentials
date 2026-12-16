@@ -1,5 +1,13 @@
 # Test plan
 
+## Interface and PDF assessment checks
+
+Check category accents and clock status colors in both themes. Verify overtime totals, resize presets and alignment, image clearing during processing, per-file target handling, rename ZIP bytes and JSON actions at desktop and mobile widths.
+
+The [navigation assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) uses synthetic PDFs only. Compare rendered pixels, selectable text, page operators, geometry and rotation. Reopen reconstructed output with full admission and verify rejection of prohibited content and visible link variants. Production navigation removal remains disabled.
+
+Local Windows verification passed `npm run lint`, `npm run typecheck`, `npm test` (259 tests in 22 files), `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot` (456 Chromium cases across desktop, tablet and mobile). No cases were skipped in the final run. The focused interface suite passed 24 cases. Chromium screenshots were reviewed at 1280 and 360 pixels in Light and Dark. Physical devices, native Safari and assistive technology were not checked for these refinements.
+
 ## Local utility refinement checks
 
 Exercise category expansion and custom template search, additional overtime in both threshold modes, overlap validation, earnings and invoice import. Clear a populated invoice during preview preparation and confirm that the Work Hours session remains available. Check metric card sizing at desktop and mobile widths.

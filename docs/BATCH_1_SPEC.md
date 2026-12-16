@@ -84,7 +84,7 @@ Purpose: check local times across work locations without a network time service.
 
 The [bundled catalog](../src/lib/clock.ts) maps 30 stable IDs to IANA zones. Filter by city name and add cities in display order. Each clock shows seconds. Midnight in 24-hour mode is `00:00:00`.
 
-World Clock uses fixed Monday–Friday 09:00–17:00 hours in each city, inclusive at 09:00 and exclusive at 17:00. Show working, outside working, or outside working during the typical sleep period. Existing custom clock schedules remain valid in preferences and backups but are no longer applied or edited here. Meeting Planner schedules remain configurable.
+World Clock uses fixed Monday–Friday 09:00–17:00 hours in each city, inclusive at 09:00 and exclusive at 17:00. Show working, outside working, or outside working during the typical sleep period. Existing custom clock schedules remain valid in preferences and backups but are no longer applied or edited here. Meeting Planner schedules remain configurable. City cards distinguish day in yellow, night in cyan, working hours in green, outside hours in orange and typical sleep in red. Sleep takes precedence over ordinary outside hours.
 
 Supported cities include Manila, Singapore, Hong Kong, Tokyo, Seoul, Taipei, Kuala Lumpur, Bangkok, Jakarta, Mumbai, Kathmandu, Dubai, London, Dublin, Paris, Berlin, Amsterdam, Madrid, Johannesburg, New York, Chicago, Denver, Los Angeles, Toronto, Vancouver, Mexico City, São Paulo, Perth, Sydney and Auckland.
 

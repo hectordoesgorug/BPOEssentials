@@ -1196,9 +1196,13 @@ Add an optional 200-unit template subject to version 4 records. Validate placeho
 
 Keep the most recent valid Work Hours result in the current application session for explicit invoice import. Invalidate it on edits or reset. Require review of rates, currency and rounding before importing. The snapshot and invoice content remain outside persistent storage.
 
-Keep the PDF write restriction for outlines, internal destinations and unsupported annotations until preservation and destination mapping can be verified. Simple direct HTTP(S) link annotations with restricted properties can be copied and reopened. Keep the decoded-content budget at 32 MiB per document. See the [PDF support boundary](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd066-dd082).
+Keep the PDF write restriction for outlines, internal destinations and unsupported annotations until preservation and destination mapping can be verified. Simple direct HTTP(S) link annotations with restricted properties can be copied and reopened. Keep the decoded-content budget at 32 MiB per document. See the [PDF support boundary](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082).
 
 Use shared, keyboard-accessible segmented selectors for clock format, note sorting, invoice tabs, encoding operation, URI mode and JSON indentation. Preserve existing preference values and processing behavior.
+
+## Interface refinements and PDF assessment
+
+Use theme-aware category and clock status accents with visible text labels. Keep temporary image workspace clearing separate from saved preferences. The [PDF assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) remains test-only. Navigation removal requires explicit approval of the preservation tradeoffs before production implementation.
 
 ## Pending details
 
