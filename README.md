@@ -6,12 +6,18 @@ A modular web-based toolkit for BPO professionals, virtual assistants and remote
 
 [v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published on December 15, 2026. It fixes unexpected drawer closure on narrow screens and missing warnings when a confirmation reopens immediately after Escape. See the [release notes](CHANGELOG.md#021--2026-12-15) and [verification limits](docs/DESIGN_DECISIONS.md#dd058--release-acceptance-limitations).
 
+## Prepared release
+
+The locally prepared 0.3.0 release adds twelve utilities, including [file, image, design and document tools](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11) and Holiday Calendar. It contains 31 utilities across eleven categories. Publication is pending. The Holiday Calendar bundles verified 2026–2027 dates where official schedules are available and labels partial or unavailable country/year coverage. Its [coverage record](docs/HOLIDAY_CALENDAR_DATA.md) documents jurisdiction limits, sources and update steps. [Release acceptance](docs/TEST_PLAN.md#release-preparation-and-acceptance) is complete within the recorded limitations. Files, signatures, invoice contents and previews are temporary. Download your results before leaving. If a WebP opens in the browser, use **Download ZIP** in the image tools.
+
+**Before upgrading on the same site**, use **Settings → Export backup** in 0.2.1 and keep that file. Close older tabs. The prepared release upgrades IndexedDB to version 4, uses preference schema 4, imports backup versions 1–4 and writes version 4. Version 0.2.1 cannot open the upgraded database or restore a version 4 backup. If the site rolls back, keep site data intact and return to a compatible build on that same site to recover later edits.
+
 ## Original nine tools
 
 | Tool | Route | Behavior |
 | --- | --- | --- |
 | Word and Character Counter | `/tools/word-character-counter` | Live counts and reading and speaking estimates |
-| Case Converter | `/tools/case-converter` | Live conversion in seven formats with a separate output |
+| Case Converter | `/tools/case-converter` | Live conversion in nine formats with a separate output |
 | Text Cleaner | `/tools/text-cleaner` | Choose operations and select **Clean Text**. Editing the source or options clears the previous result. |
 | World Clock | `/tools/world-clock` | Filter 30 cities by name and select **Add City**. Keep up to 20 clocks in order and choose 12-hour or 24-hour time. |
 | Caption Formatter | `/tools/caption-formatter` | Preview three spacing presets and count output characters |
@@ -36,14 +42,14 @@ Text stays in the browser. The app doesn’t save drafts, outputs or text format
 | Date and Working Days Calculator | `/tools/date-working-days-calculator` | Compare dates or add and subtract calendar or working days. |
 | Communication Templates | `/tools/communication-templates` | Prepare replies from built-in or custom templates. |
 | Phonetic Alphabet | `/tools/phonetic-alphabet` | Spell letters and numbers using a searchable reference. |
-| Focus & Break Timer | `/tools/focus-break-timer` | Run a countdown, Pomodoro session or workplace break. |
+| Focus & Break Timer | `/tools/focus-break-timer` | Run a countdown, Pomodoro session, short or long break, or lunch timer. |
 | Daily Checklist | `/tools/daily-checklist` | Organize reusable tasks and reset completion on your schedule. |
 | Notes | `/tools/notes` | Write, pin and export plain-text notes in this browser. |
 | Performance Metrics Calculator | `/tools/performance-metrics-calculator` | Calculate sixteen contact center metrics with explained formulas. |
 
 Use the [Batch 2 specifications](docs/BATCH_2_SPEC.md) for calculation conventions and limits. Select an occurrence when the same local time happens twice. Meeting Planner checks the whole meeting, including overnight work, and downloads a local calendar file. Work Hours uses wall-clock time, so a daylight saving transition may change actual elapsed time.
 
-The timer runs across pages in the same tab. Reloading stops it. A suspended tab can alert late and sound may be blocked. Daily resets use the device clock and catch up once after missed days. Notes autosave after 500 ms idle. Wait for **Saved** before closing the tab. If saving fails, keep the tab open and copy or download the draft before recovery.
+The timer runs across pages in the same tab. Reloading stops it. A suspended tab can alert late and sound may be blocked. World Clock uses fixed Monday–Friday, 9 AM–5 PM hours in each city; Meeting Planner retains configurable schedules. Checklist cards can be expanded independently. Daily resets use the device clock and catch up once after missed days. Notes autosave after 500 ms idle. Wait for **Saved** before closing the tab. If saving fails, keep the tab open and copy or download the draft before recovery.
 
 ## Using the shell
 
@@ -53,10 +59,10 @@ The timer runs across pages in the same tab. Reloading stops it. A suspended tab
 
 ## Local data
 
-Settings estimates serialized usage across preferences, custom template definitions, checklists and notes. These share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
+Settings estimates serialized usage across preferences, custom template definitions, checklists, notes and saved hashtag collections. These five IndexedDB stores share a 10 MiB budget excluding database overhead. Browser quota may run out sooner. Preferences, favorites, recent visits and World Clock settings stay in this browser profile for this site’s origin. They don’t sync across devices. Clearing browser data can remove them. The app doesn’t encrypt saved data. Other scripts or software with access may read it.
 
-- **Export backup** requests a dated JSON download. Keep it private. Version 2 backups contain saved notes, checklists and custom template definitions. They exclude transient inputs, placeholder values, generated responses, active timers, unsaved drafts and unrelated browser data.
-- **Restore backup** checks a local JSON file up to 12 MiB in 0.2.1 (1 MiB in 0.1.0) before asking to replace all app data. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
+- **Export backup** requests a dated JSON download. Keep it private. Version 4 backups contain preferences, saved notes, checklists, custom template definitions and hashtag collections. They exclude transient inputs, placeholder values, generated responses, active timers, unsaved drafts and unrelated browser data.
+- **Restore backup** checks a local JSON file up to 12 MiB before asking to replace all app data. The release accepts backup formats 1–4. Restoring a version 1 backup removes all newer records and resets new settings. There is no merge. Export a copy first if you want to keep the current data.
 - **Clear Recently Used** removes only visit history. **Clear All Data** removes saved records, resets preferences to defaults, returns to System appearance and then removes any older localStorage copy. A revision stays in IndexedDB to prevent reimport. Both require confirmation. Downloaded files remain on disk.
 
 Saving requires writable IndexedDB. If storage is unavailable, changes are temporary. You can export temporary preferences, but restore and clearing require access. Allow site storage and reload to resume saving.
@@ -95,6 +101,7 @@ The first public release launched with nine utilities and displayed `In developm
 - [Foundation specification](docs/FOUNDATION_SPEC.md)
 - [Batch 1 tool specifications](docs/BATCH_1_SPEC.md)
 - [Batch 2 specifications](docs/BATCH_2_SPEC.md)
+- [Batch 3 specifications and development inventory](docs/BATCH_3_SPEC.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Repository development instructions](AGENTS.md)

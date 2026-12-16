@@ -6,6 +6,7 @@ import { useRemovalFocus } from "./use-removal-focus";
 import { useState } from "react";
 import { usePreferences } from "./preferences";
 import { History, Search, SearchX, Star } from "lucide-react";
+import { categoryPresentation } from "../lib/category-presentation";
 import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
@@ -30,9 +31,9 @@ function ToolCard({ tool, saved, buttonRef }: { tool: Tool; saved?: boolean; but
   const Heading = saved ? "h2" : "h3";
   const Icon = tool.icon;
   return (
-    <article className="panel relative hover:border-accent">
+    <article className={`panel relative hover:border-accent ${categoryPresentation[tool.category].tone}`}>
       <Link href={tool.route} className="block h-full rounded-2xl p-5">
-        <Icon className="mb-3 text-accent" aria-hidden />
+        <Icon className="mb-3 category-ink" aria-hidden />
         <Heading className="font-semibold">{tool.name}</Heading>
         <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
       </Link>
@@ -82,14 +83,34 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
     );
   }
 
-  return Array.from(groups, ([category, entries]) => (
-    <section key={category} className="mb-8">
-      <h2 className="mb-3 text-lg font-semibold">{category}</h2>
-      <div className="card-grid">
-        {entries.map((tool) => <ToolCard key={tool.id} tool={tool} />)}
-      </div>
-    </section>
-  ));
+  return <div className="category-grid">
+    {Array.from(groups, ([category, entries]) => {
+      const config = categoryPresentation[category as Tool["category"]];
+      const Icon = config.icon;
+      return <section key={category} className={`category-card ${config.tone}`} aria-labelledby={`category-${entries[0].id}`}>
+        <header className="category-heading">
+          <span className="category-icon"><Icon size={20} aria-hidden /></span>
+          <div className="min-w-0">
+            <h2 id={`category-${entries[0].id}`} className="font-semibold">{category}</h2>
+            <p className="text-sm text-muted-foreground">{config.description}</p>
+          </div>
+          <span className="category-count" aria-label={`${entries.length} tools`}>{entries.length}</span>
+        </header>
+        <ul className="category-tools">
+          {entries.map((tool) => <li key={tool.id} className="category-tool">
+            <Link href={tool.route} className="category-tool-link">
+              <tool.icon size={18} aria-hidden className="category-ink" />
+              <span className="min-w-0">
+                <span className="block font-medium">{tool.name}</span>
+                <span className="block text-sm text-muted-foreground">{tool.description}</span>
+              </span>
+            </Link>
+            <FavoriteButton tool={tool} className="category-favorite" />
+          </li>)}
+        </ul>
+      </section>;
+    })}
+  </div>;
 }
 
 export function Directory() {

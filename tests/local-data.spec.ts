@@ -77,7 +77,7 @@ test("backup export contains only approved data and restores after cancellation"
   await page.goto("/");
   await page.getByRole("searchbox").fill("secret query");
   await page.goto("/settings");
-  await expect(page.getByText(/bytes stored/)).toContainText(String(Buffer.byteLength(JSON.stringify({state: saved, templates: [], checklists: [], notes: []}))));
+  await expect(page.getByText(/bytes stored/)).toContainText(String(Buffer.byteLength(JSON.stringify({state: saved, templates: [], checklists: [], notes: [], hashtagCollections: []}))));
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const file = await download;
@@ -115,27 +115,27 @@ test("restored clock preferences keep their order until confirmed reset", async 
   expect(await raw(page)).toBe(JSON.stringify(state));
   await page.goto("/tools/world-clock");
   const names = page.locator("main article h2");
-  const format = page.getByRole("combobox", { name: "Time format" });
+  const format = (name: string) => page.getByRole("radio", { name, exact: true });
   await expect(names).toHaveText(["Dubai", "Tokyo", "Manila"]);
-  await expect(format).toHaveValue("24h");
+  await expect(format("24h")).toBeChecked();
   await page.goto("/settings");
   await page.getByRole("button", { name: "Clear All Data" }).click();
   await confirm(page, "Clear All Data").click();
   await expect(page.getByText("Local data cleared.")).toBeVisible();
   await page.goto("/tools/world-clock");
   await expect(names).toHaveText(["Manila", "New York", "London", "Sydney"]);
-  await expect(format).toHaveValue("12h");
+  await expect(format("12h")).toBeChecked();
 });
 
 test("invalid and oversized files never reach confirmation", async ({ page }) => {
   await seed(page);
-  for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 3 }),
+  for (const text of ["{", JSON.stringify({ ...backup(saved), backupVersion: 5 }),
     ...[["unknown"], ["tokyo", "tokyo"]].map((cityIds) => JSON.stringify({
       ...backup(saved), state: { ...saved, worldClock: { cityIds, format: "24h" } },
     })),
     JSON.stringify({ ...backup(saved), state: { ...saved, favorites: ["unknown"] } })]) {
     await selectFile(page, text);
-    await expect(page.getByText(/Cannot read this backup/)).toBeVisible();
+    await expect(page.getByText("Cannot read this backup. Choose a valid BPO Essentials version 1, 2, 3 or 4 JSON backup.")).toBeVisible();
     await expect(page.getByRole("dialog")).toBeHidden();
     expect(await raw(page)).toBe(JSON.stringify(saved));
   }

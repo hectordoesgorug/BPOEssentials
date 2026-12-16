@@ -14,6 +14,90 @@ const saved = {
 const raw = legacyData(saved);
 const button = (page: Page, name: string) => page.locator("main").getByRole("button", { name, exact: true });
 const legacy = (page: Page) => page.evaluate(key => localStorage.getItem(key), storageKey);
+
+test("v3 IndexedDB upgrade preserves saved rows and applies v4 defaults", async ({ page }) => {
+  await page.goto("/mark.svg");
+  const prior = { ...defaults(), schemaVersion: 3 } as Record<string, unknown>;
+  delete prior.clockSchedules;
+  await page.evaluate(state => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open("bpo-essentials", 3);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      const preferences = db.createObjectStore("preferences");
+      const templates = db.createObjectStore("templates", { keyPath: "id" });
+      const checklists = db.createObjectStore("checklists", { keyPath: "id" });
+      const notes = db.createObjectStore("notes", { keyPath: "id" });
+      const now = new Date().toISOString();
+      const id = "11111111-1111-4111-8111-111111111111";
+      preferences.put({ state, revision: 12, generation: 4 }, "state");
+      checklists.put({ id, createdAt: now, updatedAt: now, revision: 7, name: "Existing", tasks: [], dailyEnabled: false, resetTime: "04:00", lastReset: null });
+      notes.put({ id, createdAt: now, updatedAt: now, revision: 8, title: "Saved", body: "preserve", pinned: true });
+      void templates;
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => { request.result.close(); resolve(); };
+  }), prior);
+  await page.goto("/settings");
+  await ready(page);
+  expect(await record(page)).toMatchObject({ revision: 13, generation: 5, state: { schemaVersion: 4, clockSchedules: {} } });
+  const db = await page.evaluate(() => new Promise<{ version: number; stores: string[] }>((resolve, reject) => {
+    const request = indexedDB.open("bpo-essentials", 4);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error("Unexpected blocked open"));
+    request.onsuccess = () => {
+      const database = request.result;
+      const result = { version: database.version, stores: Array.from(database.objectStoreNames) };
+      database.close();
+      resolve(result);
+    };
+  }));
+  expect(db).toEqual({ version: 4, stores: ["checklists", "hashtagCollections", "notes", "preferences", "templates"] });
+});
+
+test("over-budget v3 migration aborts without changing the source database", async ({ page }) => {
+  await page.goto("/mark.svg");
+  const prior = { ...defaults(), schemaVersion: 3 } as Record<string, unknown>;
+  delete prior.clockSchedules;
+  await page.evaluate(state => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open("bpo-essentials", 3);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      const prefs = db.createObjectStore("preferences");
+      const templates = db.createObjectStore("templates", { keyPath: "id" });
+      const checklists = db.createObjectStore("checklists", { keyPath: "id" });
+      const notes = db.createObjectStore("notes", { keyPath: "id" });
+      const rows = Array.from({ length: 500 }, (_, i) => ({
+        id: `${String(i + 1).padStart(8, "0")}-1111-4111-8111-111111111111`,
+        createdAt: "2026-12-15T00:00:00.000Z", updatedAt: "2026-12-15T00:00:00.000Z",
+        title: "", body: "", pinned: false, revision: 1,
+      }));
+      const compact = (value: unknown) => JSON.stringify(value, (key, child) => key === "revision" ? undefined : child);
+      const base = new TextEncoder().encode(compact({ state, templates: [], checklists: [], notes: rows })).length;
+      const totalBody = 10 * 1024 * 1024 - 1000 - base;
+      rows.forEach((row, i) => { row.body = "x".repeat(Math.floor(totalBody / rows.length) + (i < totalBody % rows.length ? 1 : 0)); });
+      prefs.put({ state, revision: 5, generation: 2 }, "state");
+      for (const row of rows) notes.put(row);
+      void templates; void checklists;
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => { request.result.close(); resolve(); };
+  }), prior);
+  await page.goto("/settings");
+  await expect(page.getByText(/Browser storage is unavailable/)).toBeVisible();
+  const priorData = await page.evaluate(() => new Promise<{ version: number; revision: number; schema: number; count: number }>((resolve, reject) => {
+    const request = indexedDB.open("bpo-essentials", 3);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction(["preferences", "notes"]);
+      const pref = tx.objectStore("preferences").get("state");
+      const count = tx.objectStore("notes").count();
+      tx.oncomplete = () => { db.close(); resolve({ version: db.version, revision: pref.result.revision, schema: pref.result.state.schemaVersion, count: count.result }); };
+    };
+  }));
+  expect(priorData).toEqual({ version: 3, revision: 5, schema: 3, count: 500 });
+});
+
 async function reset(page: Page, partial = false) {
   await button(page, "Clear All Data").click();
   await page.getByRole("dialog").getByRole("button", { name: "Clear All Data" }).click();
@@ -102,7 +186,7 @@ test("version changes disconnect the old connection and a newer database stays p
   await page.goto("/settings");
   await ready(page);
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 3);
+    const request = indexedDB.open("bpo-essentials", 5);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => { request.result.close(); resolve(); };
   }));
@@ -230,15 +314,15 @@ test("transaction order determines the final choice and backup after rapid selec
     await button(page, "Export backup").click();
     const backup = JSON.parse(await readFile(await (await download).path(), "utf8"));
     expect(backup.state).toEqual({ ...defaults(), theme });
-    expect(Object.keys(backup).sort()).toEqual(["backupVersion", "checklists", "exportedAt", "format", "notes", "state", "templates"]);
+    expect(Object.keys(backup).sort()).toEqual(["backupVersion", "checklists", "exportedAt", "format", "hashtagCollections", "notes", "state", "templates"]);
   }
 });
 
-test("a future authoritative schema stays protected until explicit recovery", async ({ page }) => {
+test("a future authoritative schema stays protected from replacement", async ({ page }) => {
   await seedLegacy(page, raw);
   await page.goto("/settings");
   await ready(page);
-  const future = { revision: 9, state: { schemaVersion: 3 } };
+  const future = { revision: 9, state: { schemaVersion: 5 } };
   await page.evaluate(data => new Promise<void>((resolve, reject) => {
     const open = indexedDB.open("bpo-essentials");
     open.onsuccess = () => {
@@ -255,8 +339,9 @@ test("a future authoritative schema stays protected until explicit recovery", as
   await button(page, "Light").click();
   await expect(button(page, "Light")).toHaveAttribute("aria-pressed", "true");
   expect(await record(page)).toEqual(future);
-  await reset(page);
-  expect(await record(page)).toEqual({ revision: 10, generation: 1, state: defaults() });
+  await expect(button(page, "Clear All Data")).toBeDisabled();
+  await expect(button(page, "Restore backup")).toBeDisabled();
+  expect(await record(page)).toEqual(future);
 });
 
 test("unexpected closure preserves the last committed selection and disallows destructive actions", async ({ page }) => {

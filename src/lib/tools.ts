@@ -1,5 +1,5 @@
 import {
-  TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
+  Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined,
   type LucideIcon,
 } from "lucide-react";
@@ -8,7 +8,7 @@ export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Tools" | "Time & Scheduling" | "Social Media" | "Developer Tools" | "Communication" | "Productivity" | "Performance Metrics";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -20,7 +20,7 @@ export const tools: readonly Tool[] = [
     id: "word-character-counter",
     name: "Word and Character Counter",
     description: "Count words and characters, and estimate reading and speaking time.",
-    category: "Text Tools",
+    category: "Text Utilities",
     route: "/tools/word-character-counter",
     icon: TextCursorInput,
     keywords: ["length", "statistics", "reading time", "lines", "sentences", "paragraphs"],
@@ -29,18 +29,18 @@ export const tools: readonly Tool[] = [
   {
     id: "case-converter",
     name: "Case Converter",
-    description: "Change the capitalization of text. Choose from seven formats.",
-    category: "Text Tools",
+    description: "Convert text to nine capitalization and identifier formats.",
+    category: "Text Utilities",
     route: "/tools/case-converter",
     icon: CaseSensitive,
-    keywords: ["uppercase", "lowercase", "title case", "sentence case", "toggle", "snake_case", "kebab-case"],
+    keywords: ["uppercase", "lowercase", "title case", "sentence case", "camelCase", "PascalCase", "snake_case", "kebab-case"],
     available: true,
   },
   {
     id: "text-cleaner",
     name: "Text Cleaner",
     description: "Trim whitespace, remove duplicate lines and clean up line breaks.",
-    category: "Text Tools",
+    category: "Text Utilities",
     route: "/tools/text-cleaner",
     icon: Eraser,
     keywords: ["spaces", "tabs", "blank lines"],
@@ -79,8 +79,8 @@ export const tools: readonly Tool[] = [
   {
     id: "work-hours-calculator",
     name: "Work Hours Calculator",
-    description: "Total shifts, breaks, regular hours and overtime.",
-    category: "Time & Scheduling",
+    description: "Calculate shifts, breaks, additional overtime and estimated earnings.",
+    category: "Work & Billing",
     route: "/tools/work-hours-calculator",
     icon: ClockArrowUp,
     keywords: ["duration","overnight","paid"],
@@ -97,9 +97,19 @@ export const tools: readonly Tool[] = [
     available: true,
   },
   {
+    id: "holiday-calendar",
+    name: "Holiday Calendar",
+    description: "View public holidays by country with dates, sources and coverage notes.",
+    category: "Time & Scheduling",
+    route: "/tools/holiday-calendar",
+    icon: CalendarDays,
+    keywords: ["public holidays", "calendar", "countries", "days off"],
+    available: true,
+  },
+  {
     id: "communication-templates",
     name: "Communication Templates",
-    description: "Prepare replies from built-in or custom templates.",
+    description: "Browse categorized templates and prepare replies.",
     category: "Communication",
     route: "/tools/communication-templates",
     icon: MessagesSquare,
@@ -119,7 +129,7 @@ export const tools: readonly Tool[] = [
   {
     id: "focus-break-timer",
     name: "Focus & Break Timer",
-    description: "Run a countdown, Pomodoro session or workplace break.",
+    description: "Run a countdown, Pomodoro session, break or lunch timer.",
     category: "Productivity",
     route: "/tools/focus-break-timer",
     icon: Timer,
@@ -150,7 +160,7 @@ export const tools: readonly Tool[] = [
     id: "performance-metrics-calculator",
     name: "Performance Metrics Calculator",
     description: "Calculate sixteen contact center metrics with explained formulas.",
-    category: "Performance Metrics",
+    category: "Work & Billing",
     route: "/tools/performance-metrics-calculator",
     icon: ChartNoAxesCombined,
     keywords: ["AHT","ATT","ACW","CSAT","FCR","NPS","ASA","QA","occupancy","adherence","shrinkage","service level","conversion"],
@@ -159,7 +169,7 @@ export const tools: readonly Tool[] = [
   {
     id: "caption-formatter",
     name: "Caption Formatter",
-    description: "Format paragraph spacing in social captions.",
+    description: "Style captions and check platform limits.",
     category: "Social Media",
     route: "/tools/caption-formatter",
     icon: Captions,
@@ -169,7 +179,7 @@ export const tools: readonly Tool[] = [
   {
     id: "hashtag-organizer",
     name: "Hashtag Organizer",
-    description: "Sort tags and remove duplicates.",
+    description: "Sort tags, remove duplicates and save collections.",
     category: "Social Media",
     route: "/tools/hashtag-organizer",
     icon: Hash,
@@ -180,7 +190,7 @@ export const tools: readonly Tool[] = [
     id: "json-formatter-validator",
     name: "JSON Formatter and Validator",
     description: "Format, compact and validate JSON.",
-    category: "Developer Tools",
+    category: "Developer Utilities",
     route: "/tools/json-formatter-validator",
     icon: Braces,
     keywords: ["minify", "syntax"],
@@ -190,7 +200,7 @@ export const tools: readonly Tool[] = [
     id: "base64-encoder-decoder",
     name: "Base64 Encoder/Decoder",
     description: "Convert UTF-8 text to and from Base64.",
-    category: "Developer Tools",
+    category: "Developer Utilities",
     route: "/tools/base64-encoder-decoder",
     icon: Binary,
     keywords: ["encode", "decode"],
@@ -200,13 +210,125 @@ export const tools: readonly Tool[] = [
     id: "url-encoder-decoder",
     name: "URL Encoder/Decoder",
     description: "Encode or decode URI components and complete URLs.",
-    category: "Developer Tools",
+    category: "Developer Utilities",
     route: "/tools/url-encoder-decoder",
     icon: Link2,
     keywords: ["percent", "escape"],
     available: true,
   },
+  {
+    id: "bulk-file-renamer",
+    name: "Bulk File Renamer",
+    description: "Rename file copies with patterns and preview collisions.",
+    category: "File Utilities",
+    route: "/tools/bulk-file-renamer",
+    icon: ListChecks,
+    keywords: ["file","rename","numbering","zip"],
+    available: true,
+  },
+  {
+    id: "image-compressor",
+    name: "Image Compressor",
+    description: "Adjust image format and quality while preserving dimensions.",
+    category: "Image Utilities",
+    route: "/tools/image-compressor",
+    icon: Copy,
+    keywords: ["compress","JPEG","PNG","WebP"],
+    available: true,
+  },
+  {
+    id: "image-resizer",
+    name: "Image Resizer",
+    description: "Resize images by pixels, percentage or preset.",
+    category: "Image Utilities",
+    route: "/tools/image-resizer",
+    icon: Copy,
+    keywords: ["resize","fit","fill","crop"],
+    available: true,
+  },
+  {
+    id: "image-format-converter",
+    name: "Image Format Converter",
+    description: "Convert still images between JPEG, PNG and WebP.",
+    category: "Image Utilities",
+    route: "/tools/image-format-converter",
+    icon: Copy,
+    keywords: ["convert","jpeg","png","webp"],
+    available: true,
+  },
+  {
+    id: "font-browser-preview",
+    name: "Font Browser and Preview",
+    description: "Preview a local font catalog with your own text.",
+    category: "Design Utilities",
+    route: "/tools/font-browser-preview",
+    icon: CaseSensitive,
+    keywords: ["font","typography","typeface"],
+    available: true,
+  },
+  {
+    id: "image-color-analysis",
+    name: "Image Color Analysis",
+    description: "Sample image pixels and export representative color palettes.",
+    category: "Design Utilities",
+    route: "/tools/image-color-analysis",
+    icon: Captions,
+    keywords: ["color","palette","hex","rgb","hsl"],
+    available: true,
+  },
+  {
+    id: "pdf-merger",
+    name: "PDF Merger",
+    description: "Combine selected pages from multiple PDFs.",
+    category: "PDF Utilities",
+    route: "/tools/pdf-merger",
+    icon: FileText,
+    keywords: ["pdf","merge","combine","pages"],
+    available: true,
+  },
+  {
+    id: "pdf-splitter",
+    name: "PDF Splitter",
+    description: "Extract or split selected PDF pages into separate files.",
+    category: "PDF Utilities",
+    route: "/tools/pdf-splitter",
+    icon: FileText,
+    keywords: ["pdf","split","range","extract"],
+    available: true,
+  },
+  {
+    id: "pdf-signature-placement",
+    name: "Sign PDF",
+    description: "Place a visual signature on PDF pages. This does not create a cryptographic digital signature.",
+    category: "PDF Utilities",
+    route: "/tools/pdf-signature-placement",
+    icon: FileText,
+    keywords: ["pdf","sign","overlay","signature","PDF signature placement"],
+    available: true,
+  },
+  {
+    id: "pdf-to-image-converter",
+    name: "PDF-to-Image Converter",
+    description: "Render selected PDF pages as JPEG, PNG or WebP.",
+    category: "PDF Utilities",
+    route: "/tools/pdf-to-image-converter",
+    icon: FileText,
+    keywords: ["pdf","image","raster","dpi"],
+    available: true,
+  },
+  {
+    id: "invoice-generator",
+    name: "Invoice Generator",
+    description: "Edit, preview and export a multipage invoice.",
+    category: "Work & Billing",
+    route: "/tools/invoice-generator",
+    icon: FileText,
+    keywords: ["invoice","tax","discount","billing"],
+    available: true,
+  },
 ];
+
+export const batch3ToolIds = new Set(tools.slice(-11).map(tool => tool.id));
 
 export function toolMetadata(id: string) {
   const tool = tools.find(entry => entry.id === id);
@@ -227,5 +349,6 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  return groups;
+  const order = ["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities"];
+  return new Map([...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }

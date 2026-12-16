@@ -173,6 +173,26 @@ At publication, the checkout on `develop` was at `28eb09d` and `main` was at the
 
 [Hosted CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49448908756) passed on `develop` at `981bb50` for the navigation and confirmation fixes. The versioned revision `1b1ad9c` changed only metadata and documentation. [PR #5](https://github.com/hectordoesgorug/BPOEssentials/pull/5) merged it into `main` at `6acbe25`. [Hosted checks and browser acceptance](docs/TEST_PLAN.md#hosted-verification-and-acceptance-for-021) passed. After manual promotion, GitHub published [v0.2.1](docs/DEPLOYMENT.md#patch-021-publication) at 12:45:20 PHT. Patch publication is complete.
 
+Repository reconciliation completed at `c93c1535c312c07548f760d93d6819a1fe81dfc2`. Local and remote `main` and `develop` matched, and the [synchronization CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49468865737) passed. The public 0.2.1 tag and production deployment remain the release reference.
+
+## 2026-12-15 — Batch 3 specification
+
+M13 feasibility and specification are complete. [DD059–DD090](docs/DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) approve the [eleven-tool scope](docs/BATCH_3_SPEC.md), bounded processing and the [IndexedDB and backup version 3 contract](docs/FOUNDATION_SPEC.md#batch-3-storage-and-backup). The [test plan](docs/TEST_PLAN.md#batch-3-feasibility-and-acceptance) distinguishes isolated prototype evidence from implementation and release checks.
+
+## Batch 3 development build
+
+Version 0.3.0-dev.1 introduced the eleven Batch 3 routes, the v3 migration and backup import compatibility. The font catalog serves 100 families from the application origin. [DD080](docs/DESIGN_DECISIONS.md#dd080--consolidated-implementation-one-release) combines M14 and M15 and retains M16 and M17 as separate gates.
+
+[DD091](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) replaces the invoice’s custom font embedding with standard PDF Helvetica and Helvetica Bold. The earlier bundled fontkit notice issue no longer applies to the development build. The Font Browser catalog remains available.
+
+## Release candidate 0.3.0-rc.1
+
+The local candidate includes restricted note formatting, expanded communication templates, weekday shift defaults, independent metric cards and a tabbed invoice editor with session-only Work Hours import. PDF utilities provide clearing and clearer diagnostics, and the merger provides ordered thumbnails. PDF writes support restricted web links and consented removal of navigation and recognized Content Credentials. Unsupported attachments and annotations remain restricted.
+
+The candidate resolves indirect PDF names during admission. A synthetic over-limit scan that previously exported as a blank PNG now fails before rendering. [Local verification](docs/TEST_PLAN.md#batch-3-local-candidate) covers the integrated build and synthetic storage recovery.
+
+The local candidate also includes theme-aware template and clock accents, aligned shift and image controls, cancellable image workspaces, ZIP-only renaming and aligned JSON actions. A synthetic PDF navigation-removal assessment is recorded in the [document specification](docs/BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082). The local candidate implements the approved consent paths while preserving original files.
+
 ## Current state
 
 | Area | Status |
@@ -182,24 +202,26 @@ At publication, the checkout on `develop` was at `28eb09d` and `main` was at the
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | One preference record and separate template, checklist and note stores (DD053 and DD055) |
+| Data storage and privacy | IndexedDB v4 with one preference record and separate template, checklist, note and hashtag collection stores. Backups use format 4 and accept formats 1–4 |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
-| Versioning | SemVer (DD010). First public version 0.1.0 |
+| Versioning | SemVer (DD010). Version 0.3.0 prepared locally; public release remains 0.2.1 |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 19 tools across seven categories in 0.2.1 |
+| Tool registry | 31 implemented utilities across eleven categories in the prepared 0.3.0 release. Public 0.2.1 offers 19 across seven categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1 and 2 released |
-| Automated tests/builds and CI | CI passed on develop, the pull request and the published merge commit. |
-| Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
+| Application implementation | Batches 1 and 2 released. Batch 3 and Holiday Calendar implemented. M16 complete within accepted limitations; M17 publication pending |
+| Automated tests/builds and CI | [Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063) passed at 1ac9158. Local release verification is recorded in the [test plan](docs/TEST_PLAN.md#release-preparation-and-acceptance) |
+| Vercel setup and deployment | Production serves v0.2.1. The maintainer confirmed Standard Protection, disabled automatic production domain assignment and manual promotion |
 | Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
 
-## Next steps
+## Release preparation
 
-Final repository reconciliation is pending. After approval, fast-forward `develop` to the published merge, submit the publication records through the [approved workflow](docs/DEPLOYMENT.md#approved-workflow) and synchronize the branches after CI passes. Leave documentation-only production builds unpromoted. DD058 limitations still apply.
+The prepared 0.3.0 release includes categorized templates, additional paid overtime, invoice clearing, responsive metrics, expanded image presets and compression formats, a progressive font catalog and pattern-based renaming. Eligible PDF navigation and strictly recognized Content Credentials can be removed with separate acknowledgment. Other attachments and unsupported visible annotations remain restricted. Raster inspection permits the recognized manifest without authenticating it. See [utility specifications](docs/BATCH_3_SPEC.md) and [verification](docs/TEST_PLAN.md#local-utility-refinement-checks).
+
+The directory, navigation, Notes and Sign PDF refinements are included in the candidate. Category expansion stays in shell memory and signing supports keyboard repositioning. See [verification results](docs/TEST_PLAN.md#interface-refinement-verification). M16 is complete. Protected-preview acceptance passed and deployment controls were confirmed by the maintainer. Native-browser and manual accessibility limitations were explicitly accepted. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow) for separately authorized publication. Production remains on v0.2.1.

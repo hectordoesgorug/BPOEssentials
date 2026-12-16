@@ -13,3 +13,4 @@ next-env.d.ts
 *.pem
 *.key
 .npmrc
+public/batch-3-pdf/

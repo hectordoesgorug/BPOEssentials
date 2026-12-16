@@ -2,13 +2,15 @@
 
 import { TimerProvider, TimerBadge } from "./timer";
 import { NotesProvider } from "./notes";
+import { HoursSession } from "./hours-session";
 import { ChecklistResets } from "./checklists";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { History, House, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X } from "lucide-react";
+import { useCallback, useEffect, useId, useLayoutEffect, useState } from "react";
+import { ChevronDown, ChevronRight, History, House, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X } from "lucide-react";
 import { version } from "../../package.json";
-import { groupTools, tools } from "@/lib/tools";
+import { groupTools, tools, type Tool } from "@/lib/tools";
+import { categoryPresentation } from "../lib/category-presentation";
 import { cn, controlledButton } from "@/lib/utils";
 import { ThemePicker } from "./theme";
 import { PreferencesContext, StorageNotice, useLocalPreferences } from "./preferences";
@@ -20,45 +22,54 @@ const pages = [
 ];
 const categories = groupTools(tools);
 
-function Navigation({ compact = false, close }: { compact?: boolean; close?: () => void }) {
-  const path = usePathname();
+type Category = Tool["category"];
+function currentCategory(path:string):Category|undefined {
+  return tools.find(tool=>tool.available && tool.route===path)?.category;
+}
 
-  function item({ name, route, icon: Icon }: typeof pages[number]) {
-    return (
-      <Link
-        key={route}
-        href={route}
-        title={compact ? name : undefined}
-        aria-current={path === route ? "page" : undefined}
-        // Keep navigation links in the Tab sequence when WebKit skips implicit link stops.
-        tabIndex={0}
-        onClick={close}
-        className={cn(
-          "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[0.95rem] font-medium text-muted-foreground hover:bg-hover",
-          "aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-accent",
-          compact && "justify-center",
-        )}
-      >
-        <Icon size={20} aria-hidden />
-        <span className={compact ? "sr-only" : undefined}>{name}</span>
-      </Link>
-    );
+function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
+  compact?: boolean; close?: () => void; expanded:ReadonlySet<Category>;
+  toggle:(category:Category,open?:boolean)=>void; openSidebar?:()=>void;
+}) {
+  const path=usePathname(), id=useId();
+  function item({name,route,icon:Icon}:typeof pages[number], tone?:string) {
+    return <Link key={route} href={route} title={compact?name:undefined}
+      aria-current={path===route?"page":undefined} tabIndex={0} onClick={close}
+      className={cn(
+        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[0.95rem] font-medium text-muted-foreground hover:bg-hover",
+        "aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-foreground",
+        compact&&"justify-center",tone
+      )}>
+      <Icon size={20} aria-hidden className={tone?"category-ink":undefined}/>
+      <span className={compact?"sr-only":undefined}>{name}</span>
+    </Link>;
   }
-
-  return (
-    <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3 py-5">
-      {pages.map(item)}
-      {Array.from(categories, ([category, entries]) => (
-        <section key={category} className="mt-5 space-y-1">
-          <h2 className={compact ? "sr-only" : "px-3 text-sm text-muted-foreground"}>{category}</h2>
-          {entries.map(item)}
-        </section>
-      ))}
-      <div className="mt-auto pt-6">
-        <div className="border-t pt-3">{item({ name: "Settings", route: "/settings", icon: Settings })}</div>
-      </div>
-    </nav>
-  );
+  return <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3 py-5">
+    {pages.map(page=>item(page))}
+    {Array.from(categories,([name,entries],index)=>{
+      const category=name as Category, config=categoryPresentation[category], Icon=config.icon;
+      const isOpen=expanded.has(category), active=currentCategory(path)===category;
+      const Chevron=isOpen?ChevronDown:ChevronRight;
+      return <section key={category} className={cn("mt-2",config.tone)}>
+        <button type="button" title={compact?category:undefined} aria-label={compact?category:undefined}
+          aria-expanded={compact?false:isOpen} aria-controls={compact?undefined:id+index}
+          aria-description={active?"Current tool: "+tools.find(tool=>tool.route===path)?.name:undefined}
+          className={cn("flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold hover:bg-hover",
+            compact&&"justify-center",active&&"bg-selected")}
+          onClick={()=>{if(compact){toggle(category,true);openSidebar?.();}else toggle(category);}}>
+          <span className="category-icon nav-category-icon"><Icon size={18} aria-hidden/></span>
+          {!compact&&<><span className="min-w-0 flex-1">{category}</span>
+            <span className="text-xs text-muted-foreground">{entries.length}</span><Chevron size={16} aria-hidden/></>}
+        </button>
+        {!compact&&<ul id={id+index} hidden={!isOpen} className="nav-category-tools">
+          {entries.map(tool=><li key={tool.id}>{item({...tool,icon:tool.icon},config.tone)}</li>)}
+        </ul>}
+      </section>;
+    })}
+    <div className="mt-auto pt-6"><div className="border-t pt-3">
+      {item({name:"Settings",route:"/settings",icon:Settings})}
+    </div></div>
+  </nav>;
 }
 
 function Brand() {
@@ -74,6 +85,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
   const preferences = useLocalPreferences(path);
+  const [expansion,setExpansion]=useState(()=>({path,open:new Set<Category>(currentCategory(path)?[currentCategory(path)!]:[])}));
+  if(expansion.path!==path){
+    const open=new Set(expansion.open),category=currentCategory(path);
+    if(category)open.add(category);
+    setExpansion({path,open});
+  }
+  function toggleCategory(category:Category,open?:boolean){
+    setExpansion(previous=>{
+      const next=new Set(previous.open);
+      if(open??!next.has(category))next.add(category);else next.delete(category);
+      return {path,open:next};
+    });
+  }
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose;
 
   const closeDrawer = useCallback(() => drawer?.close(), [drawer]);
@@ -89,7 +113,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <PreferencesContext value={preferences}>
-      <TimerProvider><NotesProvider path={path}><ChecklistResets />
+      <HoursSession><TimerProvider><NotesProvider path={path}><ChecklistResets />
       <div data-theme={preferences.state.theme} className="flex min-h-dvh flex-col">
         <a href="#content" className="sr-only focus:not-sr-only focus:bg-surface focus:p-3">
           Skip to content
@@ -121,7 +145,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="version-label hidden text-sm text-muted-foreground sm:inline">v{version}</span>
             <TimerBadge />
             <ThemePicker compact />
-            <Link aria-label="Settings" href="/settings" className="icon-button sm:hidden">
+            <Link aria-label="Settings" title="Settings" href="/settings" className="icon-button">
               <Settings size={21} aria-hidden />
             </Link>
           </div>
@@ -132,9 +156,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
             "hidden sticky top-0 h-dvh overflow-y-auto shrink-0 border-r bg-surface min-[56rem]:flex",
             compact ? "w-18" : "w-[min(15rem,34vw)]",
           )}>
-            <Navigation compact={compact} />
+            <Navigation compact={compact} expanded={expansion.open} toggle={toggleCategory} openSidebar={()=>setCompact(false)}/>
           </aside>
-          <main id="content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-5xl px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12">
+          <main id="content" tabIndex={-1} className={cn(
+            "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
+            path === "/" ? "max-w-[90rem]" : "max-w-5xl",
+          )}>
             <StorageNotice />
             {children}
           </main>
@@ -155,12 +182,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <X size={22} aria-hidden />
               </button>
             </div>
-            <Navigation close={closeDrawer} />
+            <Navigation close={closeDrawer} expanded={expansion.open} toggle={toggleCategory}/>
             <p className="px-6 pb-5 text-sm text-muted-foreground">v{version}</p>
           </div>
         </dialog>
       </div>
-    </NotesProvider></TimerProvider>
+    </NotesProvider></TimerProvider></HoursSession>
     </PreferencesContext>
   );
 }

@@ -1,12 +1,12 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](https://bpo-essentials.vercel.app/) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. Batches 3 and 4 remain provisional.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. The prepared 0.3.0 release contains 31 utilities across eleven categories. Publication is pending. Batch 4 remains provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1 and 2 complete |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1 and 2 released; Batch 3 implemented in the candidate |
 | 3 | Advanced utility feasibility and later batches | Planned |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
@@ -46,7 +46,7 @@ M0 through M8 are complete for Batch 1.
 | M11 | Integration, verification and release readiness | 0.2.0-rc.1 |
 | M12 | Public release | 0.2.0 |
 
-M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and branch synchronization for 0.2.0 are complete. Patch 0.2.1 is live. [Final repository reconciliation](../PROGRESS.md#next-steps) is pending.
+M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0-rc.1 review](TEST_PLAN.md#owner-acceptance) concluded with the limitations in [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations). M12 publication and repository synchronization are complete. Patch 0.2.1 remains live. See the [synchronization record](../PROGRESS.md#2026-12-15--version-021-published).
 
 1. Storage and backup foundation.
 2. Four Time & Scheduling utilities.
@@ -56,6 +56,34 @@ M9 defined the scope and M10 implemented the following work in 0.1.1. The [0.2.0
 6. Shared integration across all 19 tools, including removal of the `In development` label while keeping the version visible.
 
 These steps imply no separate releases or required commit boundaries. Follow the [approved workflow](DEPLOYMENT.md#approved-workflow) on `develop` with protected previews, required CI checks, a pull request to protected `main` and explicit approval for the exact staged deployment, revision and version before promotion.
+
+## Batch 3 milestones (DD080)
+
+The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M15 form one development milestone. M16 readiness is complete. M17 publication remains a separate approval gate.
+
+| Milestone | Scope | Target version |
+| --- | --- | --- |
+| M13 | Feasibility and specification | 0.2.1 |
+| M14–M15 | Shared foundations and all eleven Batch 3 utilities | 0.3.0-dev.1 |
+| M16 | Integration and release readiness, complete | 0.3.0-rc.1 |
+| M17 | Local release preparation complete; publication pending | 0.3.0 |
+
+The [candidate acceptance](TEST_PLAN.md#release-preparation-and-acceptance) covers automated checks, same-origin recovery and the maintainer-reported protected-preview review. Native-browser and manual accessibility limitations were explicitly accepted. The public site remains on v0.2.1 pending release approval.
+
+## Post-v0.3.0 — CI optimization
+
+**Status:** Deferred for evaluation after v0.3.0 publication. This is a maintenance proposal, not an approved implementation milestone or a change to the M16/M17 release gates.
+
+The current workflow runs lint, type checking, the unit test suite, a production build and Chromium Playwright regression tests across desktop, tablet and mobile viewports on each development push. Evaluate ways to reduce feedback time without weakening release validation:
+
+1. Inspect and compare step durations from representative slow CI runs before selecting an optimization.
+2. For isolated tool-only changes on `develop`, consider running affected Playwright specifications plus a small shared smoke suite, while retaining lint, type checking, full unit tests and the production build.
+3. Fall back to the full regression suite for shared navigation, storage, the PDF engine, dependency or CI configuration changes, and any change with uncertain impact.
+4. Preserve full regression coverage and the existing required `checks` gate for pull requests into `main`.
+5. If Playwright is the principal bottleneck, evaluate two parallel shards without reducing coverage. Compare elapsed time, total runner usage and maintenance complexity against the current baseline.
+6. Avoid workflow-level path filters on the required workflow, because skipped workflows can leave required checks pending.
+
+Prefer straightforward, maintainable test selection. Any workflow, branch protection or release-gate changes require a separate review and authorization.
 
 ## Phase 0 exit criteria
 

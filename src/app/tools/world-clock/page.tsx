@@ -4,9 +4,12 @@ import { Moon, Plus, Sun, X } from "lucide-react";
 import { controlledButton } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { usePreferences } from "@/components/preferences";
+import { Segmented } from "@/components/segmented";
 import { useRemovalFocus } from "@/components/use-removal-focus";
 import { TextWorkspace } from "@/components/text-workspace";
 import { cities, cityLimit, clockFormatter, clockReading } from "@/lib/clock";
+import { defaultClockSchedule } from "@/lib/records";
+import { local, period, relativeOffset } from "@/lib/zones";
 
 function ClockFace({ zone, instant, format }: {
   zone: string;
@@ -17,6 +20,10 @@ function ClockFace({ zone, instant, format }: {
   if (!instant) return <p>Loading time…</p>;
   if (!formatter) return <p className="text-error">This browser doesn’t support {zone}.</p>;
   const { time, date, offset, day } = clockReading(formatter, instant, format);
+  const cityLocal = local(instant.getTime(), zone);
+  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const deviceOffset = local(instant.getTime(), deviceZone).offset;
+  const availability = period({ location: "", ...defaultClockSchedule }, cityLocal);
   const Icon = day ? Sun : Moon;
   return (
     <>
@@ -24,16 +31,19 @@ function ClockFace({ zone, instant, format }: {
       <p className="text-sm text-muted-foreground">{date}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between border-t pt-3 text-sm">
         <span>{offset}</span>
-        <span className="flex items-center gap-2 text-accent">
+        <span className={"flex items-center gap-2 "+(day?"text-[var(--clock-day)]":"text-[var(--clock-night)]")}>
           <Icon size={17} aria-hidden /> {day ? "Day" : "Night"}
         </span>
       </div>
+      <p className={"clock-status mt-2 text-sm "+(availability==="Work"?"text-[var(--record-green)]":availability==="Sleep"?"text-error":"text-[var(--record-orange)]")} aria-live="off">{availability === "Work" ? "Within working hours" : availability === "Sleep" ? "Outside working hours · typical sleep period" : "Outside working hours"}</p>
+      <p className="clock-relative text-sm text-muted-foreground">{relativeOffset(cityLocal.offset - deviceOffset)}</p>
     </>
   );
 }
 
 function ClockGrid({ removalRef }: { removalRef: ReturnType<typeof useRemovalFocus> }) {
-  const { state: { worldClock }, save, snapshot } = usePreferences();
+  const { state, save, snapshot } = usePreferences();
+  const { worldClock } = state;
   const { cityIds, format } = worldClock;
   const [instant, setInstant] = useState<Date | null>(null);
 
@@ -112,14 +122,8 @@ export default function WorldClock() {
             }}>
             <Plus size={18} aria-hidden /> Add City
           </button>
-          <label className="grid gap-2 font-medium">
-            Time format
-            <select autoComplete="off" className="tool-field" disabled={!snapshot} value={format} onChange={(event) =>
-              void save({ action: "format", format: event.target.value === "24h" ? "24h" : "12h" })}>
-              <option value="12h">12-hour</option>
-              <option value="24h">24-hour</option>
-            </select>
-          </label>
+          <Segmented label="Time format" options={["12h","24h"]} value={format} disabled={!snapshot}
+            onChange={value=>void save({action:"format",format:value})}/>
         </div>
         <p role="status" className="mt-3 text-sm text-muted-foreground">
           {full ? "20-city limit reached. Remove a city to add another." :

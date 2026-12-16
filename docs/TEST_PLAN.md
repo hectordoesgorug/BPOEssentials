@@ -1,6 +1,68 @@
 # Test plan
 
-**Status:** See [final 0.2.0 verification](#final-020-verification) for the published build and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) for accepted gaps. Version 0.1.0 passed local regression, release CI and the sampled public checks below. The broader hosted and owner acceptance tests used the preceding 0.0.10 preview.
+## Interface and PDF assessment checks
+
+Check category accents and clock status colors in both themes. Verify overtime totals, resize presets and alignment, image clearing during processing, per-file target handling, rename ZIP bytes and JSON actions at desktop and mobile widths.
+
+The [navigation assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) uses synthetic PDFs only. Compare rendered pixels, selectable text, page operators, geometry and rotation. Reopen reconstructed output with full admission and verify rejection of prohibited content and visible link variants. Production navigation removal remains disabled.
+
+Local Windows verification passed `npm run lint`, `npm run typecheck`, `npm test` (259 tests in 22 files), `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot` (456 Chromium cases across desktop, tablet and mobile). No cases were skipped in the final run. The focused interface suite passed 24 cases. Chromium screenshots were reviewed at 1280 and 360 pixels in Light and Dark. Physical devices, native Safari and assistive technology were not checked for these refinements.
+
+## PDF compatibility and final interface checks
+
+Exercise stable duplicate-file exclusion, recalculated ZIP entries, consent before PDF navigation removal, and rejection of visible annotations and prohibited content. Test structurally valid and misleading C2PA fixtures for raster-only admission. Verify Clear and page-control alignment at desktop, tablet and mobile widths. Compare rendered pixels and selectable text before and after reconstruction.
+
+Local Windows verification passed `npm run lint`, `npm run typecheck`, `npm test` (262 tests in 23 files), `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot` (471 Chromium cases across desktop, tablet and mobile).
+
+Two supplied PDFs passed the raster pipeline at 72 DPI on representative first, middle and last pages. At that checkpoint, one contained a recognized Content Credentials manifest and remained blocked for writes. The other was reconstructed with consent. Its three sampled raster pages matched pixel for pixel and all 28 pages matched in extracted text. Source hashes remained unchanged. These checks do not authenticate credentials or establish preservation for arbitrary PDFs.
+
+## Local utility refinement checks
+
+Exercise category expansion and custom template search, additional overtime in both threshold modes, overlap validation, earnings and invoice import. Clear a populated invoice during preview preparation and confirm that the Work Hours session remains available. Check metric card sizing at desktop and mobile widths.
+
+Test PNG transparency, JPEG background compositing, explicit format changes and target-missed consent. Verify preset dimensions and manual edits, compact caption limits, hashtag saving, progressive font requests and filtering, and keyboard navigation for segmented selectors.
+
+Test rename tokens, ordering, sanitization, collisions, input limits and byte-identical downloads and ZIP entries. Reopen PDF copies with simple web links and reject unsafe schemes, internal destinations, unsupported annotations, scripts, forms, attachments and signed modifications. Exercise the 32 MiB decoded budget with shared and distinct streams. Inspect affected screens in Light and Dark at desktop and mobile widths.
+
+Local verification passed lint, typecheck, 256 Vitest tests, the production build and 432 Chromium tests across desktop, tablet and mobile. After a template-selection adjustment, the build and all 15 focused template, compression, font and renamer browser cases passed again. Desktop and mobile layouts were inspected in Light and Dark using Chromium. The original reported PDF and image files remain unavailable for exact reproduction. Physical devices and native Safari were not tested.
+
+**Status:** [Utility polishing verification](#utility-polishing-verification) and [interface refinement verification](#interface-refinement-verification) cover the 0.3.0-rc.1 working tree. [Local candidate verification](#batch-3-local-candidate) and [public verification](#hosted-verification-and-acceptance-for-021) record earlier checks. DD041 and DD058 apply to earlier releases only.
+
+## Utility polishing verification
+
+On Windows, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 250 tests across 20 files. The full Chromium `npm run test:e2e -- --workers=3` passed 414 tests across desktop, tablet and mobile. The focused polishing suite passed 15 tests after adding an independent merge-output ordering check.
+
+Unit tests cover restricted note markers, subject validation and backup round trips, work-hour import rounding and overtime, and synthetic PDF admission. PDF fixtures distinguish static annotations and navigation from scripts, forms and attachments. Shared decoded streams count once and distinct streams beyond 32 MiB fail.
+
+Browser checks cover note preview and reload, independent metric cards, session-only invoice imports, currency resolution, stale results and merger ordering and clearing. Firefox and WebKit smoke checks passed for Work Hours and metrics. Desktop and mobile layouts were inspected in Light and Dark. Physical devices and native Safari remain unverified. Original owner-reported PDF failures remain pending reproduction with nonconfidential samples.
+
+## Interface refinement verification
+
+On Windows, the 0.3.0-rc.1 working tree passed `npm run lint`, `npm run typecheck`, `npm test` (244 tests) and `npm run build`. The full `npm run test:e2e` Chromium run passed 399 tests across desktop, tablet and mobile. Focused desktop Firefox and WebKit runs passed 9 tests each. A final selector change was checked with the checklist test on all three Chromium viewports.
+
+Earlier Chromium runs had 15 failures from outdated selectors and expectations, then one intermittent Notes storage-abort failure. The focused Notes rerun and subsequent full runs passed. The first focused WebKit run had one ambiguous checklist selector; the corrected run passed. A later Chromium run was stopped before completion to rebuild after restoring Caption Formatter details.
+
+Inspected desktop and mobile layouts in Light and Dark with synthetic data, including the timetable, calendar, results and checklist controls. Physical devices, native Safari, spoken assistive technology, hosted preview and CI acceptance remain unverified. Playwright WebKit is not native Safari.
+
+## Batch 3 local candidate
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, lint, type checking, 213 Vitest cases and the production build passed. All 318 Chromium cases passed after the PDF fix, including direct loading and refresh of all 30 tools. The production dependency audit reported zero vulnerabilities. The focused Batch 3 suite passed in Chromium (24 across three viewports), Playwright Firefox (8 desktop with the WebP preference below) and WebKit (8 desktop). Earlier independent reopening results below still apply to unchanged outputs.
+
+- The 16 MP source guard previously missed a 4,001 × 4,000 black image with an indirect subtype. The resulting PNG was entirely white. The rebuilt converter rejected both direct and indirect variants before rendering. Unit coverage also checks inline images inside an indirectly typed Form. The desktop splitter admitted 300 pages and rejected 301.
+- Chromium verified 100 ZIP entries byte for byte, cancelled a resize, then resized 6,000 × 4,000 to 3,000 × 2,000 and rejected 6,001 × 4,000. The worker terminated and the download URL was revoked. The sampled requests stayed on origin under production CSP. Synthetic filename and preview markers were absent from localStorage and the exported backup.
+- A synthetic 10 MiB v2 database migrated with 53 notes and their revisions intact. One byte over budget left v2 and all 53 notes intact. Tests covered blocked upgrades, a rejected v2 open after migration, v1 and v2 imports, v3 restore and the 12 MiB import boundary.
+- Installed Chrome 159 and Edge 159 saved WebP matching the ZIP entry and exported a scan to PNG. Default Playwright Firefox 162 saved ZIP but emitted no download event for either direct WebP or a plain download link. This points to browser handling. Native Firefox still needs a default-settings check.
+
+## Batch 3 candidate checklist
+
+Use a fresh profile and the [synthetic fixtures](../tests/fixtures/batch3/). Record build, OS, browser version and actual results, including unavailable checks. Run the workflow once on physical Android Chrome (preferably Poco X6). On native macOS and physical iOS Safari where available, prioritize file selection, downloads, PDF previews and touch or keyboard placement. On native Firefox keep default settings and record whether direct WebP saves, opens or fails, then extract the ZIP.
+
+1. Check the Settings version, find tools via search and the menu, favorite one and return via Recently Used. Check focus, spoken errors, narrow layout and rotation. Cancel a batch, retry and watch for freezes or reloads.
+2. Rename two files to colliding names and extract the ZIP. Compress `alpha.webp`, resize `alpha.png` to 50% (40 × 24) and convert `o6.jpg` to upright PNG. Check that `animated.png` gives an error.
+3. Compare fonts with accented text and open a license. Sample a pixel in Color Analysis and reopen the exported palette.
+4. Merge `office-a.pdf` with `scan.pdf`, split pages 2–3, place a synthetic signature on rotated page 2 of the original and render the scan to PNG. Reopen each file and compare order, placement and visible content. Check rejection of `protected.pdf`.
+5. Preview and download an invoice with accented names, quantity 2, unit price 1.2575 and 10% tax. Expect PHP 2.77. Reload and verify files, signature, invoice and custom text are gone. Check a v4 backup for temporary content and restore only in the isolated profile.
+6. On the protected preview, verify access protection, commit and version, direct route refresh, response headers, local fonts, worker and decoder requests. Use `scan-jpx.pdf` to exercise decoding. Check for CSP errors, external requests or uploaded content and confirm public production still shows v0.2.1.
 
 ## Local release preparation for 0.1.0
 
@@ -362,9 +424,11 @@ Use synthetic data in a disposable profile. These scenarios are a checklist for 
 
 - [ ] Convert New York 2026-03-08 02:30 and expect a missing time. On 2026-11-01 choose between 01:30 UTC−04:00 and UTC−05:00. In Meeting Planner select each start by keyboard and compare the summary.
 - [ ] Enter 22:00–07:00, 30 unpaid minutes and a 480-minute threshold. Expect 8.5 net hours and 30 minutes overtime. Subtract one working day from Monday 2026-01-05 excluding weekends and January 2. Expect January 1.
+- [ ] In Work Hours, compare per-shift 480-minute thresholds with a total-period 2,400-minute threshold across five 9-hour rows; expect 45 hours total, 40 regular and 5 overtime. Check row-order allocation, optional earnings and one-minor-unit rounding, empty-rate hour calculation, invalid rate/multiplier/threshold rejection, formula-like CSV labels, CRLF and explicit download, plus stale-result invalidation after any input edit.
 - [ ] Save `Hi {{name}}`, enter Alex and copy “Hi Alex”. Reload and check that only the definition persists. Spell `Aj 2!` and expect `Alfa Juliett [space] Two !`. For NPS enter 2 promoters, 1 passive and 5 detractors. Expect −37.50 points.
 - [ ] Create and complete one checklist task. Save, search and export a note. Export a backup, change the note, cancel restore and verify the edit remains. Confirm restore and verify the original note, task and template. Check the v1 removal warning before canceling.
 - [ ] Start a one-minute Pomodoro, navigate away, return, pause and resume. Expect one completion and one automatic short break when enabled.
+- [ ] Check the accessible timer progress at 0%, during a running phase, while paused, after resume, on reset, at manual completion and at an automatic transition. Suspend the page past its deadline and confirm progress reflects the recovered phase without a second progress clock.
 - [ ] On a phone, including native Safari where available, use the drawer, search, Favorites and Recent visits. Check touch targets, timetable scrolling, note and task editing after reload, copy and downloads. Background the timer and return after expiry. Record delays, sound behavior and missed daily resets.
 - [ ] In a disposable calendar import a 30-minute New York meeting starting 2026-03-08 01:30. Expect 03:00 local end, 06:30–07:00 UTC and Kathmandu 12:15–12:45. Check midnight and autumn events and multiline punctuation in the description.
 - [ ] Review Light, Dark and System, layout and readability at 200% browser zoom. Use keyboard and a screen reader for navigation, focus return, validation, status messages and confirmation dialogs. Record device, browser, version and any clipped or confusing controls.
@@ -395,6 +459,7 @@ The calendar tests inspected downloaded UTC values, escaping, folding and line e
 Use the following criteria for regression and to revisit deferred checks. Retain Batch 1 regression coverage and [DD041 limitations](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations).
 
 - Compare native Temporal where available and the bounded Intl fallback on supported desktop and mobile browsers. Record versions, capability gaps and consistent results for the same instants across conversion, planner rows and exported events. Test nonexistent and repeated local times, fractional offsets, date boundaries, overnight schedules and meetings spanning both DST transitions. Verify elapsed duration and UTC endpoints in calendar clients. Report failures and alternatives before seeking dependency approval.
+- Verify World Clock compares offsets at a shared instant across device zones, applies fixed weekdays and 09:00–17:00 hours, and preserves legacy schedules in backups. For converter Now, use a browser zone different from the reference, include a repeated reference time, and confirm the selected occurrence matches the rounded captured instant. Check planner location columns, chronological rows, date transitions, sticky labels, keyboard selection, selected-slot emphasis and distinct full-duration suitability at desktop and mobile widths. Confirm reset clears locations and selection.
 - Verify 24 hours requires dates, paid breaks stay in net time and each shift gets its own threshold. Distinguish Friday-to-Saturday exclusive working days from Saturday-to-Sunday. Test signed arithmetic from day zero, holiday deduplication, exact rounding ties in both directions and conversions exceeding opportunities even when the displayed rate would round to 100%.
 - Suspend across several Pomodoro phases and count only one completion on return. Verify automatic restart time and blocked alerts. Test a checklist reset in a repeated hour, recovery after missed days and zone changes without double clearing. Check repeated and missing placeholder names and inert HTML or expressions.
 - Translate each [utility acceptance case](BATCH_2_SPEC.md) into Vitest checks for calculations, validation and lifecycle rules plus Playwright coverage of the controls. Independently calculate fixtures for all 16 metrics. Exercise both DST directions, unusual offsets, skipped dates, overlapping shifts, holiday arithmetic, literal substitutions, spelling, suspended timers, missed resets and conflicting note saves. Import generated calendar files in representative clients.
@@ -404,3 +469,108 @@ Use the following criteria for regression and to revisit deferred checks. Retain
 - Verify the 500 ms note autosave delay, navigation flush and draft retention after failure. Measure UTF-8 bytes with multibyte and escaped text. Test the 10 MiB aggregate payload and 12 MiB file boundaries independently, including one byte over each. Verify no eviction and reimport every generated boundary fixture.
 - Round-trip v2 including all collections. Import valid v1 over populated v2 with warning, cancellation and confirmation. Reject oversized, invalid UTF-8, unknown versions, extra fields, duplicate IDs and invalid final records before modification. Force mid-restore abort and stale confirmation. Confirm atomic clear, separate legacy cleanup failure and recents-only isolation.
 - Use distinct synthetic markers for saved and temporary values. Inspect requests, URLs, logs, browser storage and backups. Verify only approved fields persist. Check mobile suspension, audio refusal, denied clipboard and download failures. Record actual browser versions, timings, failures, skips and native Safari gaps separately from automation.
+
+## Batch 3 feasibility and acceptance
+
+Batch 3 feasibility used isolated prototypes and synthetic fixtures. The results establish implementation paths. The [approved specification](BATCH_3_SPEC.md) records the release scope. [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations) and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) remain historical limits for their releases.
+
+| Prototype | Observed results and limitations |
+| --- | --- |
+| File, ZIP and images | All nine JPEG, PNG and WebP conversions passed in the tested configurations. Independent extraction verified 47 archives and 398 entries. Tests verified ordinary EXIF orientations, alpha, metadata stripping and bounded processing. Ambiguous EXIF layouts were rejected. Default Playwright Firefox did not normalize the two tested wide-gamut profiles. Playwright WebKit used a main-thread Canvas fallback. Near-limit workloads ran on a Windows PC, including its mobile viewport. |
+| PDFs | Browser tests exercised page copying, split/extract, cropped and rotated signature placement, rasterization and ZIP. Poppler reopened 20 PDFs and rendered 64 pages. The working path used same-origin workers and no WASM. The hyperlink action and text annotation survived a copy probe, while the outline was lost. A renderer-only limit test completed with a blank page after omitting an over-limit source image. A separate declared-image precheck rejected that input. |
+| Invoices and fonts | Exact arithmetic and 100-line A4 and Letter fixtures matched independently calculated totals. All six approved languages were sampled. PDF.js reopened the exports and Poppler rendered 15 pages across three PDFs. Chromium exercised browser-local export. The sampled self-hosted fonts loaded locally in Chromium and Playwright WebKit. |
+| Storage | Chromium and Playwright WebKit each passed eight isolated scenarios. Version 2 let the older client replace incompatible data through a fresh confirmed reset or restore. IndexedDB version 3 blocked that path and retained all supported records. Probes covered blocked and malformed upgrades, old clients, v1/v2 import, v3 round trips, a fully occupied 10 MiB v2 database and one-byte-over budget checks. |
+
+### Batch 3 development verification
+
+The focused tests in `src/lib/batch3/processing.test.ts` and `tests/batch3.spec.ts` exercise the application implementation. They cover binary exports, the nine image format combinations, target acceptance, resize and palette output, font integrity and lazy loading, PDF admission and rendering, invoice pagination and glyph coverage, and the v3 storage boundary. The storage browser test holds a v2 connection open until Settings reports a blocked upgrade, verifies migration and v2 import, then clears and restores from a v3 export.
+
+Python’s ZIP reader and Pillow independently extracted a rename archive and reopened all nine image conversion outputs. Poppler reopened the merged, split, signed and invoice PDFs. A pixel comparison of the rotated and cropped signature page found a localized change within the original page. Before the DD091 font change, PDF.js extracted all 100 rows, six language samples and the PHP 277.20 total from both invoice layouts. That A4 sample used ten pages and the US Letter sample used nine. Physical device limits, wide-gamut color fidelity and native Safari remain release-readiness checks.
+
+After DD091, both standard-font samples reopened with ten pages, 100 ordered rows, all six language samples and repeating table headers. PDF.js extracted PHP 238.69 for the A4 percentage-discount case and PHP 257.92 for the US Letter fixed-discount case. The first and last pages of each sample rendered with the content inside the intended margins in Poppler. Focused browser coverage compares the bytes read for preview with the downloaded bytes, checks that the invoice route makes no catalog font requests and verifies the unsupported-character error.
+
+With Playwright’s default Firefox profile on Windows, a standalone WebP download link produced no download event. The focused run used an isolated Firefox profile with WebP removed from the internal viewer’s download types. It verified direct save and byte equality with the ZIP entry. Native Firefox’s default-profile save experience remains unverified. Image tools offer ZIP export for single files.
+
+### Work Hours and timer refinement verification
+
+On 2026-12-16, the v0.3.0-rc.1 working tree was checked on Windows with Node.js 26.13.0 and npm 11.20.0. Tests used synthetic shift data and isolated browser profiles.
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed |
+| `npm test` | 233 tests passed in 18 files |
+| `npm run build` | Passed; 38 static pages generated, including all 31 utility routes |
+| `$env:TEST_BROWSER='chromium'; npm run test:e2e` | 360 passed across desktop, tablet and mobile projects |
+| `$env:TEST_BROWSER='firefox'; npm run test:e2e -- --grep 'work-hours|timer stays' --project desktop` | 4 passed |
+| `$env:TEST_BROWSER='webkit'; npm run test:e2e -- --grep 'work-hours|timer stays' --project desktop` | 4 passed |
+
+Browser coverage includes exact-minute per-shift and entered-period overtime, earnings and currency precision, explicit CSV download and formula-like task labels, stale-output clearing, overlapping dated entries, mobile reflow and timer progress through pause, resume, background recovery and automatic phase changes. A first full Chromium run exposed a strict-selector ambiguity between the calculation error and the empty Next route announcer; the test now selects the exact visible validation message, and the final full suite passed without skips or failures. Native Safari, physical devices, screen-reader output and manual acceptance remain unverified.
+
+### Checklist, notes and hashtag collection verification
+
+The 2026-12-16 v0.3.0-rc.1 working tree used synthetic records and disposable browser contexts. The existing IndexedDB v4, preference schema 4, backup format 4 and five-store persistence tests remained in the run.
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | Passed |
+| `npm run typecheck` | Passed |
+| `npm test` | 237 tests passed in 18 files |
+| `npm run build` | Passed; 38 static pages generated, including all 31 utility routes |
+| `$env:TEST_BROWSER='chromium'; npm run test:e2e` | 381 passed across desktop, tablet and mobile projects; no skips or failures |
+| `$env:TEST_BROWSER='firefox'; npm run test:e2e -- tests/productivity-refinements.spec.ts --grep 'checklists|automatic checklist|note accent|hashtag collections|over-budget collection' --project desktop` | 7 passed |
+| `$env:TEST_BROWSER='webkit'; npm run test:e2e -- tests/productivity-refinements.spec.ts --grep 'checklists|automatic checklist|note accent|hashtag collections|over-budget collection' --project desktop` | 7 passed |
+| `git diff --check` | Passed |
+
+The new checks cover all eight accent choices, keyboard selection and visible focus styling, reload and backup persistence, checklist duplication and deletion, one-off task editing, ordering, completion, uncompletion, deletion and confirmed clearing, recurring reset isolation, note autosave during an in-flight write, independent note duplication and saved collection create/use/add/copy/edit/rename/duplicate/delete, backup restore, clear, stale cross-tab edits, and a 500-tag collection write rejected at the 10 MiB boundary while preserving prior records. Unit coverage checks accent and one-off validation, hashtag collection normalization, name and count bounds, plus shared serialized storage and backup limits. Evidence screenshots use synthetic content at desktop and mobile viewport sizes in ignored `test-results/evidence/`. Physical devices, native Safari, screen-reader output, real browser quota exhaustion and manual acceptance remain unverified.
+
+### Holiday Calendar
+
+- Verify all 12 approved countries and both supported years against the [coverage record](HOLIDAY_CALENDAR_DATA.md). Confirm jurisdiction notes, coverage status, source links and the Philippines-specific holiday categories.
+- Check representative fixed and movable dates, Philippine Eid proclamations, Japanese substitute dates, U.S. federal observed dates, Singapore replacement dates, and New Zealand conditional Mondayisation. Check that two distinct events on one date both appear.
+- Navigate across year boundaries, reset to Today, and inspect leap February. Validate a verified month with no listed dates, partial coverage and India’s unavailable state; missing data must not become a verified empty message.
+- Run the dataset validator against invalid dates, a missing source, duplicate IDs, unsupported country/year records and valid same-day distinct records. Verify date-only rendering under positive and negative device time zones.
+- Check country changes do not persist, source links are keyboard-accessible, markers have accessible names, theme contrast is readable, and the table has no horizontal overflow at 320 CSS pixels. Confirm there are no holiday data network requests.
+
+### Batch 3 acceptance plan
+
+- **File, image and design tools.** Exercise each [tool-specific acceptance case](BATCH_3_SPEC.md#file-image-and-design-utilities), including portable naming, independent ZIP extraction, image signature and MIME checks, animation and ambiguous orientation rejection, transparency, metadata inspection, target-size handling, geometry and palette reproducibility. Measure typical and near-limit workflows on representative devices. Verify font provenance, licenses, approved catalog coverage, cold comparison transfer and lazy loading.
+- **Document tools.** Independently reopen copies and verify selectable text, page order, boxes, rotations and scanned content. Exercise admission and static rendering policies with synthetic unsupported documents. Verify rejection of oversized image XObjects, inline images and missing image data. Compare rotated and cropped signature placements, and verify PDF raster dimensions, format and ZIP integrity. Inventory and review every shipped font, decoder and worker asset. Compare invoice preview and export for supported scripts, glyph failure, exact totals and 100-line pagination on both paper sizes. Check the approved 20-currency list and cover rounding for zero, two and three minor units.
+- **Storage integration.** Exercise the [current v4 contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) through Settings and normal tool routes with isolated profiles. Cover cached old clients, blocked and interrupted upgrade, same-origin rollback and recovery, stale edits and destructive confirmations, full-budget upgrades and v1–v4 imports. Assert all saved records survive failures. Keep temporary work out of storage, backups, requests and logs.
+- **M16 release readiness.** Run the existing lint, type, unit, production build and browser regression checks. Verify the registry, direct routes, existing behavior, navigation and themes. Exercise actual file pickers and downloads, progress and cancellation, resources released on exit, keyboard and touch interaction, focus, screen-reader output and responsive reflow. Use representative desktop Chrome, Edge, Firefox and native macOS Safari, and physical Android and iOS devices. Verify same-origin worker/assets and privacy on the protected preview. Record actual browsers, devices, results and unavailable checks. Mobile viewports and Playwright WebKit establish neither physical-device nor native Safari acceptance.
+
+### PDF compatibility and interface verification
+
+Verify separate navigation and credential acknowledgments, including reset after batch changes. Reject ordinary or disguised attachments, scripts, signed modifications, unsupported annotations and over-limit inputs even with consent. Reopen generated PDFs and check page order, selectable text, geometry and the absence of removed catalog references. Exercise automatic downloads and recovery, ZIP names, visual text and date edits, thumbnail selection, cancellation and partial failures. Inspect desktop and mobile layouts in both themes. Source fixtures supplied by the owner stay outside the repository.
+
+Local Chromium checks with the supplied General Science and Biology PDFs covered merge, split, visual signing and first-page raster conversion. Both write outputs preserved extracted text across all pages. First, middle and last pages matched pixel for pixel except for the intentional first-page overlays. Split pages 1 and 2 matched their sources. Credential and outline catalog references were absent from outputs, and source SHA-256 hashes remained unchanged. These samples do not establish support for arbitrary PDFs.
+
+Local verification passed lint, typecheck, production build and 264 Vitest tests in 23 files. The Chromium regression suite passed 486 cases across desktop, tablet and mobile. Six additional cancellation and keyboard cases passed separately across those viewports. The seven focused PDF cases also passed in Playwright Firefox and WebKit on desktop. Light and Dark layouts were inspected at 1280 and 390 CSS pixels with no horizontal overflow. Native Safari, physical devices and screen-reader output remain unverified.
+
+### Final interface refinement verification
+
+On the uncommitted 0.3.0-rc.1 working tree based on `e1b8500`, ESLint, TypeScript typecheck and the production build passed. Vitest passed 264 tests. The full Chromium Playwright suite passed 513 tests across desktop, tablet and mobile. Focused navigation and PDF tests passed 12 cases each in Playwright Firefox and WebKit on desktop. No tests failed or were skipped in the final runs. Earlier focused runs exposed test locator and timing issues, which were corrected before the final runs.
+
+Reviewed Home, Notes and Sign PDF in Light and Dark at 1440, 1024 and 390 CSS pixels. The directory adapted to available width, empty panels remained visible and the signing layout stacked on mobile. No horizontal overflow was observed.
+
+Chromium signing retests used the supplied General Science and Biology PDFs. All 23 and 28 pages respectively retained their extracted text. Middle and final page samples matched the source pixels at half scale, output navigation and credential catalog references were absent, and source hashes were unchanged. The Biology first page showed the intended overlay change. The synthetic rotated and cropped page test checks exported placement separately. These samples do not establish support for arbitrary PDFs.
+
+Native Safari, physical devices and manual screen-reader acceptance remain unverified. Hosted CI has not run for these uncommitted changes.
+
+## Release candidate verification at 3a8e8e4
+
+On 2026-12-16, the Windows checkout at `3a8e8e4` passed ESLint, TypeScript and the production build (38 static pages). Vitest passed 264 tests across 23 files. Chromium Playwright passed 516 tests across desktop, tablet and mobile. No cases failed or were skipped in the completed suites. `npm audit --json` reported zero vulnerabilities and `git diff --check` passed.
+
+[CI passed at 3a8e8e4](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49830078606). The subsequent documentation-only revision [e7af219](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49835021121) also passed CI. The local results above apply to 3a8e8e4.
+
+The protected preview was reported READY at the candidate commit and redirected anonymous access to Vercel authentication. Authenticated preview workflows, native Firefox WebP downloads, native Safari, physical devices, spoken screen-reader output and same-origin recovery with the actual older build remain pending. Playwright viewports and WebKit do not establish physical-device or native Safari acceptance.
+
+## Release preparation and acceptance
+
+[CI passed at 1ac9158](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063), the accepted 0.3.0-rc.1 revision. Earlier Windows validation passed ESLint, TypeScript, 264 Vitest tests in 23 files, the production build with 38 static pages and 516 Chromium tests with no failures or skips. The dependency audit reported zero vulnerabilities.
+
+An isolated same-origin exercise used builds from the v0.2.1 tag and the accepted candidate. Chromium 160.0.8195.19 preserved synthetic preferences, a favorite, a checklist and a note through the IndexedDB v2 to v4 migration. The candidate exported a v4 backup with an additional note. The older build received VersionError and could not clear the database. Returning to the candidate preserved both notes and the checklist. A local JPX export and font load used same-origin assets with no external requests.
+
+The maintainer reported successful authenticated protected-preview acceptance and confirmed deployment protection, disabled automatic production domain assignment and manual promotion. Native-browser and spoken screen-reader limitations were explicitly accepted. Playwright WebKit and emulated mobile viewports do not establish native Safari or physical-device coverage. M16 is complete within these limits. Public production remains on v0.2.1.
+
+Local v0.3.0 release preparation passed ESLint, TypeScript, 264 Vitest tests across 23 files, the production build with 38 static pages and all 516 Chromium Playwright tests. No tests failed or were skipped. The build contains all 31 utility routes. The local distribution check matched 100 font files to their catalog hashes and 190 PDF.js assets to the installed package. `git diff --check` passed. These results apply to the uncommitted release preparation.

@@ -13,6 +13,13 @@ const date = new Date("2026-12-13T09:10:11.123Z");
 const recent = { toolId: first.id, lastVisited: date.toISOString() };
 const populated = recordVisit(setFavorite(defaults(), first, true), second, date);
 
+test("Lunch reuses the saved Workplace break setting without changing backup shape", () => {
+  expect(defaults().timer.workplace).toBe(60);
+  const saved = { ...defaults(), timer: { ...defaults().timer, workplace: 24 } };
+  expect(isPreferences(saved)).toBe(true);
+  expect(parseBackup(JSON.stringify(backup(saved))).timer.workplace).toBe(24);
+});
+
 test("version 2 accepts all catalog IDs in order up to twenty and preserves legacy selections", () => {
   const ids = cities.map(({ id }) => id).reverse();
   for (const cityIds of [["manila", "new-york", "london", "sydney"], ids.slice(0, 20), ids.slice(20)]) {
@@ -26,7 +33,7 @@ test("a missing key uses defaults without writing", () => {
     source: "legacy", revision: 0,
     raw: null, status: "ready",
     state: {
-      ...defaults(), schemaVersion: 2, theme: "system", favorites: [], recents: [],
+      ...defaults(), schemaVersion: 4, theme: "system", favorites: [], recents: [],
       worldClock: { cityIds: ["manila", "new-york", "london", "sydney"], format: "12h" },
     },
   });
@@ -40,7 +47,7 @@ test("preferences round-trip with empty cities and registered developer tool IDs
 });
 
 test.each([
-  { theme: "auto" }, { theme: false }, { schemaVersion: 3 }, { schemaVersion: "1" },
+  { theme: "auto" }, { theme: false }, { schemaVersion: 5 }, { schemaVersion: "1" },
   { favorites: ["unknown"] }, { favorites: [first.id, first.id] }, { favorites: null },
   { recents: [recent, recent] }, { recents: [{ ...recent, toolId: "unknown" }] },
   { recents: [{ ...recent, lastVisited: "2026-02-30T00:00:00Z" }] },
@@ -113,13 +120,13 @@ test("a larger fixture registry keeps only the last twenty visits", () => {
 });
 
 test.each([
-  { format: "other" }, { backupVersion: 3 }, { exportedAt: "yesterday" },
+  { format: "other" }, { backupVersion: 5 }, { exportedAt: "yesterday" },
   { state: undefined }, { extra: "secret" },
 ])("rejects an invalid envelope (%#)", (patch) => {
   expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), ...patch }))).toThrow();
 });
 
-test("v2 round trips preserve event order through clock rollback, ties and revisits", () => {
+test("v3 round trips preserve event order through clock rollback, ties and revisits", () => {
   const at = (time: string) => new Date("2026-12-14T" + time + ":00Z");
   const sorted = recordVisit(recordVisit(defaults(), tools[2], at("14:30")), tools[3], at("15:00"));
   const restored = parseBackup(JSON.stringify(backup(sorted)));

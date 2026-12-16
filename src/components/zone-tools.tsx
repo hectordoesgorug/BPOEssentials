@@ -9,6 +9,27 @@ import { Panel, Copy, Days, attempt, download } from "./workbench";
 function title(id: string) {
   return cities.find(c => "city:" + c.id === id)?.name ?? locationZone(id);
 }
+function time12(ms: number, zone: string) {
+  return new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit", hourCycle: "h12" }).format(ms);
+}
+function repeatedStarts(rows: { ms: number }[], zones: string[]) {
+  const labels = new Map<string, Map<number, string>>();
+  for (const zone of zones) {
+    const seen = new Map<string, number>();
+    const repeated = new Map<number, string>();
+    for (const { ms } of rows) {
+      const point = local(ms, zone);
+      const key = point.date + " " + point.time;
+      const first = seen.get(key);
+      if (first !== undefined) {
+        repeated.set(first, "first occurrence");
+        repeated.set(ms, "second occurrence");
+      } else seen.set(key, ms);
+    }
+    labels.set(zone, repeated);
+  }
+  return labels;
+}
 function Place({ used, add, label }: { used: string[]; add: (id: string) => void; label: string }) {
   const [q, search] = useState("");
   const { snapshot } = usePreferences();
@@ -50,38 +71,47 @@ export function Converter() {
     const zone = locationZone(id), v = local(ms, zone);
     const delta = (wall(v.date) - wall(date)) / 86400000;
     const day = delta === 0 ? "Same day" : delta === 1 ? "Next day" : delta === -1 ? "Previous day" : delta + " days";
-    return title(id) + " · " + reading(ms, zone, format === "12h") + (id === source ? " (source)" : " · " + day + " · difference " + signed(v.offset - local(ms, locationZone(source)).offset));
+    return title(id) + " · " + reading(ms, zone, format === "12h") + (id === source ? " (reference time)" : " · " + day + " · difference " + signed(v.offset - local(ms, locationZone(source)).offset));
   });
   return <Panel>
     <fieldset className="grid gap-4" disabled={!snapshot}>
       <Place
         used={source ? [source, ...destinations] : destinations}
-        label={source ? "Add destination" : "Choose source"}
+        label={source ? "Add destination" : "Choose reference"}
         add={id => {
           choose("");
           update(source ? { destinations: [...destinations, id] } : { source: id });
         }} />
       {source && <div className="actions">
-        <strong>From {title(source)}</strong>
+        <strong>Reference location · {title(source)}</strong>
         <button onClick={() => {
           choose("");
           update({ source: null });
-        }}>Change source</button>
+        }}>Change reference</button>
       </div>}
       {destinations.map(id => <div className="actions" key={id}>{title(id)}
         <button
           onClick={() => {
             choose("");
             update({ source: id, destinations: source ? destinations.map(d => d === id ? source : d) : destinations.filter(d => d !== id) });
-          }}>Use as source</button>
+          }}>Use as reference</button>
         <button onClick={() => update({ destinations: destinations.filter(v => v !== id) })}>Remove {title(id)}</button>
       </div>)}
       <div className="fields">
+        <button type="button" className="tool-field self-end" disabled={!source} onClick={() => {
+          if (!source) return;
+          const now = Math.floor(Date.now() / minute) * minute;
+          const current = local(now, locationZone(source));
+          setDate(current.date);
+          setTime(current.time);
+          const occurrences = instants(current.date, current.time, locationZone(source));
+          choose(occurrences.length > 1 ? String(now) : "");
+        }}>Now</button>
         <DateInput date={date} set={v => {
           choose("");
           setDate(v);
         }} />
-        <label>Source time
+        <label>Reference time
           <input type="time" value={time} onChange={e => {
             choose("");
             setTime(e.target.value);
@@ -100,7 +130,7 @@ export function Converter() {
         {choices.map(n => <option key={n} value={n}>{reading(n, locationZone(source))} · {new Date(n).toISOString()}</option>)}
       </select>
     </label>}
-    {!destinations.length && <small>Select a source and add destinations to compare local times.</small>}
+    {!destinations.length && <small>Select a reference location and add destinations to compare local times.</small>}
     {lines.map(line => <div key={line} className="actions summary"><span className="flex-1">{line}</span><Copy value={line} /></div>)}
     <div className="actions">
       <Copy label="Copy all" value={lines.join("\n")} />
@@ -108,7 +138,7 @@ export function Converter() {
         choose("");
         setDate("");
         setTime("");
-      }}>Clear date and time</button>
+      }}>Reset</button>
     </div>
   </Panel>;
 }
@@ -129,6 +159,7 @@ export function Planner() {
     if (result?.startsWith("20")) setDate(result);
   }
   const table = useMemo(() => attempt(() => date ? timetable(date, locations, step, duration) : []), [locations, step, duration, date]);
+  const repeated = useMemo(() => repeatedStarts(table.value ?? [], locations.map(s => locationZone(s.location))), [table, locations]);
   const selected = draft === undefined && table.value?.find(row => row.ms === slot);
   const summary = selected ? locations.map(({ location: id }) => title(id) + ": " + reading(selected.ms, locationZone(id)) + " – " + reading(selected.ms + duration * minute, locationZone(id))).join("\n") + "\nDuration: " + duration + " minutes" : "";
   return <>
@@ -163,6 +194,14 @@ export function Planner() {
             </div>
           </details>;
         })}
+        {locations.length > 0 && <button type="button" onClick={() => {
+          if (!confirm("Clear the saved reference location and all meeting participants?")) return;
+          select(undefined);
+          setDate("");
+          edit(undefined);
+          report("");
+          update({ locations: [] });
+        }}>Reset</button>}
         <div className="fields">
           <DateInput date={date} set={setDate} />
           <label>Interval (minutes)
@@ -193,9 +232,15 @@ export function Planner() {
     </Panel>
     <Panel>
       {message && <p role="status">{message}</p>}
-      {!valid ? <p role="alert">Enter 1–1,440 minutes.</p> : table.error ? <p role="alert">{table.error}</p> : !table.value?.length ? <p>Choose a reference city and date. Expand each location to set working days and hours.</p> : <>
+        {!valid ? <p role="alert">Enter 1–1,440 minutes.</p> : table.error ? <p role="alert">{table.error}</p> : !table.value?.length ? <p>Choose a reference location and date. Expand each location to set working days and hours.</p> : <>
         <h2>{table.value.filter(row => row.fits).length} suitable starts</h2>
-        <small>Suitable covers the full {duration}-minute meeting. Each cell describes the displayed interval. Select any start for details.</small>
+        <small>Suitable covers the full {duration}-minute meeting. Select any start for details.</small>
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Timetable legend">
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-success/20" />Working hours</span>
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-amber-500/20" />Outside working hours</span>
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-error/20" />Typical sleep hours</span>
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm border-2 border-accent" />Suitable full meeting start</span>
+        </div>
         {selected && <><output className="summary">{summary}</output><div className="actions">
           <Copy label="Copy summary" value={summary} />
           <button
@@ -206,27 +251,49 @@ export function Planner() {
               } catch { report("Calendar download failed."); }
             }}>Export .ics</button>
         </div></>}
-        <div className="max-h-[65vh] overflow-auto" tabIndex={0} role="region" aria-label="Meeting timetable">
-          <table className="w-full text-left text-sm tabular-nums">
+        <div className="max-h-[65vh] max-w-full overflow-auto" tabIndex={0} role="region" aria-label="Meeting timetable">
+          <table className="w-max min-w-full text-left text-sm tabular-nums">
             <thead className="sticky top-0 z-10 bg-surface">
-              <tr><th className="sticky left-0 min-w-32 bg-surface">Start</th>
-                {locations.map(s => <th className="min-w-40 p-2" key={s.location}>{title(s.location)}</th>)}
+              <tr><th scope="col" className="sticky left-0 z-20 min-w-28 bg-surface p-2">Time slot</th>
+                {locations.map((location, index) => <th scope="col" key={location.location} className="min-w-36 border-l bg-surface p-2 text-center">
+                  {index === 0 && <span className="block text-xs text-muted-foreground">Reference</span>}{title(location.location)}
+                </th>)}
               </tr>
             </thead>
             <tbody>
-              {table.value.map(row => <tr key={row.ms} className="border-t">
-                <td className="sticky left-0 bg-surface p-1">
-                  <button aria-pressed={slot === row.ms} className={row.fits ? "text-success" : ""} onClick={() => select(row.ms)}>
-                    <span className="block whitespace-nowrap">{row.fits ? "Suitable" : "Outside work"}</span>
-                    {row.cells[0].text.slice(11)}
-                  </button>
-                </td>
-                {row.cells.map((cell, i) => <td
-                  key={i}
-                  className={"p-2 " + (cell.kind === "Work" ? "bg-selected text-accent" : cell.kind === "Sleep" ? "bg-background text-muted-foreground" : "bg-surface")}>
-                  <strong>{cell.kind}</strong><br />{cell.text}
-                </td>)}
-              </tr>)}
+              {table.value.map((row, rowIndex) => {
+                const referenceZone = locationZone(locations[0].location);
+                const referenceDate = local(row.ms, referenceZone).date;
+                const previousReferenceDate = rowIndex ? local(table.value[rowIndex - 1].ms, referenceZone).date : "";
+                const referenceOccurrence = repeated.get(referenceZone)?.get(row.ms);
+                return <tr key={row.ms} className="border-t">
+                  <th scope="row" className="sticky left-0 z-10 min-w-28 bg-surface p-2 text-left">
+                    {(!rowIndex || referenceDate !== previousReferenceDate) && <span className="block text-xs font-normal text-muted-foreground">{referenceDate}</span>}
+                    <span className="whitespace-nowrap">{time12(row.ms, referenceZone)}</span>
+                    {referenceOccurrence && <span className="block text-xs font-normal">{referenceOccurrence}</span>}
+                    {row.fits && <span className="sr-only"> · Suitable full meeting start</span>}
+                  </th>
+                  {row.cells.map((cell, locationIndex) => {
+                  const location = locations[locationIndex];
+                  const parts = cell.kind.split(" / ");
+                  const category = parts.length > 1 ? "Mixed hours" : parts[0] === "Work" ? "Working hours" : parts[0] === "Sleep" ? "Sleep hours" : "Outside working hours";
+                  const tone = parts.includes("Sleep") ? "bg-error/15" : parts.length > 1 || parts[0] === "Off" ? "bg-amber-500/15" : "bg-success/15";
+                  const cellDate = local(row.ms, locationZone(location.location)).date;
+                  const previousCellDate = rowIndex ? local(table.value[rowIndex - 1].ms, locationZone(location.location)).date : "";
+                  const dayChanged = !rowIndex || cellDate !== previousCellDate;
+                  const selection = slot === row.ms;
+                  const localOccurrence = repeated.get(locationZone(location.location))?.get(row.ms);
+                  const label = `${title(location.location)}, ${cellDate} ${time12(row.ms, locationZone(location.location))}${localOccurrence ? `, ${localOccurrence}` : ""}, ${category}${row.fits ? ", suitable full meeting start" : ""}`;
+                  return <td key={location.location} className={`border-l p-1 ${tone} ${row.fits ? "ring-1 ring-inset ring-accent" : ""} ${selection ? "ring-2 ring-inset ring-foreground" : ""}`}>
+                    <button type="button" aria-label={label} aria-pressed={selection} onClick={() => select(row.ms)} className="flex min-h-14 w-full min-w-32 flex-col justify-center rounded px-2 py-1 text-left hover:bg-hover">
+                      {dayChanged && <span className="whitespace-nowrap text-xs text-muted-foreground">{cellDate}</span>}
+                      <span className="whitespace-nowrap font-semibold">{time12(row.ms, locationZone(location.location))}</span>
+                      {localOccurrence && <span className="text-xs">{localOccurrence}</span>}
+                    </button>
+                  </td>;
+                })}
+                </tr>;
+              })}
             </tbody>
           </table>
         </div>

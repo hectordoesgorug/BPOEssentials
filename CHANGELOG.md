@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.3.0 — Pending publication
+
+The prepared release adds twelve utilities to the 19 in v0.2.1. The directory now contains 31 utilities across eleven categories. Production remains on v0.2.1 until the release is approved and promoted.
+
+### New utilities
+
+- **File and image tools** — Bulk File Renamer exports collision-safe ZIPs with individual exclusions. Image Compressor, Image Resizer and Image Format Converter support local processing, presets, cancellation and download recovery.
+- **Design tools** — Font Browser and Preview loads the local catalog progressively. Image Color Analysis samples images and exports palettes.
+- **PDF tools** — Merge, split, visually sign and convert PDFs to images with page selection, previews and automatic downloads. Simple web links can be preserved in supported copies. Navigation and recognized Content Credentials removal require separate acknowledgments.
+- **Work and scheduling** — Invoice Generator provides structured, tabbed editing and PDF export with optional session-only Work Hours import. Holiday Calendar bundles 2026–2027 dates with country and year coverage notes.
+
+### Existing tools and interface
+
+- Add restricted Markdown previews to Notes, expanded communication templates with subjects, additional paid overtime and earnings exports, independent metric cards, one-off checklist tasks and saved hashtag collections.
+- Use fixed weekday hours in World Clock, retain legacy schedule fields for backup compatibility and keep Meeting Planner schedules configurable. Refine date results, timer modes, JSON actions, caption comparisons and segmented controls.
+- Align directory cards, expand the responsive homepage to 1,440px, support independently collapsible navigation categories and improve keyboard focus and PDF placement controls.
+
+### Storage and compatibility
+
+**Before upgrading on the same site, export a backup from v0.2.1 in Settings and close older tabs.** The prepared release upgrades IndexedDB to version 4, uses preference schema 4 and exports backup format 4. It imports formats 1–4. Five stores share a 10 MiB saved-data budget; backup imports are limited to 12 MiB.
+
+A deployment rollback does not downgrade IndexedDB. Version 0.2.1 cannot open the upgraded database or import a v4 backup. Keep site data intact and return to a v4-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a build that supports it. See [rollback guidance](docs/DEPLOYMENT.md#database-compatibility-during-rollback).
+
+### Processing limits
+
+Files and generated content stay in the browser and are temporary unless explicitly saved. PDF tools reject unsupported attachments, active content and prohibited signed modifications. Raster exports omit document credentials; credential authenticity is not verified. Visual signatures do not provide certificate-based signing. Browser download behavior and device resource limits can vary. Native Safari and spoken screen-reader coverage remain limited as recorded in the [acceptance results](docs/TEST_PLAN.md#release-preparation-and-acceptance).
+
+## 0.3.0-dev.1 — Development
+
+- Added eleven local file, image, design and document utilities for a development inventory of 30 tools across eleven categories. See the [Batch 3 inventory](docs/FEATURE_CATALOG.md#batch-3--file-image-design-and-document-utilities-11).
+- Upgraded IndexedDB and backups to version 3. The upgrade preserves supported records and imports older v1 and v2 backups. See the [storage and rollback contract](docs/FOUNDATION_SPEC.md#batch-3-storage-and-backup).
+- Added on-demand processing and same-origin open font assets. See the [distribution inventory](THIRD_PARTY_NOTICES.md#batch-3-development-distribution).
+- Switched invoices to standard PDF Helvetica and Helvetica Bold and removed the custom font embedding dependency. See the [encoding and font decision](docs/DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices).
+
 ## 0.2.1 — 2026-12-15
 
 [GitHub Release v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) was published at 12:45:20 PHT (04:45:20 UTC). The [production patch](docs/DEPLOYMENT.md#patch-021-publication) retains all 19 utilities across seven categories.

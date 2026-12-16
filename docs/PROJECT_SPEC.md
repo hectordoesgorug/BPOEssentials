@@ -41,7 +41,7 @@ BPO employees, customer service representatives, virtual assistants, freelancers
 
 ## Requirements and success criteria
 
-Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007. Tool-specific approved scope and technical baselines are recorded in [Batch 1 specifications](BATCH_1_SPEC.md). The [Batch 2 specifications](BATCH_2_SPEC.md) cover ten additions implemented in development version 0.1.1 under DD042–DD057 and released in 0.2.0. Shared technical baselines are recorded in [Foundation specification](FOUNDATION_SPEC.md).
+Detailed tool behavior, validated formulas, data handling, responsive layout, accessibility and browser compatibility requirements will be specified before implementation. Candidate features are not accepted requirements until approved. First-release coverage is measured against the foundation and nine Batch 1 utilities approved in DD007. Tool-specific approved scope and technical baselines are recorded in [Batch 1 specifications](BATCH_1_SPEC.md). The [Batch 2 specifications](BATCH_2_SPEC.md) cover ten additions implemented in development version 0.1.1 under DD042–DD057 and released in 0.2.0. The [Batch 3 specifications](BATCH_3_SPEC.md) cover eleven utilities implemented in 0.3.0-dev.1 under DD059–DD090. Shared technical baselines are recorded in [Foundation specification](FOUNDATION_SPEC.md).
 
 ## Out of initial scope
 
@@ -49,4 +49,4 @@ Mandatory registration, personal cloud workspaces and synchronized user records 
 
 ## Open decisions
 
-M10 includes storage migration and browser compatibility checks. Later feature selection remains open. External integrations require separate approval.
+Batch 3 implementation and release checks follow the [roadmap](ROADMAP.md#batch-3-milestones-dd080). Batch 4 feature selection remains open. External integrations require separate approval.

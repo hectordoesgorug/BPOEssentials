@@ -1,21 +1,22 @@
 "use client";
 import { useState } from "react";
 import { alphabet, renderResponse, spell } from "@/lib/communication";
-import { fresh, tokens, type Template } from "@/lib/records";
+import { fresh, templateTokens, type Template } from "@/lib/records";
+import { builtins } from "@/lib/builtin-templates";
 import { usePreferences } from "./preferences";
 import { Panel, Copy, attempt } from "./workbench";
 
-const builtins = [
-  ["Email", "Follow up", "Hello {{name}},\n\nI’m following up on {{topic}}. Could you confirm whether {{next_step}} works for you?\n\nThank you,\n{{sender}}"],
-  ["Live chat", "Welcome", "Hi {{name}}, you’re chatting with {{agent}}. What can I help you with today?"],
-  ["Customer support", "Case update", "I’m checking on case {{reference}}. I’ll share the next update by {{time}}, even if we’re still investigating."],
-  ["Call scripts", "Confirm next steps", "Before we wrap up, I’ll {{action}} by {{date}}. Is there anything else you’d like me to check?"],
-  ["General professional communication", "Shift handoff", "For the next shift: {{task}} is {{status}}. Please check with {{contact}} about {{question}}."],
-].map(([category, title, body], i) => ({ id: String(i), category, title, body }));
-
-function Preview({ body }: { body: string }) {
+const categoryColors:Record<string,string>={
+  Email:"blue","Live Chat":"teal","Customer Support":"orange","Call Scripts":"purple",
+  "General Professional Communication":"green",
+};
+function Preview({ body, subject = "" }: { body: string; subject?: string }) {
   const [values, set] = useState<Record<string, string>>({});
-  const { names, preview, missing } = renderResponse(body, values);
+  const names = templateTokens(body, subject);
+  const response = renderResponse(body, values);
+  const heading = renderResponse(subject, values);
+  const { preview } = response;
+  const missing = response.missing || heading.missing;
   return <>
     <div className="fields">
       {names.map(name => <label key={name}>{name}
@@ -25,6 +26,7 @@ function Preview({ body }: { body: string }) {
           onChange={e => set({ ...values, [name]: e.target.value })} />
       </label>)}
     </div>
+    {subject && <><output className="summary">Subject: {heading.preview}</output><Copy label="Copy subject" value={heading.missing ? "" : heading.preview}/></>}
     <output className="summary">{preview}</output>
     {missing && <small>Complete all fields within the response limit to copy.</small>}
     <Copy label="Copy response" value={missing ? "" : preview} />
@@ -35,13 +37,17 @@ export function Templates() {
   const { snapshot, save, pending } = usePreferences();
   const custom = snapshot?.records?.templates ?? [];
   const all = [...builtins, ...custom];
-  const [q, search] = useState(""), [category, filter] = useState(""), [id, select] = useState("0");
+  const [q, search] = useState(""), [id, select] = useState("0");
+  const [expanded,setExpanded]=useState<string[]>(["Email"]);
   const [draft, set] = useState<Template>(), [message, report] = useState("");
   const selected = all.find(v => v.id === id);
   const saved = custom.find(v => v.id === id);
-  const matches = all.filter(v => (!category || category === v.category) && (v.title + " " + v.body).toLowerCase().includes(q.toLowerCase()));
+  const standard=["Email","Live Chat","Customer Support","Call Scripts","General Professional Communication"];
+  const categoryName=(value:string)=>standard.find(c=>c.toLowerCase()===value.toLowerCase())??value;
+  const categories=[...new Set([...standard,...all.map(v=>categoryName(v.category))])];
+  const matches = all.filter(v => (v.title + " " + v.body + " " + v.category).toLowerCase().includes(q.trim().toLowerCase()));
   const durable = snapshot?.status === "ready";
-  const error = draft ? attempt(() => tokens(draft.body)).error : "";
+  const error = draft ? attempt(() => templateTokens(draft.body, draft.subject)).error : "";
   async function commit(item: Template, remove = false) {
     if (remove && !confirm("Delete this custom template?")) return;
     if (await save({ action: "record", store: "templates", item, remove, generation: snapshot?.generation ?? 0 })) {
@@ -49,7 +55,7 @@ export function Templates() {
       select(remove ? "0" : item.id);
       report(remove ? "Template deleted." : "Template saved.");
       search("");
-      filter("");
+      if(!remove)setExpanded(before=>[...new Set([...before,categoryName(item.category)])]);
     } else report("Could not save. Keep a copy or review the latest version.");
   }
   if (draft) return <Panel>
@@ -63,6 +69,9 @@ export function Templates() {
       </label>
       <label>Template body
         <textarea maxLength={20000} value={draft.body} onChange={e => set({ ...draft, body: e.target.value })} />
+      </label>
+      <label>Subject (optional)
+        <input maxLength={200} value={draft.subject ?? ""} onChange={e => set({ ...draft, subject: e.target.value })}/>
       </label>
       <small>Use {"{{name}}"} for a field. Repeat a name to reuse its value. Prefix literal braces with a backslash. Only the definition is saved.</small>
       {error && <p role="alert">{error}</p>}
@@ -86,18 +95,20 @@ export function Templates() {
           set({ ...fresh(), title: "", category: "", body: "" });
         }}>New template</button>
       <label>Search templates<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
-      <label>Category
-        <select value={category} onChange={e => filter(e.target.value)}>
-          <option value="">All categories</option>
-          {[...new Set(all.map(v => v.category))].map(c => <option key={c}>{c}</option>)}
-        </select>
-      </label>
-      {matches.map(v => <button className="text-left" aria-pressed={v.id === id} key={v.id} onClick={() => {
-        select(v.id);
-        report("");
-      }}>{v.title}<br />
-        <small>{v.category}</small>
-      </button>)}
+      {selected&&<p className="text-sm text-muted-foreground">Selected · {selected.title}</p>}
+      {categories.map(category=>{
+        const entries=matches.filter(v=>categoryName(v.category)===category);
+        if(q.trim()&&!entries.length)return null;
+        const open=expanded.includes(category)||!!q.trim();
+        return <div key={category} className={"record-accent-card p-2 record-accent-"+(categoryColors[category]??"neutral")}>
+          <button className="record-accent-heading w-full text-left font-semibold" aria-expanded={open} onClick={()=>{
+            if(open){setExpanded(before=>before.filter(c=>c!==category));}
+            else setExpanded(before=>[...before,category]);
+          }}>{category} · {entries.length}</button>
+          {open&&<div className="mt-2 grid gap-1">{entries.map(v=><button className="text-left" aria-pressed={v.id===id} key={v.id}
+            onClick={()=>{select(v.id);setExpanded(before=>[...new Set([...before,category])]);report("");}}>{v.title}</button>)}</div>}
+        </div>;
+      })}
       {!matches.length && <p>No matching templates.</p>}
     </Panel>
     <Panel>
@@ -114,7 +125,7 @@ export function Templates() {
             set(saved);
           }}>Edit</button><button disabled={!!pending} onClick={() => commit(saved, true)}>Delete</button></>}
         </div>
-        <Preview key={selected.id + ":" + saved?.revision} body={selected.body} /></>}
+        <Preview key={selected.id + ":" + saved?.revision} body={selected.body} subject={selected.subject} /></>}
       <p role="status">{message}</p>
     </Panel>
   </div>;

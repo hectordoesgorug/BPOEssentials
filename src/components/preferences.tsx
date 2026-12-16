@@ -219,7 +219,9 @@ export function StorageNotice() {
       {(status === "invalid" || status === "unsupported") && (
         <p role="alert" className="panel mb-4 p-4 text-error">
           {status === "invalid" ? "Saved data is unreadable." : "Saved data uses an unsupported version."}
-          {" "}The original record is untouched. Changes are temporary. In Settings, restore a valid backup or clear all data.
+          {" "}The original record is untouched. Changes are temporary. {status === "unsupported" && snapshot?.source === "database"
+            ? "Open the compatible app version to manage saved data."
+            : "In Settings, restore a valid backup or clear all data."}
         </p>
       )}
       {notice && <p role="alert" className="panel mb-4 p-4">{notice}</p>}

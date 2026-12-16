@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cleanText, convertCase, countText, defaultCleaning, formats } from "./text";
+import { cleanText, convertCase, countText, defaultCleaning, formats, topKeywords } from "./text";
 
 test("empty input has no lines or time", () => {
   expect(Object.values(countText("")).every((value) => value === 0)).toBe(true);
@@ -39,30 +39,32 @@ test("time estimates round to the nearest second for long text", () => {
   expect(countText("x ".repeat(5)).readingSeconds).toBe(2);
 });
 
-test("all seven conversion examples", () => {
+test("all nine conversion examples", () => {
   expect(formats.map((format) => convertCase("Hello World", format))).toEqual([
-    "HELLO WORLD", "hello world", "Hello World", "Hello world", "hELLO wORLD", "hello_world", "hello-world",
+    "Hello world", "hello world", "HELLO WORLD", "Hello World", "Hello World", "helloWorld", "HelloWorld", "hello_world", "hello-world",
   ]);
   for (const format of formats) expect(convertCase("", format)).toBe("");
 });
 
 test("case mappings preserve punctuation, marks and uncased scripts", () => {
-  expect(convertCase("«éCOLE»\t 123ab-Cd\n中文 abc's", "Title Case")).toBe("«École»\t 123Ab-cd\n中文 Abc's");
+  expect(convertCase("«éCOLE»\t 123ab-Cd\n中文 abc's", "Title Case")).toBe("«École»\t 123Ab-Cd\n中文 Abc's");
+  expect(convertCase("The art of clear communication", "Title Case")).toBe("The Art of Clear Communication");
+  expect(convertCase("The art of clear communication", "Capitalize Each Word")).toBe("The Art Of Clear Communication");
   expect(convertCase("“012hI”!\n¿qué TAL? ДА. mE", "Sentence case")).toBe("“012Hi”!\n¿Qué tal? Да. Me");
-  expect(convertCase("ßẞ, éБ! 😀猫", "Toggle Case")).toBe("SSß, Éб! 😀猫");
-  expect(convertCase("straße", "Uppercase")).toBe("STRASSE");
-  expect(convertCase("İ ΟΣ", "Lowercase")).toBe("i\u0307 ος");
+  expect(convertCase("ßẞ, éБ! 😀猫", "UPPERCASE")).toBe("SSẞ, ÉБ! 😀猫");
+  expect(convertCase("straße", "UPPERCASE")).toBe("STRASSE");
+  expect(convertCase("İ ΟΣ", "lowercase")).toBe("i\u0307 ος");
   expect(convertCase("a\u0301 b", "Title Case")).toBe("A\u0301 B");
 });
 
 test("separator formats retain other punctuation", () => {
   expect(convertCase("  HEY, \n\t You!\u00a0A-B ", "snake_case")).toBe("hey,_you!_a-b");
   expect(convertCase(" A_\t B. ", "kebab-case")).toBe("a_-b.");
-  expect(convertCase(" \t ", "Uppercase")).toBe(" \t ");
+  expect(convertCase(" \t ", "UPPERCASE")).toBe(" \t ");
   expect(convertCase(" \t ", "snake_case")).toBe("");
 });
 
-const none = { trim: false, collapse: false, blank: false, duplicates: false, join: false };
+const none = { trim: false, collapse: false, blank: false, duplicates: false, join: false, removeEmoji: false, removeMarkers: false, removeHidden: false };
 const sample = "  Hello   world  \n\nHello world\nThank you  ";
 
 test("cleaning order applies normalization before deduplication and joining", () => {
@@ -86,4 +88,13 @@ test.each([
 test("no cleaning returns the exact source including CR and CRLF", () => {
   const text = "\t X \r\n\rY\nX  ";
   expect(cleanText(text, none)).toBe(text);
+});
+
+test("top keywords are Unicode-aware, case-insensitive, repeated-only and deterministic", () => {
+  expect(topKeywords("Été été ÉTÉ café Café x x y !!! 123 123", false)).toEqual([
+    { word: "Été", count: 3 }, { word: "123", count: 2 }, { word: "café", count: 2 }, { word: "x", count: 2 },
+  ]);
+  expect(topKeywords("the the hello HELLO hello", true)).toEqual([{ word: "hello", count: 3 }]);
+  expect(topKeywords("... !!! --", false)).toEqual([]);
+  expect(topKeywords(Array.from({ length: 12 }, (_, index) => `w${index} w${index}`).join(" "), false)).toHaveLength(10);
 });

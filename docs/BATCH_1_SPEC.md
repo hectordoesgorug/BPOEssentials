@@ -16,13 +16,33 @@ Purpose: assess text length and approximate delivery time for written or spoken 
 - Outputs: words, characters including whitespace, characters excluding whitespace, lines, sentences, paragraphs, estimated reading time and estimated speaking time.
 - Controls: clear text.
 - Technical baseline: count words as nonempty whitespace-delimited tokens; count characters as Unicode code points, not UTF-16 code units or grapheme clusters. Treat CRLF as one line separator for line counting; a nonempty input has one line plus its line separators. Paragraphs are nonempty groups separated by blank or whitespace-only lines. Sentence count is approximate; use a documented deterministic sentence-boundary method and test punctuation and abbreviations. Clearly distinguish estimates from exact statistics.
-- Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input. Do not add keyword-frequency or readability features.
+- Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input.
 
 Word and whitespace rules follow JavaScript `\s`, including tabs and nonbreaking spaces. Punctuation within a token doesn’t split a word. A combining mark counts separately, so precomposed é counts as one character and e followed by a combining acute accent counts as two. An emoji sequence can include multiple code points. CRLF counts as two characters and one line break in raw strings. CR, LF, U+2028 and U+2029 also separate lines. A trailing break adds a line.
 
 Sentence estimates count spans containing a Unicode letter or number between runs of `.`, `!`, `?`, `…`, `。`, `！` or `？`. Repeated marks add no empty sentences. Unpunctuated prose counts as one sentence even across lines. Punctuation alone counts as zero. Abbreviations such as Dr. and decimals can produce extra boundaries.
 
 Acceptance cases: empty input returns zero statistics; "Hello world." returns 2 words, 12 characters, 11 non-whitespace characters, 1 line, 1 sentence and 1 paragraph; "a\n\nb" returns 2 words, 3 lines and 2 paragraphs. Test CRLF, tabs, punctuation, emoji, combining marks and long input. Verify estimates, live updates, clear behavior and absence of persistent content.
+
+The approved counter refinement adds Platform Limits and Top Keywords beneath the existing editor and statistics. The small bundled keyword stop-word list is manually curated in `src/lib/text.ts`; it is case-insensitive, Unicode-aware and does not change the existing whitespace-delimited word count. Show up to ten repeated words, ordered by frequency and then lowercase token order. Common English words are excluded by default and can be included with a control. Text and results remain temporary.
+
+The shared [platform-limit catalog](../src/lib/platform-limits.ts) records source, content type, verification date and caveats. The current references were checked on 2026-12-15:
+
+| Content type | Limit | Classification and source |
+| --- | ---: | --- |
+| Standard X post | 280 | Platform limit; [X Help](https://help.x.com/en/using-x/how-to-post). X's weighted treatment of URLs and some Unicode means this tool's code-point count can differ. |
+| Instagram caption | 2,200 | Configured comparison value; not independently verified as an official limit. |
+| LinkedIn post | 3,000 | Platform limit; [LinkedIn Help](https://www.linkedin.com/help/linkedin/answer/a528176). |
+| Facebook post | 63,206 | Configured comparison value; not independently verified as an official limit. |
+| TikTok caption | 4,000 | Configured comparison value; not independently verified as an official limit. |
+| Main Threads post text | 500 | Platform limit; [Meta](https://about.fb.com/news/2023/07/introducing-threads-new-app-text-sharing/). Longer text attachments are separate and have a distinct 10,000-character limit. |
+| Pinterest Pin description | 800 | Platform limit; [Pinterest Help](https://help.pinterest.com/en/article/review-pin-specs). |
+| YouTube video title | 100 | Platform limit; [YouTube Help](https://support.google.com/youtubecreatorstudio/answer/57404?co=GENIE.Platform%3DDesktop&hl=en). A description instead has a 5,000-character limit. |
+| YouTube video description | 5,000 | Platform limit; same YouTube source. This distinct type is used by Caption Formatter. |
+| SEO meta description | 160 | Desktop drafting guideline, not a Google restriction; [Ahrefs](https://ahrefs.com/seo/glossary/meta-description) describes 160 as optimal for desktop and 120 for mobile. [Google Search Central](https://developers.google.com/search/docs/appearance/snippet) documents no fixed maximum and says snippets can be truncated to fit. |
+| One SMS segment | 160 | GSM-7 reference guideline; [Twilio](https://www.twilio.com/docs/glossary/what-sms-character-limit). UCS-2 permits 70 characters in one segment; concatenated segment capacities are lower. |
+
+Platform Limits cards show counts, limits and progress without individual descriptions or source links. The catalog retains source metadata and caveats for other consumers. A custom limit is available. The counter measures Unicode code points, not grapheme clusters, weighted URL units, SMS encoding units or every platform's own count.
 
 ## Case Converter (DD020)
 
@@ -59,10 +79,12 @@ Purpose: check local times across work locations without a network time service.
 - Display each selected city's name, local time, local calendar date, current UTC offset and day/night indicator. Allow adding and removing cities from a small bundled list of named locations mapped to IANA time-zone identifiers, and switching between 12- and 24-hour display.
 - Update automatically from the device clock, using browser time-zone APIs for the same current instant across all cities. Recalculate from the current instant after a suspended or backgrounded tab resumes; do not accumulate timer drift. DST and historical offset accuracy depend on the browser's time-zone data. Display an explicit error or limitation for an unsupported zone.
 - Technical baseline: start with Manila, New York, London and Sydney as illustrated in the approved concept; use Asia/Manila, America/New_York, Europe/London and Australia/Sydney. Prevent duplicate city entries. Use a fixed local-hour day/night convention (06:00–17:59 day, otherwise night), explicitly described as approximate rather than a sunrise/sunset calculation. Display current offsets including fractional-hour offsets.
-- Persist selected city identifiers and the time-format preference locally. Include these supported preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. No other clock content or history is stored. The default is 12-hour time. Select up to 20 cities.
+- Persist selected city identifiers and time format. Keep legacy city schedules in the existing preference settings for backup compatibility. Show whether fixed local working hours currently apply and the offset difference from the device zone at the same instant (including half-hour and quarter-hour differences). Day/night remains an independent approximate indicator. Schedule status does not represent a person’s actual availability. Include preferences in backup/restore under DD014. Respect intentionally empty city lists; reset restores defaults. The default is 12-hour time. Select up to 20 cities. No clock history is stored.
 - No meeting planner, conversion of arbitrary dates/times, geolocation permissions or external time service. Time accuracy depends on the device clock.
 
 The [bundled catalog](../src/lib/clock.ts) maps 30 stable IDs to IANA zones. Filter by city name and add cities in display order. Each clock shows seconds. Midnight in 24-hour mode is `00:00:00`.
+
+World Clock uses fixed Monday–Friday 09:00–17:00 hours in each city, inclusive at 09:00 and exclusive at 17:00. Show working, outside working, or outside working during the typical sleep period. Existing custom clock schedules remain valid in preferences and backups but are no longer applied or edited here. Meeting Planner schedules remain configurable. City cards distinguish day in yellow, night in cyan, working hours in green, outside hours in orange and typical sleep in red. Sleep takes precedence over ordinary outside hours.
 
 Supported cities include Manila, Singapore, Hong Kong, Tokyo, Seoul, Taipei, Kuala Lumpur, Bangkok, Jakarta, Mumbai, Kathmandu, Dubai, London, Dublin, Paris, Berlin, Amsterdam, Madrid, Johannesburg, New York, Chicago, Denver, Los Angeles, Toronto, Vancouver, Mexico City, São Paulo, Perth, Sydney and Auckland.
 
@@ -72,12 +94,14 @@ Acceptance cases: at 2026-12-13T12:30:00Z, Manila displays 20:30 UTC+08:00, New 
 
 Purpose: format existing social captions for copy and paste.
 
-- Input: multiline plain text. Update a separate plain-text preview and output character count automatically after edits or preset selection. Provide copy and clear/reset controls.
+- Input: multiline plain text. Update the selectable output and character count automatically after edits or preset selection. Provide copy and clear/reset controls.
 - Presets: Preserve paragraph spacing trims outer whitespace, treats one or more blank/whitespace-only lines as a paragraph boundary, and joins nonempty paragraphs with one blank line, preserving internal nonblank line breaks. Compact lines trims each line, removes blank lines and joins with LF. Single paragraph collapses whitespace runs to one space and trims outer whitespace.
-- Technical baseline: normalize CRLF and CR to LF for processing; preserve original source text. Count output Unicode code points including whitespace, consistent with DD019. Default to Preserve paragraph spacing. Do not introduce platform-specific character limits or imply publishing compatibility.
+- Technical baseline: normalize CRLF and CR to LF for processing; preserve original source text. Count output Unicode code points including whitespace, consistent with DD019. Default to Preserve paragraph spacing. The approved refinement below supersedes the earlier prohibition on platform limit guidance; a count is not a publishing guarantee.
 - Keep input, output and per-use formatting selection temporary. No AI generation, social accounts, platform integrations or publishing.
 
 Acceptance cases: input "Hello\n\n\nWorld" produces "Hello\n\nWorld", "Hello\nWorld" or "Hello World" respectively, with output character counts 12, 11 and 11. Verify mixed newline conventions, whitespace-only input, emoji/combining marks, live preview, source preservation, copy failure handling and absence of persistent content.
+
+The approved caption refinement adds a selection-aware toolbar for Unicode bold, italic, bold italic and monospace, combining-mark strikethrough and underline, removal of supported decorative forms, and a small local emoji palette. Preserve unsupported characters. Styling uses Unicode characters rather than platform rich text, which can affect assistive-technology pronunciation, search, counting and rendering. Preserve all three paragraph presets. A shared platform selector, custom limit, live count/progress, hashtags and mention counts, selectable output and explicit **Copy Caption** action refer to the same formatted output. The compact limit display uses the shared catalog without individual descriptions or links. Keep all input and settings temporary.
 
 ## Hashtag Organizer (DD024)
 
@@ -87,7 +111,9 @@ Purpose: normalize and organize user-provided hashtags for reuse.
 - Remove duplicates using case-insensitive comparison, retaining the first occurrence's original spelling and order unless sorting is selected. Show candidate count after normalization and exclusion of empty tokens, unique count and duplicate count (candidate minus unique).
 - Optional alphabetical sorting; output separators are single space, comma followed by space, or LF. Update output and counts automatically. Provide clear/reset and explicit copy controls.
 - Technical baseline: default to unsorted space-separated output. Apply Unicode-aware lowercase comparison, sort lowercase keys lexicographically by UTF-16 code units and render output as plain text. Only leading ASCII hashes are stripped before adding one hash. Internal hashes, punctuation, emoji and non-ASCII hash symbols stay intact. The tool does not check platform rules.
-- Keep input, output and per-use selections temporary. No stored collections, recommendations, trend analysis or platform requests.
+- Keep input, output and per-use selections temporary. The initial scope did not include stored collections, recommendations, trend analysis or platform requests.
+
+The current version also supports explicitly saved, named hashtag collections. Save stores only the normalized tags and collection name; the working input, generated output and per-use sort and separator choices remain temporary. Collections can be used as the working input, merged with it, copied with the selected output separator, renamed, edited, duplicated or deleted. Saving and editing normalize and deduplicate tags while preserving first-occurrence spelling. A collection holds up to 500 tags and has an 80-unit name limit; the existing 100-unit tag limit and aggregate 10 MiB storage budget apply. Saved collections are included in version 4 backups and Clear All Application Data.
 
 Acceptance cases: "#BPO #RemoteWork #bpo, CustomerService" yields 4 candidates, 3 unique and 1 duplicate, with default output "#BPO #RemoteWork #CustomerService". Verify sorting, separator changes, repeated prefix hashes, empty and hash-only tokens, mixed case, Unicode, source preservation, copying and no persistence.
 

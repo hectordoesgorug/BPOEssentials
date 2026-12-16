@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { convertBase64, convertUri, type Operation, type UriMode } from "@/lib/encoding";
 import { OutputText, SourceText, TextWorkspace } from "./text-workspace";
+import { Segmented } from "./segmented";
 
 export function EncodingWorkspace({ id }: { id: "base64-encoder-decoder" | "url-encoder-decoder" }) {
   const [source, setSource] = useState("");
@@ -17,24 +18,8 @@ export function EncodingWorkspace({ id }: { id: "base64-encoder-decoder" | "url-
     <TextWorkspace id={id}>
       <div className="panel mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <label className="flex flex-wrap items-center gap-2 font-medium">
-            Operation
-            <select className="tool-field" value={operation}
-              onChange={(event) => setOperation(event.target.value as Operation)}>
-              <option>Encode</option>
-              <option>Decode</option>
-            </select>
-          </label>
-          {uri && (
-            <label className="flex flex-wrap items-center gap-2 font-medium">
-              URI mode
-              <select className="tool-field" value={mode}
-                onChange={(event) => setMode(event.target.value as UriMode)}>
-                <option>Component</option>
-                <option>Complete URI</option>
-              </select>
-            </label>
-          )}
+          <Segmented label="Operation" options={["Encode","Decode"]} value={operation} onChange={setOperation}/>
+          {uri && <Segmented label="URI mode" options={["Component","Complete URI"]} value={mode} onChange={setMode}/>}
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
           {uri ? (

@@ -4,7 +4,7 @@ import { tools } from "../src/lib/tools";
 import { abortWrite, hold, ready, seedLegacy } from "./storage";
 
 const favorites = tools.slice(0, 4).map(tool => tool.id);
-const cards = (page: Page) => page.locator("main article button");
+const cards = (page: Page) => page.locator('main article button[aria-label^="Remove "]');
 
 async function openList(page: Page, route: string) {
   await seedLegacy(page, JSON.stringify({ ...defaults(), favorites }));

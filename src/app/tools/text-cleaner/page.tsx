@@ -12,6 +12,9 @@ const labels = {
   blank: "Remove blank lines",
   duplicates: "Remove duplicate lines",
   join: "Remove line breaks",
+  removeEmoji: "Remove emojis",
+  removeMarkers: "Remove bullets and numbering",
+  removeHidden: "Remove hidden formatting characters",
 };
 
 export default function TextCleaner() {

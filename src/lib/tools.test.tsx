@@ -10,10 +10,10 @@ const fixture = tools.map((tool) => ({
   available: ["case-converter", "text-cleaner", "world-clock"].includes(tool.id),
 }));
 
-test("the nineteen planned tools have unique stable IDs, routes and complete metadata", () => {
-  expect(tools).toHaveLength(19);
-  expect(new Set(tools.map((tool) => tool.id)).size).toBe(19);
-  expect(new Set(tools.map((tool) => tool.route)).size).toBe(19);
+test("the thirty-one registered tools have unique stable IDs, routes and complete metadata", () => {
+  expect(tools).toHaveLength(31);
+  expect(new Set(tools.map((tool) => tool.id)).size).toBe(31);
+  expect(new Set(tools.map((tool) => tool.route)).size).toBe(31);
   for (const tool of tools) {
     expect(tool.id).toMatch(/^[a-z]+[a-z0-9-]*$/);
     expect(tool.route).toBe(`/tools/${tool.id}`);
@@ -25,18 +25,18 @@ test("the nineteen planned tools have unique stable IDs, routes and complete met
   }
 });
 
-test("nineteen tools are discoverable in seven categories", () => {
+test("thirty-one tools are discoverable in eleven categories", () => {
   const groups = groupTools(tools);
-  expect([...groups.keys()]).toEqual(["Text Tools", "Time & Scheduling", "Communication", "Productivity", "Performance Metrics", "Social Media", "Developer Tools"]);
-  expect([...groups.values()].map(group=>group.length)).toEqual([3,5,2,3,1,2,3]);
-  expect(groups.get("Text Tools")?.map((tool) => tool.id)).toEqual([
+  expect([...groups.keys()]).toEqual(["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities"]);
+  expect([...groups.values()].map(group=>group.length)).toEqual([3,5,3,2,3,4,3,2,2,1,3]);
+  expect(groups.get("Text Utilities")?.map((tool) => tool.id)).toEqual([
     "word-character-counter", "case-converter", "text-cleaner",
   ]);
-  expect(groupTools(tools, "uppercase").get("Text Tools")?.[0].id).toBe("case-converter");
-  expect(groupTools(tools, "reading time").get("Text Tools")?.[0].id).toBe("word-character-counter");
+  expect(groupTools(tools, "uppercase").get("Text Utilities")?.[0].id).toBe("case-converter");
+  expect(groupTools(tools, "reading time").get("Text Utilities")?.[0].id).toBe("word-character-counter");
   expect(groupTools(tools, "world clock").get("Time & Scheduling")?.[0].id).toBe("world-clock");
   expect(groups.get("Social Media")?.map((tool) => tool.id)).toEqual(["caption-formatter", "hashtag-organizer"]);
-  expect(groupTools(tools, "Developer Tools").get("Developer Tools")?.map((tool) => tool.id)).toEqual([
+  expect(groupTools(tools, "Developer Utilities").get("Developer Utilities")?.map((tool) => tool.id)).toEqual([
     "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder",
   ]);
   expect(groupTools(tools.map((tool) => ({ ...tool, available: false }))).size).toBe(0);
@@ -45,8 +45,8 @@ test("nineteen tools are discoverable in seven categories", () => {
 test("empty and whitespace queries preserve the available category order", () => {
   const groups = groupTools(fixture);
   expect(groupTools(fixture, "  ")).toEqual(groups);
-  expect([...groups.keys()]).toEqual(["Text Tools", "Time & Scheduling"]);
-  expect(groups.get("Text Tools")?.map((tool) => tool.name)).toEqual(["Case Converter", "Text Cleaner"]);
+  expect([...groups.keys()]).toEqual(["Text Utilities", "Time & Scheduling"]);
+  expect(groups.get("Text Utilities")?.map((tool) => tool.name)).toEqual(["Case Converter", "Text Cleaner"]);
 });
 
 test.each(["  UPPERcase ", "cASe conVERter", "CapitaLization"])("matches %s", (term) => {
@@ -55,7 +55,7 @@ test.each(["  UPPERcase ", "cASe conVERter", "CapitaLization"])("matches %s", (t
 });
 
 test("category searches exclude unavailable tools, even with matching metadata", () => {
-  expect(groupTools(fixture, "TEXT TOOLS").get("Text Tools")).toHaveLength(2);
+  expect(groupTools(fixture, "TEXT UTILITIES").get("Text Utilities")).toHaveLength(2);
   expect(groupTools(fixture, "JSON").size).toBe(0);
   expect(groupTools(fixture, "unknown").size).toBe(0);
 });
@@ -72,7 +72,7 @@ test("populated sections render accessible links only for matching tools", () =>
   expect(result).toContain("Case Converter");
   expect(result).toContain("Add Case Converter to favorites");
   expect(result.indexOf("</a>")).toBeLessThan(result.indexOf("<button"));
-  expect(result).toContain("Change the capitalization of text.");
+  expect(result).toContain("Convert text to nine capitalization and identifier formats.");
   expect(result).not.toContain("World Clock");
   expect(render("missing")).toContain("No matching tools");
 });

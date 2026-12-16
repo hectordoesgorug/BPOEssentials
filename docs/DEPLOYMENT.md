@@ -2,6 +2,12 @@
 
 **Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.2.1. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
 
+## Prepared v0.3.0 release
+
+Version 0.3.0 is prepared locally. M16 protected-preview acceptance passed according to the maintainer, who also confirmed deployment protection, disabled automatic production domain assignment and manual promotion. [CI passed on the accepted candidate](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063).
+
+For release approval, verify the exact staged production deployment, commit, version and passing CI. Keep the public alias on v0.2.1 until explicit promotion approval. Use synthetic records for acceptance. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications.
+
 ## Patch 0.2.1 publication
 
 [PR #5](https://github.com/hectordoesgorug/BPOEssentials/pull/5) merged `develop` at `1b1ad9c` into `main`. Both revisions have the same committed tree. The protected preview and staged production build passed acceptance. Manual promotion assigned the public domain to the deployment below. [Public acceptance](TEST_PLAN.md#hosted-verification-and-acceptance-for-021) passed.
@@ -13,7 +19,7 @@
 | Annotated tag | `v0.2.1` points to the published commit through tag object `a9c57315ff4610d4c096d48d7e20762b5a7e472a` |
 | [GitHub Release v0.2.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.2.1) | ID `482690565`, published December 15, 2026 at 12:45:20 PHT (04:45:20 UTC) |
 
-Keep documentation-only builds staged during [final reconciliation](../PROGRESS.md#next-steps). The published commit and deployment remain the release reference after the branches advance.
+[Repository reconciliation](../PROGRESS.md#2026-12-15--version-021-published) completed at `c93c153`. The documentation-only build stayed unpromoted. The published commit and deployment above remain the release reference.
 
 ## Batch 2 release preparation
 
@@ -76,6 +82,10 @@ The first public release requires the shared foundation and all nine Batch 1 too
 ### Database compatibility during rollback
 
 Once the [Batch 2 migration](FOUNDATION_SPEC.md#batch-2-storage-and-backup) runs, rolling back production leaves each browser’s IndexedDB at version 2. The tagged 0.1.0 build reported unavailable storage in the [local rollback exercise](TEST_PLAN.md#release-candidate-verification). Returning to a compatible build on the same origin restored access. If this happens, stop editing in the older app, keep site data intact and return to a compatible build. Changes made in temporary storage will not migrate. Version 0.1.0 cannot import v2 backups. Check the recovery build against upgraded profiles before promotion. Retain a pre-upgrade v1 backup and preserve newer records in a v2 export for a compatible build. Never automatically downgrade or delete a database to recover access.
+
+The [current persistence contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) uses IndexedDB v4, preference schema 4 and backup format 4. The five stores share a 10 MiB saved-data budget. Backup imports accept formats 1–4 up to 12 MiB.
+
+Recommend exporting a v0.2.1 backup before upgrading and closing older tabs. A deployment rollback does not downgrade IndexedDB. Version 0.2.1 cannot open the upgraded database or import a v4 backup. Keep site data intact and return to a v4-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a build that supports its format. Never automatically downgrade or delete the database.
 
 ## Continuous integration
 

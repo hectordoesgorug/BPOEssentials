@@ -23,11 +23,18 @@ export function local(ms: number, zone: string) {
   const date = [parts.year, parts.month, parts.day].join("-");
   const time = parts.hour + ":" + parts.minute;
   const stamp = wall(date, time);
-  return { date, time, offset: (stamp - ms) / minute, weekday: new Date(stamp).getUTCDay() || 7 };
+  const instantMinute = Math.floor(ms / minute) * minute;
+  return { date, time, offset: (stamp - instantMinute) / minute, weekday: new Date(stamp).getUTCDay() || 7 };
 }
 export function signed(minutes: number) {
   const n = Math.abs(minutes);
   return (minutes < 0 ? "−" : "+") + String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+}
+export function relativeOffset(minutes: number) {
+  if (minutes === 0) return "Same time zone offset as you";
+  const amount = Math.abs(minutes), hours = Math.floor(amount / 60), rest = amount % 60;
+  const units = [hours ? `${hours} hour${hours === 1 ? "" : "s"}` : "", rest ? `${rest} minute${rest === 1 ? "" : "s"}` : ""].filter(Boolean).join(" ");
+  return `${units} ${minutes < 0 ? "behind you" : "ahead of you"}`;
 }
 export function reading(ms: number, zone: string, twelve = false) {
   const { date, time, offset } = local(ms, zone);

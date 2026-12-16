@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. The brainstorming examples below do not count as inventory.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. The prepared 0.3.0 release includes eleven Batch 3 utilities and Holiday Calendar, for 31 utilities across eleven categories. M16 acceptance is complete within the [recorded limitations](TEST_PLAN.md#release-preparation-and-acceptance). The inventory counts the tools named in each batch.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -23,7 +23,7 @@ Candidate status progression: proposed → approved or deferred → specified �
 
 The [original 33](FEATURE_DISCOVERY.md) plus Meeting Planner, Date and Working Days Calculator, Phonetic Alphabet and Performance Metrics Calculator give **37 batched utilities** (9 + 10 + 11 + 7). Communication Templates replaces Email Templates. Focus & Break Timer expands Focus Timer. Bulk File Renamer moves to Batch 3. These changes add no other entries.
 
-Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batches 3 and 4 remain provisional.
+Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batch 4 remains provisional.
 
 ### Batch 1 — Foundational utilities (9)
 
@@ -58,23 +58,25 @@ The [Batch 2 tools](BATCH_2_SPEC.md) bring 0.2.0 to 19 tools across seven catego
 | Notes | Productivity | DD051 |
 | Performance Metrics Calculator | Performance Metrics | DD052 |
 
-### Batch 3 — File and design utilities (11)
+The candidate also includes Holiday Calendar in Time & Scheduling. The historical batch queue counts above predate this addition. It uses [bundled dates and coverage notes](HOLIDAY_CALENDAR_DATA.md), including partial and unavailable country years.
 
-Difficulty: Moderate to high.
+### Batch 3 — File, image, design and document utilities (11)
 
-- Bulk File Renamer
-- Image compressor
-- Image resizer
-- Image format converter
-- Font browser and preview
-- Image color analysis
-- PDF merger
-- PDF splitter
-- PDF signature placement
-- PDF-to-image converter
-- Invoice generator
+The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The prepared 0.3.0 release contains 31 utilities across eleven categories. The candidate passed [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063). Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
 
-Considerations: Browser file processing, export quality, memory limits, dependency licenses and rendering. Signature placement is visual, not cryptographic.
+| Utility | Category | Decision |
+| --- | --- | --- |
+| Bulk File Renamer | File Utilities | DD060 |
+| Image Compressor | Image Utilities | DD061 |
+| Image Resizer | Image Utilities | DD062 |
+| Image Format Converter | Image Utilities | DD063 |
+| Font Browser and Preview | Design Utilities | DD064 |
+| Image Color Analysis | Design Utilities | DD065 |
+| PDF Merger | PDF Utilities | DD066 |
+| PDF Splitter | PDF Utilities | DD067 |
+| Sign PDF | PDF Utilities | DD068 |
+| PDF-to-Image Converter | PDF Utilities | DD069 |
+| Invoice Generator | Work & Billing | DD070 |
 
 ### Batch 4 — Advanced utilities (7)
 

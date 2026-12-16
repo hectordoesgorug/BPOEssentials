@@ -785,7 +785,7 @@ Limit compatibility, privacy, accessibility and performance claims to the tested
 - **Status:** Accepted
 - **Selected:** Option B, modified — Revised Batch 2 scope
 
-Approve ten utilities in the [revised catalog](FEATURE_CATALOG.md), including Meeting Planner. Expand Email Templates into Communication Templates and Focus Timer into Focus & Break Timer. Defer Bulk File Renamer to provisional Batch 3. This replaces the provisional seven-tool grouping under DD002 and preserves DD007 and the nine released tools.
+Approve ten utilities in the [revised catalog](FEATURE_CATALOG.md), including Meeting Planner. Expand Email Templates into Communication Templates and Focus Timer into Focus & Break Timer. Defer Bulk File Renamer to provisional Batch 3. This replaces the provisional seven-tool grouping under DD002 and preserves DD007 and the nine released tools. [DD059](#dd059--all-eleven-batch-3-utilities) later approves Bulk File Renamer as part of Batch 3.
 
 ## DD043 — Time Zone Converter
 
@@ -941,6 +941,277 @@ Defer the following checks and keep them separate from the [automated and manual
 
 The decision accepts these verification gaps for release preparation. The exact final revision still requires CI, protected preview verification and the [approved publication workflow](DEPLOYMENT.md#approved-workflow).
 
+## DD059 — All eleven Batch 3 utilities
+
+- **Status:** Accepted
+- **Selected:** Option A — All eleven Batch 3 utilities
+
+Approve all eleven tools in the [Batch 3 specification](BATCH_3_SPEC.md) for 0.3.0. The release target is 30 utilities across eleven categories. Later batches retain their existing status.
+
+## DD060 — Extended Bulk File Renamer
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Bulk File Renamer
+
+Approve literal name patterns, stem transformations, sorting, numbering and padding, extension case, preview and collision handling. Download individual copies or a ZIP. The original files stay intact. See the [pattern contract](BATCH_3_SPEC.md#bulk-file-renamer-dd060).
+
+## DD061 — Extended Image Compressor
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Image Compressor
+
+Approve single and batch compression, adjustable lossy quality, optional target size, previews, size comparisons, transparency handling and ZIP. Keep the oriented dimensions and apply DD087–DD089.
+
+## DD062 — Extended Image Resizer
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Image Resizer
+
+Approve pixel and percentage resizing, aspect-ratio controls, presets, fit, padded fit, center fill, stretch and upscaling prevention for individual and batch inputs. Apply the geometry rules in [DD088](#dd088--prototype-validated-image-processing-conventions).
+
+## DD063 — Extended Image Format Converter
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Image Format Converter
+
+Approve individual and batch conversion, shared or per-file output format, lossy quality, transparency backgrounds, previews, size comparison and ZIP. Use the supported formats and safeguards under DD081 and DD087.
+
+## DD064 — Extended Font Browser and Preview
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Font Browser and Preview
+
+Approve a searchable, categorized font catalog, custom preview text, typography and color controls, license information and official source links. Display all matching cards and load nearby faces with at most four concurrent requests.
+
+## DD065 — Extended Image Color Analysis
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Image Color Analysis
+
+Approve pixel sampling and 2–16 representative colors with HEX, RGB, HSL and estimated distributions. Provide individual copying and CSS variable, PNG, JSON and plain-text exports. Use the sampling and alpha rules in DD088.
+
+## DD066 — Extended PDF Merger
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended PDF Merger
+
+Approve multiple documents, document ordering, page selection, thumbnails, page counts and configurable combined export under DD076 and DD082.
+
+## DD067 — Extended PDF Splitter
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended PDF Splitter
+
+Approve selected-page extraction, ranges, fixed intervals and individual-page outputs. Include thumbnails, individual downloads and ZIP under DD076 and DD082.
+
+## DD068 — Extended PDF Signature Placement
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended PDF Signature Placement
+
+Approve drawn, typed and uploaded visual signatures, page navigation, multiple placements, position, resize, rotation, opacity and PDF export. Verify placement on rotated and cropped pages. Cryptographic signing remains outside scope.
+
+## DD069 — Extended PDF-to-Image Converter
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended PDF-to-Image Converter
+
+Approve selected pages, thumbnails, resolution presets and custom DPI within limits, quality controls, pixel dimensions and individual or ZIP exports. Treat DPI as rasterization resolution.
+
+## DD070 — Extended Invoice Generator
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Invoice Generator
+
+Approve issuer and client details, optional logo, invoice number and dates, currency, line items, discounts, tax, payment instructions, notes, A4 and US Letter, accent color, live preview and multipage PDF export. Limit invoices to 100 line items and apply DD077 and DD084.
+
+## DD071 — Modular shared processing foundations
+
+- **Status:** Accepted
+- **Selected:** Option B — Modular shared processing foundations
+
+Share file validation and portable names, image processing, ZIP creation, PDF processing and placement geometry where needed. Keep invoice calculations and layout together. Use local processing and bounded, cancellable work without a backend processing service, global queue, virtual filesystem or persistent file workspace.
+
+## DD072 — Tool-specific resource safeguards
+
+- **Status:** Accepted
+- **Selected:** Option B — Tool-specific resource safeguards
+
+Apply the [desktop and mobile targets](BATCH_3_SPEC.md#resource-targets), checking input, decoded resources and outputs independently. Verify representative physical devices and lower ceilings if needed to maintain stability.
+
+## DD073 — Selective dependencies
+
+- **Status:** Accepted
+- **Selected:** Option B — Selective dependencies
+
+Prefer browser capabilities. Approve the pinned [processing dependencies](ARCHITECTURE.md#batch-3-integration), subject to fresh security, license and redistribution reviews at adoption. Keep heavy processing off the existing utilities’ initial loading path.
+
+## DD074 — Curated self-hosted fonts
+
+- **Status:** Accepted
+- **Selected:** Option B — Curated self-hosted fonts
+
+Serve a curated, openly licensed catalog from the same origin. Load preview faces on demand. Record per-family provenance and license terms and prefer official source links for complete packages. Apply DD085’s size targets.
+
+## DD075 — Controlled image compatibility
+
+- **Status:** Accepted
+- **Selected:** Option B — Controlled image compatibility
+
+Verify input decoding and output encoding independently on supported browsers. Check animation, orientation, metadata and transparency using the final admission and processing rules in DD081 and DD087–DD089.
+
+## DD076 — Controlled PDF compatibility
+
+- **Status:** Accepted
+- **Selected:** Option B — Controlled PDF compatibility
+
+Support ordinary unencrypted workplace PDFs. Preserve supported text, vectors, scans, page boxes and rotations during manipulation. Use static rendering and reject unsupported input under DD082.
+
+## DD077 — Currency-aware exact arithmetic
+
+- **Status:** Accepted
+- **Selected:** Option B — Currency-aware exact arithmetic
+
+Use scaled BigInt for quantity and unit price with up to four decimal places. Reject negative values. Round each line to the currency minor unit using ties away from zero. Sum rounded lines, apply the rounded discount within the subtotal, then calculate and round tax on the discounted amount.
+
+## DD078 — Four specialized navigation categories
+
+- **Status:** Accepted
+- **Selected:** Option B — Four specialized navigation categories
+
+Add File Utilities (one tool), Image Utilities (three), Design Utilities (two) and Document Utilities (five). Preserve shared navigation, search, favorites, recents and accessibility behavior.
+
+## DD079 — Selective persistence
+
+- **Status:** Accepted
+- **Selected:** Option B — Selective persistence
+
+Persist approved non-sensitive preferences and existing navigation data. Keep files, outputs, temporary previews and working content out of saved records and backups. Apply DD083 and DD090.
+
+## DD080 — Consolidated implementation, one release
+
+- **Status:** Accepted
+- **Selected:** Combined M14–M15 development milestone, followed by separate readiness and release gates
+
+M13 establishes scope and feasibility. M14–M15 deliver the shared foundations and both tool groups in 0.3.0-dev.1. The initial decision assigned separate development milestones to the two groups. M16 remains the integration and release-readiness gate. M17 remains the single public release. Follow the [approved versions](ROADMAP.md#batch-3-milestones-dd080).
+
+## DD081 — Core image format coverage
+
+- **Status:** Accepted
+- **Selected:** Option B — Core image format coverage
+
+Require JPEG, PNG and WebP decoding and encoding for initial coverage. DD087 defers optional inputs considered during feasibility.
+
+## DD082 — Controlled PDF admission and export
+
+- **Status:** Accepted
+- **Selected:** Option B — Controlled PDF admission and export
+
+Reject unsupported encryption, malformed files, interactive forms and active content. Reject detected digital signatures on the write path. Keep advanced annotation, link and bookmark preservation outside initial write support unless verified. Detect resource omissions, validate output by reopening it, and review the font and codec assets before redistribution.
+
+## DD083 — Versioned forward migration
+
+- **Status:** Accepted
+- **Selected:** Option B — Versioned forward migration
+
+Migrate supported earlier preferences and collections atomically to preference schema 3 with backup format 3. Continue importing v1 and v2 backups. DD090 defines the IndexedDB version boundary and supersedes the preference for retaining database version 2.
+
+## DD084 — Extended Latin coverage and 20 currencies
+
+- **Status:** Accepted
+- **Selected:** Option B — Extended Latin coverage and 20 currencies
+
+Support English, Filipino, Spanish, French, German and Portuguese invoice text with Atkinson Hyperlegible Regular and Bold. Normalize text, detect unsupported glyphs before export and use ISO currency codes for the [approved 20 currencies](BATCH_3_SPEC.md#invoice-generator-dd070-dd077-dd084), defaulting to PHP.
+
+[DD091](#dd091--standard-pdf-fonts-for-invoices) supersedes the invoice typeface. Language samples, validation and currency requirements remain in effect.
+
+## DD085 — Approximately 100 fonts with asset budgets
+
+- **Status:** Accepted
+- **Selected:** Option B — Approximately 100 fonts with asset budgets
+
+Target 35 Sans Serif, 25 Serif, 15 Display, 15 Handwriting and 10 Monospace families. Target 15 MiB of catalog assets and 500 KiB for a typical cold four-family comparison. Assemble and review the catalog during M14–M15.
+
+## DD086 — Bounded feasibility prototypes
+
+- **Status:** Accepted
+- **Selected:** Option B — Bounded feasibility prototypes
+
+Authorize isolated feasibility work with synthetic inputs. The completed prototypes inform the specifications. Production implementation requires its own milestone authorization. Proceed with remaining checks during M14–M16.
+
+## DD087 — Simplified image admission and metadata policy
+
+- **Status:** Accepted
+- **Selected:** Option B — Simplified image admission and metadata policy
+
+Limit initial support to still JPEG, PNG and WebP. Defer additional formats, including optional BMP, GIF, ICO and AVIF inputs explored under DD075 and DD081. Reject unsupported animation and ambiguous orientation, normalize ordinary EXIF orientation, rely on native color management with documented limits, and strip source metadata from exports.
+
+## DD088 — Prototype-validated image processing conventions
+
+- **Status:** Accepted
+- **Selected:** Option B — Prototype-validated image processing conventions
+
+Use 5–95% JPEG/WebP quality and at most eight target-size trials, with explicit acceptance for a result that misses the target. Re-encode PNG losslessly and preserve dimensions during compression. Use nearest-integer resize geometry with a one-pixel minimum, and deterministic median-cut with a 256-pixel long-edge sample and alpha weighting.
+
+## DD089 — Portable export and bounded processing
+
+- **Status:** Accepted
+- **Selected:** Option B — Portable export and bounded processing
+
+Use NFC filenames, portable sanitization, case-insensitive collision handling and a 240 UTF-8-byte filename ceiling. Emit flat ZIP entries, preferring store mode for already-compressed media. Process sequentially with progress, cancellation and cleanup. Use same-origin workers where practical and a Canvas fallback. Additional codecs and CSP changes require demonstrated need.
+
+## DD090 — IndexedDB version 3 and rollback safety
+
+- **Status:** Accepted
+- **Selected:** Option B — IndexedDB version 3 and rollback safety
+
+Require IndexedDB version 3 with the existing four stores, preference schema 3 and backup format 3. The version boundary prevents older reset and restore paths from overwriting migrated records. Preserve supported data, update revision and generation, omit default Batch 3 values as appropriate and retain the DD055 budgets. After migration, use a v3-compatible build to recover migrated data. Recommend a v0.2.1 backup before upgrade. This supersedes retaining IndexedDB version 2 for Batch 3.
+
+## DD091 — Standard PDF fonts for invoices
+
+- **Status:** Accepted
+- **Selected:** Option B — Use standard PDF Helvetica and Helvetica Bold
+
+Use `StandardFonts.Helvetica` and `StandardFonts.HelveticaBold` through the approved `pdf-lib` dependency. This supersedes DD084’s invoice-specific Atkinson Hyperlegible requirement and removes the invoice-only fontkit approval under DD073. Keep Atkinson Hyperlegible in the Font Browser catalog under DD074 and DD085.
+
+Measure and wrap the same NFC-normalized WinAnsi text that the PDF writes. Report unsupported code points before export. Preserve the six approved language samples, all 20 currencies and the shared invoice preview and download. The PDF references standard font names without embedding font programs. Viewers can substitute a local or built-in font. See the [invoice specification](BATCH_3_SPEC.md#invoice-generator-dd070-dd077-dd084) and [distribution inventory](../THIRD_PARTY_NOTICES.md#batch-3-development-distribution).
+
+## DD092 — Candidate interface refinements
+
+- **Status:** Accepted for the unreleased 0.3.0 candidate
+
+Align directory cards by grid row and link Settings from the header. Show compact platform counts, including configured comparison limits for Instagram, Facebook and TikTok. These three values are not independently verified official limits.
+
+World Clock uses fixed local weekday hours from 09:00 to 17:00. Retain legacy clock schedule preferences for backup compatibility; Meeting Planner continues to use configurable schedules. Use reference terminology in the converter and a time-row timetable in the planner, with confirmed location reset.
+
+Provide independent timer modes for short breaks, long breaks and lunch. Reuse the existing `workplace` duration for Lunch, defaulting to 60 minutes on fresh installations. Use independently collapsible checklist cards and a compact note action toolbar. Notes remain plain text under DD051; [formatting feasibility](BATCH_2_SPEC.md#notes-dd051) is a proposal requiring review.
+
+## DD093 — Utility editing and local handoff
+
+- **Status:** Accepted for the unreleased 0.3.0 candidate
+
+Use restricted Markdown in the existing note body, with `++text++` for underline. Render only supported formatting as text and semantic elements. Keep copies, exports and backups in the existing plain-text format.
+
+Add an optional 200-unit template subject to version 4 records. Validate placeholders across subject and body. Older strict validators may reject the added field. See the [template contract](BATCH_2_SPEC.md#communication-templates-dd047).
+
+Keep the most recent valid Work Hours result in the current application session for explicit invoice import. Invalidate it on edits or reset. Require review of rates, currency and rounding before importing. The snapshot and invoice content remain outside persistent storage.
+
+Keep the PDF write restriction for outlines, internal destinations and unsupported annotations until preservation and destination mapping can be verified. Simple direct HTTP(S) link annotations with restricted properties can be copied and reopened. Keep the decoded-content budget at 32 MiB per document. See the [PDF support boundary](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082).
+
+Use shared, keyboard-accessible segmented selectors for clock format, note sorting, invoice tabs, encoding operation, URI mode and JSON indentation. Preserve existing preference values and processing behavior.
+
+## Interface refinements and PDF assessment
+
+Use theme-aware category and clock status accents with visible text labels. Keep temporary image workspace clearing separate from saved preferences. The [PDF assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) informed an opt-in navigation-removal path. Require acknowledgment of navigation and document-level losses, inspect the source and validate reconstructed output. Allow a structurally recognized C2PA manifest for read-only raster inspection. Generated images omit the original credentials and do not authenticate provenance.
+
+For PDF writes, allow removal of the same strictly recognized credential manifest after separate acknowledgment. Reconstruct pages and validate the output with the normal write checks. Disclose possible loss of catalog information and preserve the original source. Continue rejecting other attachments and unsupported content. Use automatic downloads with recovery actions, bounded page previews and shared visual placement controls for signatures, text and dates.
+
 ## Pending details
 
 The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. External integrations and future promotions require separate approval.
+
+## Final interface refinements
+
+Use one category presentation mapping for the directory, navigation, tool headings and saved tool cards. Keep category expansion in shell memory, open the current utility's category automatically and allow multiple expanded groups. Use available content width for the directory grid.
+
+Use shared empty states for Notes and Sign PDF while preserving active drafts and distinct loading and error states. Keep signing coordinates internal and support pointer and keyboard movement in the preview. Place compatibility disclosures below the preview and retain independent export acknowledgments.

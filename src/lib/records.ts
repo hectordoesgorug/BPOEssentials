@@ -3,18 +3,22 @@ import { cities } from "./clock";
 export const backupLimit = 12 * 1024 * 1024;
 export const storageLimit = 10 * 1024 * 1024;
 export const bytes = (text: string) => new TextEncoder().encode(text).length;
-export const stores = ["templates", "checklists", "notes"] as const;
+export const stores = ["templates", "checklists", "notes", "hashtagCollections"] as const;
 export type Store = typeof stores[number];
 export type Meta = { id: string; createdAt: string; updatedAt: string; revision: number };
-export type Note = Meta & { title: string; body: string; pinned: boolean };
-export type Template = Meta & { title: string; category: string; body: string };
+export type Note = Meta & { title: string; body: string; pinned: boolean; accent?: Accent };
+export type Template = Meta & { title: string; category: string; body: string; subject?: string };
+export type Accent = "neutral" | "teal" | "blue" | "green" | "orange" | "purple" | "pink" | "amber";
+export type OneOffTask = { id: string; text: string; completed: boolean };
 export type Checklist = Meta & {
   name: string; tasks: { id: string; text: string; completed: boolean }[];
+  accent?: Accent; oneOffTasks?: OneOffTask[];
   dailyEnabled: boolean; resetTime: string; lastReset: null | { date: string; instant: string };
 };
-export type Collections = { notes: Note[]; templates: Template[]; checklists: Checklist[] };
-export type Item = Note | Template | Checklist;
-export function empty(): Collections { return { templates: [], checklists: [], notes: [] }; }
+export type HashtagCollection = Meta & { name: string; tags: string[] };
+export type Collections = { notes: Note[]; templates: Template[]; checklists: Checklist[]; hashtagCollections: HashtagCollection[] };
+export type Item = Note | Template | Checklist | HashtagCollection;
+export function empty(): Collections { return { templates: [], checklists: [], notes: [], hashtagCollections: [] }; }
 export function fresh(): Meta {
   const now = new Date().toISOString();
   return { id: crypto.randomUUID(), createdAt: now, updatedAt: now, revision: 0 };
@@ -26,13 +30,16 @@ export type Settings = {
   planner: { locations: Schedule[]; intervalMinutes: number; durationMinutes: number };
   workingDays: { excludedWeekdays: number[] };
   timer: { countdown: number; focus: number; shortBreak: number; longBreak: number; workplace: number; sound: boolean; autoTransition: boolean };
+  clockSchedules: Record<string, { days: number[]; start: string; end: string }>;
 };
+export const defaultClockSchedule = { days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" };
 export function settings(): Settings {
   return {
     converter: { source: null, destinations: [], format: "12h" },
     planner: { locations: [], intervalMinutes: 30, durationMinutes: 30 },
     workingDays: { excludedWeekdays: [6, 7] },
-    timer: { countdown: 15, focus: 25, shortBreak: 5, longBreak: 15, workplace: 15, sound: false, autoTransition: false },
+    timer: { countdown: 15, focus: 25, shortBreak: 5, longBreak: 15, workplace: 60, sound: false, autoTransition: false },
+    clockSchedules: {},
   };
 }
 
@@ -62,19 +69,20 @@ function location(id: unknown) {
   }
   catch { return false; }
 }
-export function validSettings({ converter: c, planner: p, workingDays: w, timer: t }: Record<string, unknown>) {
+export function validSettings({ converter: c, planner: p, workingDays: w, timer: t, clockSchedules }: Record<string, unknown>) {
   const base = settings();
   if (!fields(c, Object.keys(base.converter)) || !Array.isArray(c.destinations) ||
     (c.format !== "12h" && c.format !== "24h") ||
     !fields(p, Object.keys(base.planner)) || !Array.isArray(p.locations) || p.locations.length > 20 ||
     ![15, 30, 60].some(n => n === p.intervalMinutes) || !range(p.durationMinutes, 1, 1440) ||
     !fields(w, ["excludedWeekdays"]) || !Array.isArray(w.excludedWeekdays) || w.excludedWeekdays.length > 6 || !days(w.excludedWeekdays) ||
-    !fields(t, Object.keys(base.timer))) return false;
+    !fields(t, Object.keys(base.timer)) || typeof clockSchedules !== "object" || clockSchedules === null || Array.isArray(clockSchedules)) return false;
   const ids = c.source === null ? c.destinations : [c.source, ...c.destinations];
   return ids.length <= 20 && unique(ids) && ids.every(location) &&
     p.locations.every(v => fields(v, ["location", "days", "start", "end"]) && location(v.location) &&
       Array.isArray(v.days) && v.days.length && days(v.days) && time(v.start) && time(v.end) && v.start !== v.end) &&
-    unique(p.locations.map(v => v.location)) &&
+    unique(p.locations.map(v => v.location)) && Object.entries(clockSchedules).length <= 20 &&
+    Object.entries(clockSchedules).every(([id, s]) => cities.some(c => c.id === id) && fields(s, ["days", "start", "end"]) && Array.isArray(s.days) && s.days.length > 0 && days(s.days) && time(s.start) && time(s.end) && s.start !== s.end) &&
     Object.entries(t).every(([k, v]) => ["sound", "autoTransition"].includes(k) ? typeof v === "boolean" : range(v, 1, 180));
 }
 
@@ -96,31 +104,42 @@ export function tokens(body: string) {
   return { names: [...names], parts };
 }
 
+export function templateTokens(body: string, subject = "") {
+  const names = [...new Set([...tokens(subject).names, ...tokens(body).names])];
+  if (names.length > 50) throw Error("Use up to 50 different placeholders across subject and body.");
+  return names;
+}
+
 const uuid = (v: unknown) => typeof v === "string" && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(v);
 const text = (v: unknown, max: number, blank = false) => typeof v === "string" && v.length <= max &&
   (blank || !!v.trim()) && !/[\ud800-\udfff]/u.test(v);
-export const limits = { notes: 500, templates: 250, checklists: 100 };
+export const limits = { notes: 500, templates: 250, checklists: 100, hashtagCollections: 100 };
 function validRecord(store: Store, v: unknown, local: boolean) {
   const keys = ["id", "createdAt", "updatedAt", ...(local ? ["revision"] : [])];
-  const extra = store === "checklists" ? ["name", "tasks", "dailyEnabled", "resetTime", "lastReset"] :
-    ["title", "body", store === "notes" ? "pinned" : "category"];
-  if (!fields(v, [...keys, ...extra]) || !uuid(v.id) || !isUtc(v.createdAt) || !isUtc(v.updatedAt) ||
+  const extra = store === "checklists" ? ["name", "tasks", "accent", "oneOffTasks", "dailyEnabled", "resetTime", "lastReset"] :
+    store === "hashtagCollections" ? ["name", "tags"] :
+    store === "notes" ? ["title", "body", "pinned", "accent"] : ["title", "body", "category", "subject"];
+  if (!fields(v, [...keys, ...extra.filter(key => key !== "subject" || (typeof v === "object" && v !== null && Object.hasOwn(v, key)))]) || !uuid(v.id) || !isUtc(v.createdAt) || !isUtc(v.updatedAt) ||
     (local && !range(v.revision, 1, Number.MAX_SAFE_INTEGER))) return false;
-  if (store === "notes") return text(v.title, 200, true) && text(v.body, 200000, true) && typeof v.pinned === "boolean";
+  if (store === "notes") return text(v.title, 200, true) && text(v.body, 200000, true) && typeof v.pinned === "boolean" && accents.has(v.accent as Accent);
+  if (store === "hashtagCollections") return text(v.name, 80) && Array.isArray(v.tags) && v.tags.length <= 500 && v.tags.every(tag => text(tag, 100) && tag.startsWith("#"));
   if (store === "templates") {
-    if (!text(v.title, 120) || !text(v.category, 60) || !text(v.body, 20000)) return false;
+    if (!text(v.title, 120) || !text(v.category, 60) || !text(v.body, 20000) ||
+      (v.subject !== undefined && !text(v.subject, 200, true))) return false;
     try {
-      tokens(v.body as string);
+      templateTokens(v.body as string, (v.subject as string | undefined) ?? "");
       return true;
     } catch { return false; }
   }
   const marker = v.lastReset;
-  return text(v.name, 120) && Array.isArray(v.tasks) && v.tasks.length <= 200 &&
+  return text(v.name, 120) && accents.has(v.accent as Accent) && Array.isArray(v.oneOffTasks) && v.oneOffTasks.length <= 200 &&
+    v.oneOffTasks.every(t => fields(t, ["id", "text", "completed"]) && uuid(t.id) && text(t.text, 500) && typeof t.completed === "boolean") && unique(v.oneOffTasks.map(t => t.id)) && Array.isArray(v.tasks) && v.tasks.length <= 200 &&
     v.tasks.every(t => fields(t, ["id", "text", "completed"]) && uuid(t.id) && text(t.text, 500) && typeof t.completed === "boolean") &&
     unique(v.tasks.map(t => t.id)) && time(v.resetTime) && typeof v.dailyEnabled === "boolean" &&
     (v.dailyEnabled ? fields(marker, ["date", "instant"]) && typeof marker.date === "string" &&
       isUtc(marker.date + "T00:00:00Z") && isUtc(marker.instant) : marker === null);
 }
+const accents = new Set<Accent>(["neutral", "teal", "blue", "green", "orange", "purple", "pink", "amber"]);
 export function validRecords(data: Record<string, unknown>, local: boolean) {
   return stores.every(store => {
     const rows = data[store];
