@@ -1,12 +1,19 @@
 # Deployment
 
-**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.2.1. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
+**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.3.0. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
 
-## Prepared v0.3.0 release
+## Version 0.3.0 publication
 
-Version 0.3.0 is prepared locally. M16 protected-preview acceptance passed according to the maintainer, who also confirmed deployment protection, disabled automatic production domain assignment and manual promotion. [CI passed on the accepted candidate](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063).
+M16 protected-preview acceptance passed according to the maintainer, who also confirmed deployment protection, disabled automatic production domain assignment and manual promotion. [CI passed on the accepted candidate](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063). [PR #7](https://github.com/hectordoesgorug/BPOEssentials/pull/7) merged the release preparation into main and [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed.
 
-For release approval, verify the exact staged production deployment, commit, version and passing CI. Keep the public alias on v0.2.1 until explicit promotion approval. Use synthetic records for acceptance. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications.
+| Publication record | Value |
+| --- | --- |
+| Published commit | [`afc82a1ef808daaf779ce6907110bb2d9eac465c`](https://github.com/hectordoesgorug/BPOEssentials/commit/afc82a1ef808daaf779ce6907110bb2d9eac465c) |
+| Production deployment | `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` |
+| Annotated tag | `v0.3.0` through tag object `9e37133ec4d85c04b49e5d8af47a8bd739bfc9f7` |
+| [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) | ID `485246795`, published December 17, 2026 at 02:11:21 PHT (December 16 at 18:11:21 UTC) |
+
+The approved deployment was manually promoted after staged verification. The public alias remains assigned to that deployment. Use synthetic records for acceptance. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications. Keep subsequent documentation-only deployments staged.
 
 ## Patch 0.2.1 publication
 
@@ -116,5 +123,5 @@ Do not enable application analytics, usage telemetry or external error reporting
 | Privacy and accessibility | Synthetic data checks and owner review passed within the recorded scope. A saved appearance may apply after first paint. | Review provider log access and retention. Retain [DD041](DESIGN_DECISIONS.md#dd041--first-release-verification-limitations) and [DD058](DESIGN_DECISIONS.md#dd058--release-acceptance-limitations) limitations. |
 | Security | Sampled preview and [public responses](TEST_PLAN.md#public-production-inspection) matched the configured policy. Inline scripts remain allowed. | Check the staged candidate before promotion and the public domain afterward. Review domain scope before changing HSTS. |
 | Distribution | [Browser-hosted assessment](../THIRD_PARTY_NOTICES.md) accepted with limitations. | Reassess before distributing server binaries. |
-| GitHub | DD040 verified. Release CI passed for 0.1.0, 0.2.0 and 0.2.1. | Require fresh CI for subsequent revisions. |
+| GitHub | DD040 verified. Release CI passed for 0.1.0, 0.2.0, 0.2.1 and 0.3.0. | Require fresh CI for subsequent revisions. |
 | Production | Git-triggered staging and manual promotion verified. | Verify the recovery target and preference compatibility. Keep each new production build staged until separately approved. |

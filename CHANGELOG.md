@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.3.0 — Pending publication
+## 0.3.0 — 2026-12-17
 
-The prepared release adds twelve utilities to the 19 in v0.2.1. The directory now contains 31 utilities across eleven categories. Production remains on v0.2.1 until the release is approved and promoted.
+[GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published at 02:11:21 PHT (18:11:21 UTC on December 16). The release adds twelve utilities to the 19 in v0.2.1, bringing the directory to 31 utilities across eleven categories. See the [production record](docs/DEPLOYMENT.md#version-030-publication).
 
 ### New utilities
 
@@ -19,7 +19,7 @@ The prepared release adds twelve utilities to the 19 in v0.2.1. The directory no
 
 ### Storage and compatibility
 
-**Before upgrading on the same site, export a backup from v0.2.1 in Settings and close older tabs.** The prepared release upgrades IndexedDB to version 4, uses preference schema 4 and exports backup format 4. It imports formats 1–4. Five stores share a 10 MiB saved-data budget; backup imports are limited to 12 MiB.
+**Before upgrading on the same site, export a backup from v0.2.1 in Settings and close older tabs.** Version 0.3.0 upgrades IndexedDB to version 4, uses preference schema 4 and exports backup format 4. It imports formats 1–4. Five stores share a 10 MiB saved-data budget; backup imports are limited to 12 MiB.
 
 A deployment rollback does not downgrade IndexedDB. Version 0.2.1 cannot open the upgraded database or import a v4 backup. Keep site data intact and return to a v4-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a build that supports it. See [rollback guidance](docs/DEPLOYMENT.md#database-compatibility-during-rollback).
 

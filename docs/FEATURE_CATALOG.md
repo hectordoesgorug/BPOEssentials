@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. The prepared 0.3.0 release includes eleven Batch 3 utilities and Holiday Calendar, for 31 utilities across eleven categories. M16 acceptance is complete within the [recorded limitations](TEST_PLAN.md#release-preparation-and-acceptance). The inventory counts the tools named in each batch.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Version 0.3.0 adds eleven Batch 3 utilities and Holiday Calendar, for 31 utilities across eleven categories. M16 acceptance is complete within the [recorded limitations](TEST_PLAN.md#release-preparation-and-acceptance). The inventory counts the tools named in each batch.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -58,11 +58,11 @@ The [Batch 2 tools](BATCH_2_SPEC.md) bring 0.2.0 to 19 tools across seven catego
 | Notes | Productivity | DD051 |
 | Performance Metrics Calculator | Performance Metrics | DD052 |
 
-The candidate also includes Holiday Calendar in Time & Scheduling. The historical batch queue counts above predate this addition. It uses [bundled dates and coverage notes](HOLIDAY_CALENDAR_DATA.md), including partial and unavailable country years.
+Version 0.3.0 also includes Holiday Calendar in Time & Scheduling. The historical batch queue counts above predate this addition. It uses [bundled dates and coverage notes](HOLIDAY_CALENDAR_DATA.md), including partial and unavailable country years.
 
 ### Batch 3 — File, image, design and document utilities (11)
 
-The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The prepared 0.3.0 release contains 31 utilities across eleven categories. The candidate passed [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063). Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
+The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. Version 0.3.0 contains 31 utilities across eleven categories. The candidate passed [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063), and the [published revision](DEPLOYMENT.md#version-030-publication) passed main CI.
 
 | Utility | Category | Decision |
 | --- | --- | --- |

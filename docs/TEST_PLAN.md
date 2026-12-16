@@ -571,6 +571,12 @@ The protected preview was reported READY at the candidate commit and redirected 
 
 An isolated same-origin exercise used builds from the v0.2.1 tag and the accepted candidate. Chromium 160.0.8195.19 preserved synthetic preferences, a favorite, a checklist and a note through the IndexedDB v2 to v4 migration. The candidate exported a v4 backup with an additional note. The older build received VersionError and could not clear the database. Returning to the candidate preserved both notes and the checklist. A local JPX export and font load used same-origin assets with no external requests.
 
-The maintainer reported successful authenticated protected-preview acceptance and confirmed deployment protection, disabled automatic production domain assignment and manual promotion. Native-browser and spoken screen-reader limitations were explicitly accepted. Playwright WebKit and emulated mobile viewports do not establish native Safari or physical-device coverage. M16 is complete within these limits. Public production remains on v0.2.1.
+The maintainer reported successful authenticated protected-preview acceptance and confirmed deployment protection, disabled automatic production domain assignment and manual promotion. Native-browser and spoken screen-reader limitations were explicitly accepted. Playwright WebKit and emulated mobile viewports do not establish native Safari or physical-device coverage. M16 is complete within these limits. Production remained on v0.2.1 during candidate acceptance.
 
 Local v0.3.0 release preparation passed ESLint, TypeScript, 264 Vitest tests across 23 files, the production build with 38 static pages and all 516 Chromium Playwright tests. No tests failed or were skipped. The build contains all 31 utility routes. The local distribution check matched 100 font files to their catalog hashes and 190 PDF.js assets to the installed package. `git diff --check` passed. These results apply to the uncommitted release preparation.
+
+### Published version 0.3.0
+
+[Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed at `afc82a1`. Staged Chrome verification rendered the synthetic JPX fixture to a nonblank 750 × 525 PNG. The PDF.js worker, OpenJPEG JavaScript fallback and local font requests returned HTTP 200. The document security headers matched the configured policy, and no external application requests or file-content transmission were observed. The WebAssembly decoder was not exercised in that session.
+
+The approved deployment was promoted and [v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published. Native-browser and spoken screen-reader limitations remain accepted as recorded above.
