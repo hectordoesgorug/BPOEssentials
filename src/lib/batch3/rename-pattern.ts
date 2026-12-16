@@ -50,7 +50,7 @@ export function renamePatternFiles(files:File[],options:RenameOptions,now:number
   });
   if(options.reverse)ordered.reverse();
   const used=new Set<string>();
-  return ordered.map(({file},index)=>{
+  return ordered.map(({file,index:sourceIndex},index)=>{
     const [original,rawExt]=extensionParts(file.name);
     const ext=options.extension==="lower"?rawExt.toLowerCase():options.extension==="upper"?rawExt.toUpperCase():rawExt;
     let name=original;
@@ -83,6 +83,6 @@ export function renamePatternFiles(files:File[],options:RenameOptions,now:number
       warnings.push("Collision suffix added");
     }
     used.add(final.toUpperCase());
-    return {name:final,file,sequence:index+1,warnings};
+    return {name:final,file,sourceIndex,sequence:index+1,warnings};
   });
 }

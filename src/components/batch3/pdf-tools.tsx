@@ -12,7 +12,7 @@ import type { PageGroup, PdfLimits, Placement } from "@/lib/batch3/pdf-core";
 import type { PageViewport } from "pdfjs-dist";
 import { Downloads, JobStatus, Picker, useJob } from "./shared";
 
-type Document = { id:string; file:File; pages:number; selection:string; handle?:PdfHandle };
+type Document = { id:string; file:File; pages:number; selection:string; navigation:boolean; credentials:boolean; handle?:PdfHandle };
 type Mode = "merge"|"split"|"signature"|"raster";
 type Visual = { page:number; x:number; y:number; size:number; rotation:number; opacity:number; image:Blob };
 type PageGeometry = { viewport:PageViewport;width:number;height:number };
@@ -132,6 +132,7 @@ export function PdfTools({mode}:{mode:Mode}) {
   const [docs,setDocs]=useState<Document[]>([]);
   const [limits,setLimits]=useState<PdfLimits|null>(null);
   const [outputs,setOutputs]=useState<OutputFile[]>([]);
+  const [acknowledged,setAcknowledged]=useState(false),[removeNav,setRemoveNav]=useState(false);
   const [choice,setChoice]=useState(0),[page,setPage]=useState(0);
   const [split,setSplit]=useState<"selection"|"interval"|"individual">("selection"),[interval,setInterval]=useState(2);
   const [dpi,setDpi]=useState<number>(),[format,setFormat]=useState<ImageFormat>("image/png"),[quality,setQuality]=useState(85);
@@ -153,18 +154,18 @@ export function PdfTools({mode}:{mode:Mode}) {
       checkFiles(files,mode==="merge"?caps.pages:1,caps.input,caps.total);
       if(docs.length&&!window.confirm("Replace the current PDFs and discard their work?"))return undefined;
       const readOnly=mode==="raster";
-      const {counts}=await pdfWork({kind:"inspect",files,limits:caps,readOnly},signal,report);
+      const {counts,navigation,credentials}=await pdfWork({kind:"inspect",files,limits:caps,readOnly,raster:readOnly,assessNavigation:!readOnly},signal,report);
       const opened:PdfHandle[]=[];
       try{
         for(const file of files)opened.push(await openPdf(file,signal));
         signal.throwIfAborted();
-        return {caps,loaded:files.map((file,i)=>({id:crypto.randomUUID(),file,pages:counts[i],selection:counts[i]===1?"1":"1-"+counts[i],handle:opened[i]})),opened};
+        return {caps,loaded:files.map((file,i)=>({id:crypto.randomUUID(),file,pages:counts[i],navigation:navigation[i],credentials:credentials[i],selection:counts[i]===1?"1":"1-"+counts[i],handle:opened[i]})),opened};
       }catch(error){await Promise.all(opened.map(handle=>handle.close()));throw error;}
     },result=>{
       if(!result)return;
       for(const handle of handles.current)void handle.close();
       handles.current=result.opened;
-      setLimits(result.caps);setDocs(result.loaded);setOutputs([]);setChoice(0);selectPage(0);setVisuals([]);setActive(-1);setPartial([]);
+      setAcknowledged(false);setRemoveNav(false);setLimits(result.caps);setDocs(result.loaded);setOutputs([]);setChoice(0);selectPage(0);setVisuals([]);setActive(-1);setPartial([]);
     });
   }
   function moveDoc(index:number, destination=index-1){
@@ -177,7 +178,7 @@ export function PdfTools({mode}:{mode:Mode}) {
   function clear() {
     if ((docs.length || outputs.length || visuals.length || typed || upload || job.busy) &&
       !window.confirm("Clear this workspace and discard its current work?")) return;
-    job.cancel();
+    job.reset();setAcknowledged(false);setRemoveNav(false);
     for (const handle of handles.current) void handle.close();
     handles.current=[];dragged.current=null;
     setDocs([]);setOutputs([]);setChoice(0);selectPage(0);setVisuals([]);setActive(-1);
@@ -187,7 +188,7 @@ export function PdfTools({mode}:{mode:Mode}) {
   function removeDoc(index:number) {
     const doc=docs[index];
     if(doc.handle){void doc.handle.close();handles.current=handles.current.filter(handle=>handle!==doc.handle);}
-    setDocs(before=>before.filter((_,i)=>i!==index));setChoice(0);selectPage(0);setOutputs([]);
+    setAcknowledged(false);setRemoveNav(false);setDocs(before=>before.filter((_,i)=>i!==index));setChoice(0);selectPage(0);setOutputs([]);
   }
   function modifyVisual(patch:Partial<Visual>){
     setVisuals(previous=>previous.map((item,i)=>i===active?{...item,...patch}:item));setOutputs([]);
@@ -242,7 +243,7 @@ export function PdfTools({mode}:{mode:Mode}) {
               ...placementTransform(viewport,viewport.width*item.x/100,viewport.height*item.y/100,w,w*bitmap.height/bitmap.width,item.rotation)});
           }finally{bitmap.close();}
         }
-        const [blob]=(await pdfWork({kind:"sign",files:[current.file],limits,images,placements},signal,report)).files;
+        const [blob]=(await pdfWork({kind:"sign",files:[current.file],limits,images,placements,removeNavigation:removeNav},signal,report)).files;
         return {files:[{name:base+"-signed.pdf",file:blob}],failed:[]};
       }
       if(mode==="raster"){
@@ -269,7 +270,7 @@ export function PdfTools({mode}:{mode:Mode}) {
         groups=[];
         for(let i=0;i<current.pages;i+=step)groups.push([{document:0,pages:Array.from({length:Math.min(step,current.pages-i)},(_,j)=>i+j)}]);
       }
-      const result=await pdfWork({kind:"copy",files:docs.map(doc=>doc.file),groups,limits},signal,report);
+      const result=await pdfWork({kind:"copy",files:docs.map(doc=>doc.file),groups,limits,removeNavigation:removeNav},signal,report);
       return {files:result.files.map((file,i)=>({file,name:mode==="merge"?"merged.pdf":base+"-"+(i+1)+".pdf"})),failed:[]};
     },result=>{setOutputs(result.files);setPartial(result.failed);});
   }
@@ -290,7 +291,14 @@ export function PdfTools({mode}:{mode:Mode}) {
       </div>}
       <Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"}
         disabled={job.busy} onFiles={load}/>
-      <div className="actions"><button type="button" onClick={clear}>Clear</button></div>
+      <div className="actions"><button type="button" className="border border-control" onClick={clear}>Clear</button></div>
+      {mode==="raster"&&docs.some(doc=>doc.credentials)&&<p role="status">This document contains Content Credentials metadata. PDF pages can be rendered, but the original embedded credentials will not be carried into the generated images. Authenticity is not verified.</p>}
+      {mode!=="raster"&&docs.some(doc=>doc.navigation)&&<div className="grid gap-3 rounded border p-3">
+        <p>This PDF contains links or bookmarks that cannot be reliably preserved. Continuing will remove these navigation elements from the generated PDF. Some document-level features may also be lost. The original file will remain unchanged.</p>
+        <label className="check"><input type="checkbox" checked={acknowledged} disabled={job.busy||removeNav} onChange={e=>setAcknowledged(e.target.checked)}/> I understand and acknowledge the loss of navigation and possible document-level features.</label>
+        <button type="button" disabled={!acknowledged||removeNav||job.busy} onClick={()=>{setRemoveNav(true);setOutputs([]);}}>Remove navigation and continue</button>
+        {removeNav&&<p role="status">Navigation removal enabled for this batch.</p>}
+      </div>}
       {docs.map((doc,index)=><div key={doc.id} className="grid min-w-0 gap-2 rounded border p-3"
         onDragOver={e=>{if(mode==="merge"&&dragged.current!==null)e.preventDefault();}}
         onDrop={e=>{if(dragged.current!==null){e.preventDefault();moveDoc(dragged.current,index);dragged.current=null;}}}>
@@ -317,10 +325,10 @@ export function PdfTools({mode}:{mode:Mode}) {
       {mode==="split"&&split==="interval"&&<label>Pages per output <input type="number" min={1} value={interval} disabled={job.busy}
         onChange={event=>{setInterval(Number(event.target.value));setOutputs([]);}}/></label>}
       {current?.handle&&limits&&<div className="grid gap-3">
-        <div className="actions">
-          <button type="button" disabled={page===0} onClick={()=>selectPage(page-1)}>Previous page</button>
-          <label>Page <input type="number" min={1} max={current.pages} value={page+1} onChange={event=>selectPage(Math.min(current.pages-1,Math.max(0,Number(event.target.value)-1)))}/></label>
-          <button type="button" disabled={page===current.pages-1} onClick={()=>selectPage(page+1)}>Next page</button>
+        <div className="flex flex-nowrap items-end gap-1 sm:gap-2">
+          <button type="button" className="shrink-0 whitespace-nowrap px-2 text-sm sm:px-3" disabled={page===0} onClick={()=>selectPage(page-1)}>Previous page</button>
+          <label className="grid min-w-0 gap-1">Page <input className="w-16 sm:w-24" type="number" min={1} max={current.pages} value={page+1} onChange={event=>selectPage(Math.min(current.pages-1,Math.max(0,Number(event.target.value)-1)))}/></label>
+          <button type="button" className="shrink-0 whitespace-nowrap px-2 text-sm sm:px-3" disabled={page===current.pages-1} onClick={()=>selectPage(page+1)}>Next page</button>
         </div>
         <div className="flex flex-wrap gap-2">
           {Array.from({length:Math.min(4,current.pages)},(_,i)=>Math.min(Math.floor(page/4)*4,Math.max(0,current.pages-4))+i).map(index=><button
@@ -363,7 +371,7 @@ export function PdfTools({mode}:{mode:Mode}) {
           <button type="button" onClick={()=>{setVisuals(items=>items.filter((_,i)=>i!==active));setActive(-1);setOutputs([]);}}>Remove placement</button>
         </div>}
       </fieldset>}
-      <div className="actions"><button className="primary" type="button" disabled={!docs.length||job.busy} onClick={runOutput}>
+      <div className="actions"><button className="primary" type="button" disabled={!docs.length||job.busy||mode!=="raster"&&docs.some(doc=>doc.navigation)&&!removeNav} onClick={runOutput}>
         {mode==="merge"?"Merge PDFs":mode==="split"?"Split PDF":mode==="signature"?"Export signed copy":"Render selected pages"}</button></div>
       <JobStatus job={job}/>
       {!!partial.length&&<ul role="alert" className="text-error">{partial.map(message=><li key={message}>{message}</li>)}</ul>}

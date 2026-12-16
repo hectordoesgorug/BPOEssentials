@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Panel, attempt } from "../workbench";
 import { mobileLayout, MiB } from "@/lib/batch3/files";
@@ -9,7 +10,8 @@ import { Segmented } from "../segmented";
 
 export function Renamer(){
   const job=useJob(), patternField=useRef<HTMLInputElement>(null);
-  const [files,setFiles]=useState<File[]>([]),[now,setNow]=useState(0);
+  const [sources,setSources]=useState<{id:string;file:File}[]>([]),[now,setNow]=useState(0);
+  const files=sources.map(source=>source.file);
   const [options,setOptions]=useState<RenameOptions>(defaultRename);
   const [mobile,setMobile]=useState(false);
   useEffect(()=>{
@@ -33,9 +35,12 @@ export function Renamer(){
     change("pattern",options.pattern.slice(0,start)+value+options.pattern.slice(end));
     requestAnimationFrame(()=>{field?.focus();field?.setSelectionRange(start+value.length,start+value.length);});
   }
+  function removeSource(id:string){
+    job.reset();setSources(before=>before.filter(source=>source.id!==id));
+  }
   function clear(){
     if((files.length||job.busy||JSON.stringify(options)!==JSON.stringify(defaultRename))&&!window.confirm("Clear this rename workspace?"))return;
-    job.reset();setFiles([]);setNow(0);setOptions(defaultRename);
+    job.reset();setSources([]);setNow(0);setOptions(defaultRename);
   }
   return <>
     <Panel>
@@ -44,9 +49,10 @@ export function Renamer(){
         try{
           checkRenameFiles(selected,mobileLayout());
           if(files.length&&!window.confirm("Replace the current file selection?"))return;
-          setFiles(selected);setNow(Date.now());job.setError("");
+          job.reset();setSources(selected.map(file=>({id:crypto.randomUUID(),file})));setNow(Date.now());
         }catch(error){job.setError((error as Error).message);}
       }}/>
+      {!!files.length&&<p>{files.length} files · {(files.reduce((sum,file)=>sum+file.size,0)/MiB).toFixed(2)} MiB combined input</p>}
       <fieldset disabled={job.busy} className="grid gap-4">
         <div className="grid gap-2">
           <label>New name pattern<input ref={patternField} maxLength={240} value={options.pattern} onChange={event=>change("pattern",event.target.value)}/></label>
@@ -87,13 +93,19 @@ export function Renamer(){
       {preview.error&&<p role="alert" className="text-error">{preview.error}</p>}
     </Panel>
     {!!files.length&&preview.value?.length&&<Panel><h2 className="text-lg font-semibold">Filename preview</h2>
-      <ol className="grid gap-2 break-all">{preview.value.map(item=><li key={item.sequence} className="grid gap-1 border-b pb-2 sm:grid-cols-[auto_1fr_1fr]">
-        <span>{item.sequence}</span><span>{item.file.name}</span><strong>{item.name}</strong>
-        {!!item.warnings.length&&<small className="sm:col-span-full">{item.warnings.join(" · ")}</small>}
+      <ol className="grid gap-2 break-all">{preview.value.map(item=><li key={sources[item.sourceIndex].id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b pb-2">
+        <span>{item.sequence}</span><div className="grid gap-1 sm:grid-cols-2"><span>{item.file.name}</span><strong>{item.name}</strong></div>
+        <button type="button" aria-label={"Remove "+item.file.name+" from batch"} onClick={()=>removeSource(sources[item.sourceIndex].id)}><X size={16} aria-hidden/></button>
+        {!!item.warnings.length&&<small className="col-span-full">{item.warnings.join(" · ")}</small>}
       </li>)}</ol>
       <p className="text-sm text-muted-foreground">Downloads retain the original file bytes. Changing an extension’s case does not convert the file.</p>
     </Panel>}
-    <div className="actions"><button type="button" onClick={clear}>Clear</button></div>
+    {!!files.length&&preview.error&&<Panel><h2 className="text-lg font-semibold">Selected files</h2>
+      {sources.map(source=><div key={source.id} className="flex items-center justify-between gap-2 break-all">
+        <span>{source.file.name}</span><button type="button" aria-label={"Remove "+source.file.name+" from batch"} onClick={()=>removeSource(source.id)}><X size={16} aria-hidden/></button>
+      </div>)}
+    </Panel>}
+    <div className="actions"><button type="button" className="border border-control" onClick={clear}>Clear</button></div>
     <Downloads entries={preview.value??[]} limit={cap.zip} job={job} zipOnly/>
     <JobStatus job={job}/>
   </>;

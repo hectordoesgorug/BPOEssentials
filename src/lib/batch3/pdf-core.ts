@@ -1,5 +1,7 @@
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFStream, PDFString, PDFHexString, degrees, type PDFObject } from "pdf-lib";
 import { checkFiles, MiB } from "./files";
+import { credentialObjects } from "./pdf-credentials";
+import { removableLink, removableOutlines, removeNavigation } from "./pdf-navigation";
 
 import { pdfLimits, pdfInspectionBudget } from "./pdf-limits";
 export { pdfLimits } from "./pdf-limits";
@@ -7,7 +9,7 @@ export type PdfLimits = ReturnType<typeof pdfLimits>;
 export type PageGroup = {document:number;pages:number[]};
 export type Placement = {page:number;x:number;y:number;width:number;height:number;rotation:number;opacity:number;image:number};
 export type PdfTask = { files:Blob[]; limits:PdfLimits } & (
-  {kind:"inspect"; readOnly:boolean} | {kind:"copy"; groups:PageGroup[][]} | {kind:"sign"; placements:Placement[]; images:Blob[]}
+  {kind:"inspect"; readOnly:boolean; raster?:boolean; assessNavigation?:boolean} | {kind:"copy"; groups:PageGroup[][]; removeNavigation?:boolean} | {kind:"sign"; placements:Placement[]; images:Blob[]; removeNavigation?:boolean}
 );
 
 const name = PDFName.of;
@@ -112,7 +114,7 @@ async function inspectContent(stream: PDFStream, budget: number) {
   return total;
 }
 
-async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:AbortSignal) {
+async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:AbortSignal, options:{raster?:boolean;assessNavigation?:boolean}={}) {
   const data = new Uint8Array(await file.arrayBuffer());
   signal?.throwIfAborted();
   if (!/^%PDF-[12]\.\d/.test(decoder.decode(data.subarray(0,16))) ||
@@ -122,16 +124,20 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
   catch(error) { throw Error(/encrypt/i.test(String(error))?"Encrypted PDFs are unsupported.":"PDF structural parsing failed. The file may be malformed or use an unsupported structure.",{cause:error}); }
   const pages=doc.getPages();
   if (!pages.length || pages.length>limits.pages) throw Error("The PDF page count exceeds the limit.");
+  const credentials=readOnly&&options.raster?credentialObjects(doc):new Map<PDFObject,string>();
   const objects=doc.context.enumerateIndirectObjects();
   if(objects.length>50_000) throw Error("The PDF has too many objects to inspect.");
   const pending:PDFObject[]=objects.map(([,object])=>object);
   const seen=new Set<PDFObject>(), content=new Set<PDFStream>();
-  const allowedLinks=new Set<PDFDict>(),allowedActions=new Set<PDFDict>();
+  const allowedLinks=new Set<PDFDict>(),allowedActions=new Set<PDFDict>(),navigationActions=new Set<PDFObject>();
   for(const page of pages) {
     const annotations=page.node.lookup(name("Annots"));
     if(annotations instanceof PDFArray)for(let i=0;i<annotations.size();i++){
       const annotation=annotations.lookup(i),action=staticWebLink(annotation);
       if(action&&annotation instanceof PDFDict){allowedLinks.add(annotation);allowedActions.add(action);}
+      if(annotation instanceof PDFDict&&removableLink(annotation)){
+        const navAction=annotation.lookup(name("A"));if(navAction)navigationActions.add(navAction);
+      }
     }
     const streams=page.node.lookup(name("Contents"));
     if(streams instanceof PDFStream)content.add(streams);
@@ -142,7 +148,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     }
     else if(streams)throw Error("Invalid PDF page content.");
   }
-  let signed=false, unsupportedNavigation=false;
+  let signed=false, unsupportedNavigation=false, navigationSafe=removableOutlines(doc,navigationActions);
   const navigation = new Set<string>();
   while(pending.length) {
     const object=pending.pop()!;
@@ -158,9 +164,10 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       const action=caption(object.lookup(name("S"))), field=caption(object.lookup(name("FT")));
       if(type==="Sig"||field==="Sig"||object.has(name("ByteRange"))||object.has(name("DocMDP")))signed=true;
       if(field&&field!=="Sig"||subtype==="Widget"&&field!=="Sig")throw Error("Interactive PDF forms are unsupported.");
-      if(type==="EmbeddedFile"||subtype==="FileAttachment"||object.has(name("EF")))throw Error("Embedded PDF files are unsupported.");
+      if((type==="EmbeddedFile"&&credentials.get(object)!=="EmbeddedFile"||object.has(name("EF"))&&credentials.get(object)!=="EF")||subtype==="FileAttachment"||object.has(name("FS")))throw Error("Embedded PDF files are unsupported.");
       if(forbiddenAnnotations.has(subtype))throw Error("Rich media and other active PDF annotations are unsupported.");
       if(forbiddenActions.has(action))throw Error("Executable or unsupported PDF action detected.");
+      if((action==="URI"||action==="GoTo")&&!navigationActions.has(object)&&!allowedActions.has(object))navigationSafe=false;
       if(action==="URI"&&!allowedActions.has(object)||subtype==="Link"&&!allowedLinks.has(object)||action==="GoTo"){unsupportedNavigation=true;navigation.add("links");}
       if(subtype==="Image"){
         const width=object.lookup(name("Width")),height=object.lookup(name("Height"));
@@ -172,11 +179,12 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       for(const [key,value] of object.entries()){
         const label=key.decodeText();
         if(["JS","JavaScript","AA","OpenAction","RichMediaContent"].includes(label)) throw Error("PDF scripts and automatic actions are unsupported.");
-        if(["EmbeddedFiles","AF"].includes(label)) throw Error("Embedded PDF files are unsupported.");
+        if(["EmbeddedFiles","AF"].includes(label)&&credentials.get(object)!==label) throw Error("Embedded PDF files are unsupported.");
         if(label==="XFA") throw Error("Interactive PDF forms are unsupported.");
         if(label==="Outlines") { unsupportedNavigation=true; navigation.add("bookmarks"); }
         if(label==="Annots"){
           const annotations=doc.context.lookup(value);
+          if(!(annotations instanceof PDFArray)||Array.from({length:annotations.size()},(_,i)=>annotations.lookup(i)).some(item=>!(item instanceof PDFDict)||!removableLink(item)))navigationSafe=false;
           if(!(annotations instanceof PDFArray)||Array.from({length:annotations.size()},(_,i)=>annotations.lookup(i)).some(item=>!(item instanceof PDFDict)||!allowedLinks.has(item))){
             unsupportedNavigation=true;navigation.add("annotations");
           }
@@ -186,29 +194,39 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     }
   }
   if(!readOnly && signed)throw Error("Digitally signed PDFs cannot be modified.");
-  if(!readOnly && unsupportedNavigation)throw Error("PDF "+[...navigation].join(", ")+" cannot be preserved reliably in this write operation. Use a document without these features.");
+  if(!readOnly && unsupportedNavigation && (!options.assessNavigation||!navigationSafe))throw Error("PDF "+[...navigation].join(", ")+" cannot be preserved reliably in this write operation. Use a document without these features.");
   let budget=pdfInspectionBudget;
   for(const stream of content){
     signal?.throwIfAborted();
     budget-=await inspectContent(stream,budget);
   }
-  return doc;
+  return {doc,navigation:unsupportedNavigation,credentials:credentials.size>0};
 }
 
 export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:string)=>void) {
   const {files,limits}=task;
   checkFiles(files,limits.pages,limits.input,limits.total);
-  const docs:PDFDocument[]=[];
+  const docs:PDFDocument[]=[],navigation:boolean[]=[],credentials:boolean[]=[];
   let pages=0;
   for(const [index,file] of files.entries()){
     signal?.throwIfAborted();
     report?.("Checking document "+(index+1)+" of "+files.length);
-    const doc=await admit(file,task.kind==="inspect"&&task.readOnly,limits,signal);
+    const admitted=await admit(file,task.kind==="inspect"&&task.readOnly,limits,signal,task.kind==="inspect"?task:{assessNavigation:!!task.removeNavigation});
+    let {doc}=admitted;
+    navigation.push(admitted.navigation);credentials.push(admitted.credentials);
+    if(task.kind!=="inspect"&&task.removeNavigation&&admitted.navigation){
+      removeNavigation(doc);
+      const rebuilt=await PDFDocument.create({updateMetadata:false});
+      for(const page of await rebuilt.copyPages(doc,doc.getPageIndices()))rebuilt.addPage(page);
+      const bytes=await rebuilt.save({updateFieldAppearances:false});
+      if(bytes.length>limits.output)throw Error("The reconstructed PDF exceeds the output limit.");
+      doc=(await admit(new Blob([new Uint8Array(bytes)]),false,{...limits,input:limits.output},signal)).doc;
+    }
     pages+=doc.getPageCount();
     if(pages>limits.pages)throw Error("The combined PDF page count exceeds the limit.");
     docs.push(doc);
   }
-  if(task.kind==="inspect")return { counts:docs.map(doc=>doc.getPageCount()), files:[] };
+  if(task.kind==="inspect")return { counts:docs.map(doc=>doc.getPageCount()), files:[], navigation, credentials };
   const output:Blob[]=[];
   let bytes=0;
   async function finish(doc:PDFDocument) {
@@ -216,7 +234,7 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
     const blob=new Blob([new Uint8Array(await doc.save({useObjectStreams:true,updateFieldAppearances:false}))],{type:"application/pdf"});
     bytes+=blob.size;
     if(bytes>limits.output)throw Error("The accumulated PDF output exceeds the limit.");
-    const reopened=await admit(blob,false,{ ...limits,input:limits.output },signal);
+    const reopened=(await admit(blob,false,{ ...limits,input:limits.output },signal)).doc;
     if(reopened.getPageCount()!==doc.getPageCount())throw Error("The exported PDF has an unexpected page count.");
     output.push(blob);
   }
@@ -241,5 +259,5 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
       await finish(result);
     }
   }
-  return { counts:docs.map(doc=>doc.getPageCount()),files:output };
+  return { counts:docs.map(doc=>doc.getPageCount()),files:output,navigation,credentials };
 }

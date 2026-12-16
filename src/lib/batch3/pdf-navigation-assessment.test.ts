@@ -7,7 +7,7 @@ const blob=(bytes:Uint8Array)=>new Blob([new Uint8Array(bytes)],{type:"applicati
 const limits=pdfLimits(false);
 
 // Assessment only. Restrict this experiment to the synthetic navigation shapes below.
-// Production admission remains unchanged.
+// Compare the independent experiment with the consented production reconstruction.
 async function reconstruct(source:Blob){
   await processPdf({kind:"inspect",files:[source],limits,readOnly:true});
   const doc=await PDFDocument.load(await source.arrayBuffer(),{updateMetadata:false,throwOnInvalidObject:true});
@@ -108,6 +108,10 @@ test("reconstruction removes simple navigation and preserves page operators and 
   const originalRender=await rendered(source),outputRender=await rendered(output);
   expect(originalRender[0].text).toContain("Selectable navigation sample");
   expect(outputRender).toEqual(originalRender);
+  const production=await processPdf({kind:"copy",files:[source],limits,removeNavigation:true,groups:[[{document:0,pages:[0,1]}]]});
+  expect(await rendered(production.files[0])).toEqual(originalRender);
+  const signed=await processPdf({kind:"sign",files:[source],limits,removeNavigation:true,images:[],placements:[]});
+  expect(await rendered(signed.files[0])).toEqual(originalRender);
   for(let i=0;i<2;i++){
     expect(contents(after,i)).toEqual(contents(before,i));
     expect(after.getPage(i).getCropBox()).toEqual(before.getPage(i).getCropBox());

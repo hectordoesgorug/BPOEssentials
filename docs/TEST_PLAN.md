@@ -8,6 +8,14 @@ The [navigation assessment](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd0
 
 Local Windows verification passed `npm run lint`, `npm run typecheck`, `npm test` (259 tests in 22 files), `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot` (456 Chromium cases across desktop, tablet and mobile). No cases were skipped in the final run. The focused interface suite passed 24 cases. Chromium screenshots were reviewed at 1280 and 360 pixels in Light and Dark. Physical devices, native Safari and assistive technology were not checked for these refinements.
 
+## PDF compatibility and final interface checks
+
+Exercise stable duplicate-file exclusion, recalculated ZIP entries, consent before PDF navigation removal, and rejection of visible annotations and prohibited content. Test structurally valid and misleading C2PA fixtures for raster-only admission. Verify Clear and page-control alignment at desktop, tablet and mobile widths. Compare rendered pixels and selectable text before and after reconstruction.
+
+Local Windows verification passed `npm run lint`, `npm run typecheck`, `npm test` (262 tests in 23 files), `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot` (471 Chromium cases across desktop, tablet and mobile).
+
+Two supplied PDFs passed the raster pipeline at 72 DPI on representative first, middle and last pages. One contained a recognized Content Credentials manifest and remained blocked for writes. The other was reconstructed with consent. Its three sampled raster pages matched pixel for pixel and all 28 pages matched in extracted text. Source hashes remained unchanged. These checks do not authenticate credentials or establish preservation for arbitrary PDFs.
+
 ## Local utility refinement checks
 
 Exercise category expansion and custom template search, additional overtime in both threshold modes, overlap validation, earnings and invoice import. Clear a populated invoice during preview preparation and confirm that the Work Hours session remains available. Check metric card sizing at desktop and mobile widths.
