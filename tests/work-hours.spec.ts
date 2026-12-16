@@ -5,14 +5,19 @@ const open = async (page: import("@playwright/test").Page) => {
   await page.goto("/tools/work-hours-calculator");
   await ready(page);
 };
-const rows = (page: import("@playwright/test").Page) => page.locator('fieldset[role="row"]');
+const rows = (page: import("@playwright/test").Page) => page.locator('fieldset').filter({ has: page.getByLabel("Task/client (optional)") });
+async function keepFirst(page: import("@playwright/test").Page) {
+  while (await rows(page).count() > 1) await rows(page).last().getByRole("button", { name: /Delete shift/ }).click();
+}
 
 test("total-period overtime, earnings, safe CSV export and stale-result clearing", async ({ page }) => {
   await open(page);
+  await keepFirst(page);
   const first = rows(page).nth(0);
   await first.getByLabel("Task/client (optional)").fill('=SUM(1,2)');
   await first.getByLabel("End time").fill("18:00");
-  for (let i = 1; i < 5; i++) await first.getByRole("button", { name: "Duplicate" }).click();
+  await first.getByLabel("Unpaid break (min)").fill("0");
+  for (let i = 1; i < 5; i++) await first.getByRole("button", { name: /Duplicate shift/ }).click();
   await expect(rows(page)).toHaveCount(5);
   await rows(page).nth(4).getByLabel("Task/client (optional)").fill("Independent shift");
   await page.getByLabel("Overtime mode").selectOption("total-period");
@@ -46,6 +51,8 @@ test("total-period overtime, earnings, safe CSV export and stale-result clearing
 
 test("per-shift and total-period thresholds differ, and duplicate dated shifts still validate overlap", async ({ page }) => {
   await open(page);
+  await keepFirst(page);
+  await rows(page).first().getByLabel("Unpaid break (min)").fill("0");
   await page.getByRole("button", { name: "Add shift" }).click();
   for (const row of [rows(page).nth(0), rows(page).nth(1)]) await row.getByLabel("End time").fill("14:00");
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
@@ -57,9 +64,10 @@ test("per-shift and total-period thresholds differ, and duplicate dated shifts s
   await expect(page.getByLabel("Calculation summary")).not.toContainText("Estimated earnings (");
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   const dated = rows(page).nth(0);
-  await dated.getByLabel("Start date (optional)").fill("2026-01-05");
-  await dated.getByLabel("End date (optional)").fill("2026-01-05");
-  await page.getByRole("button", { name: "Duplicate" }).click();
+  await dated.getByText("Optional dates").click();
+  await dated.getByLabel("Start date").fill("2026-01-05");
+  await dated.getByLabel("End date").fill("2026-01-05");
+  await dated.getByRole("button", { name: /Duplicate shift/ }).click();
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
   await expect(page.getByText("Dated shifts overlap.", { exact: true })).toBeVisible();
 });
@@ -67,6 +75,6 @@ test("per-shift and total-period thresholds differ, and duplicate dated shifts s
 test("work-hours inputs remain within a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);
-  await expect(page.getByLabel("Task/client (optional)")).toBeVisible();
+  await expect(page.getByLabel("Task/client (optional)").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

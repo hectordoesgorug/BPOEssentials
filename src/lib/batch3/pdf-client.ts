@@ -42,7 +42,13 @@ export async function openPdf(file:Blob, signal:AbortSignal) {
   try {
     const pdf=await task.promise;
     return { pdf,close:()=>{signal.removeEventListener("abort",cancel);return task.destroy().catch(()=>{});} };
-  } catch(error) {signal.removeEventListener("abort",cancel);await task.destroy().catch(()=>{});throw error;}
+  } catch(error) {
+    signal.removeEventListener("abort",cancel);await task.destroy().catch(()=>{});
+    signal.throwIfAborted();
+    const kind=error instanceof Error?error.name:"";
+    if(kind==="PasswordException")throw Error("PDF preview requires a password. Encrypted PDFs are unsupported.",{cause:error});
+    throw Error("PDF preview parsing failed. The document may use an unsupported structure.",{cause:error});
+  }
 }
 export type PdfHandle = Awaited<ReturnType<typeof openPdf>>;
 

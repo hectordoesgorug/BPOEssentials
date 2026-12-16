@@ -2,6 +2,10 @@
 
 ## 0.3.0-rc.1 — Unreleased
 
+- Add restricted Markdown editing and preview for notes, and expand the communication template bank with optional subjects.
+- Start Work Hours with weekday shifts, give performance metrics independent cards and add session-only Work Hours invoice imports.
+- Organize invoice details into tabs and structured contact fields. Add PDF workspace clearing, merge ordering and clearer admission diagnostics. Rename the signature placement utility to Sign PDF.
+
 - Align directory cards, add header Settings access and simplify platform limit cards. Label Instagram, Facebook and TikTok values as comparisons.
 - Use fixed World Clock hours, reference terminology in the converter and a time-row meeting timetable with confirmed reset. Clarify date results and highlight holiday dates.
 - Add independent break and lunch timer modes, collapsible checklist cards and a compact Notes toolbar. Preserve existing timer and clock preferences and the plain-text notes format.

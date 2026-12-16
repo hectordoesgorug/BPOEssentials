@@ -172,10 +172,11 @@ test("invoice preview and export share a PDF with exact totals and reject unsupp
   await page.goto("/tools/invoice-generator");
   await ready(page);
   await page.getByLabel("Invoice number").fill("Synthetic-100");
-  await page.getByLabel("Issuer details").fill("Équipe de São Paulo");
-  await page.getByLabel("Client details").fill("Niño · Straße");
+  await page.getByRole("group", { name: "Issuer details" }).getByLabel("Name", { exact: true }).fill("Équipe de São Paulo");
+  await page.getByRole("group", { name: "Bill to" }).getByLabel("Contact name").fill("Niño · Straße");
   await page.getByLabel("Issue date").fill("2026-12-15");
   await page.getByLabel("Due date").fill("2027-01-15");
+  await page.getByRole("tab", { name: "Items" }).click();
   await page.getByLabel("Description").fill("Re\u0301sume\u0301 · Báhay · Œuvre française · pingüino · Revisão");
   await page.getByLabel("Quantity").fill("2");
   await page.getByLabel("Unit price").fill("1.2575");

@@ -1,21 +1,18 @@
 "use client";
 import { useState } from "react";
 import { alphabet, renderResponse, spell } from "@/lib/communication";
-import { fresh, tokens, type Template } from "@/lib/records";
+import { fresh, templateTokens, type Template } from "@/lib/records";
+import { builtins } from "@/lib/builtin-templates";
 import { usePreferences } from "./preferences";
 import { Panel, Copy, attempt } from "./workbench";
 
-const builtins = [
-  ["Email", "Follow up", "Hello {{name}},\n\nI’m following up on {{topic}}. Could you confirm whether {{next_step}} works for you?\n\nThank you,\n{{sender}}"],
-  ["Live chat", "Welcome", "Hi {{name}}, you’re chatting with {{agent}}. What can I help you with today?"],
-  ["Customer support", "Case update", "I’m checking on case {{reference}}. I’ll share the next update by {{time}}, even if we’re still investigating."],
-  ["Call scripts", "Confirm next steps", "Before we wrap up, I’ll {{action}} by {{date}}. Is there anything else you’d like me to check?"],
-  ["General professional communication", "Shift handoff", "For the next shift: {{task}} is {{status}}. Please check with {{contact}} about {{question}}."],
-].map(([category, title, body], i) => ({ id: String(i), category, title, body }));
-
-function Preview({ body }: { body: string }) {
+function Preview({ body, subject = "" }: { body: string; subject?: string }) {
   const [values, set] = useState<Record<string, string>>({});
-  const { names, preview, missing } = renderResponse(body, values);
+  const names = templateTokens(body, subject);
+  const response = renderResponse(body, values);
+  const heading = renderResponse(subject, values);
+  const { preview } = response;
+  const missing = response.missing || heading.missing;
   return <>
     <div className="fields">
       {names.map(name => <label key={name}>{name}
@@ -25,6 +22,7 @@ function Preview({ body }: { body: string }) {
           onChange={e => set({ ...values, [name]: e.target.value })} />
       </label>)}
     </div>
+    {subject && <><output className="summary">Subject: {heading.preview}</output><Copy label="Copy subject" value={heading.missing ? "" : heading.preview}/></>}
     <output className="summary">{preview}</output>
     {missing && <small>Complete all fields within the response limit to copy.</small>}
     <Copy label="Copy response" value={missing ? "" : preview} />
@@ -41,7 +39,7 @@ export function Templates() {
   const saved = custom.find(v => v.id === id);
   const matches = all.filter(v => (!category || category === v.category) && (v.title + " " + v.body).toLowerCase().includes(q.toLowerCase()));
   const durable = snapshot?.status === "ready";
-  const error = draft ? attempt(() => tokens(draft.body)).error : "";
+  const error = draft ? attempt(() => templateTokens(draft.body, draft.subject)).error : "";
   async function commit(item: Template, remove = false) {
     if (remove && !confirm("Delete this custom template?")) return;
     if (await save({ action: "record", store: "templates", item, remove, generation: snapshot?.generation ?? 0 })) {
@@ -63,6 +61,9 @@ export function Templates() {
       </label>
       <label>Template body
         <textarea maxLength={20000} value={draft.body} onChange={e => set({ ...draft, body: e.target.value })} />
+      </label>
+      <label>Subject (optional)
+        <input maxLength={200} value={draft.subject ?? ""} onChange={e => set({ ...draft, subject: e.target.value })}/>
       </label>
       <small>Use {"{{name}}"} for a field. Repeat a name to reuse its value. Prefix literal braces with a backslash. Only the definition is saved.</small>
       {error && <p role="alert">{error}</p>}
@@ -114,7 +115,7 @@ export function Templates() {
             set(saved);
           }}>Edit</button><button disabled={!!pending} onClick={() => commit(saved, true)}>Delete</button></>}
         </div>
-        <Preview key={selected.id + ":" + saved?.revision} body={selected.body} /></>}
+        <Preview key={selected.id + ":" + saved?.revision} body={selected.body} subject={selected.subject} /></>}
       <p role="status">{message}</p>
     </Panel>
   </div>;

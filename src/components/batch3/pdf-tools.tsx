@@ -11,7 +11,7 @@ import type { PageGroup, PdfLimits, Placement } from "@/lib/batch3/pdf-core";
 import type { PageViewport } from "pdfjs-dist";
 import { Downloads, JobStatus, Picker, useJob } from "./shared";
 
-type Document = { file:File; pages:number; selection:string; handle?:PdfHandle };
+type Document = { id:string; file:File; pages:number; selection:string; handle?:PdfHandle };
 type Mode = "merge"|"split"|"signature"|"raster";
 type Visual = { page:number; x:number; y:number; size:number; rotation:number; opacity:number; image:Blob };
 type PageGeometry = { viewport:PageViewport;width:number;height:number };
@@ -43,6 +43,23 @@ function PdfCanvas({ handle,index,limits,thumbnail=false,onGeometry,onError }: {
   },[handle,index,limits,thumbnail,onGeometry,onError]);
   return <><canvas ref={ref} role="img" aria-label={(thumbnail?"Thumbnail":"Preview")+" of page "+(index+1)} className="block max-w-full"/>
     {error&&<small className="text-error">{error}</small>}</>;
+}
+
+function LazyThumbnail({ handle, limits }: { handle: PdfHandle; limits: PdfLimits }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!host.current) return;
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      setVisible(entries[0].isIntersecting);
+    });
+    observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={host} className="min-h-24 min-w-16">
+    {visible && <PdfCanvas handle={handle} index={0} limits={limits} thumbnail/>}
+  </div>;
 }
 
 function StrokePad({canvas}:{canvas:{current:HTMLCanvasElement|null}}) {
@@ -116,6 +133,7 @@ export function PdfTools({mode}:{mode:Mode}) {
   const [partial,setPartial]=useState<string[]>([]);
   const handles=useRef<PdfHandle[]>([]);
   const drawing=useRef<HTMLCanvasElement>(null);
+  const dragged=useRef<number | null>(null);
   const job=useJob();
   const current=docs[choice], effectiveDpi=dpi??batchSettings(prefs.state).pdfDpi;
   useEffect(()=>()=>{for(const handle of handles.current)void handle.close();},[]);
@@ -132,7 +150,7 @@ export function PdfTools({mode}:{mode:Mode}) {
       try{
         for(const file of files)opened.push(await openPdf(file,signal));
         signal.throwIfAborted();
-        return {caps,loaded:files.map((file,i)=>({file,pages:counts[i],selection:counts[i]===1?"1":"1-"+counts[i],handle:opened[i]})),opened};
+        return {caps,loaded:files.map((file,i)=>({id:crypto.randomUUID(),file,pages:counts[i],selection:counts[i]===1?"1":"1-"+counts[i],handle:opened[i]})),opened};
       }catch(error){await Promise.all(opened.map(handle=>handle.close()));throw error;}
     },result=>{
       if(!result)return;
@@ -141,11 +159,27 @@ export function PdfTools({mode}:{mode:Mode}) {
       setLimits(result.caps);setDocs(result.loaded);setOutputs([]);setChoice(0);selectPage(0);setVisuals([]);setActive(-1);setPartial([]);
     });
   }
-  function moveDoc(index:number){
+  function moveDoc(index:number, destination=index-1){
+    if(destination<0||destination>=docs.length||index===destination)return;
     setDocs(previous=>{
-      const next=[...previous];[next[index-1],next[index]]=[next[index],next[index-1]];return next;
+      const next=[...previous];const [item]=next.splice(index,1);next.splice(destination,0,item);return next;
     });
     setChoice(0);selectPage(0);setOutputs([]);
+  }
+  function clear() {
+    if ((docs.length || outputs.length || visuals.length || typed || upload || job.busy) &&
+      !window.confirm("Clear this workspace and discard its current work?")) return;
+    job.cancel();
+    for (const handle of handles.current) void handle.close();
+    handles.current=[];dragged.current=null;
+    setDocs([]);setOutputs([]);setChoice(0);selectPage(0);setVisuals([]);setActive(-1);
+    setTyped("");setUpload(undefined);setSignatureKind("draw");setPartial([]);setLimits(null);job.setError("");
+    const canvas=drawing.current;canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
+  }
+  function removeDoc(index:number) {
+    const doc=docs[index];
+    if(doc.handle){void doc.handle.close();handles.current=handles.current.filter(handle=>handle!==doc.handle);}
+    setDocs(before=>before.filter((_,i)=>i!==index));setChoice(0);selectPage(0);setOutputs([]);
   }
   function modifyVisual(patch:Partial<Visual>){
     setVisuals(previous=>previous.map((item,i)=>i===active?{...item,...patch}:item));setOutputs([]);
@@ -242,12 +276,24 @@ export function PdfTools({mode}:{mode:Mode}) {
   return <>
     <Panel>
       {mode==="signature"&&<p>Place a visual signature on a copy of the PDF.</p>}
+      {mode==="raster"&&<small>Images render page content without annotations or interactive actions.</small>}
       <Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"}
         disabled={job.busy} onFiles={load}/>
-      {docs.map((doc,index)=><div key={index} className="grid min-w-0 gap-2 rounded border p-3">
+      <div className="actions"><button type="button" onClick={clear}>Clear</button></div>
+      {docs.map((doc,index)=><div key={doc.id} className="grid min-w-0 gap-2 rounded border p-3"
+        onDragOver={e=>{if(mode==="merge"&&dragged.current!==null)e.preventDefault();}}
+        onDrop={e=>{if(dragged.current!==null){e.preventDefault();moveDoc(dragged.current,index);dragged.current=null;}}}>
+        {mode==="merge"&&limits&&doc.handle&&<div className="flex items-center gap-3">
+          <LazyThumbnail handle={doc.handle} limits={limits}/>
+          <span draggable={!job.busy} onDragStart={e=>{dragged.current=index;e.dataTransfer.setData("text/plain",String(index));}} onDragEnd={()=>{dragged.current=null;}}
+            className="cursor-grab" title="Drag to reorder" aria-label="Drag to reorder">⠿</span>
+          <span>Position {index+1}</span>
+        </div>}
         <p className="break-all font-semibold">{doc.file.name} · {doc.pages} pages</p>
         {mode==="merge"&&<div className="actions">
           <button type="button" disabled={index===0||job.busy} aria-label={"Move document "+(index+1)+" up"} onClick={()=>moveDoc(index)}>Move up</button>
+          <button type="button" disabled={index===docs.length-1||job.busy} aria-label={"Move document "+(index+1)+" down"} onClick={()=>moveDoc(index,index+1)}>Move down</button>
+          <button type="button" disabled={job.busy} aria-label={"Remove document "+(index+1)} onClick={()=>removeDoc(index)}>Remove</button>
           <button type="button" disabled={job.busy} onClick={()=>{setChoice(index);selectPage(0);}}>Preview document {index+1}</button>
         </div>}
         {(mode==="merge"||mode==="raster"||mode==="split"&&split==="selection")&&<label className="grid gap-1">

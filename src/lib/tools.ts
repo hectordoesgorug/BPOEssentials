@@ -298,12 +298,12 @@ export const tools: readonly Tool[] = [
   },
   {
     id: "pdf-signature-placement",
-    name: "PDF Signature Placement",
-    description: "Place visual signatures on PDF pages.",
+    name: "Sign PDF",
+    description: "Place a visual signature on PDF pages. This does not create a cryptographic digital signature.",
     category: "PDF Utilities",
     route: "/tools/pdf-signature-placement",
     icon: FileText,
-    keywords: ["pdf","sign","overlay","signature"],
+    keywords: ["pdf","sign","overlay","signature","PDF signature placement"],
     available: true,
   },
   {

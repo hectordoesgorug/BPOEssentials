@@ -5,23 +5,34 @@ import { calculateHours, shift, type OvertimeMode, type ShiftInput } from "@/lib
 import { earningsEstimate, formatDuration, workHoursCsv, workHoursSummary, type Earnings } from "@/lib/work-hours";
 import { minorUnits, moneyOrCode, type Currency } from "@/lib/batch3/invoice-calculation";
 import { Copy, download, Panel } from "./workbench";
+import { useHoursSession } from "./hours-session";
+import { Copy as CopyIcon, Trash2 } from "lucide-react";
 
-type ShiftRow = typeof shift & { task: string; key: number };
+type ShiftRow = typeof shift & { task: string; key: number; day: string };
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const defaults = (): ShiftRow[] => weekdays.map((day, key) => ({ ...shift, unpaid: "60", task: "", day, key }));
 type Calculation = { key: string; result: ReturnType<typeof calculateHours>; earnings: Earnings | null; summary: string; csv: string };
 
 export function WorkHours() {
-  const [rows, setRows] = useState<ShiftRow[]>([{ ...shift, task: "", key: 0 }]);
-  const [mode, setMode] = useState<OvertimeMode>("per-shift");
-  const [perShift, setPerShift] = useState("480");
-  const [period, setPeriod] = useState("2400");
-  const [rate, setRate] = useState("");
-  const [currency, setCurrency] = useState<Currency>("PHP");
-  const [multiplier, setMultiplier] = useState("1.5");
+  const { snapshot, publish } = useHoursSession();
+  const [rows, setRows] = useState<ShiftRow[]>(() => snapshot ? snapshot.rows.map((row, key) => ({ ...row, task: row.task ?? "", key })) : defaults());
+  const [mode, setMode] = useState<OvertimeMode>(snapshot?.result.mode ?? "per-shift");
+  const [perShift, setPerShift] = useState(snapshot?.result.mode === "per-shift" ? String(snapshot.result.threshold) : "480");
+  const [period, setPeriod] = useState(snapshot?.result.mode === "total-period" ? String(snapshot.result.threshold) : "2400");
+  const [rate, setRate] = useState(snapshot?.rate ?? "");
+  const [currency, setCurrency] = useState<Currency>(snapshot?.currency ?? "PHP");
+  const [multiplier, setMultiplier] = useState(snapshot?.multiplier ?? "1.5");
   const [error, setError] = useState("");
-  const [calculation, setCalculation] = useState<Calculation>();
   const threshold = mode === "per-shift" ? perShift : period;
   const inputRows: ShiftInput[] = rows.map(({ task, startDate, endDate, start, end, paid, unpaid }) => ({ task, startDate, endDate, start, end, paid, unpaid }));
   const calculationKey = JSON.stringify([inputRows, mode, threshold, rate, currency, multiplier]);
+  const [calculation, setCalculation] = useState<Calculation | undefined>(() => {
+    if (!snapshot) return undefined;
+    const earnings = earningsEstimate(snapshot.result.total, rate, currency, multiplier);
+    return { key: calculationKey, result: snapshot.result, earnings,
+      summary: workHoursSummary(inputRows, snapshot.result, rate, currency, multiplier, earnings),
+      csv: workHoursCsv(inputRows, snapshot.result, rate, currency, multiplier) };
+  });
   const current = calculation?.key === calculationKey ? calculation : undefined;
 
   function updateRow(index: number, patch: Partial<ShiftRow>) {
@@ -29,13 +40,15 @@ export function WorkHours() {
   }
 
   function addRow(row = { ...shift, task: "" }) {
+    invalidate();
     setRows(before => {
       const key = Math.max(-1, ...before.map(item => item.key)) + 1;
-      return [...before, { ...row, key }];
+      return [...before, { ...row, key, day: "" }];
     });
   }
 
   function duplicateRow(index: number) {
+    invalidate();
     setRows(before => {
       const row = before[index];
       const key = Math.max(-1, ...before.map(item => item.key)) + 1;
@@ -52,15 +65,17 @@ export function WorkHours() {
         summary: workHoursSummary(inputRows, result, rate, currency, multiplier, earnings),
         csv: workHoursCsv(inputRows, result, rate, currency, multiplier),
       });
+      publish({ rows: inputRows.map((row, i) => ({ ...row, day: rows[i].day })), result, rate, currency, multiplier });
       setError("");
     } catch (reason) {
       setCalculation(undefined);
+      publish(undefined);
       setError(reason instanceof Error ? reason.message : "Check the shift and earnings inputs.");
     }
   }
 
   function reset() {
-    setRows(before => [{ ...shift, task: "", key: Math.max(-1, ...before.map(row => row.key)) + 1 }]);
+    setRows(defaults());
     setMode("per-shift");
     setPerShift("480");
     setPeriod("2400");
@@ -68,10 +83,12 @@ export function WorkHours() {
     setCurrency("PHP");
     setMultiplier("1.5");
     setCalculation(undefined);
+    publish(undefined);
     setError("");
   }
 
-  return <>
+  function invalidate() { setCalculation(undefined); publish(undefined); setError(""); }
+  return <div onChangeCapture={invalidate}>
     <Panel>
       <h2 className="text-lg font-semibold">Shift entries</h2>
       <small>Local clock time ignores daylight saving changes. Enter both dates for a 24-hour shift. Overlap cannot be checked without dates.</small>
@@ -88,35 +105,29 @@ export function WorkHours() {
         </label>
       </div>
       {mode === "total-period" && <p className="text-sm text-muted-foreground">The entered group is the calculation period; it is not assumed to be a calendar week. Individual regular/overtime minutes are allocated in entry order.</p>}
-      <div role="table" aria-label="Timesheet shifts" className="min-w-0">
-        <div role="row" className="hidden grid-cols-10 gap-2 border-b pb-2 text-sm font-semibold lg:grid">
-          <span role="columnheader" className="col-span-2">Task/client</span>
-          <span role="columnheader">Start date</span><span role="columnheader">Start</span>
-          <span role="columnheader">End date</span><span role="columnheader">End</span>
-          <span role="columnheader">Paid break</span><span role="columnheader">Unpaid break</span>
-          <span role="columnheader" className="col-span-2">Row actions</span>
-        </div>
-        <div role="rowgroup" className="grid gap-3">
-          {rows.map((row, i) => <fieldset role="row" key={row.key} className="grid min-w-0 grid-cols-2 gap-3 rounded-lg border p-3 lg:grid-cols-10 lg:rounded-none lg:border-x-0 lg:border-b-0 lg:border-t">
-            <legend className="px-1">Shift {i + 1}</legend>
-            <label role="cell" className="col-span-2 lg:col-span-2">Task/client (optional)
+      <div className="grid gap-3">
+          {!rows.length && <p>No shifts. Add a shift to calculate hours.</p>}
+          {rows.map((row, i) => <fieldset key={row.key} className="grid min-w-0 grid-cols-2 items-end gap-3 rounded-lg border p-3 md:grid-cols-4 xl:grid-cols-[minmax(120px,1.6fr)_minmax(140px,1fr)_minmax(140px,1fr)_minmax(85px,.7fr)_minmax(85px,.7fr)_auto]">
+            <legend className="px-1 font-semibold">Shift {i + 1}{row.day ? " · " + row.day : ""}</legend>
+            <label className="col-span-2 xl:col-span-1">Task/client (optional)
               <input maxLength={200} value={row.task} onChange={event => updateRow(i, { task: event.target.value })} />
             </label>
-            <label role="cell">Start date (optional)<input type="date" value={row.startDate} onChange={event => updateRow(i, { startDate: event.target.value })} /></label>
-            <label role="cell">Start time<input type="time" value={row.start} onChange={event => updateRow(i, { start: event.target.value })} /></label>
-            <label role="cell">End date (optional)<input type="date" value={row.endDate} onChange={event => updateRow(i, { endDate: event.target.value })} /></label>
-            <label role="cell">End time<input type="time" value={row.end} onChange={event => updateRow(i, { end: event.target.value })} /></label>
-            <label role="cell">Paid break (min)<input type="number" min="0" step="1" value={row.paid} onChange={event => updateRow(i, { paid: event.target.value })} /></label>
-            <label role="cell">Unpaid break (min)<input type="number" min="0" step="1" value={row.unpaid} onChange={event => updateRow(i, { unpaid: event.target.value })} /></label>
-            <div role="cell" className="col-span-2 flex flex-wrap items-end gap-2 lg:col-span-2">
-              <button type="button" onClick={() => duplicateRow(i)}>Duplicate</button>
-              <button type="button" disabled={rows.length === 1} onClick={() => setRows(before => before.filter((_, index) => index !== i))}>Remove</button>
+            <label>Start time<input type="time" value={row.start} onChange={event => updateRow(i, { start: event.target.value })} /></label>
+            <label>End time<input type="time" value={row.end} onChange={event => updateRow(i, { end: event.target.value })} /></label>
+            <label>Paid break (min)<input type="number" min="0" step="1" value={row.paid} onChange={event => updateRow(i, { paid: event.target.value })} /></label>
+            <label>Unpaid break (min)<input type="number" min="0" step="1" value={row.unpaid} onChange={event => updateRow(i, { unpaid: event.target.value })} /></label>
+            <div className="flex flex-wrap items-end gap-2">
+              <button type="button" title="Duplicate shift" aria-label={"Duplicate shift " + (i + 1)} disabled={rows.length >= 100} onClick={() => duplicateRow(i)}><CopyIcon size={16}/></button>
+              <button type="button" title="Delete shift" aria-label={"Delete shift " + (i + 1)} onClick={() => { invalidate(); setRows(before => before.filter((_, index) => index !== i)); }}><Trash2 size={16}/></button>
             </div>
-            {current && <div role="cell" className="col-span-2 grid grid-cols-2 gap-2 rounded bg-hover p-3 text-sm sm:grid-cols-4 lg:col-span-10">
-              {(["gross", "net", "regular", "overtime"] as const).map(name => <span key={name}>{name[0].toUpperCase() + name.slice(1)}: {formatDuration(current.result.rows[i][name])}</span>)}
+            <details className="col-span-full"><summary className="cursor-pointer text-sm">Optional dates</summary><div className="fields">
+              <label>Start date<input type="date" value={row.startDate} onChange={event => updateRow(i, { startDate: event.target.value })} /></label>
+              <label>End date<input type="date" value={row.endDate} onChange={event => updateRow(i, { endDate: event.target.value })} /></label>
+            </div></details>
+            {current && <div className="col-span-full grid grid-cols-2 gap-2 rounded bg-hover p-3 text-sm sm:grid-cols-4">
+              {(["net", "gross", "regular", "overtime"] as const).map(name => <span key={name} className={name === "net" ? "font-bold text-accent" : ""}>{name[0].toUpperCase() + name.slice(1)}: {formatDuration(current.result.rows[i][name])}</span>)}
             </div>}
           </fieldset>)}
-        </div>
       </div>
       <div className="actions">
         <button type="button" disabled={rows.length >= 100} onClick={() => addRow()}>Add shift</button>
@@ -147,12 +158,12 @@ export function WorkHours() {
     </Panel>
     <Panel>
       <div className="actions">
-        <button type="button" className="primary" onClick={calculate}>Calculate</button>
+        <button type="button" className="primary" disabled={!rows.length} onClick={calculate}>Calculate</button>
         <Copy label="Copy summary" value={current?.summary ?? ""} />
         <button type="button" disabled={!current} onClick={() => current && download("work-hours.csv", current.csv, "text/csv")}>Export CSV</button>
       </div>
       {error && <p role="alert" className="text-error">{error}</p>}
       {current && <output className="summary block" aria-label="Calculation summary">{current.summary}</output>}
     </Panel>
-  </>;
+  </div>;
 }

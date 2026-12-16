@@ -74,7 +74,7 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14â
 | Image Color Analysis | Design Utilities | DD065 |
 | PDF Merger | Document Utilities | DD066 |
 | PDF Splitter | Document Utilities | DD067 |
-| PDF Signature Placement | Document Utilities | DD068 |
+| Sign PDF | Document Utilities | DD068 |
 | PDF-to-Image Converter | Document Utilities | DD069 |
 | Invoice Generator | Document Utilities | DD070 |
 

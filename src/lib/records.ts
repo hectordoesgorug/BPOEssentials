@@ -7,7 +7,7 @@ export const stores = ["templates", "checklists", "notes", "hashtagCollections"]
 export type Store = typeof stores[number];
 export type Meta = { id: string; createdAt: string; updatedAt: string; revision: number };
 export type Note = Meta & { title: string; body: string; pinned: boolean; accent?: Accent };
-export type Template = Meta & { title: string; category: string; body: string };
+export type Template = Meta & { title: string; category: string; body: string; subject?: string };
 export type Accent = "neutral" | "teal" | "blue" | "green" | "orange" | "purple" | "pink" | "amber";
 export type OneOffTask = { id: string; text: string; completed: boolean };
 export type Checklist = Meta & {
@@ -104,6 +104,12 @@ export function tokens(body: string) {
   return { names: [...names], parts };
 }
 
+export function templateTokens(body: string, subject = "") {
+  const names = [...new Set([...tokens(subject).names, ...tokens(body).names])];
+  if (names.length > 50) throw Error("Use up to 50 different placeholders across subject and body.");
+  return names;
+}
+
 const uuid = (v: unknown) => typeof v === "string" && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(v);
 const text = (v: unknown, max: number, blank = false) => typeof v === "string" && v.length <= max &&
   (blank || !!v.trim()) && !/[\ud800-\udfff]/u.test(v);
@@ -112,15 +118,16 @@ function validRecord(store: Store, v: unknown, local: boolean) {
   const keys = ["id", "createdAt", "updatedAt", ...(local ? ["revision"] : [])];
   const extra = store === "checklists" ? ["name", "tasks", "accent", "oneOffTasks", "dailyEnabled", "resetTime", "lastReset"] :
     store === "hashtagCollections" ? ["name", "tags"] :
-    store === "notes" ? ["title", "body", "pinned", "accent"] : ["title", "body", "category"];
-  if (!fields(v, [...keys, ...extra]) || !uuid(v.id) || !isUtc(v.createdAt) || !isUtc(v.updatedAt) ||
+    store === "notes" ? ["title", "body", "pinned", "accent"] : ["title", "body", "category", "subject"];
+  if (!fields(v, [...keys, ...extra.filter(key => key !== "subject" || (typeof v === "object" && v !== null && Object.hasOwn(v, key)))]) || !uuid(v.id) || !isUtc(v.createdAt) || !isUtc(v.updatedAt) ||
     (local && !range(v.revision, 1, Number.MAX_SAFE_INTEGER))) return false;
   if (store === "notes") return text(v.title, 200, true) && text(v.body, 200000, true) && typeof v.pinned === "boolean" && accents.has(v.accent as Accent);
   if (store === "hashtagCollections") return text(v.name, 80) && Array.isArray(v.tags) && v.tags.length <= 500 && v.tags.every(tag => text(tag, 100) && tag.startsWith("#"));
   if (store === "templates") {
-    if (!text(v.title, 120) || !text(v.category, 60) || !text(v.body, 20000)) return false;
+    if (!text(v.title, 120) || !text(v.category, 60) || !text(v.body, 20000) ||
+      (v.subject !== undefined && !text(v.subject, 200, true))) return false;
     try {
-      tokens(v.body as string);
+      templateTokens(v.body as string, (v.subject as string | undefined) ?? "");
       return true;
     } catch { return false; }
   }

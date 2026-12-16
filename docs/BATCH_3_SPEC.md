@@ -102,9 +102,15 @@ Use static Canvas previews, without interactive PDF scripting or external action
 
 PDF admission rejects an inline-image operator (`BI`) detected in inspected page or Form XObject content streams. This applies to merger, splitter, visual signature placement and PDF-to-image conversion, even when the inline image is small. A separate 16-megapixel preflight limit applies to image XObjects. Content inspection accepts unfiltered streams, Flate and ASCII85 optionally followed by Flate, with a 32 MiB decoded budget. Other page-content encodings are outside the supported boundary. PDF.js uses browser system substitution for some unembedded standard fonts, so the appearance of those documents can vary.
 
+The decoded budget is cumulative per document across distinct page and Form streams. Shared stream objects are inspected once. Synthetic tests cover shared streams and distinct streams over the limit. No increase to the budget is approved. The original reported failure still requires a nonconfidential sample to establish its cause.
+
+Static annotations, URI links, internal links and outlines remain outside the write path. Page copying can retain annotation objects while losing document outlines and leaving navigation references unresolved. Splitting can also exclude a destination. The static raster path disables annotation rendering and external actions. Scripts, automatic actions, attachments, interactive forms and rich media are rejected. Digital signatures prevent modification. Any future flattening or navigation-remapping option requires a disclosed scope and approval.
+
 ### PDF Merger (DD066)
 
 Select multiple PDFs, reorder documents and select individual pages or ranges from each. Show page counts, thumbnails and the selected output order. Let users configure the combined export within the supported policy. Copy selected pages without rasterizing supported content.
+
+Document cards include a lazy first-page thumbnail, drag handle, position, remove and accessible move controls. Clear cancels processing, closes handles and removes selections and downloads after confirmation when work is present. Splitter, Sign PDF and PDF-to-Image Converter use the same clear behavior.
 
 **Acceptance** — Reopen a mixed-size, rotated, scanned and text/vector result. Verify page count and order, geometry, selectable text and unsupported input handling.
 
@@ -114,7 +120,9 @@ Extract selected pages and custom ranges, split by fixed interval or create one 
 
 **Acceptance** — Reopen each output and verify group boundaries, order, text/vector preservation, independent page rendering and archive integrity.
 
-### PDF Signature Placement (DD068)
+### Sign PDF (DD068)
+
+The stable tool ID and route remain `pdf-signature-placement` and `/tools/pdf-signature-placement`. Clear also removes signature sources and placements. Structural parsing, encryption and preview parsing report separate errors.
 
 Create a drawn or typed signature or upload a supported image. Navigate pages and add multiple visual placements with position, size, rotation and opacity controls. Provide keyboard-accessible numeric controls as well as direct manipulation. Convert preview coordinates to PDF page coordinates, accounting for crop offsets, page scale and rotation. Export the visual overlay with the underlying content intact. This tool performs no cryptographic signing or signature validation.
 
@@ -129,6 +137,8 @@ Select pages from thumbnails and render them sequentially. Provide resolution pr
 ### Invoice Generator (DD070, DD077, DD084)
 
 Provide issuer and client details, optional logo, invoice number and dates, currency, up to 100 line items, fixed or percentage discount, one optional percentage tax, payment instructions and notes. Support A4 and US Letter, an accent color, live preview and multipage PDF export. Render the preview from the same bytes offered for download, with wrapped descriptions, repeated table headers and readable totals. Display ISO currency codes in the PDF.
+
+The editor has Details, Items and Payment & notes tabs. Issuer and Bill To have separate name, company, email, phone and address fields. Empty fields are omitted from the PDF. Work Hours imports use the latest valid in-memory calculation in the current tab. Review and explicitly append or replace items. Total hours and per-day imports separate regular and overtime rates when applicable. Undated shifts remain separate. A missing rate requires entry, and a currency mismatch requires an explicit new rate in the invoice currency. Quantities and rates use four decimal places. The review identifies differences from the source earnings estimate caused by rounding. Imported contents remain temporary.
 
 [DD091](DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) uses standard PDF Helvetica and Helvetica Bold with WinAnsi encoding. The approved English, Filipino, Spanish, French, German and Portuguese samples include supported accented characters and ligatures such as œ. Text is normalized to NFC before measurement and output. Characters outside the encoding, such as emoji, Greek characters and the narrow no-break space, produce an error listing their code points. PDF viewers can render the standard font references with substitute glyph outlines. [PDF-LIB font encoding](https://github.com/Hopding/pdf-lib#fonts-and-unicode).
 

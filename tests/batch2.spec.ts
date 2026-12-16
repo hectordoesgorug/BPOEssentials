@@ -214,9 +214,9 @@ test("meeting grid labels work, outside-work and sleep cells and keeps date chan
 
 test("shift, holiday and negative NPS calculations", async ({ page }) => {
   await open(page, "work-hours-calculator");
-  await page.getByLabel("Start time").fill("22:00");
-  await page.getByLabel("End time").fill("07:00");
-  await page.getByLabel("Unpaid break").fill("30");
+  await page.getByLabel("Start time").first().fill("22:00");
+  await page.getByLabel("End time").first().fill("07:00");
+  await page.getByLabel("Unpaid break").first().fill("30");
   await button(page, "Calculate").click();
   await expect(page.locator("output")).toContainText("Overtime 0h 30m");
   await open(page, "date-working-days-calculator");
@@ -232,11 +232,10 @@ test("shift, holiday and negative NPS calculations", async ({ page }) => {
   await expect(result).toContainText("Working Days");
   await expect(result.locator(".grid > div")).toHaveCount(3);
   await open(page, "performance-metrics-calculator");
-  const tops = await main(page).locator("input").evaluateAll(inputs => inputs.map(input => input.getBoundingClientRect().top));
-  if (page.viewportSize()!.width >= 1280) expect(new Set(tops).size).toBe(1);
-  await main(page).getByRole("combobox", { name: "Metric", exact: true }).selectOption("6");
-  for (const [i, value] of ["2", "1", "5"].entries()) await main(page).locator("input").nth(i).fill(value);
-  await button(page, "Calculate").click();
+  const card = main(page).locator("details").filter({ hasText: "Net Promoter Score (NPS)" });
+  await card.locator("summary").click();
+  for (const [i, value] of ["2", "1", "5"].entries()) await card.locator("input").nth(i).fill(value);
+  await card.getByRole("button", { name: "Calculate" }).click();
   await expect(page.locator("output")).toContainText("-37.50 points");
 });
 test("templates and spelling keep literal values temporary", async ({ page }) => {
@@ -246,9 +245,10 @@ test("templates and spelling keep literal values temporary", async ({ page }) =>
   await open(page, "communication-templates");
   await button(page, "Duplicate").click();
   await page.getByLabel("Template body").fill("<script>bad()</script>{{customer}} {{customer}}");
+  await page.getByLabel("Subject (optional)").fill("Update for {{customer}}");
   await button(page, "Save template").click();
   await page.getByLabel("customer", { exact: true }).fill(marker);
-  await expect(page.locator("output")).toContainText(marker + " " + marker);
+  await expect(page.locator("output").last()).toContainText(marker + " " + marker);
   await expect(main(page).locator("script")).toHaveCount(0);
   await open(page, "phonetic-alphabet");
   await page.getByLabel("Text to spell").fill("Aj 2!");

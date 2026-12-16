@@ -1,21 +1,19 @@
 "use client";
 import { useState } from "react";
 import { metrics, metric, formula, unit } from "@/lib/metrics";
-import { Panel, Calculate } from "./workbench";
+import { Panel, Copy, attempt } from "./workbench";
 
 export function Metrics() {
-  const [i, select] = useState(0), [values, set] = useState<string[]>([]);
+  return <div className="grid gap-3">{metrics.map(([name], i) => <MetricCard key={name} i={i}/>)}</div>;
+}
+
+function MetricCard({ i }: { i: number }) {
+  const [values, set] = useState<string[]>([]);
+  const [result, setResult] = useState<{ value?: { result: string; expression: string }; error: string }>();
   const [name, fields, kinds, meaning] = metrics[i];
-  return <Panel>
-    <label>Metric
-      <select value={i} onChange={e => {
-        set([]);
-        select(Number(e.target.value));
-      }}>
-        {metrics.map(([title], index) => <option key={title} value={index}>{title}</option>)}
-      </select>
-    </label>
-    <h2>{name}</h2>
+  return <details className="panel rounded-xl p-4">
+    <summary className="cursor-pointer font-semibold">{name}</summary>
+    <Panel className="mb-0 mt-3">
     <p>{meaning}</p>
     <p className="summary">{formula(i)}</p>
     <small>Use one channel, population and reporting period. Count each contact once. Employer eligibility and timing rules can differ.
@@ -28,15 +26,20 @@ export function Metrics() {
           const next = values.slice();
           next[j] = e.target.value;
           set(next);
+          setResult(undefined);
         }} />
       </label>)}
     </div>
-    <button onClick={() => set([])}>Reset</button>
-    <Calculate
-      key={JSON.stringify([i, values])}
-      run={() => {
-        const { result, expression } = metric(i, values);
-        return name + ": " + result + " " + unit(i) + "\n" + expression + "\n" + meaning;
-      }} />
-  </Panel>;
+    <div className="actions">
+      <button className="primary" onClick={() => setResult(attempt(() => metric(i, values)))}>Calculate</button>
+      <button onClick={() => { set([]); setResult(undefined); }}>Reset</button>
+      {result?.value && <Copy label="Copy summary" value={name + ": " + result.value.result + " " + unit(i) + "\n" + result.value.expression + "\n" + meaning}/>}
+    </div>
+    {result?.error && <p role="alert">{result.error}</p>}
+    {result?.value && <output className="summary grid gap-2">
+      <strong className="text-3xl">{result.value.result} <span className="text-base">{unit(i)}</span></strong>
+      <span>{result.value.expression}</span><span>{meaning}</span>
+    </output>}
+    </Panel>
+  </details>;
 }

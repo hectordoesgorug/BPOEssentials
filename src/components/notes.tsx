@@ -6,6 +6,7 @@ import { usePreferences } from "./preferences";
 import { AccentSelector, accentClass } from "./accent-selector";
 import { Copy as CopyIcon, Download, Pin, Trash2 } from "lucide-react";
 import { Panel, download } from "./workbench";
+import { NoteBody } from "./note-body";
 
 type Edit = { note: Note; generation: number };
 function useEditor(path: string) {
@@ -156,9 +157,7 @@ export function Notes() {
         <label>Note title
           <input maxLength={200} value={note.title} onChange={e => edit({ ...note, title: e.target.value })} />
         </label>
-        <label>Note body
-          <textarea className="h-72" maxLength={200000} value={note.body} onChange={e => edit({ ...note, body: e.target.value })} />
-        </label>
+        <NoteBody key={note.id} value={note.body} onChange={body => edit({ ...note, body })} />
         <small>{counts.words} words · {counts.characters} characters<br />Created
           {new Date(note.createdAt).toLocaleString()}<br />Modified
           {new Date(note.updatedAt).toLocaleString()}

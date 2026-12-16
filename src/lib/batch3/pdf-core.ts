@@ -104,7 +104,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       !/%%EOF[\s\0]*$/.test(decoder.decode(data.subarray(-1024)))) throw Error("The PDF header or end marker is missing.");
   let doc:PDFDocument;
   try { doc=await PDFDocument.load(data,{updateMetadata:false,throwOnInvalidObject:true}); }
-  catch(error) { throw Error(/encrypt/i.test(String(error))?"Encrypted PDFs are unsupported.":"The PDF could not be parsed.",{cause:error}); }
+  catch(error) { throw Error(/encrypt/i.test(String(error))?"Encrypted PDFs are unsupported.":"PDF structural parsing failed. The file may be malformed or use an unsupported structure.",{cause:error}); }
   const pages=doc.getPages();
   if (!pages.length || pages.length>limits.pages) throw Error("The PDF page count exceeds the limit.");
   const objects=doc.context.enumerateIndirectObjects();
@@ -122,6 +122,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     else if(streams)throw Error("Invalid PDF page content.");
   }
   let signed=false, unsupportedNavigation=false;
+  const navigation = new Set<string>();
   while(pending.length) {
     const object=pending.pop()!;
     if(seen.has(object))continue;
@@ -136,8 +137,10 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       const action=caption(object.lookup(name("S"))), field=caption(object.lookup(name("FT")));
       if(type==="Sig"||field==="Sig"||object.has(name("ByteRange"))||object.has(name("DocMDP")))signed=true;
       if(field&&field!=="Sig"||subtype==="Widget"&&field!=="Sig")throw Error("Interactive PDF forms are unsupported.");
-      if(type==="EmbeddedFile"||forbiddenAnnotations.has(subtype)||forbiddenActions.has(action))throw Error("The PDF contains active content or an attachment.");
-      if(action==="URI"||subtype==="Link")unsupportedNavigation=true;
+      if(type==="EmbeddedFile"||subtype==="FileAttachment"||object.has(name("EF")))throw Error("Embedded PDF files are unsupported.");
+      if(forbiddenAnnotations.has(subtype))throw Error("Rich media and other active PDF annotations are unsupported.");
+      if(forbiddenActions.has(action))throw Error("Executable or unsupported PDF action detected.");
+      if(action==="URI"||subtype==="Link"||action==="GoTo"){unsupportedNavigation=true;navigation.add("links");}
       if(subtype==="Image"){
         const width=object.lookup(name("Width")),height=object.lookup(name("Height"));
         const w=width?.toString(),h=height?.toString();
@@ -147,17 +150,18 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
       }
       for(const [key,value] of object.entries()){
         const label=key.decodeText();
-        if(["JS","JavaScript","AA","OpenAction","XFA","EmbeddedFiles","AF","RichMediaContent"].includes(label)) {
-          throw Error("The PDF contains active content, a form or an attachment.");
-        }
-        if(label==="Outlines"||label==="Annots"&&(!(doc.context.lookup(value) instanceof PDFArray) ||
-          (doc.context.lookup(value) as PDFArray).size()>0))unsupportedNavigation=true;
+        if(["JS","JavaScript","AA","OpenAction","RichMediaContent"].includes(label)) throw Error("PDF scripts and automatic actions are unsupported.");
+        if(["EmbeddedFiles","AF"].includes(label)) throw Error("Embedded PDF files are unsupported.");
+        if(label==="XFA") throw Error("Interactive PDF forms are unsupported.");
+        if(label==="Outlines") { unsupportedNavigation=true; navigation.add("bookmarks"); }
+        if(label==="Annots"&&(!(doc.context.lookup(value) instanceof PDFArray) ||
+          (doc.context.lookup(value) as PDFArray).size()>0)) { unsupportedNavigation=true; navigation.add("annotations"); }
         pending.push(value);
       }
     }
   }
   if(!readOnly && signed)throw Error("Digitally signed PDFs cannot be modified.");
-  if(!readOnly && unsupportedNavigation)throw Error("PDFs with annotations, links or bookmarks are outside the supported write scope.");
+  if(!readOnly && unsupportedNavigation)throw Error("PDF "+[...navigation].join(", ")+" cannot be preserved reliably in this write operation. Use a document without these features.");
   let budget=32*MiB;
   for(const stream of content){
     signal?.throwIfAborted();

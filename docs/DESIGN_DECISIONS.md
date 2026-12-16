@@ -1186,6 +1186,18 @@ World Clock uses fixed local weekday hours from 09:00 to 17:00. Retain legacy cl
 
 Provide independent timer modes for short breaks, long breaks and lunch. Reuse the existing `workplace` duration for Lunch, defaulting to 60 minutes on fresh installations. Use independently collapsible checklist cards and a compact note action toolbar. Notes remain plain text under DD051; [formatting feasibility](BATCH_2_SPEC.md#notes-dd051) is a proposal requiring review.
 
+## DD093 — Utility editing and local handoff
+
+- **Status:** Accepted for the unreleased 0.3.0 candidate
+
+Use restricted Markdown in the existing note body, with `++text++` for underline. Render only supported formatting as text and semantic elements. Keep copies, exports and backups in the existing plain-text format.
+
+Add an optional 200-unit template subject to version 4 records. Validate placeholders across subject and body. Older strict validators may reject the added field. See the [template contract](BATCH_2_SPEC.md#communication-templates-dd047).
+
+Keep the most recent valid Work Hours result in the current application session for explicit invoice import. Invalidate it on edits or reset. Require review of rates, currency and rounding before importing. The snapshot and invoice content remain outside persistent storage.
+
+Retain the PDF write restriction for annotations, links and outlines until preservation and destination mapping can be verified. Keep the decoded-content budget at 32 MiB per document. See the [PDF support boundary](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd066-dd082).
+
 ## Pending details
 
 The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. External integrations and future promotions require separate approval.

@@ -2,6 +2,7 @@
 
 import { TimerProvider, TimerBadge } from "./timer";
 import { NotesProvider } from "./notes";
+import { HoursSession } from "./hours-session";
 import { ChecklistResets } from "./checklists";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -89,7 +90,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <PreferencesContext value={preferences}>
-      <TimerProvider><NotesProvider path={path}><ChecklistResets />
+      <HoursSession><TimerProvider><NotesProvider path={path}><ChecklistResets />
       <div data-theme={preferences.state.theme} className="flex min-h-dvh flex-col">
         <a href="#content" className="sr-only focus:not-sr-only focus:bg-surface focus:p-3">
           Skip to content
@@ -160,7 +161,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </dialog>
       </div>
-    </NotesProvider></TimerProvider>
+    </NotesProvider></TimerProvider></HoursSession>
     </PreferencesContext>
   );
 }

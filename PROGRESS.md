@@ -187,6 +187,8 @@ Version 0.3.0-dev.1 introduced the eleven Batch 3 routes, the v3 migration and b
 
 ## Local candidate 0.3.0-rc.1
 
+The local candidate includes restricted note formatting, expanded communication templates, weekday shift defaults, independent metric cards and a tabbed invoice editor with session-only Work Hours import. PDF utilities provide clearing and clearer diagnostics, and the merger provides ordered thumbnails. PDF write support still excludes annotations, links and outlines. Original owner-reported PDF failures await nonconfidential samples for reproduction.
+
 The candidate resolves indirect PDF names during admission. A synthetic over-limit scan that previously exported as a blank PNG now fails before rendering. [Local verification](docs/TEST_PLAN.md#batch-3-local-candidate) covers the integrated build and synthetic storage recovery.
 
 ## Current state

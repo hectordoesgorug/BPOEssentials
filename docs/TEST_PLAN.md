@@ -1,6 +1,14 @@
 # Test plan
 
-**Status:** [Interface refinement verification](#interface-refinement-verification) covers the current 0.3.0-rc.1 working tree. [Local candidate verification](#batch-3-local-candidate) and [public verification](#hosted-verification-and-acceptance-for-021) record earlier checks. DD041 and DD058 apply to earlier releases only.
+**Status:** [Utility polishing verification](#utility-polishing-verification) and [interface refinement verification](#interface-refinement-verification) cover the 0.3.0-rc.1 working tree. [Local candidate verification](#batch-3-local-candidate) and [public verification](#hosted-verification-and-acceptance-for-021) record earlier checks. DD041 and DD058 apply to earlier releases only.
+
+## Utility polishing verification
+
+On Windows, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 250 tests across 20 files. The full Chromium `npm run test:e2e -- --workers=3` passed 414 tests across desktop, tablet and mobile. The focused polishing suite passed 15 tests after adding an independent merge-output ordering check.
+
+Unit tests cover restricted note markers, subject validation and backup round trips, work-hour import rounding and overtime, and synthetic PDF admission. PDF fixtures distinguish static annotations and navigation from scripts, forms and attachments. Shared decoded streams count once and distinct streams beyond 32 MiB fail.
+
+Browser checks cover note preview and reload, independent metric cards, session-only invoice imports, currency resolution, stale results and merger ordering and clearing. Firefox and WebKit smoke checks passed for Work Hours and metrics. Desktop and mobile layouts were inspected in Light and Dark. Physical devices and native Safari remain unverified. Original owner-reported PDF failures remain pending reproduction with nonconfidential samples.
 
 ## Interface refinement verification
 

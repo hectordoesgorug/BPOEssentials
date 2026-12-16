@@ -103,11 +103,22 @@ export async function createInvoice(draft:InvoiceDraft,{pdfLib,logoBytes}:Invoic
       rule(h-108);
       text("Issuer",margin,h-129,10,bold,accent);
       text("Bill to",w/2+8,h-129,10,bold,accent);
-      const issuer=lines(draft.issuer,regular,10,w/2-margin-20);
-      const client=lines(draft.client,regular,10,w/2-margin-16);
-      issuer.forEach((s,i)=>text(s,margin,h-147-i*14,10));
-      client.forEach((s,i)=>text(s,w/2+8,h-147-i*14,10));
-      y=h-173-14*(Math.max(issuer.length,client.length)-1);
+      const issuer=draft.issuer.split(/\r?\n/).flatMap(s=>lines(s,regular,10,w/2-margin-20));
+      const client=draft.client.split(/\r?\n/).flatMap(s=>lines(s,regular,10,w/2-margin-16));
+      const count=Math.max(issuer.length,client.length,1);
+      for(let offset=0;offset<count;offset+=24){
+        if(offset){
+          page=doc.addPage([w,h]);
+          pageReports.push({rowIds:[],summary:false});
+          text("Contact details continued",margin,h-56,17,bold,accent);
+          text("Issuer",margin,h-82,10,bold,accent);
+          text("Bill to",w/2+8,h-82,10,bold,accent);
+        }
+        const top=offset?h-100:h-147;
+        issuer.slice(offset,offset+24).forEach((s,i)=>text(s,margin,top-i*14,10));
+        client.slice(offset,offset+24).forEach((s,i)=>text(s,w/2+8,top-i*14,10));
+        y=top-26-14*(Math.min(24,count-offset)-1);
+      }
     }else{
       text("Invoice "+draft.invoiceNumber,margin,h-56,17,bold,accent);
       align(currency,right,h-56,11,bold,accent);

@@ -56,8 +56,8 @@ export function useJob() {
     }
   }
   return { busy,status,error,setError,run,cancel:() => {
-    active.current?.abort();
-    setStatus("Cancelling…");
+    if (active.current) { active.current.abort(); setStatus("Cancelling…"); }
+    else setStatus("");
   } };
 }
 export type Job = ReturnType<typeof useJob>;
