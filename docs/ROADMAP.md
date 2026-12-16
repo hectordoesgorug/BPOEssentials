@@ -70,6 +70,21 @@ The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M
 
 The local 0.3.0-rc.1 build is awaiting [protected preview and device acceptance](TEST_PLAN.md#batch-3-candidate-checklist). The verification limits accepted for earlier releases do not waive Batch 3 checks.
 
+## Post-v0.3.0 — CI optimization
+
+**Status:** Deferred for evaluation after v0.3.0 publication. This is a maintenance proposal, not an approved implementation milestone or a change to the M16/M17 release gates.
+
+The current workflow runs lint, type checking, the unit test suite, a production build and Chromium Playwright regression tests across desktop, tablet and mobile viewports on each development push. Evaluate ways to reduce feedback time without weakening release validation:
+
+1. Inspect and compare step durations from representative slow CI runs before selecting an optimization.
+2. For isolated tool-only changes on `develop`, consider running affected Playwright specifications plus a small shared smoke suite, while retaining lint, type checking, full unit tests and the production build.
+3. Fall back to the full regression suite for shared navigation, storage, the PDF engine, dependency or CI configuration changes, and any change with uncertain impact.
+4. Preserve full regression coverage and the existing required `checks` gate for pull requests into `main`.
+5. If Playwright is the principal bottleneck, evaluate two parallel shards without reducing coverage. Compare elapsed time, total runner usage and maintenance complexity against the current baseline.
+6. Avoid workflow-level path filters on the required workflow, because skipped workflows can leave required checks pending.
+
+Prefer straightforward, maintainable test selection. Any workflow, branch protection or release-gate changes require a separate review and authorization.
+
 ## Phase 0 exit criteria
 
 Reviewed feature inventory; approved first-release scope (DD007); settled blocking design decisions; agreed technical stack; Batch 1 tool requirements and proportionate acceptance criteria; explicit implementation authorization.
