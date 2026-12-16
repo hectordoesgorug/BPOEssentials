@@ -4,10 +4,11 @@ import { fresh, type Note } from "@/lib/records";
 import { countText } from "@/lib/text";
 import { usePreferences } from "./preferences";
 import { AccentSelector, accentClass } from "./accent-selector";
-import { Copy as CopyIcon, Download, Pin, Trash2 } from "lucide-react";
+import { Copy as CopyIcon, Download, Pin, Trash2, NotebookPen } from "lucide-react";
 import { Panel, download } from "./workbench";
 import { NoteBody } from "./note-body";
 import { Segmented } from "./segmented";
+import { EmptyState } from "./empty-state";
 
 type Edit = { note: Note; generation: number };
 function useEditor(path: string) {
@@ -132,6 +133,9 @@ export function Notes() {
           </button>)}
         </Panel>
       </div>
+      {!note && (durable ? <EmptyState icon={NotebookPen} title={rows.length ? "No note selected" : "No notes yet"}>
+        {rows.length ? "Select a note to view or edit it." : "Create a note to get started."}
+      </EmptyState> : <Panel><p role="status">{!snapshot ? "Loading notes..." : "Storage unavailable."}</p></Panel>)}
       {note && <Panel className={`record-accent-border ${accentClass(note.accent)}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button disabled={!!pending} onClick={close}>Back to notes</button>

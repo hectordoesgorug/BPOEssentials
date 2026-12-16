@@ -4,6 +4,7 @@ import { Copy, RotateCcw } from "lucide-react";
 import { controlledButton } from "@/lib/utils";
 import { useRef, useState } from "react";
 import { tools } from "@/lib/tools";
+import { categoryPresentation } from "../lib/category-presentation";
 import { FavoriteButton } from "./directory";
 
 export function TextWorkspace({ id, children }: { id: string; children: React.ReactNode }) {
@@ -15,7 +16,7 @@ export function TextWorkspace({ id, children }: { id: string; children: React.Re
   return (
     <>
       <div className="workspace-heading mb-7 flex items-start gap-3">
-        <span className="mt-1 rounded-xl bg-selected p-3 text-accent"><Icon aria-hidden /></span>
+        <span className={`category-icon mt-1 ${categoryPresentation[tool.category].tone}`}><Icon aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <h1 className="leading-tight">{name}{suffix && <>/<wbr />{suffix}</>}</h1>
           <p className="mt-2 text-muted-foreground">{tool.description}</p>

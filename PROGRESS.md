@@ -187,11 +187,11 @@ Version 0.3.0-dev.1 introduced the eleven Batch 3 routes, the v3 migration and b
 
 ## Local candidate 0.3.0-rc.1
 
-The local candidate includes restricted note formatting, expanded communication templates, weekday shift defaults, independent metric cards and a tabbed invoice editor with session-only Work Hours import. PDF utilities provide clearing and clearer diagnostics, and the merger provides ordered thumbnails. PDF write support still excludes annotations, links and outlines. Original owner-reported PDF failures await nonconfidential samples for reproduction.
+The local candidate includes restricted note formatting, expanded communication templates, weekday shift defaults, independent metric cards and a tabbed invoice editor with session-only Work Hours import. PDF utilities provide clearing and clearer diagnostics, and the merger provides ordered thumbnails. PDF writes support restricted web links and consented removal of navigation and recognized Content Credentials. Unsupported attachments and annotations remain restricted.
 
 The candidate resolves indirect PDF names during admission. A synthetic over-limit scan that previously exported as a blank PNG now fails before rendering. [Local verification](docs/TEST_PLAN.md#batch-3-local-candidate) covers the integrated build and synthetic storage recovery.
 
-The local candidate also includes theme-aware template and clock accents, aligned shift and image controls, cancellable image workspaces, ZIP-only renaming and aligned JSON actions. A synthetic PDF navigation-removal assessment is recorded in the [document specification](docs/BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082). Production behavior remains unchanged pending approval of the preservation tradeoffs.
+The local candidate also includes theme-aware template and clock accents, aligned shift and image controls, cancellable image workspaces, ZIP-only renaming and aligned JSON actions. A synthetic PDF navigation-removal assessment is recorded in the [document specification](docs/BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082). The local candidate implements the approved consent paths while preserving original files.
 
 ## Current state
 
@@ -216,7 +216,7 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Batches 1 and 2 released. Batch 3 in local candidate acceptance |
-| Automated tests/builds and CI | Published 0.2.1 passed CI. Candidate CI is pending. |
+| Automated tests/builds and CI | Published 0.2.1 passed CI. Local refinements are uncommitted and have no hosted CI result. |
 | Vercel setup and deployment | Production public on the permanent domain. Standard Protection enabled. Automatic production domain assignment disabled. |
 | Releases | Website, annotated tags and GitHub Releases published for 0.1.0, 0.2.0 and 0.2.1. |
 
@@ -224,4 +224,4 @@ The local candidate also includes theme-aware template and clock accents, aligne
 
 The local 0.3.0-rc.1 candidate includes categorized templates, additional paid overtime, invoice clearing, responsive metrics, expanded image presets and compression formats, a progressive font catalog and pattern-based renaming. Eligible PDF navigation and strictly recognized Content Credentials can be removed with separate acknowledgment. Other attachments and unsupported visible annotations remain restricted. Raster inspection permits the recognized manifest without authenticating it. See [utility specifications](docs/BATCH_3_SPEC.md) and [verification](docs/TEST_PLAN.md#local-utility-refinement-checks).
 
-The interface refinements are implemented locally; see [verification results](docs/TEST_PLAN.md#interface-refinement-verification). Review the development preview and complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.
+The directory, navigation, Notes and Sign PDF refinements are implemented locally. Category expansion stays in shell memory and signing supports keyboard repositioning. See [verification results](docs/TEST_PLAN.md#interface-refinement-verification). Review the development preview and complete the [candidate checklist](docs/TEST_PLAN.md#batch-3-candidate-checklist) before release review. Follow the [approved deployment workflow](docs/DEPLOYMENT.md#approved-workflow). Production remains on v0.2.1.

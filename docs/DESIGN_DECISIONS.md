@@ -1209,3 +1209,9 @@ For PDF writes, allow removal of the same strictly recognized credential manifes
 ## Pending details
 
 The [first release](DEPLOYMENT.md#first-public-release) includes the published tag and GitHub Release. External integrations and future promotions require separate approval.
+
+## Final interface refinements
+
+Use one category presentation mapping for the directory, navigation, tool headings and saved tool cards. Keep category expansion in shell memory, open the current utility's category automatically and allow multiple expanded groups. Use available content width for the directory grid.
+
+Use shared empty states for Notes and Sign PDF while preserving active drafts and distinct loading and error states. Keep signing coordinates internal and support pointer and keyboard movement in the preview. Place compatibility disclosures below the preview and retain independent export acknowledgments.

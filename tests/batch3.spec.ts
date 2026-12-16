@@ -123,7 +123,7 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
   await button(page,"Next page").click();
   await page.getByLabel("Signature source").selectOption("typed");
   await page.getByLabel("Signature text").fill("Synthetic Signature");
-  await button(page,"Add signature placement").click();
+  await button(page,"Add Placement").click();
   await page.getByLabel("Rotation (degrees)").fill("27");
   await page.getByLabel("Opacity (%)").fill("65");
   const signed=await PDFDocument.load((await generate(page,"Download signed PDF","office-a-signed.pdf",info)).content);

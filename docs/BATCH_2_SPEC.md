@@ -111,11 +111,13 @@ Render independently collapsible cards with accent, count and progress. Keep eac
 
 ## Notes (DD051)
 
-Create, edit, pin and delete plain-text notes. Search titles and bodies. Sort by title, creation or modification date. Show both timestamps and live word and character counts using [Batch 1 conventions](BATCH_1_SPEC.md#word-and-character-counter-dd019). Provide pin, download, copy and delete icons in the editor toolbar with accessible labels and tooltips. Confirm deletion. Use separate list and editor views on constrained screens. No markup rendering, attachments, nested folders, revision history or sync.
+Create, edit, pin and delete plain-text notes. Search titles and bodies. Sort by title, creation or modification date. Show both timestamps and live word and character counts using [Batch 1 conventions](BATCH_1_SPEC.md#word-and-character-counter-dd019). Provide pin, download, copy and delete icons in the editor toolbar with accessible labels and tooltips. Confirm deletion. Use separate list and editor views on constrained screens. No attachments, nested folders, revision history or sync.
 
 - Allow up to 500 notes with bodies of up to 200,000 UTF-16 units. Autosave after 500 ms idle. Flush pending edits before internal navigation or editor exit where possible. Preserve unsaved edits across navigation and failed writes. Show unsaved, saving, saved, conflict or failed according to transaction state. Offer retry, copy and export after failure. Warn before leaving with unsaved changes where supported. Forced closure may lose them.
 - Each note may use the shared accent swatches. Existing notes default to neutral. Accent changes use the same draft and autosave path as title and body edits. Accents are included in validated backup export and restore.
 - Pin first then selected sort with stable ID tie-break. New explicitly creates a note, allowing an empty body and untitled display. Opening the tool creates nothing. Search case-insensitively. Copy/export the body, using a safe generated filename.
+
+The editor area shows the shared empty state when no draft is active. With no saved notes it reads 'No notes yet' and 'Create a note to get started.' With saved notes it reads 'No note selected' and 'Select a note to view or edit it.' Loading and unavailable storage remain separate states. Opening or creating a note replaces the placeholder immediately, and an unsaved draft remains visible.
 
 The formatting toolbar edits the selected text or lines using Markdown heading prefixes, asterisks for bold and italic, and hyphens for bullets. Normal text removes a heading or bullet prefix. Underline uses the application-specific `++text++` marker. Preview renders only these supported constructs as text and semantic elements. Raw HTML, links and embedded resources remain literal text. Edit the markers directly in the textarea.
 

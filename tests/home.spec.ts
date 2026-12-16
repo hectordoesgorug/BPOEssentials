@@ -104,8 +104,15 @@ test("the directory loads with branding and exposes the 31 registered utilities"
   await search.clear();
   await expect(cards).toHaveCount(31);
   const nav = await navigation(page);
-  await expect(nav.getByRole("heading", { name: "Text Utilities" })).toBeVisible();
-  await expect(nav.getByRole("heading", { name: "Developer Utilities" })).toBeVisible();
+  const textCategory=nav.getByRole("button",{name:/Text Utilities/});
+  const developerCategory=nav.getByRole("button",{name:/Developer Utilities/});
+  await expect(textCategory).toHaveAttribute("aria-expanded","false");
+  await textCategory.click();await developerCategory.click();
+  await expect(textCategory).toHaveAttribute("aria-expanded","true");
+  await expect(developerCategory).toHaveAttribute("aria-expanded","true");
+  await expect(nav.getByRole("link",{name:"Text Cleaner",exact:true})).toBeVisible();
+  await textCategory.click();await developerCategory.click();
+  while(await nav.locator('button[aria-expanded="false"]').count())await nav.locator('button[aria-expanded="false"]').first().click();
   await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(31);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();

@@ -79,7 +79,7 @@ test("visual signature placement works after acknowledged navigation removal",as
   await page.getByRole("button",{name:"Remove navigation and continue"}).click();
   await page.getByLabel("Signature source").selectOption("typed");
   await page.getByLabel("Signature text").fill("Sample signer");
-  await page.getByRole("button",{name:"Add signature placement"}).click();
+  await page.getByRole("button",{name:"Add Placement"}).click();
   await expect(page.getByRole("combobox",{name:/Placement/})).toBeVisible();
   await page.getByRole("button",{name:"Download signed PDF"}).click();
   await expect(page.getByRole("button",{name:"Download sample-signed.pdf"})).toBeEnabled();

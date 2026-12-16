@@ -5,7 +5,8 @@ import { controlledButton } from "../lib/utils";
 import { useRemovalFocus } from "./use-removal-focus";
 import { useState } from "react";
 import { usePreferences } from "./preferences";
-import { History, Search, SearchX, Star, Type, Clock3, ListChecks, MessagesSquare, BriefcaseBusiness, FileText, Image, Captions, Palette, FolderKanban, Code2, type LucideIcon } from "lucide-react";
+import { History, Search, SearchX, Star } from "lucide-react";
+import { categoryPresentation } from "../lib/category-presentation";
 import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
@@ -30,9 +31,9 @@ function ToolCard({ tool, saved, buttonRef }: { tool: Tool; saved?: boolean; but
   const Heading = saved ? "h2" : "h3";
   const Icon = tool.icon;
   return (
-    <article className="panel relative hover:border-accent">
+    <article className={`panel relative hover:border-accent ${categoryPresentation[tool.category].tone}`}>
       <Link href={tool.route} className="block h-full rounded-2xl p-5">
-        <Icon className="mb-3 text-accent" aria-hidden />
+        <Icon className="mb-3 category-ink" aria-hidden />
         <Heading className="font-semibold">{tool.name}</Heading>
         <p className="mt-1 text-sm text-muted-foreground">{tool.description}</p>
       </Link>
@@ -98,7 +99,7 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
         <ul className="category-tools">
           {entries.map((tool) => <li key={tool.id} className="category-tool">
             <Link href={tool.route} className="category-tool-link">
-              <tool.icon size={18} aria-hidden className="text-muted-foreground" />
+              <tool.icon size={18} aria-hidden className="category-ink" />
               <span className="min-w-0">
                 <span className="block font-medium">{tool.name}</span>
                 <span className="block text-sm text-muted-foreground">{tool.description}</span>
@@ -111,20 +112,6 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
     })}
   </div>;
 }
-
-const categoryPresentation: Record<Tool["category"], { icon: LucideIcon; description: string; tone: string }> = {
-  "Text Utilities": { icon: Type, description: "Count, convert and refine text.", tone: "tone-teal" },
-  "Time & Scheduling": { icon: Clock3, description: "Coordinate time, dates and schedules.", tone: "tone-blue" },
-  Productivity: { icon: ListChecks, description: "Plan focused work and keep track of tasks.", tone: "tone-green" },
-  Communication: { icon: MessagesSquare, description: "Prepare clear replies and spoken references.", tone: "tone-violet" },
-  "Work & Billing": { icon: BriefcaseBusiness, description: "Calculate hours, metrics and invoices.", tone: "tone-amber" },
-  "PDF Utilities": { icon: FileText, description: "Combine, extract, sign and export documents.", tone: "tone-rose" },
-  "Image Utilities": { icon: Image, description: "Resize, compress and convert images.", tone: "tone-orange" },
-  "Social Media": { icon: Captions, description: "Prepare captions and organize hashtags.", tone: "tone-pink" },
-  "Design Utilities": { icon: Palette, description: "Explore type and build color palettes.", tone: "tone-indigo" },
-  "File Utilities": { icon: FolderKanban, description: "Organize files with predictable results.", tone: "tone-cyan" },
-  "Developer Utilities": { icon: Code2, description: "Format data and encode text locally.", tone: "tone-slate" },
-};
 
 export function Directory() {
   const [query, setQuery] = useState("");

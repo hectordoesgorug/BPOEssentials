@@ -55,10 +55,13 @@ test("text and date placements can be edited on a rotated cropped page",async({p
   await page.getByLabel("Text",{exact:true}).fill("Approved");
   await page.getByRole("button",{name:"Add Text"}).click();
   await page.getByLabel("Edit placement text").fill("Reviewed");
-  await page.getByRole("button",{name:"Save text"}).click();
-  await page.getByLabel("Vertical position (%)").fill("25");
+  await page.getByRole("button",{name:"Save"}).click();
+  const surface=page.getByLabel(/Placement surface/);
+  await surface.focus();
+  for(let i=0;i<8;i++)await surface.press("Shift+ArrowUp");
   await page.getByRole("button",{name:"Add Date"}).click();
-  await page.getByLabel("Horizontal position (%)").fill("35");
+  await surface.focus();
+  for(let i=0;i<3;i++)await surface.press("Shift+ArrowLeft");
   const [d]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Download signed PDF"}).click()]);
   const bytes=await readFile(await d.path());
   const doc=await PDFDocument.load(bytes);

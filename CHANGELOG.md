@@ -2,6 +2,9 @@
 
 ## 0.3.0-rc.1 — Unreleased
 
+- Add responsive directory columns, independently collapsible navigation categories and shared category accents. Show empty previews for Notes and Sign PDF.
+- Compact signing controls, support keyboard placement movement and move compatibility warnings below the preview.
+
 - Add consented removal of recognized PDF Content Credentials, compact PDF controls, visual text and date placement, and automatic downloads with recovery. Refine converter page selection and resolution presets.
 
 - Add individual rename exclusions, consented PDF navigation removal and a read-only Content Credentials exception for raster conversion. Align PDF page controls and reset pending work on Clear.

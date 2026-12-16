@@ -10,6 +10,8 @@ import type { PageGroup, PdfLimits, Placement } from "@/lib/batch3/pdf-core";
 import type { PageViewport } from "pdfjs-dist";
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { Segmented } from "../segmented";
+import { EmptyState } from "../empty-state";
+import { FileText } from "lucide-react";
 import { JobStatus, Picker, useJob } from "./shared";
 
 type Document = { id:string; file:File; pages:number; selection:string; navigation:boolean; credentials:boolean; handle?:PdfHandle };
@@ -132,7 +134,7 @@ function StrokePad({canvas}:{canvas:{current:HTMLCanvasElement|null}}) {
     }} onPointerUp={()=>{last.current=null;}} onPointerCancel={()=>{last.current=null;}}/>;
 }
 
-function SignatureOverlay({items,active,box,move}:{items:Visual[];active:number;box:PageGeometry;move:(x:number,y:number)=>void}) {
+function SignatureOverlay({items,active,position,box,move}:{items:Visual[];active:number;position?:{x:number;y:number};box:PageGeometry;move:(x:number,y:number)=>void}) {
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const canvas=ref.current;
@@ -162,7 +164,17 @@ function SignatureOverlay({items,active,box,move}:{items:Visual[];active:number;
     move(Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100)),
       Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100)));
   }
-  return <canvas ref={ref} width={box.width} height={box.height} aria-label="Signature placement overlay"
+  return <canvas ref={ref} width={box.width} height={box.height} role="group"
+    aria-label="Placement surface. Use arrow keys to move the selected placement, or Shift and arrows for larger steps."
+    tabIndex={active>=0?0:undefined}
+    onKeyDown={event=>{
+      if(!position||active<0)return;
+      const step=event.shiftKey?5:1;
+      const delta:Record<string,[number,number]>={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
+      const direction=delta[event.key];if(!direction)return;
+      event.preventDefault();
+      move(Math.max(0,Math.min(100,position.x+direction[0])),Math.max(0,Math.min(100,position.y+direction[1])));
+    }}
     className="absolute inset-0 h-full w-full touch-none"
     onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);reposition(event);}}
     onPointerMove={event=>{if(event.currentTarget.hasPointerCapture(event.pointerId))reposition(event);}}/>;
@@ -383,6 +395,21 @@ export function PdfTools({mode}:{mode:Mode}){
       dimensions=size.width+" × "+size.height+" pixels";
     }catch{dimensions="Selected DPI exceeds the pixel limit for this page.";}
   }
+  const compatibility=(needsNav||needsCred)&&<WarningPanel>
+        {needsNav&&<div className="grid gap-2">
+          <p>This PDF contains links or bookmarks that cannot be reliably preserved. Continuing removes these navigation elements from the generated PDF.</p>
+          <label className="check"><input type="checkbox" checked={ackNav} disabled={job.busy||removeNav} onChange={e=>setAckNav(e.target.checked)}/> I acknowledge navigation loss.</label>
+          <button type="button" disabled={!ackNav||removeNav||job.busy} onClick={()=>{setRemoveNav(true);invalidate();}}>Remove navigation and continue</button>
+          {removeNav&&<p role="status">Navigation removal enabled for this batch.</p>}
+        </div>}
+        {needsCred&&<div className="grid gap-2">
+          <p>This PDF contains Content Credentials that cannot be preserved when generating a modified document. Continuing removes these credentials from the output. The original remains unchanged. Content authenticity has not been verified.</p>
+          <label className="check"><input type="checkbox" checked={ackCred} disabled={job.busy||removeCred} onChange={e=>setAckCred(e.target.checked)}/> I acknowledge Content Credentials loss.</label>
+          <button type="button" disabled={!ackCred||removeCred||job.busy} onClick={()=>{setRemoveCred(true);invalidate();}}>Remove credentials and continue</button>
+          {removeCred&&<p role="status">Content Credentials removal enabled for this batch.</p>}
+        </div>}
+        <p>Page-only reconstruction can also lose document-level features, including metadata, page labels and other catalog information. Original files remain unchanged.</p>
+      </WarningPanel>;
   const preview=current?.handle&&limits&&mode!=="raster"&&<div className="grid gap-3">
     {mode==="merge"&&<label>Export pages <input value={current.selection} disabled={job.busy}
       onChange={e=>{const selection=e.target.value;setDocs(before=>before.map((doc,i)=>i===choice?{...doc,selection}:doc));invalidate();}}/></label>}
@@ -400,12 +427,12 @@ export function PdfTools({mode}:{mode:Mode}){
     <div className="relative w-fit max-w-full overflow-hidden rounded border bg-white">
       <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
       {mode==="signature"&&box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
-        active={activeVisual?.page===page?active:-1} move={(x,y)=>modifyVisual({x,y})}/>}
+        active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
     </div>
   </div>;
 
   return <>
-    <div className={mode==="signature"?"grid items-start gap-4 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2.5fr)]":"grid gap-4"}>
+    <div className={mode==="signature"?"grid items-start gap-4 lg:grid-cols-[minmax(320px,1fr)_minmax(0,2fr)]":"grid gap-4"}>
     <Panel>
       {mode==="signature"&&<p>Place visual signatures, text and dates on a copy of the PDF.</p>}
       {mode==="raster"&&<div className="grid gap-1 text-sm text-muted-foreground">
@@ -422,21 +449,7 @@ export function PdfTools({mode}:{mode:Mode}){
         <p>Images render page content without annotations or interactive actions.</p>
         {docs.some(doc=>doc.credentials)&&<p>Content Credentials will not be carried into the generated images. Content authenticity has not been verified.</p>}
       </WarningPanel>}
-      {(needsNav||needsCred)&&<WarningPanel>
-        {needsNav&&<div className="grid gap-2">
-          <p>This PDF contains links or bookmarks that cannot be reliably preserved. Continuing removes these navigation elements from the generated PDF.</p>
-          <label className="check"><input type="checkbox" checked={ackNav} disabled={job.busy||removeNav} onChange={e=>setAckNav(e.target.checked)}/> I acknowledge navigation loss.</label>
-          <button type="button" disabled={!ackNav||removeNav||job.busy} onClick={()=>{setRemoveNav(true);invalidate();}}>Remove navigation and continue</button>
-          {removeNav&&<p role="status">Navigation removal enabled for this batch.</p>}
-        </div>}
-        {needsCred&&<div className="grid gap-2">
-          <p>This PDF contains Content Credentials that cannot be preserved when generating a modified document. Continuing removes these credentials from the output. The original remains unchanged. Content authenticity has not been verified.</p>
-          <label className="check"><input type="checkbox" checked={ackCred} disabled={job.busy||removeCred} onChange={e=>setAckCred(e.target.checked)}/> I acknowledge Content Credentials loss.</label>
-          <button type="button" disabled={!ackCred||removeCred||job.busy} onClick={()=>{setRemoveCred(true);invalidate();}}>Remove credentials and continue</button>
-          {removeCred&&<p role="status">Content Credentials removal enabled for this batch.</p>}
-        </div>}
-        <p>Page-only reconstruction can also lose document-level features, including metadata, page labels and other catalog information. Original files remain unchanged.</p>
-      </WarningPanel>}
+      {mode!=="signature"&&compatibility}
       {mode==="merge"&&!!docs.length&&<div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p>{docs.length} files · {docs.reduce((sum,doc)=>sum+doc.pages,0)} pages</p>
@@ -490,27 +503,38 @@ export function PdfTools({mode}:{mode:Mode}){
       {mode==="signature"&&current&&<fieldset disabled={job.busy} className="grid gap-3">
         <label>Signature source <select value={signatureKind} onChange={e=>setSignatureKind(e.target.value)}>
           <option value="draw">Draw</option><option value="typed">Type</option><option value="upload">Upload</option></select></label>
-        {signatureKind==="draw"&&<><StrokePad canvas={drawing}/><button type="button" onClick={()=>{
-          const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</button></>}
+        {signatureKind==="draw"&&<StrokePad canvas={drawing}/>}
         {signatureKind==="typed"&&<label>Signature text <input maxLength={80} value={typed} onChange={e=>setTyped(e.target.value)}/></label>}
         {signatureKind==="upload"&&<Picker label="Signature image" accept={imageFormats.join(",")} onFiles={files=>{if(files.length===1)setUpload(files[0]);}}/>}
-        <button type="button" onClick={()=>addVisual("signature")}>Add signature placement</button>
-        <label>Text <input maxLength={120} value={text} onChange={e=>setText(e.target.value)}/></label>
-        <button type="button" disabled={!text.trim()} onClick={()=>addVisual("text")}>Add Text</button>
-        <label>Date <input maxLength={80} value={date} onChange={e=>setDate(e.target.value)}/></label>
-        <button type="button" disabled={!date.trim()} onClick={()=>addVisual("date")}>Add Date</button>
+        <div className="flex flex-wrap gap-2">
+          {signatureKind==="draw"&&<button type="button" onClick={()=>{
+            const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</button>}
+          <button type="button" onClick={()=>addVisual("signature")}>Add Placement</button>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="min-w-24 flex-1">Text <input maxLength={120} value={text} onChange={e=>setText(e.target.value)}/></label>
+          <button type="button" disabled={!text.trim()} onClick={()=>addVisual("text")}>Add Text</button>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="min-w-24 flex-1">Date <input maxLength={80} value={date} onChange={e=>setDate(e.target.value)}/></label>
+          <button type="button" disabled={!date.trim()} onClick={()=>addVisual("date")}>Add Date</button>
+        </div>
         {!!visuals.length&&<label>Placement <select value={active} onChange={e=>{
           const index=Number(e.target.value);setActive(index);selectPage(visuals[index].page);
         }}><option value={-1}>Select placement</option>{visuals.map((item,i)=><option key={i} value={i}>{item.kind} {i+1} on page {item.page+1}</option>)}</select></label>}
         {activeVisual&&<div className="grid gap-2">
-          {activeVisual.kind!=="signature"&&<form key={active} className="grid gap-2" onSubmit={e=>{
+          {activeVisual.kind!=="signature"&&<form key={active} className="flex flex-wrap items-end gap-2" onSubmit={e=>{
             e.preventDefault();const data=new FormData(e.currentTarget);editVisual(String(data.get("placementText")??""));
-          }}><label>Edit placement text <input name="placementText" maxLength={120} defaultValue={activeVisual.text}/></label>
-            <button type="submit">Save text</button></form>}
-          {([["x","Horizontal position (%)",0,100],["y","Vertical position (%)",0,100],["size","Width (%)",5,90],
-            ["rotation","Rotation (degrees)",-180,180],["opacity","Opacity (%)",1,100]] as const).map(([key,label,min,max])=><label key={key}>{label}
-            <input type="number" min={min} max={max} value={Math.round(activeVisual[key])}
-              onChange={e=>modifyVisual({[key]:Math.max(min,Math.min(max,Number(e.target.value)))})}/></label>)}
+          }}><label className="min-w-24 flex-1">Edit placement text <input name="placementText" maxLength={120} defaultValue={activeVisual.text}/></label>
+            <button type="submit">Save</button></form>}
+          <label>Size (%) <input type="number" min={5} max={90} value={Math.round(activeVisual.size)}
+            onChange={e=>modifyVisual({size:Math.max(5,Math.min(90,Number(e.target.value)))})}/></label>
+          <div className="grid grid-cols-2 gap-2">
+            {([["rotation","Rotation (degrees)",-180,180],["opacity","Opacity (%)",1,100]] as const).map(([key,label,min,max])=><label key={key}>{label}
+              <input type="number" min={min} max={max} value={Math.round(activeVisual[key])}
+                onChange={e=>modifyVisual({[key]:Math.max(min,Math.min(max,Number(e.target.value)))})}/></label>)}
+          </div>
+          <small>Move the selected placement on the preview with the pointer or arrow keys. Hold Shift for larger steps.</small>
           <button type="button" onClick={()=>{setVisuals(items=>items.filter((_,i)=>i!==active));setActive(-1);invalidate();}}>Remove placement</button>
         </div>}
       </fieldset>}
@@ -523,7 +547,12 @@ export function PdfTools({mode}:{mode:Mode}){
         {pending&&<button type="button" onClick={()=>{downloadFile(pending);setPending(undefined);}}>Download partial results</button>}
       </WarningPanel>}
     </Panel>
-    {mode==="signature"&&preview&&<Panel>{preview}</Panel>}
+    {mode==="signature"&&<div className="min-w-0">
+      {preview?<Panel>{preview}</Panel>:job.busy?<Panel><p role="status">Loading PDF preview...</p></Panel>:
+        job.error?<Panel><p role="status" className="text-error">PDF preview unavailable. Choose another document.</p></Panel>:
+        <EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview and add signatures, text or dates.</EmptyState>}
+      {compatibility}
+    </div>}
     {mode!=="signature"&&mode!=="raster"&&preview&&<Panel>{preview}</Panel>}
     {mode==="raster"&&current?.handle&&limits&&<Panel><h2 className="font-semibold">Select pages</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">

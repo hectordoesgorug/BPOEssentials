@@ -546,3 +546,13 @@ Verify separate navigation and credential acknowledgments, including reset after
 Local Chromium checks with the supplied General Science and Biology PDFs covered merge, split, visual signing and first-page raster conversion. Both write outputs preserved extracted text across all pages. First, middle and last pages matched pixel for pixel except for the intentional first-page overlays. Split pages 1 and 2 matched their sources. Credential and outline catalog references were absent from outputs, and source SHA-256 hashes remained unchanged. These samples do not establish support for arbitrary PDFs.
 
 Local verification passed lint, typecheck, production build and 264 Vitest tests in 23 files. The Chromium regression suite passed 486 cases across desktop, tablet and mobile. Six additional cancellation and keyboard cases passed separately across those viewports. The seven focused PDF cases also passed in Playwright Firefox and WebKit on desktop. Light and Dark layouts were inspected at 1280 and 390 CSS pixels with no horizontal overflow. Native Safari, physical devices and screen-reader output remain unverified.
+
+### Final interface refinement verification
+
+On the uncommitted 0.3.0-rc.1 working tree based on `e1b8500`, ESLint, TypeScript typecheck and the production build passed. Vitest passed 264 tests. The full Chromium Playwright suite passed 513 tests across desktop, tablet and mobile. Focused navigation and PDF tests passed 12 cases each in Playwright Firefox and WebKit on desktop. No tests failed or were skipped in the final runs. Earlier focused runs exposed test locator and timing issues, which were corrected before the final runs.
+
+Reviewed Home, Notes and Sign PDF in Light and Dark at 1440, 1024 and 390 CSS pixels. The directory adapted to available width, empty panels remained visible and the signing layout stacked on mobile. No horizontal overflow was observed.
+
+Chromium signing retests used the supplied General Science and Biology PDFs. All 23 and 28 pages respectively retained their extracted text. Middle and final page samples matched the source pixels at half scale, output navigation and credential catalog references were absent, and source hashes were unchanged. The Biology first page showed the intended overlay change. The synthetic rotated and cropped page test checks exported placement separately. These samples do not establish support for arbitrary PDFs.
+
+Native Safari, physical devices and manual screen-reader acceptance remain unverified. Hosted CI has not run for these uncommitted changes.
