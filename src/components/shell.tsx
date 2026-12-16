@@ -158,7 +158,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}>
             <Navigation compact={compact} expanded={expansion.open} toggle={toggleCategory} openSidebar={()=>setCompact(false)}/>
           </aside>
-          <main id="content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-5xl px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12">
+          <main id="content" tabIndex={-1} className={cn(
+            "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
+            path === "/" ? "max-w-[90rem]" : "max-w-5xl",
+          )}>
             <StorageNotice />
             {children}
           </main>

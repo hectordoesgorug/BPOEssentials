@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import { tools } from "../src/lib/tools";
 import { PDFDocument, PDFName } from "pdf-lib";
 
+test("only the homepage uses the wider content limit",async({page})=>{
+  await page.setViewportSize({width:1920,height:900});await page.goto("/");
+  const main=page.locator("main#content");
+  await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1440);
+  await page.getByRole("button",{name:"Collapse sidebar"}).click();
+  await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1440);
+  await page.getByRole("navigation",{name:"Main"}).getByRole("link",{name:"Favorites"}).click();
+  await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1024);
+  await page.goto("/tools/notes");
+  await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1024);
+});
+
 test("directory uses available content width for its columns",async({page})=>{
   await page.setViewportSize({width:1600,height:900});await page.goto("/");
   const grid=page.locator(".category-grid");
