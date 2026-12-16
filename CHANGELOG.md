@@ -1,31 +1,31 @@
 # Changelog
 
-## 0.3.0-rc.1 — Unreleased
+## 0.3.0 — Pending publication
 
-- Add responsive directory columns, independently collapsible navigation categories and shared category accents. Show empty previews for Notes and Sign PDF.
-- Compact signing controls, support keyboard placement movement and move compatibility warnings below the preview.
+The prepared release adds twelve utilities to the 19 in v0.2.1. The directory now contains 31 utilities across eleven categories. Production remains on v0.2.1 until the release is approved and promoted.
 
-- Add consented removal of recognized PDF Content Credentials, compact PDF controls, visual text and date placement, and automatic downloads with recovery. Refine converter page selection and resolution presets.
+### New utilities
 
-- Add individual rename exclusions, consented PDF navigation removal and a read-only Content Credentials exception for raster conversion. Align PDF page controls and reset pending work on Clear.
+- **File and image tools** — Bulk File Renamer exports collision-safe ZIPs with individual exclusions. Image Compressor, Image Resizer and Image Format Converter support local processing, presets, cancellation and download recovery.
+- **Design tools** — Font Browser and Preview loads the local catalog progressively. Image Color Analysis samples images and exports palettes.
+- **PDF tools** — Merge, split, visually sign and convert PDFs to images with page selection, previews and automatic downloads. Simple web links can be preserved in supported copies. Navigation and recognized Content Credentials removal require separate acknowledgments.
+- **Work and scheduling** — Invoice Generator provides structured, tabbed editing and PDF export with optional session-only Work Hours import. Holiday Calendar bundles 2026–2027 dates with country and year coverage notes.
 
-- Refine template and clock colors, work-hour controls, image workspace clearing and target sizes, rename export controls and JSON actions. Assess PDF navigation removal in synthetic tests only.
+### Existing tools and interface
 
-- Add additional paid overtime, invoice draft clearing, categorized templates and responsive metric cards.
-- Expand image formats and presets, simplify caption and hashtag controls, and load the font catalog progressively.
-- Replace rename rules with literal patterns and preserve simple web links in PDF copies. Show PDF raster limits before selection.
-- Add shared segmented selectors for clock format, note sorting, invoice tabs and text tools.
+- Add restricted Markdown previews to Notes, expanded communication templates with subjects, additional paid overtime and earnings exports, independent metric cards, one-off checklist tasks and saved hashtag collections.
+- Use fixed weekday hours in World Clock, retain legacy schedule fields for backup compatibility and keep Meeting Planner schedules configurable. Refine date results, timer modes, JSON actions, caption comparisons and segmented controls.
+- Align directory cards, expand the responsive homepage to 1,440px, support independently collapsible navigation categories and improve keyboard focus and PDF placement controls.
 
-- Add restricted Markdown editing and preview for notes, and expand the communication template bank with optional subjects.
-- Start Work Hours with weekday shifts, give performance metrics independent cards and add session-only Work Hours invoice imports.
-- Organize invoice details into tabs and structured contact fields. Add PDF workspace clearing, merge ordering and clearer admission diagnostics. Rename the signature placement utility to Sign PDF.
+### Storage and compatibility
 
-- Align directory cards, add header Settings access and simplify platform limit cards. Label Instagram, Facebook and TikTok values as comparisons.
-- Use fixed World Clock hours, reference terminology in the converter and a time-row meeting timetable with confirmed reset. Clarify date results and highlight holiday dates.
-- Add independent break and lunch timer modes, collapsible checklist cards and a compact Notes toolbar. Preserve existing timer and clock preferences and the plain-text notes format.
-- Prepared the eleven Batch 3 tools for [candidate acceptance](docs/TEST_PLAN.md#batch-3-candidate-checklist). Public production remains on 0.2.1.
-- Fixed a PDF preflight gap that let an oversized image with an indirect subtype disappear from a successful raster export. Admission now resolves indirect names before checking images, Form streams, actions and fields.
-- **Before upgrading**, export a backup from 0.2.1. The database upgrade is one-way. See [rollback guidance](docs/DEPLOYMENT.md#database-compatibility-during-rollback).
+**Before upgrading on the same site, export a backup from v0.2.1 in Settings and close older tabs.** The prepared release upgrades IndexedDB to version 4, uses preference schema 4 and exports backup format 4. It imports formats 1–4. Five stores share a 10 MiB saved-data budget; backup imports are limited to 12 MiB.
+
+A deployment rollback does not downgrade IndexedDB. Version 0.2.1 cannot open the upgraded database or import a v4 backup. Keep site data intact and return to a v4-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a build that supports it. See [rollback guidance](docs/DEPLOYMENT.md#database-compatibility-during-rollback).
+
+### Processing limits
+
+Files and generated content stay in the browser and are temporary unless explicitly saved. PDF tools reject unsupported attachments, active content and prohibited signed modifications. Raster exports omit document credentials; credential authenticity is not verified. Visual signatures do not provide certificate-based signing. Browser download behavior and device resource limits can vary. Native Safari and spoken screen-reader coverage remain limited as recorded in the [acceptance results](docs/TEST_PLAN.md#release-preparation-and-acceptance).
 
 ## 0.3.0-dev.1 — Development
 

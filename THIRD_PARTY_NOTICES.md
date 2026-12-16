@@ -1,10 +1,10 @@
 # Third-party distribution inventory
 
-BPO Essentials uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) records the relevant copyright lines, conditions and disclaimers. The static `/licenses` page reads the notices during the build. Settings links directly to each section. The original inventory describes public version 0.2.1. The development additions are recorded below.
+BPO Essentials uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) records the relevant copyright lines, conditions and disclaimers. The static `/licenses` page reads the notices during the build. Settings links directly to each section. The original inventory describes public version 0.2.1. The prepared v0.3.0 distribution additions are recorded below.
 
 ## Batch 3 development distribution
 
-For 0.3.0-rc.1 the resolved dependency versions are unchanged from 0.3.0-dev.1 after DD091. Local checks matched 190 PDF.js files, including eight licenses, to the lockfile-verified archive. The catalog and family notices match the reviewed copies. The dependency graph and production artifact scan found no bundled fontkit payload.
+For the prepared 0.3.0 release, resolved dependency versions are unchanged from 0.3.0-rc.1 and the post-DD091 development build. Local checks matched 190 PDF.js files, including eight licenses, to the lockfile-verified archive. The catalog and family notices match the reviewed copies. The dependency graph and production artifact scan found no bundled fontkit payload.
 
 | Component | Terms | Distribution evidence |
 | --- | --- | --- |

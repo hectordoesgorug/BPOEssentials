@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. The 0.3.0-rc.1 candidate implements 31 utilities across eleven categories. Batch 4 remains provisional.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. The prepared 0.3.0 release contains 31 utilities across eleven categories. Publication is pending. Batch 4 remains provisional.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -59,16 +59,16 @@ These steps imply no separate releases or required commit boundaries. Follow the
 
 ## Batch 3 milestones (DD080)
 
-The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M15 form one development milestone. M16 and M17 remain separate readiness and release gates.
+The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M15 form one development milestone. M16 readiness is complete. M17 publication remains a separate approval gate.
 
 | Milestone | Scope | Target version |
 | --- | --- | --- |
 | M13 | Feasibility and specification | 0.2.1 |
 | M14–M15 | Shared foundations and all eleven Batch 3 utilities | 0.3.0-dev.1 |
-| M16 | Integration and release readiness | 0.3.0-rc.1 |
-| M17 | Public release | 0.3.0 |
+| M16 | Integration and release readiness, complete | 0.3.0-rc.1 |
+| M17 | Local release preparation complete; publication pending | 0.3.0 |
 
-The committed 0.3.0-rc.1 candidate has passed CI and is awaiting [protected preview and device acceptance](TEST_PLAN.md#batch-3-candidate-checklist). The verification limits accepted for earlier releases do not waive Batch 3 checks.
+The [candidate acceptance](TEST_PLAN.md#release-preparation-and-acceptance) covers automated checks, same-origin recovery and the maintainer-reported protected-preview review. Native-browser and manual accessibility limitations were explicitly accepted. The public site remains on v0.2.1 pending release approval.
 
 ## Post-v0.3.0 — CI optimization
 

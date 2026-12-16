@@ -1,6 +1,6 @@
 # Feature catalog
 
-**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Eleven more are implemented in the 0.3.0-rc.1 candidate, which includes 31 utilities across eleven categories. Protected-preview and manual acceptance remain pending. The inventory counts the tools named in each batch.
+**Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. The prepared 0.3.0 release includes eleven Batch 3 utilities and Holiday Calendar, for 31 utilities across eleven categories. M16 acceptance is complete within the [recorded limitations](TEST_PLAN.md#release-preparation-and-acceptance). The inventory counts the tools named in each batch.
 
 | Candidate category | Example candidates |
 | --- | --- |
@@ -62,7 +62,7 @@ The candidate also includes Holiday Calendar in Time & Scheduling. The historica
 
 ### Batch 3 — File, image, design and document utilities (11)
 
-The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The 0.3.0-rc.1 candidate offers 31 utilities across eleven categories and has passed [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49835021121). Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
+The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14–M15. The prepared 0.3.0 release contains 31 utilities across eleven categories. The candidate passed [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063). Public version 0.2.1 contains the 19 released utilities from Batches 1 and 2.
 
 | Utility | Category | Decision |
 | --- | --- | --- |

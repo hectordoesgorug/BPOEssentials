@@ -564,3 +564,13 @@ On 2026-12-16, the Windows checkout at `3a8e8e4` passed ESLint, TypeScript and t
 [CI passed at 3a8e8e4](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49830078606). The subsequent documentation-only revision [e7af219](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49835021121) also passed CI. The local results above apply to 3a8e8e4.
 
 The protected preview was reported READY at the candidate commit and redirected anonymous access to Vercel authentication. Authenticated preview workflows, native Firefox WebP downloads, native Safari, physical devices, spoken screen-reader output and same-origin recovery with the actual older build remain pending. Playwright viewports and WebKit do not establish physical-device or native Safari acceptance.
+
+## Release preparation and acceptance
+
+[CI passed at 1ac9158](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063), the accepted 0.3.0-rc.1 revision. Earlier Windows validation passed ESLint, TypeScript, 264 Vitest tests in 23 files, the production build with 38 static pages and 516 Chromium tests with no failures or skips. The dependency audit reported zero vulnerabilities.
+
+An isolated same-origin exercise used builds from the v0.2.1 tag and the accepted candidate. Chromium 160.0.8195.19 preserved synthetic preferences, a favorite, a checklist and a note through the IndexedDB v2 to v4 migration. The candidate exported a v4 backup with an additional note. The older build received VersionError and could not clear the database. Returning to the candidate preserved both notes and the checklist. A local JPX export and font load used same-origin assets with no external requests.
+
+The maintainer reported successful authenticated protected-preview acceptance and confirmed deployment protection, disabled automatic production domain assignment and manual promotion. Native-browser and spoken screen-reader limitations were explicitly accepted. Playwright WebKit and emulated mobile viewports do not establish native Safari or physical-device coverage. M16 is complete within these limits. Public production remains on v0.2.1.
+
+Local v0.3.0 release preparation passed ESLint, TypeScript, 264 Vitest tests across 23 files, the production build with 38 static pages and all 516 Chromium Playwright tests. No tests failed or were skipped. The build contains all 31 utility routes. The local distribution check matched 100 font files to their catalog hashes and 190 PDF.js assets to the installed package. `git diff --check` passed. These results apply to the uncommitted release preparation.
