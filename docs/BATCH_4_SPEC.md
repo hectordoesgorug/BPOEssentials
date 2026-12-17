@@ -1,0 +1,199 @@
+# Batch 4 specifications
+
+**Status** — Scope approved under [DD094–DD118](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The current 0.3.0 registry contains 31 utilities across eleven categories.
+
+## Shared requirements
+
+Use the existing typed registry, dedicated routes, searchable directory, Favorites and Recently Used. Add Diagnostics as a category when its first utility is implemented. Keep stable IDs and route metadata consistent. M19 groups are development steps, with no separate release gates. See the [roadmap](ROADMAP.md#batch-4-milestones-dd118-a).
+
+Process content locally after explicit user action for expensive operations. Keep working inputs, outputs, files, credentials, media, reports and OCR text in memory. Do not add durable stores, backup fields, telemetry or external processing. Retain IndexedDB 4, preference schema 4 and backup format 4. Existing favorite and visit records contain only approved navigation data.
+
+Use labeled controls, visible focus, keyboard-operable actions, status announcements and responsive layouts in all themes. Provide alternatives to pointer-only operations. Clear stale results when inputs change. Handle empty, invalid, unsupported, oversized and cancelled work without losing source inputs. Release workers, media tracks, audio contexts, object URLs and temporary buffers when no longer needed.
+
+Media capture follows DD098-C. Open a separately loaded dedicated document in a browser tab for microphone, webcam or camera scanning. Deny both capture capabilities in the ordinary document and permit only the required capability in each media document. Use full document navigation when leaving or crossing permission contexts. Preserve the main tab's timer and temporary handoff state. Avoid opener access and cross-tab synchronization. Request capture only after explicit activation and browser consent. Audio output needs no microphone permission.
+
+Worker security follows DD099-A. Serve designated workers, runtimes and models from the application origin. Allow WebAssembly in the designated worker response policy while retaining restrictive document CSP and blocking ordinary string evaluation. Worker CSP does not authorize a route. Keep PDF.js WebAssembly disabled and avoid global cross-origin isolation.
+
+Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. Candidate packages are not current production dependencies. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
+
+## Text Comparison
+
+**Category** — Text Utilities
+
+Accept original and modified text through labeled inputs, explicit paste or text-file import. Limit each input to 200,000 characters using the existing text workspace counting convention. Validate file type, size and decoded text before replacing an input. Cancelled imports leave it intact.
+
+Compare by line, word or character. Offer side-by-side and unified views, ignore-whitespace and ignore-case options, and hide unchanged lines. Show added, removed and unchanged line counts with text labels as well as visual highlighting. Swap inputs, clear the workspace and copy the displayed result. Download a .diff patch built from the actual unfiltered sources, including meaningful whitespace and case changes even when the view ignores them.
+
+Handle identical and empty inputs explicitly. Bound comparison work and rendered rows for large inputs. Cancel expensive work and report a limit if comparison cannot finish. Preserve source text on failure. Keep inputs and patches temporary. Acceptance includes Unicode, line endings, insertions, deletions, identical content, filter changes and patch application against the original source.
+
+## Typing Speed Test
+
+**Category** — Productivity
+
+Offer 1, 3 and 5 minute tests with Easy, Medium and Hard original bundled passages. Highlight current, correct and incorrect characters. Start the timer on the first typed character. Restrict paste only in the active test input. Restart resets the session and alternate passage selection starts a fresh test.
+
+Show WPM, raw WPM, accuracy and correct and incorrect character counts. Use elapsed time from a monotonic clock and stop accepting input at the deadline or when the passage is completed. Freeze the result on completion. Handle background-tab delays using elapsed time rather than counting timer ticks.
+
+The proposed deterministic scoring convention uses five characters per word. Raw WPM is all typed characters divided by five and elapsed minutes. WPM uses correct characters in the current result divided by five and elapsed minutes. Accuracy is correct characters divided by current entered characters, with an empty entry reported as zero. Corrections update current counts and do not add to current-result totals. For the proposed convention, use at least one millisecond as the elapsed denominator and round displayed rates and percentages to one decimal place. Compare entered characters with the corresponding passage positions, counting mismatches as incorrect. Whether raw WPM should instead count all keystrokes, and whether a passage should end early or continue with another passage, remain scoring decisions for review before implementation. The proposed early-completion behavior is described above.
+
+Handle empty passages, restart and timer expiry without retaining prior results. Keep tests in memory. Exclude accounts, leaderboards and persistent history. Verify scoring with fixed input sequences, corrections, early completion and expiry. Announce completion without announcing every character.
+
+## Keyboard Shortcut Directory
+
+**Category** — Productivity
+
+Provide a locally curated, searchable directory for Windows, macOS and Linux. Filter by operating system, applicable application or desktop environment and command category. Cover general commands, text editing, window management, files and folders, system controls, web browsing, screenshots and accessibility.
+
+Label Linux desktop environments and application-specific differences. Keep command labels, key combinations and platform notes visible. Search and filtering operate locally. Show an empty result when no shortcuts match. Verify representative entries against platform and application documentation. Exclude external APIs and custom shortcut management.
+
+## Random Number Generator
+
+**Category** — Developer Utilities
+
+Accept minimum, maximum, result count, integer or decimal mode, duplicate policy and optional sort order. Generate up to 1,000 results with at most six decimal places. Copy results or download TXT.
+
+Use cryptographically secure randomness with unbiased rejection sampling. Reject random draws outside the largest multiple of the range that fits the sampled integer space before mapping values into the range. Convert decimal bounds to a bounded integer scale, validate precision and safe arithmetic, and sample from the inclusive representable range. Reject reversed, nonfinite, unsupported or empty bounds. When uniqueness is required, reject counts larger than the available distinct values and use a bounded method for dense ranges.
+
+Keep results temporary. Show an error without replacing the previous valid result when validation fails. Verify boundary values, decimal precision, uniqueness, sorting and cancellation or resource failure. Do not claim statistical guarantees from a small test sample.
+
+## Password Generator
+
+**Category** — Developer Utilities
+
+Provide password, passphrase and PIN modes. Passwords support character-type selection, custom symbols, exclusions, avoidance of visually ambiguous characters and a requirement for selected character types. Generate up to 20 results, with at most 128 password characters, 12 passphrase words or 12 PIN digits. Copy and regenerate explicitly.
+
+Use cryptographically secure, unbiased sampling. Validate nonempty character sets, compatible exclusions and sufficient length for required types. Select passphrase words from a reviewed, pinned and redistributable local list. The word-list source remains pending approval. Estimate entropy from the actual generation method and constraints, and label estimates honestly.
+
+Keep generated credentials and inputs out of storage, backups, logs and URLs. Copy only on request. Clear removes the current results. Verify character restrictions, required types, bounds and secure-random failure handling. Never fall back to a nonsecure generator.
+
+## Keyboard Tester
+
+**Category** — Diagnostics
+
+Display full-size and compact keyboard representations, current and previously tested keys, the last key, key and code values, modifier state and simultaneous presses. Reset clears the current test. Use keyboard events only while the tester is active and focused. Clear pressed state on blur or teardown to avoid stuck keys.
+
+Explain that browser and operating-system shortcuts may be intercepted and mobile keyboards may not expose physical key codes. Avoid key logging and persistent history. Verify modifier combinations, repeated events, focus loss, reset and keyboard navigation around the test surface.
+
+## Speaker and Headphone Tester
+
+**Category** — Diagnostics
+
+Provide user-initiated left, right and both-channel playback, channel balance, frequency sweep, phase comparison, volume control and immediate Stop. Offer user-confirmed observations. Use Web Audio with conservative initial volume and bounded durations. Stop playback and release audio resources on navigation and teardown.
+
+Handle unavailable audio contexts and blocked playback. Do not request microphone access. Explain that the browser cannot identify the physical output device or calibrate hearing. Verify channel routing, balance, phase, sweep bounds and stop behavior. Keep observations temporary.
+
+## Device Information
+
+**Category** — Diagnostics
+
+Show browser-reported operating system, browser name and version, logical processor count, approximate memory where available, graphics renderer where exposed, site storage usage and quota, display and viewport dimensions, pixel ratio, language and time zone. Label estimates and unavailable values. Browser reports may be reduced or spoofed.
+
+Offer Copy Report and TXT download with explicit user action. Include concise native-specification checking instructions for Windows, macOS and Linux. Do not claim access to exact CPU models, installed RAM or physical disk capacity. Handle denied graphics or storage queries without failing the rest of the report. Keep the report temporary and do not transmit it.
+
+## Microphone Tester
+
+**Category** — Diagnostics
+
+Use a dedicated media document under DD098-C. Offer microphone selection, input-level meter, frequency spectrum and digital levels in dBFS. Provide Start, Stop, Clear, short recording, local playback and download. Cap recording at 60 seconds. Require user activation and browser permission before capture.
+
+Handle denial, missing devices, unsupported recording formats and interrupted streams. Detect supported recording MIME types. Stop tracks and recording on Stop, navigation and teardown. Release playback URLs and buffers on Clear. Keep recordings in memory and never upload or save them automatically.
+
+Verify device selection, meter silence and signal behavior, recording limits, playback, permission isolation and track termination. Digital levels are not calibrated acoustic measurements.
+
+## Webcam Tester
+
+**Category** — Diagnostics
+
+Use a dedicated media document under DD098-C. Offer camera selection, live preview, front/rear switching where supported, mirror toggle, reported resolution and frame rate, still capture and download, Start and Stop. Request permission only after user activation.
+
+Handle denial, missing devices, unsupported constraints and interrupted streams. Stop old tracks before switching and on Stop, navigation and teardown. Keep still images temporary until explicitly downloaded. Label settings as browser-reported. Exclude video recording, facial recognition and background effects.
+
+Verify preview, switching, mirror behavior, image dimensions and cleanup. Physical camera behavior requires device acceptance.
+
+## QR Code Generator and Scanner
+
+**Category** — Developer Utilities
+
+Register one utility with Generate and Scan modes. Generate QR codes for text, URLs, Wi-Fi credentials, email and telephone. Offer error correction, foreground and background colors, output size, and PNG and SVG export. Validate payload capacity and required fields. Preserve a valid quiet zone and warn about inadequate contrast.
+
+Scan uploaded images or explicitly pasted clipboard images. Live camera scanning opens a dedicated media document under DD098-C. Show decoded content as text and allow explicit copying. Offer link opening only for validated HTTP or HTTPS URLs after user action. Never execute decoded content or automatically navigate.
+
+Handle unreadable images, multiple codes, denied permissions, unsupported cameras and cancellation. Bound image and frame processing and stop tracks on exit. Keep QR payloads and credentials temporary. Verify generation and decoding round trips, supported payload escaping, quiet zones and permission isolation.
+
+## Image-to-Text
+
+**Category** — Image Utilities
+
+Accept JPEG, PNG and WebP. Offer whole-image and rectangular-region recognition, explicit English, Filipino, Spanish, French, German and Portuguese selection, optional grayscale and contrast enhancement, and line-break preservation or paragraph reconstruction. Show estimated confidence and progress. Provide editable text, Copy and TXT download.
+
+Apply the initial 4 MP mobile and 12 MP desktop limits before decoding or processing. Validate image dimensions and region bounds. Compare Filipino and Tagalog candidates on broader representative text before final model selection. Lazy-load same-origin runtime and language assets without IndexedDB model caching.
+
+Use an application-managed cancellation promise and terminate the worker on cancellation or teardown. A terminated recognition promise may remain pending. Handle model load failure and unsupported images without discarding the source. Keep text and images temporary. Exclude guaranteed handwriting recognition, complex-layout recognition and automatic language detection.
+
+Verify region selection, language accuracy with known transcripts, preprocessing, cancellation, repeated jobs, local requests and device memory. Short clean prototype samples passed across seven models; dark synthetic images remained unreliable. Physical-device limits require validation.
+
+## PDF Compressor
+
+**Category** — PDF Utilities
+
+Accept one PDF. Structural Optimization is the default. Offer explicit rasterized compression with custom resolution and JPEG quality, optional grayscale, and these presets.
+
+| Preset | Resolution | JPEG quality |
+| --- | --- | --- |
+| Light | 150 DPI | 85% |
+| Balanced | 110 DPI | 75% |
+| Strong | 72 DPI | 65% |
+
+Show original and output sizes and percentage change. Warn when output is larger and keep the original available. Explain before raster processing that selectable text, vectors, links and other features may be lost. Structural rewriting can retain text in supported cases, but savings and preservation are not guaranteed.
+
+Retain current [PDF admission rules](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082), acknowledgment requirements and resource limits. Inputs are capped at 25 MiB mobile and 50 MiB desktop, with 150 and 300 pages, 10 and 16 MP per rendered page, and a 32 MiB decoded-content inspection budget. Preserve the 4,096 and 8,192 pixel side limits, 50,000-object inspection limit, source-image pixel limit and 50 and 100 MiB output limits. Process pages sequentially using visible dimensions, rotation and crop boundaries. Reopen and validate output page count and dimensions, and check visible rendering. Reject unsupported documents and cancel without replacing the source.
+
+Verify text-heavy, image-heavy, already compressed, rotated, cropped and linked files. Prototype outputs reopened and rendered for the tested synthetic corpus. Production preservation and performance require further validation.
+
+## PDF Editor
+
+**Category** — PDF Utilities
+
+Provide text and image placement, highlights, whiteout, shapes and freehand drawing. Select, move, resize and delete added objects. Support undo and redo within the session. Rotate, reorder and delete pages, insert blank pages and import pages from another admitted PDF. Export a new PDF.
+
+Reuse the existing preview, coordinate transforms and page-copying foundations. Keep Sign PDF independent. For vector text overlays, the proposed baseline is standard PDF Helvetica and Helvetica Bold using WinAnsi encoding, consistent with the invoice font boundary. Confirm the font choice during implementation review. Validate text before export and identify unsupported characters. Existing signature text uses an image placement path. Support keyboard adjustment and accessible alternatives for object and page operations. Freehand drawing remains subject to manageable complexity and accessibility. Report material blockers before changing its scope.
+
+Retain current admission and acknowledgment rules. Bound object counts, drawing paths, imported pages, undo history and output size during implementation validation. Preserve source files and validate the exported PDF. Whiteout conceals content visually and may leave underlying data recoverable.
+
+Exclude native-content text editing, cropping, secure redaction, metadata editing, headers, footers and page numbering. Verify rotated and cropped coordinates, page operations, undo and redo, and visible export rendering. A full editor was not prototyped.
+
+## PDF-to-Word Converter
+
+**Category** — PDF Utilities
+
+Offer Editable Text and Preserve Appearance modes. Editable Text extracts PDF text and reconstructs simplified paragraphs and headings with basic formatting where reliable. Allow page-break preservation and Copy, TXT and DOCX output. Warn about ambiguous reading order and pages without extractable text. Never silently omit those pages.
+
+Preserve Appearance renders pages at a bounded, user-selected resolution and embeds page images in DOCX. Preserve page ordering, dimensions and aspect ratios within supported limits. Image-based documents have limited editability.
+
+Retain PDF admission and resource rules. Bound rendered pixels, cumulative image bytes and DOCX output during validation. Cancel safely and preserve the original. Reject malformed or unsupported documents and report output failures. Keep documents and generated files temporary.
+
+Verify single-column, multicolumn, table, figure, mixed-size and image-only inputs. The prototype's editable output lost column and table layout. Microsoft Word opened the ten generated documents. Check actual Word rendering again during implementation. Exclude scanned-page OCR integration and exact reconstruction of arbitrary PDF layout, tables or equations.
+
+## Dependency and asset review
+
+DD115-A conditionally approves the candidate families below for evaluation and integration review. No package or asset is added by this specification.
+
+| Candidate | Evaluated or identified version | License and boundary |
+| --- | --- | --- |
+| Tesseract.js and Tesseract.js Core | 7.0.0 each | Apache-2.0. Load the API, worker and selected core variant on OCR use. |
+| Tesseract language data | Pinned fast and full revisions below | Apache-2.0. Load only the selected language. Final Filipino or Tagalog selection remains pending. |
+| docx | 9.17.0 | MIT. Load only for DOCX export. |
+| qrcode-generator | 2.0.4 | MIT. Load for QR generation. |
+| jsQR | 1.4.0 | Apache-2.0. Load for scanning fallback. |
+| jsdiff | Version pending | Review the exact version, license, browser bundle and bounded diff behavior before integration. |
+| Passphrase word list | Source pending | Review the source, redistribution terms, attribution and selection method before bundling. |
+
+The OCR prototype used [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd) at `87416418657359cb625c412a48b6e1d6d41c29bd` for eng, fil, spa, fra, deu and por. The [full tessdata](https://github.com/tesseract-ocr/tessdata/tree/ced78752cc61322fb554c280d13360b35b8684e4) revision `ced78752cc61322fb554c280d13360b35b8684e4` supplied tgl. Short clean samples did not establish which Filipino model is more accurate.
+
+The isolated Chromium trial served about 6.0 MB of English API, worker, selected core and language response bodies without HTTP compression. The selected variant and transfer size can differ by browser and hosting compression. Record actual production assets and lazy-load behavior during integration.
+
+Before integration, pin exact package versions and lockfile integrity, model revisions and artifact hashes. Review upstream licenses, transitive dependencies, model provenance and redistribution notices. Include applicable notices in the distribution inventory and public licenses. Verify same-origin loading, worker CSP, cancellation and supported browsers. Review bundle and hosting costs. Obtain the required dependency approval before changing manifests. ONNX Runtime and segmentation models are excluded.
+
+## Deferred and excluded work
+
+Background Remover, Internet Speed Test and Grammar Checker are deferred. Website Palette Extractor is discarded. Salary and Pay Calculator is removed from the standalone candidate backlog. No ONNX segmentation runtime or model is approved for Batch 4.

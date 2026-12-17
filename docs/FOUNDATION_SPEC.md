@@ -147,3 +147,11 @@ The refinement candidate opens IndexedDB version **4** with five stores: prefere
 Opening a valid version 2 or 3 database migrates preferences and records in one version-change transaction, creates the hashtag store, adds neutral note/checklist colors and empty one-off/hashtag collections, and advances the preference revision and replacement generation. Invalid rows, unexpected store layouts, blocked upgrades or a migrated payload over budget abort the transaction, leaving the prior database version authoritative. A fresh database uses the version 4 schema. The build imports backup formats 1, 2, 3 and 4; imports of formats 1–3 receive neutral colors, default clock schedule behavior and empty new collections. Format 4 exports all validated collections. Restore remains a full atomic replacement.
 
 Website rollback does not downgrade IndexedDB. A pre-upgrade backup is recommended before opening the version 4 build on an origin with saved data. Older builds that request an earlier database version cannot open or clear a version 4 database. Recovery requires a compatible version 4 build on the same origin or a suitable backup in an environment that supports its format. Never delete the upgraded database to make an older build open.
+
+## Planned Batch 4 boundaries
+
+DD098-C requires separately loaded media documents in dedicated tabs for microphone, webcam and camera QR scanning. Ordinary documents deny capture. Preserve main-tab session state, use full document navigation across permission contexts, avoid opener access and stop tracks on teardown. The [architecture](ARCHITECTURE.md#planned-batch-4-architecture) describes the worker policy and media boundaries.
+
+DD116-A retains IndexedDB 4, preference schema 4 and backup format 4. No new stores are approved. Files, media buffers, diagnostic reports, generated credentials, QR payloads and OCR text stay in memory and outside backups. Existing preferences, favorites and recents retain their current contracts.
+
+Retain PDF admission limits of 25 MiB mobile and 50 MiB desktop input, 150 and 300 pages, 10 and 16 MP per rendered page, and 32 MiB decoded-content inspection. Preserve structural and output limits and existing acknowledgment rules. OCR starts at 4 MP mobile and 12 MP desktop. Further workspace and output bounds require measurement and review.

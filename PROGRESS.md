@@ -229,3 +229,9 @@ The directory, navigation, Notes and Sign PDF refinements are included in the re
 ## 2026-12-17 — Version 0.3.0 published
 
 M17 publication is complete. [PR #7](https://github.com/hectordoesgorug/BPOEssentials/pull/7) merged the release at `afc82a1ef808daaf779ce6907110bb2d9eac465c`; [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed. The approved production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` serves the public site. [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published at 02:11:21 PHT. The annotated tag resolves to the published revision. See the [deployment record](docs/DEPLOYMENT.md#version-030-publication) for recovery guidance and publication details.
+
+## 2026-12-17 — Batch 4 specification
+
+M18 discovery, feasibility and specification are complete. The [Batch 4 contract](docs/BATCH_4_SPEC.md) and [decisions](docs/DESIGN_DECISIONS.md#dd094--revised-utility-catalog) define fifteen additions for a planned total of 46 utilities across twelve categories. Version 0.3.0 remains published with 31 utilities across eleven categories.
+
+The [verification plan](docs/TEST_PLAN.md#batch-4-verification-plan) records the isolated prototype evidence and outstanding production checks. M19A is ready for implementation review. No M19 implementation or dependency integration has started.

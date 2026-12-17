@@ -580,3 +580,39 @@ Local v0.3.0 release preparation passed ESLint, TypeScript, 264 Vitest tests acr
 [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed at `afc82a1`. Staged Chrome verification rendered the synthetic JPX fixture to a nonblank 750 × 525 PNG. The PDF.js worker, OpenJPEG JavaScript fallback and local font requests returned HTTP 200. The document security headers matched the configured policy, and no external application requests or file-content transmission were observed. The WebAssembly decoder was not exercised in that session.
 
 The approved deployment was promoted and [v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published. Native-browser and spoken screen-reader limitations remain accepted as recorded above.
+
+## Batch 4 verification plan
+
+DD117-A calls for focused development checks during M19A–M19C and full regression at M20. The current CI workflow and required checks remain unchanged. Production acceptance is pending.
+
+| Area | Planned checks |
+| --- | --- |
+| Text Comparison | Unicode, line endings, filters, counts, large inputs, cancellation and application of the unfiltered patch |
+| Typing Speed Test | Fixed scoring sequences, corrections, first input, expiry, completion, restart, paste scope and background-tab timing |
+| Keyboard Shortcut Directory | Platform and desktop labels, search, empty results and source accuracy |
+| Random Number Generator | Inclusive bounds, decimal precision, unique capacity, unbiased sampling, sorting and secure-random failure |
+| Password Generator | Required character types, exclusions, limits, entropy calculation, word-list review and credential privacy |
+| Keyboard Tester | Modifiers, simultaneous keys, repeat, focus loss, reset and reserved-key limitations |
+| Speaker and Headphone Tester | User activation, channel balance, phase, bounded sweep, volume and immediate stop |
+| Device Information | Missing or reduced values, storage query failure, report copy and download |
+| Microphone Tester | Permission denial, missing devices, levels, recording limit, playback, download and track cleanup |
+| Webcam Tester | Permission denial, switching, mirror, still dimensions, interruption and track cleanup |
+| QR Code Generator and Scanner | Payload escaping, capacity, quiet zone, PNG/SVG round trips, image and paste scanning, camera isolation and explicit link validation |
+| Image-to-Text | Known transcripts for six languages, broader fil/tgl comparison, regions, preprocessing, cancellation, asset requests and memory |
+| PDF Compressor | Structural and raster output reopening, rendering, dimensions, text and navigation losses, size increases and admission failures |
+| PDF Editor | Overlay encoding, freehand accessibility, rotated and cropped coordinates, page operations, undo/redo and export validation |
+| PDF-to-Word | Text order, missing-text warnings, mixed page sizes, image bounds, DOCX reopening and actual Microsoft Word rendering |
+
+Verify direct entry, internal navigation and browser history across media documents. Confirm ordinary documents deny capture, each media document permits only its required capability, tracks stop on exit, and main-tab timer and Work Hours handoff survive opening a dedicated tab. Check worker-scoped WASM, blocked string evaluation, same-origin assets and unchanged PDF.js behavior. Verify temporary content never enters storage, backups or network requests.
+
+Run focused unit and browser tests for affected tools during development. At M20 run lint, type checking, the complete unit suite, production build and full Playwright regression. Check existing utilities, navigation, themes, responsive layouts and keyboard accessibility. Include current native browsers, physical Android and manual accessibility acceptance where available. Record unavailable checks and obtain acceptance for any remaining limitations. Do not equate Playwright WebKit with native Safari.
+
+### Feasibility evidence
+
+The isolated prototype used seven OCR models across six languages. Short clean synthetic samples had zero character and word errors. Dark synthetic images remained unreliable after preprocessing. Terminating the OCR worker left a pending promise, motivating application-managed cancellation. Broader language accuracy and physical-device limits remain unverified.
+
+Compact background segmentation retained unwanted background and lost fine edges in several samples. It is deferred. The production-like Next.js harness reproduced document-scoped media policies and demonstrated worker-scoped WASM without string evaluation. Fake devices exercised capture and teardown. Native permission prompts and physical interruptions remain unverified.
+
+All 35 synthetic source and output PDFs reopened and rendered without fully blank pages. Structural and raster modes differed in text and link preservation. Ten generated DOCX files opened in Microsoft Word. Editable column and table layout fidelity was limited. The image-only fixture did not establish scanned-text recognition.
+
+Playwright Chromium, Firefox and WebKit completed basic OCR and segmentation trials. Native Safari, Edge and physical devices remain unverified. Process working-set samples covered several operations and did not establish reliable per-operation peak memory. These research results do not replace production acceptance.

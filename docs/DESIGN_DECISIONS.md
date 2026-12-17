@@ -1215,3 +1215,155 @@ The [first release](DEPLOYMENT.md#first-public-release) includes the published t
 Use one category presentation mapping for the directory, navigation, tool headings and saved tool cards. Keep category expansion in shell memory, open the current utility's category automatically and allow multiple expanded groups. Use available content width for the directory grid.
 
 Use shared empty states for Notes and Sign PDF while preserving active drafts and distinct loading and error states. Keep signing coordinates internal and support pointer and keyboard movement in the preview. Place compatibility disclosures below the preview and retain independent export acknowledgments.
+
+## DD094 — Revised utility catalog
+
+- **Status:** Accepted for Batch 4 planning
+
+Accept fifteen Batch 4 utilities and add Diagnostics as the twelfth category. The planned total is 46. Keep released inventory at 31 until implementation and publication.
+
+## DD095-A — Feasibility before specification
+
+- **Status:** Accepted for Batch 4 planning
+
+Investigate uncertain utilities before approving implementation contracts. Preserve the distinction between research evidence and production acceptance.
+
+## DD096-A — Consolidated isolated prototypes
+
+- **Status:** Accepted for Batch 4 planning
+
+Evaluate OCR, segmentation, media and worker security, PDF compression and PDF-to-Word in isolation. Defer Internet Speed Test. Prototype results do not establish production readiness.
+
+## DD097-A — Defer background removal
+
+- **Status:** Accepted for Batch 4 planning
+
+Defer Background Remover after compact segmentation produced inadequate fine edges and complex-background results. Exclude ONNX Runtime and segmentation models from Batch 4. Discard Website Palette Extractor and remove Salary and Pay Calculator from the standalone backlog. Grammar Checker remains deferred.
+
+## DD098-C — Dedicated media documents
+
+- **Status:** Accepted for Batch 4 planning
+
+Open microphone, webcam and camera QR scanning in separately loaded dedicated browser tabs. Deny capture in the ordinary document and permit only the needed capability in each media document. Use full document navigation across permission contexts, preserve the main tab's session state, avoid opener access and cross-tab synchronization, and stop tracks on teardown.
+
+## DD099-A — Worker-scoped WebAssembly
+
+- **Status:** Accepted for Batch 4 planning
+
+Serve designated workers, runtime and model assets from the same origin. Allow WebAssembly in the worker response policy while keeping document CSP restrictive and string evaluation disabled. Preserve PDF.js useWasm behavior and avoid global cross-origin isolation. Worker CSP alone does not authorize a route.
+
+## DD100-A — Six-language Image-to-Text
+
+- **Status:** Accepted for Batch 4 planning
+
+Support JPEG, PNG and WebP, whole images and rectangular regions, six explicitly selected languages, optional preprocessing and editable output. Use managed cancellation and no durable model cache. Compare Filipino and Tagalog on broader text before selecting the final model.
+
+## DD101-A — PDF compression modes
+
+- **Status:** Accepted for Batch 4 planning
+
+Default to structural optimization and offer explicit raster compression with resolution, quality and grayscale controls. Preserve admission and acknowledgment rules, validate output and warn when it grows. Do not guarantee savings or lossless preservation.
+
+## DD102-A — Visual PDF editing
+
+- **Status:** Accepted for Batch 4 planning
+
+Support overlays, freehand drawing subject to manageable complexity and accessibility, object adjustment, undo and redo, and basic page operations. Preserve originals and keep Sign PDF independent. Whiteout is visual concealment. Exclude native text editing, cropping, redaction and advanced page decorations.
+
+## DD103-A — PDF-to-Word conversion
+
+- **Status:** Accepted for Batch 4 planning
+
+Offer simplified editable text and bounded page-image appearance modes. Warn about reading order and missing text. Defer scanned-page OCR and avoid guarantees for complex layouts.
+
+## DD104-A — Text Comparison
+
+- **Status:** Accepted for Batch 4 planning
+
+Support line, word and character comparisons, side-by-side and unified views, filters and counts. Export a patch from the actual unfiltered sources. Limit each input to 200,000 characters.
+
+## DD105-A — Timed Typing Speed Test
+
+- **Status:** Accepted for Batch 4 planning
+
+Offer 1, 3 and 5 minute tests with three difficulty levels and original bundled passages. Start on first input, highlight characters and report WPM, raw WPM, accuracy and counts. Restrict paste only in the active test. Review scoring conventions in the specification before implementation. Exclude persistent history and leaderboards.
+
+## DD106-A — Keyboard Shortcut Directory
+
+- **Status:** Accepted for Batch 4 planning
+
+Curate searchable Windows, macOS and Linux shortcuts, including common application commands and desktop-environment distinctions. Keep the directory local and exclude custom shortcut management.
+
+## DD107-A — Microphone testing
+
+- **Status:** Accepted for Batch 4 planning
+
+Provide device selection, input level, spectrum, dBFS, recording and local playback or download. Cap recordings at 60 seconds. Require explicit permission in a dedicated media document and keep buffers temporary.
+
+## DD108-A — Speaker and headphone testing
+
+- **Status:** Accepted for Batch 4 planning
+
+Offer user-initiated channel, balance, frequency and phase tests with volume and immediate stop. Keep playback bounded and conservative. No microphone permission or calibrated hearing claims.
+
+## DD109-A — Webcam testing
+
+- **Status:** Accepted for Batch 4 planning
+
+Provide camera selection, preview, supported facing-mode switching, mirror, reported settings and still capture. Use a dedicated media document. Exclude video recording and recognition.
+
+## DD110-A — Visual Keyboard Tester
+
+- **Status:** Accepted for Batch 4 planning
+
+Show full-size and compact layouts, pressed and tested keys, key and code values and modifiers. Limit events to the active tester, clear state on reset or blur and disclose reserved-key limitations.
+
+## DD111-A — Device Information
+
+- **Status:** Accepted for Batch 4 planning
+
+Report browser-exposed system, display, storage and environment information with estimates and unavailable values labeled. Provide local copy, TXT export and native-specification checking guidance for Windows, macOS and Linux.
+
+## DD112-A — Random Number Generator
+
+- **Status:** Accepted for Batch 4 planning
+
+Generate bounded integers or decimals with secure unbiased sampling, optional uniqueness and sorting. Limit results to 1,000 and precision to six decimal places. Validate representable ranges and unique counts.
+
+## DD113-A — Password Generator
+
+- **Status:** Accepted for Batch 4 planning
+
+Provide password, passphrase and PIN modes with secure unbiased generation, selected character constraints and honest entropy estimates. Cap passwords at 128 characters, passphrases at 12 words, PINs at 12 digits and results at 20. Approve the word-list license before integration. Keep credentials temporary.
+
+## DD114-A — QR generation and scanning
+
+- **Status:** Accepted for Batch 4 planning
+
+Register one utility with Generate and Scan modes. Support text, URLs, Wi-Fi, email and telephone, PNG and SVG export, local image and explicit paste scanning, and dedicated-tab camera scanning. Validate link opening and never automatically navigate.
+
+## DD115-A — Conditional dependency approval
+
+- **Status:** Accepted for Batch 4 planning
+
+Evaluate Tesseract.js and core, docx, QR generation and decoding, jsdiff and a licensed passphrase list. Pin and review exact versions, artifacts, licenses and notices before integration. Final OCR model, jsdiff version and word-list source remain open. Exclude segmentation dependencies.
+
+## DD116-A — Conservative processing limits
+
+- **Status:** Accepted for Batch 4 planning
+
+Start OCR at 4 MP mobile and 12 MP desktop. Retain existing PDF input, page, rendered-pixel, decoded-content, structural and output limits. Measure additional workspace and output bounds before accepting them. Review material relaxations.
+
+## DD117-A — Risk-based verification
+
+- **Status:** Accepted for Batch 4 planning
+
+Use focused checks during development and full regression for consolidated release readiness. Verify permissions, state preservation, worker security, privacy, secure randomness, conversion outputs and accessibility. Include native-browser and physical Android acceptance.
+
+## DD118-A — One consolidated release
+
+- **Status:** Accepted for Batch 4 planning
+
+M18 covers discovery and specification. M19A, M19B and M19C implement seven, four and four utilities in 0.4.0-dev.1. M20 targets 0.4.0-rc.1 readiness and M21 targets authorized 0.4.0 publication. Development groups have no mandatory release boundaries.
+
+See the [Batch 4 specification](BATCH_4_SPEC.md) and [verification plan](TEST_PLAN.md#batch-4-verification-plan).

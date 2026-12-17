@@ -1,13 +1,13 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. Batch 4 remains provisional.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. Batch 4 has an approved specification and remains unimplemented.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
 | 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–3 released |
-| 3 | Advanced utility feasibility and later batches | Planned |
+| 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
 | 6 | Release readiness, documentation and authorized production deployments | Versions through 0.3.0 published |
@@ -69,6 +69,21 @@ The [Batch 3 specification](BATCH_3_SPEC.md) defines the approved scope. M14–M
 | M17 | Release preparation and publication complete | 0.3.0 |
 
 The [candidate acceptance](TEST_PLAN.md#release-preparation-and-acceptance) covers automated checks, same-origin recovery and the maintainer-reported protected-preview review. Native-browser and manual accessibility limitations were explicitly accepted. The public site serves v0.3.0.
+
+## Batch 4 milestones (DD118-A)
+
+The [Batch 4 specification](BATCH_4_SPEC.md) defines fifteen additions. M18 completes discovery, feasibility and specification. M19 groups share one development target and do not require separate releases.
+
+| Milestone | Scope | Target |
+| --- | --- | --- |
+| M18 | Discovery, feasibility and specification | 0.3.0 |
+| M19A | Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, Speaker and Headphone Tester | 0.4.0-dev.1 |
+| M19B | Device Information, Microphone Tester, Webcam Tester, QR Code Generator and Scanner | 0.4.0-dev.1 |
+| M19C | Image-to-Text, PDF Compressor, PDF Editor, PDF-to-Word Converter | 0.4.0-dev.1 |
+| M20 | Integration and release readiness | 0.4.0-rc.1 |
+| M21 | Authorized publication and reconciliation | 0.4.0 |
+
+Use focused verification during development and full regression at M20 under DD117-A. Publication requires separate approval and the existing preview-first workflow. The CI optimization proposal below remains deferred.
 
 ## Post-v0.3.0 — CI optimization
 
