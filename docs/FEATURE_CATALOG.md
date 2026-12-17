@@ -80,7 +80,7 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14�
 
 ### Batch 4 — Additional utilities (15 implemented)
 
-The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. All fifteen tools are implemented in the locally prepared 0.4.0 release, bringing the inventory to 46 utilities across twelve categories. None are included in the published 0.3.0 release.
+The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. All fifteen tools are included in the published 0.4.0 release, bringing the inventory to 46 utilities across twelve categories. The preceding 0.3.0 release contained 31 utilities across eleven categories.
 
 | Utility | Category | Decision |
 | --- | --- | --- |
@@ -134,4 +134,4 @@ At the PDF Compressor checkpoint, one PDF utility brought the development invent
 
 ### Release candidate inventory
 
-The development registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The published v0.3.0 inventory remains unchanged.
+The v0.4.0 registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The v0.3.0 inventory contained 31 utilities across eleven categories.

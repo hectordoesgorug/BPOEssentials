@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. M20 is complete under DD131-B. M21 is preparing v0.4.0 locally for publication, with the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication is complete. Repository synchronization remains pending verification. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
-| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.3.0 published |
+| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.4.0 published |
 | 7 | Ongoing maintenance and future feature evaluation | Planned |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -81,9 +81,9 @@ The [Batch 4 specification](BATCH_4_SPEC.md) defines fifteen additions. M18 comp
 | M19B | Device Information, Microphone Tester, Webcam Tester, QR Code Generator and Scanner | 0.4.0-dev.1 |
 | M19C | Image-to-Text, PDF Compressor, PDF Editor, PDF-to-Word Converter | 0.4.0-dev.1 |
 | M20 | Integration and release readiness, complete under DD131-B | 0.4.0-rc.1 |
-| M21 | Release preparation in progress, publication requires separate authorization | 0.4.0 |
+| M21 | Publication complete, repository synchronization pending verification | 0.4.0 |
 
-M19A–M19C and M20 are complete. The local 0.4.0 release is prepared for publication under DD131-B. Publication requires separate approval and the existing preview-first workflow. The CI optimization proposal below remains deferred.
+M19A–M19C and M20 are complete. Version 0.4.0 was published under DD131-B using the preview-first workflow. M21 repository synchronization remains pending verification. The CI optimization proposal below remains deferred.
 
 ## Post-v0.3.0 — CI optimization
 
@@ -110,4 +110,4 @@ At the M19B checkpoint, Device Information, Microphone Tester, Webcam Tester and
 
 ### Batch 4 implementation status
 
-All fifteen approved additions are implemented in the development inventory of 46 utilities. Integration and release readiness are complete under DD131-B. Publication and deployment require separate authorization.
+All fifteen approved additions are implemented in the development inventory of 46 utilities. Integration and release readiness are complete under DD131-B. Version 0.4.0 is published.
