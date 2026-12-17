@@ -5,6 +5,7 @@ import { fresh, templateTokens, type Template } from "@/lib/records";
 import { builtins } from "@/lib/builtin-templates";
 import { usePreferences } from "./preferences";
 import { Panel, Copy, attempt } from "./workbench";
+import { useToolReset } from "./batch4/use-tool-reset";
 
 const categoryColors:Record<string,string>={
   Email:"blue","Live Chat":"teal","Customer Support":"orange","Call Scripts":"purple",
@@ -37,9 +38,10 @@ export function Templates() {
   const { snapshot, save, pending } = usePreferences();
   const custom = snapshot?.records?.templates ?? [];
   const all = [...builtins, ...custom];
-  const [q, search] = useState(""), [id, select] = useState("0");
-  const [expanded,setExpanded]=useState<string[]>(["Email"]);
+  const [q, search] = useState(""), [id, select] = useState("");
+  const [expanded,setExpanded]=useState<string[]>([]);
   const [draft, set] = useState<Template>(), [message, report] = useState("");
+  useToolReset("communication-templates",()=>{search("");select("");setExpanded([]);set(undefined);report("");});
   const selected = all.find(v => v.id === id);
   const saved = custom.find(v => v.id === id);
   const standard=["Email","Live Chat","Customer Support","Call Scripts","General Professional Communication"];
@@ -52,7 +54,7 @@ export function Templates() {
     if (remove && !confirm("Delete this custom template?")) return;
     if (await save({ action: "record", store: "templates", item, remove, generation: snapshot?.generation ?? 0 })) {
       set(undefined);
-      select(remove ? "0" : item.id);
+      select(remove ? "" : item.id);
       report(remove ? "Template deleted." : "Template saved.");
       search("");
       if(!remove)setExpanded(before=>[...new Set([...before,categoryName(item.category)])]);
@@ -126,6 +128,7 @@ export function Templates() {
           }}>Edit</button><button disabled={!!pending} onClick={() => commit(saved, true)}>Delete</button></>}
         </div>
         <Preview key={selected.id + ":" + saved?.revision} body={selected.body} subject={selected.subject} /></>}
+      {!selected&&<p className="text-muted-foreground">Select a template to preview it.</p>}
       <p role="status">{message}</p>
     </Panel>
   </div>;

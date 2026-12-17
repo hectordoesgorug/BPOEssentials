@@ -263,3 +263,7 @@ The published v0.3.0 inventory remains 31 utilities. See the test plan for local
 ## OCR and PDF workspace polishing
 
 Image-to-Text now recognizes uploaded images automatically, with Retry and cancellation controls and confirmation before replacing edited text. PDF-to-Word converts after acknowledgment and shows synchronized source and approximate document previews. PDF Editor places its controls beside the page workspace on wider screens. The utility inventory and storage formats remain unchanged.
+
+## Utility interface tuning
+
+Word conversion prepares downloads automatically and regenerates edited text after a short pause. PDF Editor uses compact page controls and a single export or download action. Communication Templates opens without a selection and keeps categories collapsed until expanded. The existing storage formats and reset scope remain unchanged.

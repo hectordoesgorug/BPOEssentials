@@ -785,3 +785,11 @@ Local checks passed ESLint, TypeScript, the production build and 320 Vitest test
 Focused Chromium checks cover automatic OCR, formatting without another model load, protection of edited text, cancellation during initialization and reset. Word checks cover acknowledgment, cancellation and retry, synchronized previews, editing and generated DOCX content. The editor checks retain page operations, overlay editing and export validation.
 
 The production layouts were inspected in Light and Dark at 1440, 1024, 768 and 390 pixels. No page-level horizontal overflow was detected. The Word preview is approximate. Physical-device and manual screen-reader acceptance remain unverified.
+
+## Utility interface tuning verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 320 tests across 31 files. Focused Chromium checks passed 123 tests. The full Chromium regression passed 681 tests with no failures or skips. Git diff validation passed.
+
+Word checks cover aligned page navigation, automatic DOCX preparation, edited content, stale-download prevention, cancellation, retry and reset. Editor checks cover page controls, focus tooltips, object settings, validated export and invalidation after edits. Template checks cover the initial empty state, explicit selection, custom definitions and reset.
+
+Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels. All 24 layout measurements showed no page-level horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.

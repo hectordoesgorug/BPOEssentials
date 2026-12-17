@@ -241,6 +241,8 @@ test("templates and spelling keep literal values temporary", async ({ page }) =>
   const requests: string[] = [];
   page.on("request", r => requests.push(r.url(), r.postData() ?? ""));
   await open(page, "communication-templates");
+  await main(page).getByRole("button", { name: /^Email ·/ }).click();
+  await button(page, "Follow-up").click();
   await button(page, "Duplicate").click();
   await page.getByLabel("Template body").fill("<script>bad()</script>{{customer}} {{customer}}");
   await page.getByLabel("Subject (optional)").fill("Update for {{customer}}");

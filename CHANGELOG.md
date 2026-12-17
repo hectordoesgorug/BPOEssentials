@@ -2,6 +2,9 @@
 
 ## 0.4.0-dev.1 — Development
 
+- Prepare Word downloads automatically after conversion and edits. Compact PDF Editor page controls and keep one export or download action.
+- Start Communication Templates with collapsed categories and an empty preview.
+
 - Start OCR after image upload and Word conversion after acknowledgment. Show responsive source and result previews with retry and cancellation controls.
 - Place PDF Editor controls beside the page workspace on wider screens.
 

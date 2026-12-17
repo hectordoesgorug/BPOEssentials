@@ -198,7 +198,7 @@ DD115-A conditionally approves the candidate families below for evaluation and i
 | --- | --- | --- |
 | Tesseract.js and Tesseract.js Core | 7.0.0 each | Apache-2.0. Load the API, worker and selected core variant on OCR use. |
 | Tesseract language data | Pinned fast and full revisions below | Apache-2.0. Load only the selected language. Filipino is selected under DD126-A. |
-| docx | 9.17.0 | MIT. Load only for DOCX export. |
+| docx | 9.17.0 | MIT. Load when preparing DOCX output. |
 | qrcode-generator | 2.0.4 | MIT. Load for QR generation. |
 | jsQR | 1.4.0 | Apache-2.0. Load for scanning fallback. |
 | jsdiff | diff 9.0.0 | Approved under DD120-A, BSD-3-Clause. Bounded worker integration is complete. |
@@ -235,3 +235,5 @@ Image-to-Text starts after a valid image is decoded. Language, preprocessing and
 PDF-to-Word previews the admitted source immediately and starts conversion after feature-loss acknowledgment. Changing mode requires fresh acknowledgment. DPI and page-break changes update the conversion. Retry resumes a cancelled or failed conversion. The source and Word previews share page navigation. The editable document preview uses the reconstructed blocks and supports a plain-text editing mode. Appearance previews render the selected page on demand. The Word preview is approximate and may differ from Word pagination and formatting.
 
 PDF Editor places editing controls beside the larger page workspace on wider screens. Page operations sit above the preview. Narrow layouts stack the panels. Preview resizing leaves PDF-space coordinates unchanged.
+
+Editable Text prepares DOCX output automatically after conversion and after edits settle. Changes immediately invalidate the previous download. Preparation can be cancelled or retried, and downloading requires an explicit action. PDF Editor replaces Export PDF with Download PDF after validation. Document changes invalidate that download. Page navigation preserves it.

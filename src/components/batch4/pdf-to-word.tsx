@@ -38,23 +38,28 @@ function PagePreview({file,page,dpi,limits,label}:{file:Blob;page:number;dpi?:nu
 
 export function PdfToWord() {
   const job=useJob(),jobRef=useRef(job),[mobile,setMobile]=useState(false);
+  const docJob=useJob(),docRef=useRef(docJob);
   useEffect(()=>{jobRef.current=job;});
+  useEffect(()=>{docRef.current=docJob;});
   const [source,setSource]=useState<Source>();
   const [mode,setMode]=useState<"Editable Text"|"Preserve Appearance">("Editable Text");
   const [dpi,setDpi]=useState(150),[pages,setPages]=useState(true),[ack,setAck]=useState(false);
   const [blocks,setBlocks]=useState<TextBlock[]>(),[missing,setMissing]=useState<number[]>([]);
   const [text,setText]=useState(""),[result,setResult]=useState<Blob>(),[ready,setReady]=useState(false);
   const [paused,setPaused]=useState(false),[attempt,setAttempt]=useState(0),[page,setPage]=useState(1),[editing,setEditing]=useState(false);
+  const [docPaused,setDocPaused]=useState(false),[docAttempt,setDocAttempt]=useState(0);
   useEffect(()=>{const update=()=>setMobile(mobileLayout());update();window.addEventListener("resize",update);return ()=>window.removeEventListener("resize",update);},[]);
   const limits=useMemo(()=>pdfLimits(mobile),[mobile]);
-  function clear(){setBlocks(undefined);setMissing([]);setText("");setResult(undefined);setReady(false);setEditing(false);}
+  function clear(){docJob.reset();setDocPaused(false);setBlocks(undefined);setMissing([]);setText("");setResult(undefined);setReady(false);setEditing(false);}
+  function invalidate(){job.reset();docJob.reset();setDocPaused(false);setResult(undefined);setReady(false);}
   function reset(){job.reset();clear();setSource(undefined);setMode("Editable Text");setDpi(150);setPages(true);setAck(false);setPaused(false);setPage(1);}
   useToolReset("pdf-to-word-converter",reset);
   useEffect(()=>{
     if(!source||!ack||paused)return;
     const controller=new AbortController();
     const timer=window.setTimeout(()=>{
-      const current=jobRef.current;current.reset();clear();
+      const current=jobRef.current;current.reset();docRef.current.reset();
+      setDocPaused(false);setBlocks(undefined);setMissing([]);setText("");setResult(undefined);setReady(false);setEditing(false);
       void current.run(async(signal,report)=>{
         const combined=AbortSignal.any([signal,controller.signal]);
         return mode==="Editable Text"
@@ -69,9 +74,23 @@ export function PdfToWord() {
     return ()=>{window.clearTimeout(timer);controller.abort();};
   // The job is owned by this conversion until its inputs change.
   },[source,ack,paused,attempt,mode,dpi,pages,limits,mobile]);
+  useEffect(()=>{
+    if(!ready||!ack||mode!=="Editable Text"||!blocks||docPaused)return;
+    const controller=new AbortController();
+    const timer=window.setTimeout(()=>{
+      const current=docRef.current;
+      current.reset();
+      void current.run(async signal=>{
+        const blob=await editableDocx(text,blocks,pages,AbortSignal.any([signal,controller.signal]));
+        if(blob.size>limits.output)throw Error("The Word document exceeds the output limit.");
+        return blob;
+      },setResult);
+    },450);
+    return ()=>{window.clearTimeout(timer);controller.abort();};
+  },[ready,ack,mode,blocks,text,pages,limits,docPaused,docAttempt]);
   function load(files:File[]){
     if(source&&!window.confirm("Replace the current PDF and conversion?"))return;
-    job.reset();setPaused(true);
+    job.reset();docJob.reset();setResult(undefined);setReady(false);setPaused(true);
     void job.run(async(signal,report)=>{
       checkFiles(files,1,limits.input,limits.total);
       const {counts,features}=await pdfWork({kind:"inspect",files,limits,readOnly:true,raster:true},signal,report);
@@ -80,14 +99,6 @@ export function PdfToWord() {
   }
   function cancel(){setPaused(true);job.cancel();}
   function retry(){setPaused(false);setAttempt(n=>n+1);}
-  function exportDocx(){
-    if(!blocks)return;
-    void job.run(async signal=>{
-      const blob=await editableDocx(text,blocks,pages,signal);
-      if(blob.size>limits.output)throw Error("The Word document exceeds the output limit.");
-      return blob;
-    },setResult);
-  }
   const name=source?numbered(extensionParts(source.file.name)[0],"-converted",".docx"):"converted.docx";
   const original=blocks?blockText(blocks,pages):"";
   const edited=text!==original;
@@ -98,20 +109,20 @@ export function PdfToWord() {
       <Picker label="PDF document" accept=".pdf,application/pdf" onFiles={load}/>
       {source&&<p className="break-all">{source.file.name} · {formatBytes(source.file.size)} · {source.pages} pages</p>}
       <Segmented label="Conversion mode" options={["Editable Text","Preserve Appearance"]} value={mode}
-        onChange={v=>{setMode(v);setAck(false);setPaused(false);setResult(undefined);setReady(false);}}/>
+        onChange={v=>{invalidate();setMode(v);setAck(false);setPaused(false);}}/>
       {mode==="Editable Text"?<>
         <p className="text-sm text-muted-foreground">Reading order may be ambiguous. Columns, tables, equations and mixed formatting can change.</p>
-        <label className="check"><input type="checkbox" checked={pages} onChange={e=>{setPages(e.target.checked);setPaused(false);setResult(undefined);}}/> Preserve page breaks</label>
+        <label className="check"><input type="checkbox" checked={pages} onChange={e=>{invalidate();setPages(e.target.checked);setPaused(false);}}/> Preserve page breaks</label>
       </>:<>
         <Segmented label="Resolution" options={["96 DPI","150 DPI","200 DPI"]} value={dpi+" DPI"}
-          onChange={v=>{setDpi(parseInt(v));setPaused(false);setResult(undefined);}}/>
+          onChange={v=>{invalidate();setDpi(parseInt(v));setPaused(false);}}/>
         <p className="text-sm text-muted-foreground">Pages become images in Word. Text within them is not directly editable.</p>
       </>}
       {source&&<section className="grid gap-2 rounded-xl border border-error/60 bg-error/5 p-3">
         <h3 className="font-semibold text-error">Feature loss warning</h3>
         <p>Conversion creates a new document. Links, forms, annotations, signatures and Content Credentials may be lost.</p>
         {!!source.features.length&&<p>Detected features · {source.features.join(", ")}</p>}
-        <label className="check"><input type="checkbox" checked={ack} onChange={e=>{setAck(e.target.checked);setPaused(false);}}/> I acknowledge possible feature loss.</label>
+        <label className="check"><input type="checkbox" checked={ack} onChange={e=>{invalidate();setAck(e.target.checked);setPaused(false);}}/> I acknowledge possible feature loss.</label>
       </section>}
       {job.busy?<button onClick={cancel}>Cancel</button>:<JobStatus job={job}/>}
       {source&&ack&&(paused||job.error)&&<button onClick={retry}>Retry conversion</button>}
@@ -121,9 +132,9 @@ export function PdfToWord() {
         <h2 className="text-lg font-semibold">Original PDF</h2>
         {source?<><p className="break-all">{source.file.name} · {source.pages} pages</p>
           <div className="actions"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button>
-            <label>Page<select aria-label="Preview page" value={page} onChange={e=>setPage(Number(e.target.value))}>
+            <select className="w-auto min-w-24" aria-label="Preview page" value={page} onChange={e=>setPage(Number(e.target.value))}>
               {Array.from({length:source.pages},(_,i)=><option key={i} value={i+1}>Page {i+1}</option>)}
-            </select></label>
+            </select>
             <button disabled={page>=source.pages} onClick={()=>setPage(p=>p+1)}>Next</button></div>
           <PagePreview key={source.file.name+source.file.lastModified+page+String(mobile)} file={source.file} page={page} limits={limits} label="Original PDF page preview"/>
         </>:<p className="text-muted-foreground">Upload a PDF to preview its pages.</p>}
@@ -131,15 +142,22 @@ export function PdfToWord() {
       <Panel className="content-start">
         <h2 className="text-lg font-semibold">Word document preview</h2>
         <p className="text-sm text-muted-foreground">Approximate preview. Word pagination and formatting may differ.</p>
-        {!ready&&<p role="status">{job.busy?"Converting…":paused?"Conversion paused. Retry when ready.":"Acknowledge feature loss to convert the PDF."}</p>}
+        {!ready&&<p role="status">{job.error?"Conversion failed.":paused?"Conversion paused. Retry when ready.":job.busy||ack?"Converting…":"Acknowledge feature loss to convert the PDF."}</p>}
+        {mode==="Editable Text"&&<div className="actions">
+            <button disabled={!ready} onClick={()=>setEditing(v=>!v)}>{editing?"View":"Edit"}</button>
+            <Copy value={ready?text:""}/>
+            <button disabled={!ready} onClick={()=>downloadFile({name:name.replace(/\.docx$/i,".txt"),file:new Blob([text.replace(/\f/gu,"\n")],{type:"text/plain"})})}>Download TXT</button>
+            <button disabled={!result} onClick={()=>{if(result)downloadFile({name,file:result});}}>Download DOCX</button>
+          </div>}
         {ready&&mode==="Editable Text"&&blocks&&<>
           {!!missing.length&&<p role="alert">No extractable text on pages {missing.join(", ")}. Missing-text indicators are included.</p>}
-          <div className="actions"><button onClick={()=>setEditing(v=>!v)}>{editing?"View document":"Edit text"}</button>
-            <Copy value={text}/>
-            <button onClick={()=>downloadFile({name:name.replace(/\.docx$/i,".txt"),file:new Blob([text.replace(/\f/gu,"\n")],{type:"text/plain"})})}>Download TXT</button>
-            <button disabled={job.busy} onClick={exportDocx}>Generate DOCX</button>
-          </div>
-          {editing?<label>Edit converted text<textarea className="text-editor" value={text} onChange={e=>{setText(e.target.value);setResult(undefined);}}/></label>:
+          {!result&&<p role="status">{docPaused?"Document preparation cancelled.":docJob.error?"Document preparation failed.":"Preparing Word document…"}</p>}
+          {docJob.error&&<p role="alert">{docJob.error}</p>}
+          {docJob.busy&&<button onClick={()=>{setDocPaused(true);docJob.cancel();}}>Cancel preparation</button>}
+          {(docPaused||docJob.error)&&<button onClick={()=>{setDocPaused(false);setDocAttempt(n=>n+1);}}>Retry preparation</button>}
+          {editing?<label>Edit converted text<textarea className="text-editor" value={text} onChange={e=>{
+            docJob.reset();setResult(undefined);setDocPaused(false);setText(e.target.value);
+          }}/></label>:
             <div className="max-h-[42rem] min-h-56 overflow-auto bg-white p-6 text-slate-900 shadow-sm" aria-label="Approximate Word document">
               {pages&&<p className="mb-4 border-b border-slate-200 pb-2 text-xs text-slate-600">Page {page} of {source?.pages}</p>}
               {edited?editedPage.split("\n").map((line,i)=><p className="mb-3" key={i}>{line||" "}</p>):
@@ -151,7 +169,7 @@ export function PdfToWord() {
           <p className="text-sm text-muted-foreground">Page {page} · {dpi} DPI · Image-based text is not directly editable.</p>
           <PagePreview key={source.file.name+source.file.lastModified+page+dpi+String(mobile)} file={source.file} page={page} dpi={dpi} limits={limits} label="Word appearance page preview"/>
         </>}
-        {result&&<><p>Word document ready · {formatBytes(result.size)}</p>
+        {result&&mode==="Preserve Appearance"&&<><p>Word document ready · {formatBytes(result.size)}</p>
           <button className="primary" onClick={()=>downloadFile({name,file:result})}>Download DOCX</button></>}
       </Panel>
     </div>

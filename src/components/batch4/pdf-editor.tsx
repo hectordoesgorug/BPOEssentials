@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { MousePointer2, Type, Image, Highlighter, Eraser, Square, Slash, Pencil } from "lucide-react";
+import { MousePointer2, Type, Image, Highlighter, Eraser, Square, Slash, Pencil,
+  ArrowLeft, ArrowRight, ArrowUpToLine, ArrowDownToLine, RotateCw, Trash2, FilePlus2, type LucideIcon } from "lucide-react";
 import { Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
 import { EditorPreview } from "./pdf-editor-preview";
@@ -19,6 +20,15 @@ const initial=():History=>({past:[],present:emptyEditor(),future:[]});
 type Pending={file:File;pages:number;navigation:boolean;credentials:boolean};
 type Drag={start:Point;object:Overlay;resize:boolean};
 
+function PageAction({label,icon:Icon,disabled,onClick}:{label:string;icon:LucideIcon;disabled:boolean;onClick:()=>void}) {
+  const id=label.toLowerCase().replace(/ /g,"-");
+  return <span className="group relative inline-flex">
+    <button type="button" aria-label={label} aria-describedby={id} disabled={disabled} onClick={onClick}
+      className="grid size-11 place-items-center"><Icon size={18} aria-hidden="true"/></button>
+    <span id={id} role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background group-hover:block group-focus-within:block">{label}</span>
+  </span>;
+}
+
 export function PdfEditor() {
   const job=useJob(),[mobile,setMobile]=useState(false);
   useEffect(()=>{const update=()=>setMobile(mobileLayout());update();window.addEventListener("resize",update);return ()=>window.removeEventListener("resize",update);},[]);
@@ -29,18 +39,25 @@ export function PdfEditor() {
   const [selection,setSelection]=useState("");
   const [image,setImage]=useState<{blob:Blob;width:number;height:number;sourceBytes:number}>(),[view,setView]=useState<View>();
   const [draft,setDraft]=useState<Overlay>(),[result,setResult]=useState<Blob>();
+  const [exporting,setExporting]=useState(false);
+  const exportToken=useRef(0),exportActive=useRef(false);
   const drag=useRef<Drag|null>(null),path=useRef<Point[]|null>(null);
   const [documents]=useState(()=>new WeakMap<Blob,{name:string;pages:number}>());
   const state=history.present,page=state.pages[index],objects=page?state.objects[page.id]??[]:[];
   const object=objects.find(o=>o.id===selected);
+  function invalidateExport(){
+    exportToken.current++;
+    if(exportActive.current){exportActive.current=false;job.reset();setExporting(false);}
+    setResult(undefined);
+  }
   function reset(){
-    job.reset();setHistory(initial());setIndex(0);setTool("Select");setSelected(undefined);
+    invalidateExport();job.reset();setHistory(initial());setIndex(0);setTool("Select");setSelected(undefined);
     setPending(undefined);setAck(false);setSelection("");setImage(undefined);setView(undefined);setDraft(undefined);setResult(undefined);
     drag.current=null;path.current=null;
   }
   useToolReset("pdf-editor",reset);
   function apply(next:EditorState){
-    try{setHistory(commit(history,next,limits));setResult(undefined);job.setError("");return true;}
+    try{const updated=commit(history,next,limits);invalidateExport();setHistory(updated);job.setError("");return true;}
     catch(e){job.setError(e instanceof Error?e.message:"Invalid edit.");return false;}
   }
   function replace(o:Overlay){
@@ -50,7 +67,8 @@ export function PdfEditor() {
   function selectPage(n:number){setIndex(Math.max(0,Math.min(state.pages.length-1,n)));setSelected(undefined);setDraft(undefined);drag.current=null;path.current=null;}
   function step(direction:"undo"|"redo"){
     const next=direction==="undo"?undo(history):redo(history);
-    setHistory(next);setIndex(i=>Math.max(0,Math.min(i,next.present.pages.length-1)));setSelected(undefined);setDraft(undefined);setResult(undefined);
+    if(next===history)return;
+    invalidateExport();setHistory(next);setIndex(i=>Math.max(0,Math.min(i,next.present.pages.length-1)));setSelected(undefined);setDraft(undefined);
   }
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
@@ -186,8 +204,10 @@ export function PdfEditor() {
       },replace);
     }else replace(next);
   }
-  function exportPdf(){
-    void job.run(async(signal,report)=>{
+  async function exportPdf(){
+    const token=++exportToken.current;
+    exportActive.current=true;setExporting(true);
+    await job.run(async(signal,report)=>{
       const blob=await exportEditor(state,limits,signal,report);
       const check=await pdfWork({kind:"inspect",files:[blob],limits:{...pdfCaps,input:pdfCaps.output},readOnly:false},signal,report);
       if(check.counts[0]!==state.pages.length)throw Error("Exported page count does not match.");
@@ -200,7 +220,8 @@ export function PdfEditor() {
         }
       }finally{await handle.close();}
       signal.throwIfAborted();return blob;
-    },setResult);
+    },blob=>{if(exportToken.current===token)setResult(blob);});
+    if(exportToken.current===token){exportActive.current=false;setExporting(false);}
   }
   const display=draft?(objects.some(o=>o.id===draft.id)?objects.map(o=>o.id===draft.id?draft:o):[...objects,draft]):objects;
   return <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(15rem,30%)_minmax(0,1fr)]">
@@ -225,9 +246,9 @@ export function PdfEditor() {
         <button disabled={job.busy||!history.future.length} onClick={()=>step("redo")}>Redo</button>
       </div>
       {page&&<>
-        <fieldset disabled={job.busy}>
+        <fieldset disabled={job.busy} className="@container">
           <legend className="mb-2 text-sm font-medium">Editing tool</legend>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1">
+          <div className="grid grid-cols-3 gap-1 @max-[11rem]:grid-cols-2">
             {kinds.map((kind,i)=>{const Icon=icons[i];return <label key={kind} className="relative">
               <input type="radio" name="editing-tool" checked={tool===kind} onChange={()=>{setTool(kind);setSelected(undefined);}}
                 className="peer absolute inset-0 z-10 h-full min-h-0 w-full cursor-pointer opacity-0"/>
@@ -259,30 +280,31 @@ export function PdfEditor() {
             <label>Text<input name="text" defaultValue={object.text} maxLength={1000}/></label>
             <label className="check"><input name="bold" type="checkbox" defaultChecked={object.bold}/> Helvetica Bold</label>
           </>}
-          <div className="actions"><button disabled={job.busy} type="submit">Apply object settings</button>
+          <div className="actions"><button disabled={job.busy} type="submit">Apply</button>
             <button disabled={job.busy} type="button" onClick={remove}>Delete object</button></div>
         </form>}
       </>}
-      <div className="actions"><button className="primary" disabled={!page||job.busy||!!pending} onClick={exportPdf}>Export PDF</button></div>
+      <div className="actions">{result?
+        <button className="primary" onClick={()=>downloadFile({name:numbered(extensionParts("edited.pdf")[0],"",".pdf"),file:result})}>Download PDF</button>:
+        <button className="primary" disabled={!page||job.busy||!!pending} onClick={()=>void exportPdf()}>{exporting?"Exporting…":"Export PDF"}</button>}
+      </div>
       <JobStatus job={job}/>
-      {result&&<div className="actions"><button className="primary" onClick={()=>downloadFile({
-        name:numbered(extensionParts("edited.pdf")[0],"",".pdf"),file:result})}>Download edited PDF</button></div>}
       {page&&!view&&<span className="sr-only">Loading page preview</span>}
     </Panel>
     <Panel>
       <h2 className="text-lg font-semibold">PDF workspace</h2>
       {page?<>
-        <label>Current page<select value={index} disabled={job.busy} onChange={e=>selectPage(Number(e.target.value))}>
+        <div className="flex flex-wrap items-center gap-1">
+        <select aria-label="Current page" className="w-auto min-w-24" value={index} disabled={job.busy} onChange={e=>selectPage(Number(e.target.value))}>
           {state.pages.map((p,i)=><option key={p.id} value={i}>Page {i+1}</option>)}
-        </select></label>
-        <div className="actions">
-          <button disabled={job.busy||index===0} onClick={()=>selectPage(index-1)}>Previous</button>
-          <button disabled={job.busy||index===state.pages.length-1} onClick={()=>selectPage(index+1)}>Next</button>
-          <button disabled={job.busy||index===0} onClick={()=>pageAction("left")}>Move page up</button>
-          <button disabled={job.busy||index===state.pages.length-1} onClick={()=>pageAction("right")}>Move page down</button>
-          <button disabled={job.busy} onClick={()=>pageAction("rotate")}>Rotate page</button>
-          <button disabled={job.busy||state.pages.length===1} onClick={()=>pageAction("delete")}>Delete page</button>
-          <button disabled={job.busy} onClick={addBlank}>Insert blank page</button>
+        </select>
+          <PageAction label="Previous" icon={ArrowLeft} disabled={job.busy||index===0} onClick={()=>selectPage(index-1)}/>
+          <PageAction label="Next" icon={ArrowRight} disabled={job.busy||index===state.pages.length-1} onClick={()=>selectPage(index+1)}/>
+          <PageAction label="Move page up" icon={ArrowUpToLine} disabled={job.busy||index===0} onClick={()=>pageAction("left")}/>
+          <PageAction label="Move page down" icon={ArrowDownToLine} disabled={job.busy||index===state.pages.length-1} onClick={()=>pageAction("right")}/>
+          <PageAction label="Rotate page" icon={RotateCw} disabled={job.busy} onClick={()=>pageAction("rotate")}/>
+          <PageAction label="Delete page" icon={Trash2} disabled={job.busy||state.pages.length===1} onClick={()=>pageAction("delete")}/>
+          <PageAction label="Insert blank page" icon={FilePlus2} disabled={job.busy} onClick={addBlank}/>
         </div>
         <div className="flex min-w-0 justify-center"><EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onDown={down} onMove={move} onUp={up}/></div>
       </>:<><p className="text-sm text-muted-foreground">Add a PDF or insert a blank page to start editing.</p>

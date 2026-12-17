@@ -12,7 +12,10 @@ test("template categories expand independently and search includes custom catego
   await page.goto("/tools/communication-templates");
   const email=page.getByRole("button",{name:/^Email ·/});
   const chat=page.getByRole("button",{name:/^Live Chat ·/});
-  await expect(email).toHaveAttribute("aria-expanded","true");
+  await expect(email).toHaveAttribute("aria-expanded","false");
+  await expect(chat).toHaveAttribute("aria-expanded","false");
+  await expect(page.getByText("Select a template to preview it.")).toBeVisible();
+  await email.click();
   await chat.click();
   await expect(chat).toHaveAttribute("aria-expanded","true");
   await expect(email).toHaveAttribute("aria-expanded","true");

@@ -68,17 +68,24 @@ test("OCR recognizes each approved language",async({page})=>{
 test("Word conversion marks missing text and produces both document modes",async({page})=>{
   test.setTimeout(120000);
   await page.goto("/tools/pdf-to-word-converter");await uploadPdf(page);
+  const previous=await page.getByRole("button",{name:"Previous",exact:true}).boundingBox();
+  const selector=await page.getByLabel("Preview page").boundingBox();
+  const next=await page.getByRole("button",{name:"Next",exact:true}).boundingBox();
+  expect(previous&&selector&&next).toBeTruthy();
+  expect(Math.abs((previous!.y+previous!.height/2)-(selector!.y+selector!.height/2))).toBeLessThan(2);
+  expect(Math.abs((next!.y+next!.height/2)-(selector!.y+selector!.height/2))).toBeLessThan(2);
   await expect(page.getByRole("heading",{name:"Feature loss warning"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Generate DOCX"})).toHaveCount(0);
   await page.getByLabel("I acknowledge possible feature loss.").check();
   await expect(page.getByRole("alert").filter({hasText:"No extractable text"})).toContainText("3");
   await expect(page.getByLabel("Approximate Word document")).toContainText("Quarterly support report");
-  await page.getByRole("button",{name:"Edit text",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeEnabled({timeout:90000});
+  await page.getByRole("button",{name:"Edit",exact:true}).click();
   await expect(page.getByLabel("Edit converted text")).toHaveValue(/Quarterly support report/);
   await page.getByLabel("Edit converted text").fill("Updated report");
-  await page.getByRole("button",{name:"View document"}).click();
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeDisabled();
+  await page.getByRole("button",{name:"View",exact:true}).click();
   await expect(page.getByLabel("Approximate Word document")).toContainText("Updated report");
-  await page.getByRole("button",{name:"Generate DOCX"}).click();
   await expect(page.getByRole("button",{name:"Download DOCX"})).toBeVisible();
   const editedDownload=page.waitForEvent("download");await page.getByRole("button",{name:"Download DOCX"}).click();
   const editedStream=await (await editedDownload).createReadStream(),editedChunks:Buffer[]=[];
@@ -94,7 +101,7 @@ test("Word conversion marks missing text and produces both document modes",async
   expect((xml.match(/<w:sectPr/g)??[]).length).toBe(3);
   expect(xml).toContain('w:w="7200"');
   await page.getByRole("button",{name:"Reset",exact:true}).click();await page.getByRole("button",{name:"Confirm Reset"}).click();
-  await expect(button).toHaveCount(0);
+  await expect(button).toBeDisabled();
 });
 
 test("OCR protects edits and formats existing text without another model load",async({page,context})=>{
@@ -157,7 +164,7 @@ test("Editor preserves page identity through edits and exports a validated PDF",
   await page.getByRole("radio",{name:"Text",exact:true}).check();
   await page.getByRole("button",{name:"Add at page center"}).click();
   await page.getByRole("textbox",{name:"Text",exact:true}).fill("Review note");
-  await page.getByRole("button",{name:"Apply object settings"}).click();
+  await page.getByRole("button",{name:"Apply",exact:true}).click();
   await page.getByRole("button",{name:"Rotate page"}).click();
   await page.getByRole("button",{name:"Move page down"}).click();
   await page.getByRole("button",{name:"Delete page"}).click();
@@ -166,13 +173,20 @@ test("Editor preserves page identity through edits and exports a validated PDF",
   await page.getByRole("button",{name:"Insert blank page"}).click();
   await expect(page.getByLabel("Current page").locator("option")).toHaveCount(4);
   await page.getByRole("button",{name:"Export PDF"}).click();
-  const button=page.getByRole("button",{name:"Download edited PDF"});await expect(button).toBeVisible({timeout:90000});
+  const button=page.getByRole("button",{name:"Download PDF",exact:true});await expect(button).toBeVisible({timeout:90000});
   const download=page.waitForEvent("download");await button.click();
   const stream=await (await download).createReadStream(),chunks:Buffer[]=[];
   for await(const chunk of stream)chunks.push(Buffer.from(chunk));
   const result=await PDFDocument.load(Buffer.concat(chunks));
   expect(result.getPageCount()).toBe(4);
   expect(result.getPage(1).getRotation().angle).toBe(90);
+  await page.getByRole("button",{name:"Previous",exact:true}).click();
+  await expect(button).toBeVisible();
+  await page.getByRole("button",{name:"Rotate page"}).click();
+  await expect(button).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Export PDF"})).toBeEnabled();
+  await page.getByRole("button",{name:"Undo"}).click();
+  await expect(page.getByRole("button",{name:"Export PDF"})).toBeEnabled();
   await page.getByRole("button",{name:"Reset",exact:true}).click();await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(button).toHaveCount(0);
 });
@@ -223,4 +237,46 @@ test("Editor imports selected pages and supports visual tools",async({page})=>{
   await page.getByRole("button",{name:"Delete object"}).click();
   await page.getByRole("button",{name:"Undo"}).click();
   await expect(page.getByLabel("Overlay object").locator("option")).toHaveCount(6);
+});
+
+test("templates start collapsed and reset preserves the approved reset scope",async({page})=>{
+  await page.goto("/tools/communication-templates");
+  const categories=page.getByRole("button",{name:/ · \d+$/});
+  await expect(categories).toHaveCount(5);
+  for(const category of await categories.all())await expect(category).toHaveAttribute("aria-expanded","false");
+  await expect(page.getByText("Select a template to preview it.")).toBeVisible();
+  await page.getByRole("button",{name:/^Email ·/}).click();
+  await expect(page.getByText("Select a template to preview it.")).toBeVisible();
+  await page.getByRole("button",{name:"Follow-up",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Follow-up"})).toBeVisible();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm Reset"}).click();
+  await expect(page.getByText("Select a template to preview it.")).toBeVisible();
+  await expect(page.getByRole("button",{name:/^Email ·/})).toHaveAttribute("aria-expanded","false");
+});
+
+test("editor page controls expose names and focus tooltips",async({page})=>{
+  await page.goto("/tools/pdf-editor");
+  await page.getByRole("button",{name:"Insert blank page"}).click();
+  await expect(page.getByRole("button",{name:"Delete page"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Previous"})).toBeDisabled();
+  const rotate=page.getByRole("button",{name:"Rotate page"});
+  await rotate.focus();
+  await expect(page.getByRole("tooltip",{name:"Rotate page"})).toBeVisible();
+  await rotate.click();
+  await page.getByRole("button",{name:"Insert blank page"}).click();
+  await expect(page.getByRole("button",{name:"Delete page"})).toBeEnabled();
+});
+
+test("reset discards pending Word preparation after an edit",async({page})=>{
+  await page.goto("/tools/pdf-to-word-converter");await uploadPdf(page);
+  await page.getByLabel("I acknowledge possible feature loss.").check();
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeEnabled({timeout:90000});
+  await page.getByRole("button",{name:"Edit",exact:true}).click();
+  await page.getByLabel("Edit converted text").fill("Unsaved revision");
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeDisabled();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm Reset"}).click();
+  await page.waitForTimeout(700);
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeDisabled();
 });
