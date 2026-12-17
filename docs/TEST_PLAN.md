@@ -1,5 +1,21 @@
 # Test plan
 
+## v0.4.0 release acceptance
+
+M20 is complete under [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness), which supersedes DD131-A. The local v0.4.0 release is prepared for publication. Production remains v0.3.0.
+
+[Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50149570660) passed for `bc64625dd3312461aaf22b65cbb46c15d9ac5fb0`. Protected preview `dpl_7x218K23BE6xth4uMsVcHazRqjSb` was ready at that revision. Production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` serves v0.3.0.
+
+The consolidated local and release-candidate regressions passed. Supplemental Firefox and Playwright WebKit checks covered the recorded routes and layouts. Protected-preview safeguards were confirmed. Representative hosted smoke checks covered all fifteen Batch 4 utilities. Hosted English OCR succeeded, PDF output was validated, and Microsoft Word opened both generated DOCX modes. Existing storage, backup and recovery checks covered synthetic data.
+
+The hosted document review requested an export and exercised synthetic import, invalid-backup rejection and note persistence. The downloaded backup was not independently inspected. A subsequent focused attempt could not authenticate to the protected preview, so actual worker response CSP and the two-language model and lazy-loading network trace remain unverified. Source configuration alone does not establish hosted headers. The analytics metadata discrepancy was investigated without identifying a tracking integration or sampled analytics traffic.
+
+Physical desktop and Android devices, native media behavior and permissions, further native-browser acceptance, native screen-reader announcements, exhaustive Word visual fidelity, and in-place production upgrade and rollback remain unverified. Playwright WebKit does not establish native Safari acceptance. Production profiles were not modified.
+
+The final local v0.4.0 metadata and documentation preparation passed lint (11.0 s), typecheck (4.8 s), Vitest (320 tests in 31 files, 5.5 s), the production build (9.6 s), Chromium Playwright (681 tests, 491 s) and `git diff --check`. No tests failed or were skipped. Playwright reported that `NO_COLOR` was ignored because `FORCE_COLOR` was set. Git warned about future LF-to-CRLF conversion of the package files.
+
+The fresh build displays v0.4.0 and contains all 46 utility routes across twelve categories. The lockfile changes only the two root application version fields. Storage and backup formats remain at version 4.
+
 ## v0.4.0-rc.1 release readiness
 
 The consolidated local audit ran on Windows against `d4433b4668ee558588dfe92e7dd1edf32d14c656` at 0.4.0-dev.1. Lint, typecheck, production build and `git diff --check` passed. Vitest passed 320 tests across 31 files and Chromium passed 681 cases across desktop, tablet and mobile. Supplemental Firefox and Playwright WebKit layout checks passed 32 combinations each across seven routes, two widths and two color schemes. `npm audit --json` reported zero known vulnerabilities at inspection time. A limited credential-pattern scan found no matches in 737 distributed text artifacts. These checks do not establish comprehensive security assurance.

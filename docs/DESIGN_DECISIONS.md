@@ -1446,3 +1446,13 @@ Use standard Helvetica and Helvetica Bold with WinAnsi encoding. Normalize to NF
 **Status:** Accepted
 
 Limit overlays to 500/1,000 total and 100/200 per page on mobile/desktop. Limit images to 20/40 and cumulative image source bytes to 20/40 MiB. Allow 100/200 freehand paths, 1,000 points per path and 20,000/50,000 points overall. Limit history to 25/50 steps, total pages to 150/300, cumulative PDF sources to 25/50 MiB and output to 50/100 MiB. These ceilings require device validation.
+
+## DD131-B — Final release readiness
+
+**Status:** Accepted. Supersedes DD131-A.
+
+M20 is complete with residual verification risk accepted. Development and polishing, consolidated local and release-candidate regression, supplemental Firefox and Playwright WebKit checks, and protected-preview safeguards support the decision. Representative hosted acceptance covered all fifteen Batch 4 utilities, including successful OCR, validated PDF output and Microsoft Word opening both generated DOCX modes. Existing storage, backup and recovery verification also supports acceptance. See the [release acceptance record](TEST_PLAN.md#v040-release-acceptance) for scope and provenance.
+
+The actual hosted OCR worker response CSP, complete model-request and lazy-loading trace, and independent inspection of the downloaded hosted v4 backup were unavailable. Physical devices and native media permissions, additional native-browser acceptance, native screen-reader announcements, exhaustive Microsoft Word visual-fidelity comparison, and in-place production upgrade and rollback remain unverified. These limitations do not establish failed functionality. Production upgrade and rollback were deliberately not tested on real profiles.
+
+The analytics metadata discrepancy was investigated. No tracking integration or sampled analytics traffic was identified, and no application or hosting correction was established as necessary. DD131-B accepts residual risk within the recorded scope and does not establish exhaustive verification. M21 publication remains subject to separate authorization and the preview-first workflow.

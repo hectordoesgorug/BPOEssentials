@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. All fifteen Batch 4 utilities are implemented in the local v0.4.0-rc.1 candidate. Hosted and manual acceptance remain pending.
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. M20 is complete under DD131-B. M21 is preparing v0.4.0 locally for publication, with the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -80,10 +80,10 @@ The [Batch 4 specification](BATCH_4_SPEC.md) defines fifteen additions. M18 comp
 | M19A | Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, Speaker and Headphone Tester | 0.4.0-dev.1 |
 | M19B | Device Information, Microphone Tester, Webcam Tester, QR Code Generator and Scanner | 0.4.0-dev.1 |
 | M19C | Image-to-Text, PDF Compressor, PDF Editor, PDF-to-Word Converter | 0.4.0-dev.1 |
-| M20 | Integration and release readiness, in progress | 0.4.0-rc.1 |
-| M21 | Publication and reconciliation, pending authorization | 0.4.0 |
+| M20 | Integration and release readiness, complete under DD131-B | 0.4.0-rc.1 |
+| M21 | Release preparation in progress, publication requires separate authorization | 0.4.0 |
 
-M19A–M19C are complete. The current local candidate is 0.4.0-rc.1. Use focused verification during development and full regression at M20 under DD117-A. Publication requires separate approval and the existing preview-first workflow. The CI optimization proposal below remains deferred.
+M19A–M19C and M20 are complete. The local 0.4.0 release is prepared for publication under DD131-B. Publication requires separate approval and the existing preview-first workflow. The CI optimization proposal below remains deferred.
 
 ## Post-v0.3.0 — CI optimization
 
@@ -110,4 +110,4 @@ At the M19B checkpoint, Device Information, Microphone Tester, Webcam Tester and
 
 ### Batch 4 implementation status
 
-All fifteen approved additions are implemented in the development inventory of 46 utilities. The next milestone covers integration and release readiness. Publication and deployment require separate authorization.
+All fifteen approved additions are implemented in the development inventory of 46 utilities. Integration and release readiness are complete under DD131-B. Publication and deployment require separate authorization.

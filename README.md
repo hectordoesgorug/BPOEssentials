@@ -143,10 +143,10 @@ Run `npx playwright install chromium --only-shell` before the first browser test
 
 Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the application version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).
 
-## Local release candidate
+## Version 0.4.0 — prepared locally
 
 Image-to-Text recognizes one local JPEG, PNG or WebP in six languages. Select a rectangular region or use the whole image, then edit, copy or download the text. Recognition quality varies with the image.
 
 PDF-to-Word Converter offers simplified editable text and page-image output. Complex layouts can change in editable mode. PDF Editor adds visual overlays and organizes pages. Whiteout can leave underlying content recoverable. Keep the original PDF and download the validated result when ready.
 
-The local v0.4.0-rc.1 candidate contains 46 utilities across twelve categories. Files and editing sessions remain in memory. IndexedDB, preferences and backups remain at version 4. The public site continues to serve v0.3.0. See the [test plan](docs/TEST_PLAN.md) for verification and outstanding acceptance.
+The prepared v0.4.0 release contains 46 utilities across twelve categories. Files and editing sessions remain in memory. IndexedDB, preferences and backups remain at version 4. The public site continues to serve v0.3.0. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) for verification and accepted limitations.

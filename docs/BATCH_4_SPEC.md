@@ -1,6 +1,6 @@
 # Batch 4 specifications
 
-**Status** — All fifteen Batch 4 utilities are implemented under [DD094–DD130](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). The local 0.4.0-rc.1 candidate contains 46 utilities across twelve categories. Published v0.3.0 contains 31 utilities across eleven categories. Hosted and manual acceptance remain pending.
+**Status** — All fifteen Batch 4 utilities are implemented under [DD094–DD130](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). The locally prepared 0.4.0 release contains 46 utilities across twelve categories. Published v0.3.0 contains 31 utilities across eleven categories. M20 is complete with the limitations recorded in [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness).
 
 ## Shared requirements
 

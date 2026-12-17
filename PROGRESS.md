@@ -1,8 +1,8 @@
 # Project progress
 
-## 2026-12-18 — v0.4.0-rc.1 local candidate
+## 2026-12-18 — v0.4.0 prepared locally
 
-All fifteen Batch 4 additions are implemented. The local candidate contains 46 utilities across twelve categories and retains storage formats 4. Published v0.3.0 remains at 31 utilities across eleven categories. Release readiness is in progress, with hosted and manual acceptance pending. See the [test plan](docs/TEST_PLAN.md) and [roadmap](docs/ROADMAP.md).
+M20 is complete under DD131-B with documented verification limitations. M21 release preparation is in progress. The prepared version contains 46 utilities across twelve categories and retains storage formats 4. Published v0.3.0 remains at 31 utilities across eleven categories. See the [acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) and [roadmap](docs/ROADMAP.md).
 
 ## 2026-12-17 — PDF Compressor checkpoint
 
@@ -226,15 +226,15 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Versioning | SemVer (DD010). Version 0.3.0 published December 17, 2026 PHT |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 31 public utilities across eleven categories in 0.3.0 |
+| Tool registry | 31 public utilities across eleven categories in 0.3.0. The prepared 0.4.0 release contains 46 across twelve categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1–3 and Holiday Calendar released. M16 complete within accepted limitations; M17 publication complete |
-| Automated tests/builds and CI | [Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063) passed at 1ac9158. Local release verification is recorded in the [test plan](docs/TEST_PLAN.md#release-preparation-and-acceptance) |
+| Application implementation | Batches 1–3 and Holiday Calendar released. Batch 4 complete, with M20 accepted under DD131-B and M21 preparation in progress |
+| Automated tests/builds and CI | [v0.4.0 candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50149570660) passed at bc64625. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) |
 | Vercel setup and deployment | Production serves v0.3.0. The maintainer confirmed Standard Protection, disabled automatic production domain assignment and manual promotion |
 | Releases | Website, annotated tags and GitHub Releases published through 0.3.0. |
 

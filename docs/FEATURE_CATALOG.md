@@ -80,7 +80,7 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14�
 
 ### Batch 4 — Additional utilities (15 implemented)
 
-The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. All fifteen tools are implemented in the local 0.4.0-rc.1 candidate, bringing the inventory to 46 utilities across twelve categories. None are included in the published 0.3.0 release.
+The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. All fifteen tools are implemented in the locally prepared 0.4.0 release, bringing the inventory to 46 utilities across twelve categories. None are included in the published 0.3.0 release.
 
 | Utility | Category | Decision |
 | --- | --- | --- |
