@@ -2,12 +2,12 @@
 
 ## 0.4.0-dev.1 — Development
 
-- Add Device Information, Microphone Tester and Webcam Tester. Capture uses dedicated documents with scoped permissions. QR integration remains pending dependency approval.
+- Add Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. Capture uses dedicated documents with scoped permissions. QR generation and decoding run locally.
 
 - Add Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester.
 - Refine comparison, typing, shortcut filters, generators and diagnostics with compact controls, clearer results and aligned keyboard layouts.
-- Add Diagnostics to the directory. The development inventory now contains 38 utilities.
-- Use bounded local comparison and secure random generation with the attributed EFF Long Wordlist. Storage and backup formats remain at version 4. M19B and M19C remain pending.
+- Add Diagnostics to the directory. The development inventory now contains 42 utilities.
+- Use bounded local comparison and secure random generation with the attributed EFF Long Wordlist. Storage and backup formats remain at version 4. M19C remains pending.
 
 
 ## 0.3.0 — 2026-12-17

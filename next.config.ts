@@ -28,7 +28,7 @@ const config: NextConfig = {
     }];
     const mediaPolicy = [...policy.filter(directive => !directive.startsWith("img-src ")),
       "media-src 'self' blob:", "img-src 'self' data: blob:"];
-    return [...common, ...["microphone", "webcam"].map(kind => ({
+    return [...common, ...["microphone", "webcam", "qr"].map(kind => ({
       source: "/media/" + kind,
       headers: [
         { key: "Permissions-Policy", value: kind === "microphone"

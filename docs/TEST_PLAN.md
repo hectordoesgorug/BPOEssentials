@@ -679,3 +679,24 @@ Production responses contained the expected route-specific Permissions-Policy an
 The initial focused run used the wrong invoice tab and was corrected. Supplemental WebKit testing exposed a DOMException handling difference, which was corrected. Firefox and WebKit checks covered headers, reports and simulated rejection. Five fake-capture checks per engine require Chromium flags and were skipped.
 
 Visual inspection covered the three tools and their media launch documents in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. Native permission prompts, physical microphone and camera behavior, native Safari and Edge, physical Android and spoken screen-reader acceptance remain pending. No CI or deployment was initiated.
+
+## M19B QR and consolidated verification
+
+Local checks on 2026-12-17 covered the four M19B utilities after DD122-A approval.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed without warnings |
+| npm run typecheck | Passed |
+| npm test | 301 passed across 26 files |
+| npm run build | Passed, including 52 static pages |
+| npm run test:e2e -- tests/batch4-qr.spec.ts --workers=3 --reporter=line | 9 passed |
+| npm run test:e2e -- tests/home.spec.ts tests/distribution.spec.ts --workers=3 --reporter=line | 42 passed |
+| npm run test:e2e -- --workers=3 --reporter=line | 591 passed in Chromium |
+| Firefox and WebKit desktop QR and media checks | 5 passed and 6 skipped per engine |
+| npm audit --omit=dev | 0 vulnerabilities |
+| git diff --check | Passed |
+
+QR checks covered structured payloads, Unicode round trips, capacity and quiet zones, SVG geometry, PNG upload and explicit paste, safe link handling, and live scanning with a synthetic camera stream. Production response headers isolate the QR camera document. The first full run had three failures from an outdated Developer Utilities count. Updating the count resolved them. A supplemental WebKit run needed a hydration wait before entering text, and the rerun passed. The six skipped checks per alternate engine require Chromium capture flags or canvas captureStream.
+
+Visual inspection covered the four tools and their media documents in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. Physical devices, native Safari and Edge, native permission prompts, physical Android and spoken screen-reader acceptance remain pending.

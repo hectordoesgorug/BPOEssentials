@@ -1385,6 +1385,6 @@ See the [Batch 4 specification](BATCH_4_SPEC.md) and [verification plan](TEST_PL
 
 ## DD122-A — QR dependency review
 
-**Status:** Proposed, awaiting explicit owner approval.
+**Status:** Accepted
 
-The candidates are qrcode-generator 2.0.4 (MIT) and jsqr 1.4.0 (Apache-2.0). The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records artifact integrity, license and security checks. Integration requires approval of these exact versions. No packages have been added to the application.
+Use qrcode-generator 2.0.4 (MIT) for generation and jsqr 1.4.0 (Apache-2.0) for local decoding when native detection is unavailable or unsuccessful. The exact versions were approved on 2026-12-17. The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records artifact integrity, license and security checks.

@@ -106,4 +106,4 @@ Reviewed feature inventory; approved first-release scope (DD007); settled blocki
 
 ## M19B development status
 
-Device Information, Microphone Tester and Webcam Tester are implemented. QR Code Generator and Scanner awaits explicit DD122-A dependency approval. M19C remains pending. The development version stays at 0.4.0-dev.1.
+Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner are implemented. M19C remains pending. The development version stays at 0.4.0-dev.1.

@@ -1,6 +1,6 @@
 # Batch 4 specifications
 
-**Status** — Scope approved under [DD094–DD121](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The published 0.3.0 registry contains 31 utilities across eleven categories. Development version 0.4.0-dev.1 adds the seven M19A utilities, bringing the local registry to 38 utilities across twelve categories. M19B and M19C remain pending.
+**Status** — Scope approved under [DD094–DD122](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The published 0.3.0 registry contains 31 utilities across eleven categories. Development version 0.4.0-dev.1 contains 42 utilities across twelve categories after M19A and M19B. M19C remains pending.
 
 ## Shared requirements
 
@@ -214,6 +214,6 @@ Background Remover, Internet Speed Test and Grammar Checker are deferred. Websit
 
 ## M19B implementation status
 
-Device Information, Microphone Tester and Webcam Tester are implemented. The QR utility remains pending explicit DD122-A approval. The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records the candidate review.
+Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner are implemented. DD122-A approved the pinned QR dependencies. The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records the review.
 
 Microphone and webcam launch separate documents. They request access only after Start, stop tracks on exit or device changes, and retain recordings and images in memory. Webcam mirroring applies to the preview only. Browser-reported device values can be reduced or unavailable.

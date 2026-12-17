@@ -151,6 +151,8 @@ Text comparison runs in a same-origin worker with edit, time and output limits. 
 
 ## Media documents
 
-The microphone and webcam launch routes open `/media/microphone` and `/media/webcam` in separate tabs with `noopener` and `noreferrer`. The ordinary application retains its shell and session state. Media documents use a standalone frame with ordinary document links. Route-specific response headers allow only the required capture capability and permit local blob playback and images. All other routes retain the restrictive policy.
+The microphone, webcam and live QR launch routes open `/media/microphone`, `/media/webcam` and `/media/qr` in separate tabs with `noopener` and `noreferrer`. The ordinary application retains its shell and session state. Media documents use a standalone frame with ordinary document links. Route-specific response headers allow only the required capture capability and permit local blob playback and images. All other routes retain the restrictive policy.
 
 Capture begins after Start, and switching devices stops the previous tracks. Page hiding, navigation, interruption and teardown stop capture. Audio analysis connects only to an analyser. Recording and still-image URLs remain in memory and are revoked when cleared or replaced. Browser policy support and native permission prompts require platform verification.
+
+QR generation loads qrcode-generator on demand. Scanning uses the browser detector where available and loads jsqr as a local fallback. Image processing is bounded to 12 MiB and 16 megapixels, with a maximum decoded canvas dimension of 2048 pixels. Live scanning processes frames sequentially and stops capture after detection. Decoded content is rendered as text. Only validated HTTP and HTTPS links can be opened explicitly. QR content and credentials remain outside persistent storage.

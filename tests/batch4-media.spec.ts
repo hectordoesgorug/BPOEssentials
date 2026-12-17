@@ -7,8 +7,10 @@ test("production permission headers isolate capture documents", async ({ page, r
   for (const [path, policy] of [
     ["/tools/device-information", "camera=(), microphone=()"],
     ["/tools/microphone-tester", "camera=(), microphone=()"],
+    ["/tools/qr-code-generator-scanner", "camera=(), microphone=()"],
     ["/media/microphone", "camera=(), microphone=(self)"],
     ["/media/webcam", "camera=(self), microphone=()"],
+    ["/media/qr", "camera=(self), microphone=()"],
   ]) {
     const response = await request.get(path);
     expect(response.headers()["permissions-policy"]).toContain(policy);

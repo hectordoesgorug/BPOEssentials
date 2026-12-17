@@ -1,7 +1,7 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
-  Monitor, Mic, Webcam, type LucideIcon,
+  Monitor, Mic, Webcam, QrCode, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
@@ -336,6 +336,7 @@ export const tools: readonly Tool[] = [
   { id: "device-information", name: "Device Information", description: "Inspect browser-reported device, display and website storage information.", category: "Diagnostics", route: "/tools/device-information", icon: Monitor, keywords: ["system","browser","hardware","storage"], available: true },
   { id: "microphone-tester", name: "Microphone Tester", description: "Inspect microphone levels and record a short local audio sample.", category: "Diagnostics", route: "/tools/microphone-tester", icon: Mic, keywords: ["audio","recording","input","sound"], available: true },
   { id: "webcam-tester", name: "Webcam Tester", description: "Preview a camera and capture a local still image.", category: "Diagnostics", route: "/tools/webcam-tester", icon: Webcam, keywords: ["camera","preview","video"], available: true },
+  { id: "qr-code-generator-scanner", name: "QR Code Generator and Scanner", description: "Generate and scan QR codes locally.", category: "Developer Utilities", route: "/tools/qr-code-generator-scanner", icon: QrCode, keywords: ["qr","barcode","scan","wifi"], available: true },
 ];
 
 export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));

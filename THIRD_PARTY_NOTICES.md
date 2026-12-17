@@ -155,13 +155,13 @@ The unchanged [EFF Long Wordlist](public/data/eff-large-wordlist.txt) is from [E
 
 ## QR dependency candidates
 
-DD122-A remains pending. Neither candidate is distributed with the application. The published npm tarballs were inspected on 2026-12-17 without installing them.
+DD122-A approved the following exact versions on 2026-12-17. Both are integrated in the development application and loaded on demand. The published npm tarballs were inspected before installation.
 
 | Package | License and upstream | Registry SHA-512 integrity |
 | --- | --- | --- |
 | qrcode-generator 2.0.4 | MIT, [upstream](https://github.com/kazuhikoarase/qrcode-generator) | `sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==` |
 | jsqr 1.4.0 | Apache-2.0, [upstream](https://github.com/cozmo/jsQR) | `sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==` |
 
-Both manifests list no runtime dependencies. The generator supplies ESM, CommonJS and TypeScript declarations. Its source carries Kazuhiko Arase's MIT attribution. The decoder supplies a UMD bundle, declarations and an Apache license file. Preserve the corresponding notices if integrated.
+Both manifests list no runtime dependencies. The generator supplies ESM, CommonJS and TypeScript declarations. Its source carries Kazuhiko Arase's MIT attribution. The decoder supplies a UMD bundle, declarations and an Apache license file. The [public notices](public/third-party-notices.txt) include the MIT and Apache license texts.
 
-The generator ESM file is 51,907 bytes and the decoder bundle is 256,885 bytes before compression. These are artifact sizes, not measured application bundle increases. An isolated TypeScript bundler-resolution check passed for both packages. A local Unicode round trip succeeded using explicit UTF-8 byte encoding and a four-module quiet zone. The [OSV](https://osv.dev/) batch query returned no matching advisories for the pinned versions. The current application production audit also returned zero vulnerabilities. Browser bundling, native decoding and full application integration remain to be verified after approval.
+The generator ESM file is 51,907 bytes and the decoder bundle is 256,885 bytes before compression. These are artifact sizes, not measured application bundle increases. An isolated TypeScript bundler-resolution check passed for both packages. A local Unicode round trip succeeded using explicit UTF-8 byte encoding and a four-module quiet zone. The [OSV](https://osv.dev/) batch query returned no matching advisories for the pinned versions. The production audit after installation returned zero vulnerabilities. Generation and local decoding are lazy-loaded. Native browser detection is optional and falls back to jsqr.

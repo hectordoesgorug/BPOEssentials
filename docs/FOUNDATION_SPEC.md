@@ -156,4 +156,4 @@ DD116-A retains IndexedDB 4, preference schema 4 and backup format 4. No new sto
 
 Retain PDF admission limits of 25 MiB mobile and 50 MiB desktop input, 150 and 300 pages, 10 and 16 MP per rendered page, and 32 MiB decoded-content inspection. Preserve structural and output limits and existing acknowledgment rules. OCR starts at 4 MP mobile and 12 MP desktop. Further workspace and output bounds require measurement and review.
 
-The implemented microphone and webcam documents use route-specific Permissions-Policy headers. Ordinary routes deny both capture capabilities. Media documents allow local blob playback or images through their scoped CSP. No media content enters the version 4 stores or backups.
+The microphone, webcam and live QR documents use route-specific Permissions-Policy headers. Ordinary routes deny both capture capabilities. Media documents allow local blob playback or images through their scoped CSP. No media content, QR payloads or Wi-Fi credentials enter the version 4 stores or backups.
