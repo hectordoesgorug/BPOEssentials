@@ -750,3 +750,14 @@ The following byte counts came from local Chromium runs using generated text and
 Local checks passed for ESLint, TypeScript, the production build and 311 Vitest tests. Focused Chromium coverage passed 15 tests across three viewports. The full Chromium suite passed 636 tests. No tests were skipped in the final runs.
 
 Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels for input, mode selection, warnings, custom settings, results and Reset confirmation. Keyboard focus, cancellation and local-only requests were checked at each width. Physical devices, native Safari and screen-reader acceptance remain unverified.
+
+
+## PDF Compressor interface verification
+
+Check Raster Compression and Balanced defaults after Reset, all preset choices, custom settings and grayscale. Verify fresh acknowledgments after mode changes. Check completed-page progress, indeterminate stages, cancellation and stale-result protection. Verify smaller, unchanged and larger result presentation and downloads.
+
+Inspect Light and Dark at 1440, 1024, 768 and 390 pixels. Check selector wrapping, progress, result colors, download placement and page overflow.
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 311 tests. Focused Chromium coverage passed 24 tests and the full Chromium suite passed 645 tests. The final runs had no failures or skips.
+
+The production build was inspected in Light and Dark at all four widths. The selectors shared a row at 1440, 1024 and 768 pixels and stacked at 390 pixels. Progress, Reset confirmation and all three result states were inspected without horizontal page overflow. Native browsers, physical devices and screen-reader acceptance remain unverified.

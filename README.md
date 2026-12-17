@@ -53,7 +53,7 @@ The timer runs across pages in the same tab. Reloading stops it. A suspended tab
 
 ## PDF Compressor development preview
 
-[PDF Compressor](/tools/pdf-compressor) optimizes supported PDF structures or explicitly renders pages as JPEGs in the browser. Raster mode can remove text, vectors and navigation. Compare the actual sizes and retain the original if the output grows. See the [processing limits](docs/BATCH_4_SPEC.md#pdf-compressor).
+[PDF Compressor](/tools/pdf-compressor) defaults to Balanced raster compression in the browser. Structural Optimization remains available for supported PDF content. Raster mode can remove text, vectors and navigation. Compare the actual sizes and retain the original if the output grows. See the [processing limits](docs/BATCH_4_SPEC.md#pdf-compressor).
 
 ## Using the shell
 

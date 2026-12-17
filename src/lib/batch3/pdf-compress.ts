@@ -10,6 +10,7 @@ export const compressionPresets = {
 } as const;
 export type RasterSettings = { dpi:number; quality:number; grayscale:boolean };
 export type CompressionMode = "Structural Optimization" | "Raster Compression";
+export type CompressionProgress = { stage:string; completed?:number; total?:number };
 
 export function validateRasterSettings(settings:RasterSettings) {
   if(!Number.isInteger(settings.dpi)||settings.dpi<72||settings.dpi>300)throw Error("Enter a whole number from 72 to 300 DPI.");
@@ -30,10 +31,17 @@ function geometry(page:PDFPageProxy):Geometry {
 const close=(a:number,b:number)=>Math.abs(a-b)<0.01;
 
 export async function compressPdf(file:File, mode:CompressionMode, settings:RasterSettings, limits:PdfLimits,
-  consent:{navigation:boolean;credentials:boolean;raster:boolean}, signal:AbortSignal, report:(text:string)=>void) {
+  consent:{navigation:boolean;credentials:boolean;raster:boolean}, signal:AbortSignal, report:(text:string)=>void,
+  onProgress?:(progress:CompressionProgress)=>void) {
+  const stage=(progress:CompressionProgress)=>{
+    signal.throwIfAborted();
+    report(progress.stage);
+    onProgress?.(progress);
+  };
   signal.throwIfAborted();
   if(mode==="Raster Compression"){
     validateRasterSettings(settings);
+    stage({stage:"Checking document"});
     if(!consent.raster)throw Error("Acknowledge raster feature loss before continuing.");
     const inspection=await pdfWork({kind:"inspect",files:[file],limits,readOnly:false,assessNavigation:true,assessCredentials:true},signal,report);
     if(inspection.navigation[0]&&!consent.navigation||inspection.credentials[0]&&!consent.credentials)
@@ -44,6 +52,7 @@ export async function compressPdf(file:File, mode:CompressionMode, settings:Rast
   let output:Blob;
   try {
     if(mode==="Structural Optimization"){
+      stage({stage:"Rewriting PDF structures"});
       const result=await pdfWork({kind:"compress",files:[file],limits,
         removeNavigation:consent.navigation,removeCredentials:consent.credentials},signal,report);
       output=result.files[0];
@@ -55,8 +64,7 @@ export async function compressPdf(file:File, mode:CompressionMode, settings:Rast
       const images:Blob[]=[];
       let bytes=0;
       for(let index=1;index<=source.pdf.numPages;index++){
-        signal.throwIfAborted();
-        report("Rendering page "+index+" of "+source.pdf.numPages);
+        stage({stage:"Rendering pages",completed:index-1,total:source.pdf.numPages});
         const page=await source.pdf.getPage(index);
         // PDF.js displays link borders in its HTML annotation layer, outside the canvas.
         const annotations=await page.getAnnotations({intent:"display"});
@@ -85,6 +93,7 @@ export async function compressPdf(file:File, mode:CompressionMode, settings:Rast
           images.push(blob);
         }finally{dispose(canvas);}
       }
+      stage({stage:"Assembling PDF"});
       const result=await pdfWork({kind:"assemble",files:images,limits,
         geometry:pages.map(({width,height})=>({width,height}))},signal,report);
       output=result.files[0];
@@ -92,7 +101,7 @@ export async function compressPdf(file:File, mode:CompressionMode, settings:Rast
   }finally{await source.close();}
   signal.throwIfAborted();
   if(!output||output.size>limits.output)throw Error("The exported PDF exceeds the output limit.");
-  report("Validating output");
+  stage({stage:"Validating output"});
   const checked=await openPdf(output,signal);
   try{
     if(checked.pdf.numPages!==pages.length)throw Error("The exported PDF has an unexpected page count.");

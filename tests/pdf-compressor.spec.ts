@@ -41,7 +41,8 @@ function content(doc:PDFDocument,index:number){
 
 test("structural output preserves text streams, links, crop and rotation",async({page})=>{
   const file=await load(page);
-  await expect(page.getByRole("radio",{name:"Structural Optimization"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"Raster Compression"})).toBeChecked();
+  await page.getByRole("radio",{name:"Structural Optimization"}).check();
   const bytes=await output(page);
   const source=await PDFDocument.load(file.buffer),result=await PDFDocument.load(bytes);
   expect(result.getPageCount()).toBe(2);
@@ -60,10 +61,10 @@ test("raster presets, custom grayscale, larger warning and original retention",a
   const compress=page.getByRole("button",{name:"Compress PDF"});
   await expect(compress).toBeDisabled();
   for(const [preset,text] of [["Light","150 DPI · 85%"],["Balanced","110 DPI · 75%"],["Strong","72 DPI · 65%"]]){
-    await page.getByLabel("Preset").selectOption(preset);
+    await page.getByRole("radio",{name:preset,exact:true}).check();
     await expect(page.getByText(text,{exact:false})).toBeVisible();
   }
-  await page.getByLabel("Preset").selectOption("Custom");
+  await page.getByRole("radio",{name:"Custom",exact:true}).check();
   await page.getByLabel("Resolution (DPI)").fill("110");
   await page.getByLabel("JPEG quality (%)").fill("75");
   await page.getByLabel("Grayscale").check();
@@ -94,11 +95,12 @@ test("raster presets, custom grayscale, larger warning and original retention",a
   },Array.from(jpeg.getContents()));
   expect(pixels).toBe(true);
   await expect(page.getByText(/The output is larger/)).toBeVisible();
-  await expect(page.getByRole("button",{name:"Download original"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Download original"})).toHaveCount(0);
 });
 
 test("navigation and credentials require separate acknowledgment and reset clears state",async({page})=>{
   await load(page,true);
+  await page.getByRole("radio",{name:"Structural Optimization"}).check();
   const compress=page.getByRole("button",{name:"Compress PDF"});
   await expect(compress).toBeDisabled();
   await page.getByRole("checkbox",{name:/acknowledge navigation/}).check();
@@ -108,9 +110,12 @@ test("navigation and credentials require separate acknowledgment and reset clear
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
-  await expect(page.getByRole("radio",{name:"Structural Optimization"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"Raster Compression"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"Balanced"})).toBeChecked();
+  await expect(page.getByLabel("Grayscale")).not.toBeChecked();
   await expect(compress).toBeDisabled();
   await page.getByLabel("PDF document").setInputFiles(await fixture());
+  await page.getByRole("radio",{name:"Structural Optimization"}).check();
   await compress.click();
   await page.goto("/");
   await page.goto("/tools/pdf-compressor");
@@ -132,10 +137,15 @@ test("invalid input is rejected and cancelled or reset jobs cannot publish stale
   await page.getByLabel("PDF document").setInputFiles({name:"bad.pdf",mimeType:"application/pdf",buffer:Buffer.from("bad")});
   await expect(page.getByText(/PDF header or end marker/)).toBeVisible();
   await page.getByLabel("PDF document").setInputFiles(await fixture());
+  await page.getByRole("radio",{name:"Structural Optimization"}).check();
   const compress=page.getByRole("button",{name:"Compress PDF"});
   await compress.click();
+  const progress=page.getByRole("progressbar",{name:"Compression progress"});
+  await expect(progress).toBeVisible();
+  await expect(progress).not.toHaveAttribute("value",/.*/);
   await page.getByRole("button",{name:"Cancel",exact:true}).click();
   await expect(page.getByText("Cancelled",{exact:true})).toBeVisible();
+  await expect(progress).toHaveCount(0);
   await compress.click();
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
@@ -143,6 +153,7 @@ test("invalid input is rejected and cancelled or reset jobs cannot publish stale
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
   await expect(compress).toBeDisabled();
   await page.getByLabel("PDF document").setInputFiles(await fixture());
+  await page.getByRole("radio",{name:"Structural Optimization"}).check();
   await compress.click();
   await page.goto("/");
   await page.goto("/tools/pdf-compressor");
@@ -160,9 +171,76 @@ test("raster compression rejects visible link borders rather than dropping them"
   await page.goto("/tools/pdf-compressor");
   await page.getByLabel("PDF document").setInputFiles({name:"border.pdf",mimeType:"application/pdf",buffer:Buffer.from(await doc.save())});
   await expect(page.getByText(/1 page/)).toBeVisible();
-  await page.getByRole("radio",{name:"Raster Compression"}).check();
   await page.getByRole("checkbox",{name:/acknowledge raster/}).check();
   await page.getByRole("button",{name:"Compress PDF"}).click();
   await expect(page.getByText(/visible link border/)).toBeVisible();
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+});
+
+
+test("raster progress counts completed pages and remains indeterminate during assembly",async({page})=>{
+  await page.addInitScript(()=>{
+    const encode=HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob=function(callback,type,quality){
+      encode.call(this,blob=>window.setTimeout(()=>callback(blob),600),type,quality);
+    };
+    const send=Worker.prototype.postMessage;
+    Object.defineProperty(Worker.prototype,"postMessage",{value:function(this:Worker,message:unknown,...rest:unknown[]){
+      const task=message as {kind?:string};
+      if(task.kind==="assemble")window.setTimeout(()=>{try{Reflect.apply(send,this,[message,...rest]);}catch{/* terminated */}},1200);
+      else Reflect.apply(send,this,[message,...rest]);
+    }});
+  });
+  await load(page);
+  await page.getByRole("checkbox",{name:/acknowledge raster/}).check();
+  await page.getByRole("button",{name:"Compress PDF"}).click();
+  const progress=page.getByRole("progressbar",{name:"Compression progress"});
+  await expect(progress).toBeVisible();
+  await expect(progress).toHaveAttribute("value","0");
+  await expect(progress).toHaveAttribute("max","2");
+  await expect(progress).toHaveAttribute("value","1");
+  await expect(page.getByText("Assembling PDF",{exact:true})).toBeVisible();
+  await expect(progress).not.toHaveAttribute("value",/.*/);
+  await page.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(page.getByText("Cancelled",{exact:true})).toBeVisible();
+  await expect(progress).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+});
+
+test("mode changes require fresh loss acknowledgments",async({page})=>{
+  await load(page,true);
+  const compress=page.getByRole("button",{name:"Compress PDF"});
+  await page.getByRole("checkbox",{name:/acknowledge raster/}).check();
+  await page.getByRole("checkbox",{name:/acknowledge navigation/}).check();
+  await page.getByRole("checkbox",{name:/acknowledge Content Credentials/}).check();
+  await expect(compress).toBeEnabled();
+  await page.getByRole("radio",{name:"Structural Optimization"}).check();
+  await expect(compress).toBeDisabled();
+  await page.getByRole("radio",{name:"Raster Compression"}).check();
+  for(const name of [/acknowledge raster/,/acknowledge navigation/,/acknowledge Content Credentials/])
+    await expect(page.getByRole("checkbox",{name})).not.toBeChecked();
+  await expect(compress).toBeDisabled();
+});
+
+
+test("result comparison distinguishes smaller and unchanged structural output",async({page})=>{
+  for(const compressed of [false,true]){
+    const doc=await PDFDocument.create({updateMetadata:false});
+    const first=doc.addPage();
+    for(let i=0;i<20;i++)first.drawText("Synthetic repeated text "+i,{x:20,y:700-i*20});
+    let bytes=await doc.save({useObjectStreams:compressed,updateFieldAppearances:false});
+    if(compressed){
+      const loaded=await PDFDocument.load(bytes,{updateMetadata:false});
+      bytes=await loaded.save({useObjectStreams:true,updateFieldAppearances:false});
+    }
+    await page.goto("/tools/pdf-compressor");
+    await page.getByLabel("PDF document").setInputFiles({name:"sample.pdf",mimeType:"application/pdf",buffer:Buffer.from(bytes)});
+    await page.getByRole("radio",{name:"Structural Optimization"}).check();
+    await page.getByRole("button",{name:"Compress PDF"}).click();
+    await expect(page.getByRole("button",{name:"Download compressed PDF"})).toBeVisible();
+    if(compressed)await expect(page.getByText("Unchanged",{exact:true})).toBeVisible();
+    else await expect(page.getByText(/% smaller/)).toBeVisible();
+    await expect(page.getByText("Before",{exact:true})).toBeVisible();
+    await expect(page.getByText("After",{exact:true})).toBeVisible();
+  }
 });

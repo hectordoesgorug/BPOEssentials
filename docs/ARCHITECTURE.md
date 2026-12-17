@@ -168,3 +168,5 @@ Tool reset transactions clear only the owned store or preference fields. Image q
 ## PDF compression
 
 The compressor uses the existing PDF admission and worker paths. Structural mode rewrites the admitted document with pdf-lib object streams. Raster mode renders visible pages sequentially with PDF.js, encodes JPEGs in the browser and assembles them in the PDF worker. Both paths reopen the output, check page geometry and render bounded previews before exposing a download. Existing navigation and Content Credentials consent rules apply. All files and results remain in memory.
+
+PDF Compressor reports completed pages during raster rendering. Inspection, structural rewriting, assembly and output validation use indeterminate progress. Cancellation and Reset use the shared job lifecycle.

@@ -2,7 +2,7 @@
 
 ## 2026-12-17 — PDF Compressor
 
-The development inventory contains 43 utilities across twelve categories. PDF Compressor provides browser-local structural rewriting and explicit raster compression with bounded rendering, consent and output validation. Version 0.4.0-dev.1 and storage formats 4 remain unchanged. See the [PDF contract](docs/BATCH_4_SPEC.md#pdf-compressor) and [verification](docs/TEST_PLAN.md#pdf-compressor-verification).
+The development inventory contains 43 utilities across twelve categories. PDF Compressor defaults to Balanced raster compression and retains structural rewriting as an alternative. The interface shows processing progress and compares output sizes. Both modes retain bounded processing, consent and output validation. Version 0.4.0-dev.1 and storage formats 4 remain unchanged. See the [PDF contract](docs/BATCH_4_SPEC.md#pdf-compressor) and [verification](docs/TEST_PLAN.md#pdf-compressor-verification).
 
 ## 2026-12-17 — Site interface refinements
 

@@ -1,25 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowRight, Download } from "lucide-react";
 import { Segmented } from "../segmented";
 import { Panel } from "../workbench";
 import { JobStatus, Picker, useJob } from "./shared";
 import { checkFiles, downloadFile, extensionParts, numbered, type OutputFile, MiB, mobileLayout } from "@/lib/batch3/files";
+import { formatBytes } from "@/lib/device-information";
 import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
 import { pdfWork } from "@/lib/batch3/pdf-client";
-import { compressPdf, compressionPresets, sizeChange, type CompressionMode, type RasterSettings } from "@/lib/batch3/pdf-compress";
+import { compressPdf, compressionPresets, sizeChange, type CompressionMode, type CompressionProgress, type RasterSettings } from "@/lib/batch3/pdf-compress";
 
 const modes:CompressionMode[]=["Structural Optimization","Raster Compression"];
+const presets=[...Object.keys(compressionPresets),"Custom"] as Preset[];
 type Preset=keyof typeof compressionPresets | "Custom";
-const formatSize=(bytes:number)=>bytes.toLocaleString()+" bytes";
 
 export function PdfCompressor(){
   const [source,setSource]=useState<{file:File;pages:number;navigation:boolean;credentials:boolean}>();
-  const [mode,setMode]=useState<CompressionMode>("Structural Optimization");
+  const [mode,setMode]=useState<CompressionMode>("Raster Compression");
   const [preset,setPreset]=useState<Preset>("Balanced");
   const [settings,setSettings]=useState<RasterSettings>({...compressionPresets.Balanced,grayscale:false});
   const [ackRaster,setAckRaster]=useState(false),[ackNav,setAckNav]=useState(false),[ackCred,setAckCred]=useState(false);
   const [result,setResult]=useState<(OutputFile & {mode:CompressionMode})>();
+  const [progress,setProgress]=useState<CompressionProgress>();
   const job=useJob();
   const [mobile,setMobile]=useState(false);
   useEffect(()=>{
@@ -28,7 +31,7 @@ export function PdfCompressor(){
     return ()=>window.removeEventListener("resize",update);
   },[]);
   const limits=pdfLimits(mobile);
-  function invalidate(){setResult(undefined);job.reset();}
+  function invalidate(){setResult(undefined);setProgress(undefined);job.reset();}
   function load(files:File[]){
     if(source&&!window.confirm("Replace the current PDF and discard its result?"))return;
     setResult(undefined);
@@ -41,16 +44,20 @@ export function PdfCompressor(){
   }
   function run(){
     if(!source)return;
-    setResult(undefined);
+    setResult(undefined);setProgress(undefined);
     void job.run(async(signal,report)=>{
-      const file=await compressPdf(source.file,mode,settings,limits,
-        {navigation:source.navigation&&ackNav,credentials:source.credentials&&ackCred,raster:ackRaster},signal,report);
-      return {file,name:numbered(extensionParts(source.file.name)[0],"-compressed",".pdf"),mode};
+      try{
+        const file=await compressPdf(source.file,mode,settings,limits,
+          {navigation:source.navigation&&ackNav,credentials:source.credentials&&ackCred,raster:ackRaster},signal,report,
+          value=>{if(!signal.aborted)setProgress(value);});
+        return {file,name:numbered(extensionParts(source.file.name)[0],"-compressed",".pdf"),mode};
+      }finally{if(!signal.aborted)setProgress(undefined);}
     },setResult);
   }
   const allowed=!!source&&(!source.navigation||ackNav)&&(!source.credentials||ackCred)&&(mode!=="Raster Compression"||ackRaster);
   const changeSetting=(patch:Partial<RasterSettings>)=>{invalidate();setSettings(s=>({...s,...patch}));};
   const change=result&&source?sizeChange(source.file.size,result.file.size):undefined;
+  const cancelling=job.status==="Cancelling…";
   return <>
     <Panel>
       <Picker label="PDF document" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}>
@@ -58,20 +65,20 @@ export function PdfCompressor(){
       </Picker>
       {source&&<div className="grid gap-1 break-all">
         <p><strong>{source.file.name}</strong></p>
-        <p>{formatSize(source.file.size)} · {source.pages} {source.pages===1?"page":"pages"}</p>
-        <div className="actions"><button type="button" onClick={()=>downloadFile({file:source.file,name:source.file.name})}>Download original</button></div>
+        <p>{formatBytes(source.file.size)} · {source.pages} {source.pages===1?"page":"pages"}</p>
       </div>}
-      <Segmented label="Compression mode" options={modes} value={mode} disabled={job.busy} onChange={value=>{
-        invalidate();setMode(value);setAckRaster(false);setAckNav(false);setAckCred(false);
-      }}/>
-      {mode==="Structural Optimization"?<p className="text-sm text-muted-foreground">Rewrite supported PDF structures without rasterizing pages. Savings and preservation are not guaranteed.</p>:
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-3 [&_span]:px-2.5">
+        <Segmented label="Compression mode" options={modes} value={mode} disabled={job.busy} onChange={value=>{
+          invalidate();setMode(value);setAckRaster(false);setAckNav(false);setAckCred(false);
+        }}/>
+        {mode==="Raster Compression"&&<Segmented label="Raster preset" options={presets} value={preset} disabled={job.busy} onChange={value=>{
+          invalidate();setPreset(value);
+          if(value!=="Custom")setSettings(s=>({...s,...compressionPresets[value]}));
+        }}/>}
+      </div>
+      {mode==="Structural Optimization"?<p className="text-sm text-muted-foreground">Rewrites PDF structures without rasterizing pages. Already optimized PDFs may not become smaller.</p>:
         <fieldset disabled={job.busy} className="grid gap-3">
-          <legend className="mb-2 font-semibold">Raster settings</legend>
-          <label className="grid gap-1">Preset<select value={preset} onChange={event=>{
-            invalidate();const value=event.target.value as Preset;setPreset(value);
-            if(value!=="Custom")setSettings(s=>({...s,...compressionPresets[value]}));
-          }}>{[...Object.keys(compressionPresets),"Custom"].map(value=><option key={value}>{value}</option>)}</select></label>
-          {preset!=="Custom"?<p>{settings.dpi} DPI · {settings.quality}% JPEG quality</p>:
+          {preset!=="Custom"?<p className="text-sm text-muted-foreground">{settings.dpi} DPI · {settings.quality}% JPEG quality</p>:
             <div className="grid gap-3 sm:grid-cols-2">
               <label>Resolution (DPI)<input type="number" min={72} max={300} step={1} value={settings.dpi||""} onChange={e=>changeSetting({dpi:Number(e.target.value)})}/></label>
               <label>JPEG quality (%)<input type="number" min={1} max={100} step={1} value={settings.quality||""} onChange={e=>changeSetting({quality:Number(e.target.value)})}/></label>
@@ -92,16 +99,28 @@ export function PdfCompressor(){
         <label className="check"><input type="checkbox" disabled={job.busy} checked={ackCred} onChange={e=>{invalidate();setAckCred(e.target.checked);}}/> I acknowledge Content Credentials loss.</label>
       </section>}
       <div className="actions"><button type="button" className="primary" disabled={!allowed||job.busy} onClick={run}>Compress PDF</button></div>
-      <JobStatus job={job}/>
+      {job.busy&&progress?<div className="grid gap-2">
+        <p role="status" className="text-sm text-muted-foreground">{cancelling?"Cancelling…":progress.stage}
+          {!cancelling&&progress.total!==undefined&&` · ${progress.completed} of ${progress.total} pages completed`}</p>
+        <progress className="limit-progress" aria-label="Compression progress"
+          max={!cancelling?progress.total:undefined} value={!cancelling?progress.completed:undefined}/>
+        <div className="actions"><button type="button" onClick={job.cancel} disabled={cancelling}>Cancel</button></div>
+      </div>:<JobStatus job={job}/>}
     </Panel>
     {result&&source&&change&&<Panel>
       <h2>Compression result</h2>
-      <p>Mode · {result.mode}</p>
-      <p>Original · {formatSize(source.file.size)}</p>
-      <p>Output · {formatSize(result.file.size)}</p>
-      <p>{change.direction==="unchanged"?"Unchanged size":Math.abs(change.percent).toFixed(2)+"% "+(change.direction==="smaller"?"smaller":"larger")}</p>
+      <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-3 rounded-xl bg-selected/50 p-4">
+        <div><p className="text-sm text-muted-foreground">Before</p><p className="text-2xl font-semibold tabular-nums">{formatBytes(source.file.size)}</p></div>
+        <ArrowRight size={20} className="mt-6 text-muted-foreground" aria-hidden/>
+        <div className="flex min-w-0 flex-wrap items-end gap-2">
+          <div><p className="text-sm text-muted-foreground">After</p><p className={"text-2xl font-semibold tabular-nums "+(change.direction==="smaller"?"text-success":change.direction==="larger"?"text-error":"text-foreground")}>{formatBytes(result.file.size)}</p></div>
+          <span className={"rounded-full px-2 py-1 text-xs font-semibold "+(change.direction==="smaller"?"bg-success/10 text-success":change.direction==="larger"?"bg-error/10 text-error":"bg-hover text-muted-foreground")}>
+            {change.direction==="unchanged"?"Unchanged":(Math.abs(change.percent)<0.01?"<0.01":Math.abs(change.percent).toFixed(2).replace(/\.?0+$/,""))+"% "+(change.direction==="smaller"?"smaller":"larger")}
+          </span>
+        </div>
+      </div>
       {change.direction==="larger"&&<p role="alert" className="text-error">The output is larger. Retain the original file.</p>}
-      <div className="actions"><button type="button" onClick={()=>downloadFile(result)}>Download compressed PDF</button></div>
+      <div className="actions"><button type="button" className="primary inline-flex items-center gap-2" onClick={()=>downloadFile(result)}><Download size={17} aria-hidden/> Download compressed PDF</button></div>
     </Panel>}
   </>;
 }

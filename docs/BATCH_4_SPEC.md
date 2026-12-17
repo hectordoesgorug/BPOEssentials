@@ -152,7 +152,7 @@ Verify region selection, language accuracy with known transcripts, preprocessing
 
 **Category** — PDF Utilities
 
-Accept one PDF. Structural Optimization is the default. Offer explicit rasterized compression with custom resolution and JPEG quality, optional grayscale, and these presets.
+Accept one PDF. Raster Compression is the default under DD124-A, with Balanced selected and grayscale off. Structural Optimization remains available for supported text and vector content. The previous structural default is superseded. Offer custom resolution and JPEG quality, optional grayscale, and these presets.
 
 | Preset | Resolution | JPEG quality |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ Accept one PDF. Structural Optimization is the default. Offer explicit rasterize
 | Balanced | 110 DPI | 75% |
 | Strong | 72 DPI | 65% |
 
-Show original and output sizes and percentage change. Warn when output is larger and keep the original available. Explain before raster processing that selectable text, vectors, links and other features may be lost. Structural rewriting can retain text in supported cases, but savings and preservation are not guaranteed.
+Show Before and After sizes with a percentage badge based on exact bytes. Distinguish unchanged and larger outputs, warn when output is larger and keep the original in memory for another attempt. Use shared segmented controls for mode and preset, with custom inputs below. Show completed-page progress during rendering and indeterminate progress for other stages. Explain before raster processing that selectable text, vectors, links and other features may be lost. Structural rewriting can retain text in supported cases, but savings and preservation are not guaranteed.
 
 Retain current [PDF admission rules](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082), acknowledgment requirements and resource limits. Inputs are capped at 25 MiB mobile and 50 MiB desktop, with 150 and 300 pages, 10 and 16 MP per rendered page, and a 32 MiB decoded-content inspection budget. Preserve the 4,096 and 8,192 pixel side limits, 50,000-object inspection limit, source-image pixel limit and 50 and 100 MiB output limits. Process pages sequentially using visible dimensions, rotation and crop boundaries. Reopen and validate output page count and dimensions, and check visible rendering. Reject unsupported documents and cancel without replacing the source.
 

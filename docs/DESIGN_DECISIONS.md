@@ -1264,7 +1264,7 @@ Support JPEG, PNG and WebP, whole images and rectangular regions, six explicitly
 
 - **Status:** Accepted for Batch 4 planning
 
-Default to structural optimization and offer explicit raster compression with resolution, quality and grayscale controls. Preserve admission and acknowledgment rules, validate output and warn when it grows. Do not guarantee savings or lossless preservation.
+The original default was Structural Optimization. DD124-A supersedes that default. Preserve admission and acknowledgment rules, validate output and warn when it grows. Do not guarantee savings or lossless preservation.
 
 ## DD102-A — Visual PDF editing
 
@@ -1402,3 +1402,11 @@ Use a two-activation page-level Reset beside the favorite control. Disarm after 
 Use shortened category labels in navigation, the approved category and utility ordering, and shared capsule styling for compact modes, views and tabs. Keep full category names in the directory. Remove the source link from Settings while retaining license links.
 
 Keep invoice tabs sized to their contents. Use separate buttons for timer modes and shortcut command categories, and separate selectable cards for image presets with names and dimensions on distinct lines. Keep the shared segmented controls for shortcut operating systems and applications.
+
+## DD124-A — PDF Compressor defaults and feedback
+
+- **Status:** Accepted
+
+Default to Raster Compression with the Balanced preset, 110 DPI, 75% JPEG quality and grayscale off. Reset restores these defaults. Retain Structural Optimization as an alternative for supported documents that need selectable text and vectors. Already optimized PDFs may not become smaller.
+
+Use shared segmented controls for mode and preset, wrapping the groups when space is limited. Show completed pages during rendering and indeterminate progress for other stages. Compare exact byte counts before formatting Before and After sizes. Distinguish smaller, unchanged and larger outputs, and recommend retaining the original when output grows. The original remains available in memory for another attempt.
