@@ -1244,7 +1244,9 @@ Defer Background Remover after compact segmentation produced inadequate fine edg
 
 - **Status:** Accepted for Batch 4 planning
 
-Open microphone, webcam and camera QR scanning in separately loaded dedicated browser tabs. Deny capture in the ordinary document and permit only the needed capability in each media document. Use full document navigation across permission contexts, preserve the main tab's session state, avoid opener access and cross-tab synchronization, and stop tracks on teardown.
+Open Microphone Tester and Webcam Tester in separately loaded dedicated browser tabs. Deny capture in the ordinary document and permit only the needed capability in each media document. Use full document navigation across permission contexts, preserve the main tab's session state, avoid opener access and cross-tab synchronization, and stop tracks on teardown. QR scanning uses uploaded images only.
+
+The M19B refinement limits this decision to Microphone Tester and Webcam Tester.
 
 ## DD099-A — Worker-scoped WebAssembly
 
@@ -1340,7 +1342,9 @@ Provide password, passphrase and PIN modes with secure unbiased generation, sele
 
 - **Status:** Accepted for Batch 4 planning
 
-Register one utility with Generate and Scan modes. Support text, URLs, Wi-Fi, email and telephone, PNG and SVG export, local image and explicit paste scanning, and dedicated-tab camera scanning. Validate link opening and never automatically navigate.
+Register one utility with Generate and Scan modes. Support text, URLs, Wi-Fi, email and telephone, PNG and SVG export, and local image upload or drag-and-drop scanning. Validate link opening and never automatically navigate. Image scanning requests no capture or clipboard access.
+
+The M19B refinement revises scanning to image files only.
 
 ## DD115-A — Conditional dependency approval
 

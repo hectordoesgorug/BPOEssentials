@@ -30,12 +30,27 @@ export function formatBytes(value?: number) {
 }
 
 export type ReportGroup = { title: string; entries: [string, string][] };
+export function graphicsRenderer(gl: WebGLRenderingContext | null) {
+  if (!gl) return unavailableValue;
+  try {
+    try {
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const value: unknown = info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+      if (typeof value === "string" && value.trim()) return value;
+    } catch { /* Fall back to the standard renderer. */ }
+    try {
+      const value: unknown = gl.getParameter(gl.RENDERER);
+      return typeof value === "string" && value.trim() ? value : unavailableValue;
+    } catch { return unavailableValue; }
+  } finally {
+    try { gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch { /* Context release may be unavailable. */ }
+  }
+}
 export async function deviceReport(): Promise<ReportGroup[]> {
   const nav = navigator as Navigator & { deviceMemory?: number; userAgentData?: { platform?: string } };
   let renderer = unavailableValue, usage = unavailableValue, quota = unavailableValue, zone = unavailableValue;
   try {
-    const gl = document.createElement("canvas").getContext("webgl");
-    if (gl) { renderer = String(gl.getParameter(gl.RENDERER) || unavailableValue); gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+    renderer = graphicsRenderer(document.createElement("canvas").getContext("webgl"));
   } catch { /* Browser may deny graphics access. */ }
   try {
     const estimate = await nav.storage?.estimate();
@@ -49,7 +64,7 @@ export async function deviceReport(): Promise<ReportGroup[]> {
       ["Browser (reported)", browserIdentity(nav.userAgent)],
       ["Logical processors (reported)", nav.hardwareConcurrency ? String(nav.hardwareConcurrency) : unavailableValue],
       ["Device memory (approximate)", nav.deviceMemory ? nav.deviceMemory + " GiB" : unavailableValue],
-      ["Graphics renderer (browser-exposed)", renderer],
+      ["Graphics renderer (browser-reported)", renderer],
     ] },
     { title: "Display", entries: [
       ["Screen (CSS pixels)", dimensions(screen.width, screen.height)],

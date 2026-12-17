@@ -10,7 +10,7 @@ test("production permission headers isolate capture documents", async ({ page, r
     ["/tools/qr-code-generator-scanner", "camera=(), microphone=()"],
     ["/media/microphone", "camera=(), microphone=(self)"],
     ["/media/webcam", "camera=(self), microphone=()"],
-    ["/media/qr", "camera=(self), microphone=()"],
+    ["/media/qr", "camera=(), microphone=()"],
   ]) {
     const response = await request.get(path);
     expect(response.headers()["permissions-policy"]).toContain(policy);
@@ -28,6 +28,9 @@ test("production permission headers isolate capture documents", async ({ page, r
 
 test("device report handles independent query failures and exports the visible report", async ({ page }) => {
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async (text: string) => { (window as unknown as { copiedReport: string }).copiedReport = text; },
+    } });
     Object.defineProperty(navigator, "storage", { value: { estimate: () => Promise.reject(new Error("Denied")) } });
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
@@ -36,11 +39,21 @@ test("device report handles independent query failures and exports the visible r
     } as typeof getContext;
   });
   await page.goto("/tools/device-information");
-  await expect(page.getByText("Graphics renderer (browser-exposed)")).toBeVisible();
-  for (const label of ["Graphics renderer (browser-exposed)", "Website storage usage (estimate)", "Website storage quota (estimate)"]) {
+  await expect(page.getByText("Graphics renderer (browser-reported)")).toBeVisible();
+  for (const label of ["Graphics renderer (browser-reported)", "Website storage usage (estimate)", "Website storage quota (estimate)"]) {
     await expect(page.getByText(label, { exact: true }).locator("..").locator("dd")).toHaveText("Unavailable");
   }
   await expect(page.getByText("Viewport (CSS pixels)")).toBeVisible();
+  await page.getByRole("button", { name: "Copy Report" }).click();
+  expect(await page.evaluate(() => (window as unknown as { copiedReport: string }).copiedReport)).toContain("Graphics renderer (browser-reported): Unavailable");
+  const system = await page.getByRole("heading", { name: "System", exact: true }).boundingBox();
+  const storage = await page.getByRole("heading", { name: "Website storage and environment" }).boundingBox();
+  expect(system && storage).toBeTruthy();
+  if ((page.viewportSize()?.width ?? 0) >= 768) {
+    expect(storage!.x).toBeGreaterThan(system!.x);
+  } else {
+    expect(storage!.y).toBeGreaterThan(system!.y);
+  }
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download TXT" }).click();
   expect((await download).suggestedFilename()).toBe("device-information.txt");

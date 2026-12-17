@@ -2,6 +2,8 @@
 
 ## 0.4.0-dev.1 — Development
 
+- Arrange QR settings and preview and Device Information in responsive columns. Limit QR scanning to uploaded or dropped images and improve browser-reported graphics detection.
+
 - Add Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. Capture uses dedicated documents with scoped permissions. QR generation and decoding run locally.
 
 - Add Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester.

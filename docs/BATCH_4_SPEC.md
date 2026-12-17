@@ -104,6 +104,8 @@ Show browser-reported operating system, browser name and version, logical proces
 
 Offer Copy Report and TXT download with explicit user action. Include concise native-specification checking instructions for Windows, macOS and Linux. Do not claim access to exact CPU models, installed RAM or physical disk capacity. Handle denied graphics or storage queries without failing the rest of the report. Keep the report temporary and do not transmit it.
 
+Place System and Display in the first column and website storage, environment and native-specification instructions in the second. Stack the columns on narrow screens and place report actions below them. Prefer the WebGL unmasked renderer, fall back to the standard renderer and release the temporary context.
+
 ## Microphone Tester
 
 **Category** — Diagnostics
@@ -130,9 +132,9 @@ Verify preview, switching, mirror behavior, image dimensions and cleanup. Physic
 
 Register one utility with Generate and Scan modes. Generate QR codes for text, URLs, Wi-Fi credentials, email and telephone. Offer error correction, foreground and background colors, output size, and PNG and SVG export. Validate payload capacity and required fields. Preserve a valid quiet zone and warn about inadequate contrast.
 
-Scan uploaded images or explicitly pasted clipboard images. Live camera scanning opens a dedicated media document under DD098-C. Show decoded content as text and allow explicit copying. Offer link opening only for validated HTTP or HTTPS URLs after user action. Never execute decoded content or automatically navigate.
+Scan uploaded or dropped image files locally. Show decoded content as text and allow explicit copying. Offer link opening only for validated HTTP or HTTPS URLs after user action. Never execute decoded content or automatically navigate. QR scanning does not use camera or clipboard access.
 
-Handle unreadable images, multiple codes, denied permissions, unsupported cameras and cancellation. Bound image and frame processing and stop tracks on exit. Keep QR payloads and credentials temporary. Verify generation and decoding round trips, supported payload escaping, quiet zones and permission isolation.
+Handle unreadable images, unsupported files, multiple codes and cancellation. Bound image processing and keep QR payloads and credentials temporary. Verify generation and decoding round trips, supported payload escaping and quiet zones. Arrange appearance settings and a centered preview in two columns on wider screens, stacking on narrow screens.
 
 ## Image-to-Text
 

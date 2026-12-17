@@ -594,10 +594,10 @@ DD117-A calls for focused development checks during M19A–M19C and full regress
 | Password Generator | Required character types, exclusions, limits, entropy calculation, word-list review and credential privacy |
 | Keyboard Tester | Modifiers, simultaneous keys, repeat, focus loss, reset and reserved-key limitations |
 | Speaker and Headphone Tester | User activation, channel balance, phase, bounded sweep, volume and immediate stop |
-| Device Information | Missing or reduced values, storage query failure, report copy and download |
+| Device Information | Missing or reduced values, unmasked and fallback graphics renderers, context release, storage query failure, report copy and download |
 | Microphone Tester | Permission denial, missing devices, levels, recording limit, playback, download and track cleanup |
 | Webcam Tester | Permission denial, switching, mirror, still dimensions, interruption and track cleanup |
-| QR Code Generator and Scanner | Payload escaping, capacity, quiet zone, PNG/SVG round trips, image and paste scanning, camera isolation and explicit link validation |
+| QR Code Generator and Scanner | Payload escaping, capacity, quiet zone, PNG/SVG exports, image upload and drop scanning, retired route permission denial and explicit link validation |
 | Image-to-Text | Known transcripts for six languages, broader fil/tgl comparison, regions, preprocessing, cancellation, asset requests and memory |
 | PDF Compressor | Structural and raster output reopening, rendering, dimensions, text and navigation losses, size increases and admission failures |
 | PDF Editor | Overlay encoding, freehand accessibility, rotated and cropped coordinates, page operations, undo/redo and export validation |
@@ -700,3 +700,23 @@ Local checks on 2026-12-17 covered the four M19B utilities after DD122-A approva
 QR checks covered structured payloads, Unicode round trips, capacity and quiet zones, SVG geometry, PNG upload and explicit paste, safe link handling, and live scanning with a synthetic camera stream. Production response headers isolate the QR camera document. The first full run had three failures from an outdated Developer Utilities count. Updating the count resolved them. A supplemental WebKit run needed a hydration wait before entering text, and the rerun passed. The six skipped checks per alternate engine require Chromium capture flags or canvas captureStream.
 
 Visual inspection covered the four tools and their media documents in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. Physical devices, native Safari and Edge, native permission prompts, physical Android and spoken screen-reader acceptance remain pending.
+
+## M19B polishing verification
+
+Local checks on 2026-12-17 covered the responsive layouts, image-only QR scanning and graphics renderer reporting.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 303 passed across 26 files |
+| npm run build | Passed, including 51 static pages |
+| npm run test:e2e -- tests/batch4-qr.spec.ts tests/batch4-media.spec.ts --workers=3 --reporter=line | 33 passed |
+| npm run test:e2e -- --workers=2 --reporter=line | 591 passed in Chromium |
+| git diff --check | Passed |
+
+The first full run passed 590 checks and timed out on the route-metadata test. That test passed separately in 16.3 seconds. The full rerun with two workers passed without changing its assertions.
+
+QR checks covered preview placement, PNG and SVG export, upload and drop decoding, safe links and cancellation. Production headers deny capture at the retired QR path. Microphone and webcam checks covered dedicated tabs, capability isolation and track cleanup. Graphics tests covered unmasked, restricted and unavailable results and context release. Device Information report copying and TXT download passed.
+
+Light and Dark layouts were inspected at 1440, 768 and 390 pixels. The two-column layouts stacked on mobile without page overflow. Physical devices, native permission prompts and manual screen-reader acceptance remain unverified.

@@ -125,3 +125,5 @@ Version 0.4.0-dev.1 added Text Comparison, Typing Speed Test, Keyboard Shortcut 
 ### M19B development inventory
 
 The M19B additions are Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. The development inventory now contains 42 utilities across twelve categories.
+
+Device Information reports browser-exposed graphics information locally. QR scanning accepts uploaded or dropped images. Microphone and webcam capture remain in dedicated tabs.

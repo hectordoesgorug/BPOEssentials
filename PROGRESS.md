@@ -4,6 +4,8 @@
 
 Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner bring the development inventory to 42 utilities across twelve categories. M19C remains pending. Version 0.4.0-dev.1 and storage formats 4 are unchanged. See the [consolidated verification record](docs/TEST_PLAN.md#m19b-qr-and-consolidated-verification).
 
+The M19B polishing pass adds responsive QR and Device Information layouts, improves browser-reported graphics detection, and limits QR scanning to image files. See the [polishing verification](docs/TEST_PLAN.md#m19b-polishing-verification).
+
 ## 2026-12-13 — Discovery and planning
 
 - Repository initialized on GitHub with a README.

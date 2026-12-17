@@ -150,10 +150,10 @@ Website rollback does not downgrade IndexedDB. A pre-upgrade backup is recommend
 
 ## Planned Batch 4 boundaries
 
-DD098-C requires separately loaded media documents in dedicated tabs for microphone, webcam and camera QR scanning. Ordinary documents deny capture. Preserve main-tab session state, use full document navigation across permission contexts, avoid opener access and stop tracks on teardown. The [architecture](ARCHITECTURE.md#planned-batch-4-architecture) describes the worker policy and media boundaries.
+DD098-C requires separately loaded media documents in dedicated tabs for Microphone Tester and Webcam Tester exclusively. Ordinary documents deny capture. Preserve main-tab session state, use full document navigation across permission contexts, avoid opener access and stop tracks on teardown. The [architecture](ARCHITECTURE.md#planned-batch-4-architecture) describes the worker policy and media boundaries.
 
 DD116-A retains IndexedDB 4, preference schema 4 and backup format 4. No new stores are approved. Files, media buffers, diagnostic reports, generated credentials, QR payloads and OCR text stay in memory and outside backups. Existing preferences, favorites and recents retain their current contracts.
 
 Retain PDF admission limits of 25 MiB mobile and 50 MiB desktop input, 150 and 300 pages, 10 and 16 MP per rendered page, and 32 MiB decoded-content inspection. Preserve structural and output limits and existing acknowledgment rules. OCR starts at 4 MP mobile and 12 MP desktop. Further workspace and output bounds require measurement and review.
 
-The microphone, webcam and live QR documents use route-specific Permissions-Policy headers. Ordinary routes deny both capture capabilities. Media documents allow local blob playback or images through their scoped CSP. No media content, QR payloads or Wi-Fi credentials enter the version 4 stores or backups.
+The microphone and webcam documents use route-specific Permissions-Policy headers. Ordinary routes, including the retired QR media path, deny both capture capabilities. Media documents allow local blob playback or images through their scoped CSP. No media content, QR payloads or Wi-Fi credentials enter the version 4 stores or backups.
