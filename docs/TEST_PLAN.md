@@ -2,19 +2,27 @@
 
 ## v0.4.0 release acceptance
 
-M20 is complete under [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness), which supersedes DD131-A. The local v0.4.0 release is prepared for publication. Production remains v0.3.0.
+M20 is complete under [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness), which supersedes DD131-A. Version 0.4.0 is published. See the [deployment record](DEPLOYMENT.md#version-040-publication).
 
-[Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50149570660) passed for `bc64625dd3312461aaf22b65cbb46c15d9ac5fb0`. Protected preview `dpl_7x218K23BE6xth4uMsVcHazRqjSb` was ready at that revision. Production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` serves v0.3.0.
+[Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50149570660) passed for `bc64625dd3312461aaf22b65cbb46c15d9ac5fb0`. Protected preview `dpl_7x218K23BE6xth4uMsVcHazRqjSb` was ready at that revision. Production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` served v0.3.0 at candidate acceptance and is retained for recovery.
 
 The consolidated local and release-candidate regressions passed. Supplemental Firefox and Playwright WebKit checks covered the recorded routes and layouts. Protected-preview safeguards were confirmed. Representative hosted smoke checks covered all fifteen Batch 4 utilities. Hosted English OCR succeeded, PDF output was validated, and Microsoft Word opened both generated DOCX modes. Existing storage, backup and recovery checks covered synthetic data.
 
-The hosted document review requested an export and exercised synthetic import, invalid-backup rejection and note persistence. The downloaded backup was not independently inspected. A subsequent focused attempt could not authenticate to the protected preview, so actual worker response CSP and the two-language model and lazy-loading network trace remain unverified. Source configuration alone does not establish hosted headers. The analytics metadata discrepancy was investigated without identifying a tracking integration or sampled analytics traffic.
+The hosted document review requested an export and exercised synthetic import, invalid-backup rejection and note persistence. The downloaded backup was not independently inspected. At that checkpoint, a focused attempt could not authenticate to the protected preview, leaving the worker response CSP and the two-language model and lazy-loading network trace unverified. Source configuration alone does not establish hosted headers. The analytics metadata discrepancy was investigated without identifying a tracking integration or sampled analytics traffic.
 
 Physical desktop and Android devices, native media behavior and permissions, further native-browser acceptance, native screen-reader announcements, exhaustive Word visual fidelity, and in-place production upgrade and rollback remain unverified. Playwright WebKit does not establish native Safari acceptance. Production profiles were not modified.
 
 The final local v0.4.0 metadata and documentation preparation passed lint (11.0 s), typecheck (4.8 s), Vitest (320 tests in 31 files, 5.5 s), the production build (9.6 s), Chromium Playwright (681 tests, 491 s) and `git diff --check`. No tests failed or were skipped. Playwright reported that `NO_COLOR` was ignored because `FORCE_COLOR` was set. Git warned about future LF-to-CRLF conversion of the package files.
 
-The fresh build displays v0.4.0 and contains all 46 utility routes across twelve categories. The lockfile changes only the two root application version fields. Storage and backup formats remain at version 4.
+The fresh build displayed v0.4.0 and contained all 46 utility routes across twelve categories. The lockfile changed only the two root application version fields. Storage and backup formats remain at version 4.
+
+### Final preview and production verification
+
+The [final develop CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50166141188) passed at `84a088afa55f7108c30aa7fabc1d00479653a217`. Authorized access to protected preview `dpl_9LD5djDwmMfXBvn5K4e77Mu5zLAX` succeeded and anonymous access was denied. Settings displayed 0.4.0, the directory listed 46 utilities across twelve categories, and representative navigation and text processing worked.
+
+[PR #9](https://github.com/hectordoesgorug/BPOEssentials/pull/9) merged at `9552afa4875919fbbf9d6f8568bbd8c9e30d6f38`. The committed trees matched and [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed. The staged production deployment passed authorized smoke checks for OCR and PDF conversion and export. Sampled responses showed the ordinary document and dedicated media permission policies, and the OCR worker CSP allowed WebAssembly. No processing errors or CSP violations were observed in the sampled workflows.
+
+After promotion, the public domain returned HTTP 200 and displayed v0.4.0 from `dpl_7BLZYa9p8piV4ctW8t8CPEmZ1KsJ`. The [release](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) and annotated tag were verified. Complete OCR model tracing and independent hosted backup inspection remain unverified, along with the other DD131-B limitations.
 
 ## v0.4.0-rc.1 release readiness
 

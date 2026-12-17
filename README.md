@@ -2,9 +2,9 @@
 
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
-[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.3.0 offers 31 browser-based utilities across eleven categories. No account is required.
+[Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.4.0 offers 46 browser-based utilities across twelve categories. No account is required.
 
-[v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published on December 17, 2026 PHT. See the [release notes](CHANGELOG.md#030--2026-12-17) and [deployment record](docs/DEPLOYMENT.md#version-030-publication).
+[v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) was published on December 18, 2026 PHT. See the [release notes](CHANGELOG.md#040--2026-12-18) and [deployment record](docs/DEPLOYMENT.md#version-040-publication).
 
 ## Version 0.3.0
 
@@ -143,10 +143,10 @@ Run `npx playwright install chromium --only-shell` before the first browser test
 
 Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the application version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).
 
-## Version 0.4.0 — prepared locally
+## Version 0.4.0
 
 Image-to-Text recognizes one local JPEG, PNG or WebP in six languages. Select a rectangular region or use the whole image, then edit, copy or download the text. Recognition quality varies with the image.
 
 PDF-to-Word Converter offers simplified editable text and page-image output. Complex layouts can change in editable mode. PDF Editor adds visual overlays and organizes pages. Whiteout can leave underlying content recoverable. Keep the original PDF and download the validated result when ready.
 
-The prepared v0.4.0 release contains 46 utilities across twelve categories. Files and editing sessions remain in memory. IndexedDB, preferences and backups remain at version 4. The public site continues to serve v0.3.0. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) for verification and accepted limitations.
+Version 0.4.0 adds 15 utilities to the directory. Files and editing sessions remain in memory. IndexedDB, preferences and backups remain at version 4. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) for verification and accepted limitations.

@@ -1,6 +1,22 @@
 # Deployment
 
-**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.3.0. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
+**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.4.0. Standard Protection covers previews. Automatic production domain assignment remains disabled. Production deployments require explicit approval and manual promotion.
+
+## Version 0.4.0 publication
+
+[PR #9](https://github.com/hectordoesgorug/BPOEssentials/pull/9) merged the release into main. The protected preview and staged production deployment passed [representative acceptance](TEST_PLAN.md#v040-release-acceptance). [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed on the merged revision. The main and develop trees matched at merge.
+
+| Publication record | Value |
+| --- | --- |
+| Published revision | [`9552afa4875919fbbf9d6f8568bbd8c9e30d6f38`](https://github.com/hectordoesgorug/BPOEssentials/commit/9552afa4875919fbbf9d6f8568bbd8c9e30d6f38) |
+| Production deployment | `dpl_7BLZYa9p8piV4ctW8t8CPEmZ1KsJ` |
+| Annotated tag | `v0.4.0` through tag object `28ef393f0e0e2400a48909b097aef1943868c534` |
+| [GitHub Release v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) | ID `487144469`, published December 18, 2026 at 06:58:49 PHT (December 17 at 22:58:49 UTC) |
+| Retained recovery deployment | `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` (v0.3.0) |
+
+Manual promotion assigned the public domain to the approved deployment. Public verification returned HTTP 200 and displayed v0.4.0 with 46 utilities across twelve categories. Preview protection remains enabled and automatic production-domain assignment remains disabled. Keep later documentation builds unpromoted.
+
+The recovery deployment remains available. Both versions use IndexedDB, preferences and backup format 4. Export a backup before recovery and keep site data intact. In-place production upgrade and rollback remain unverified. See [rollback guidance](#database-compatibility-during-rollback).
 
 ## Version 0.3.0 publication
 
@@ -13,7 +29,7 @@ M16 protected-preview acceptance passed according to the maintainer, who also co
 | Annotated tag | `v0.3.0` through tag object `9e37133ec4d85c04b49e5d8af47a8bd739bfc9f7` |
 | [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) | ID `485246795`, published December 17, 2026 at 02:11:21 PHT (December 16 at 18:11:21 UTC) |
 
-The approved deployment was manually promoted after staged verification. The public alias remains assigned to that deployment. Use synthetic records for acceptance. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications. Keep subsequent documentation-only deployments staged.
+The approved deployment was manually promoted after staged verification. It is retained as the v0.4.0 recovery target. Use synthetic records for acceptance. A preview origin has separate storage and cannot validate an in-place production upgrade. Include the [pre-upgrade backup and recovery advice](#database-compatibility-during-rollback) in release communications. Keep subsequent documentation-only deployments staged.
 
 ## Patch 0.2.1 publication
 

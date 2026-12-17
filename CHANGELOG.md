@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — Prepared locally
+## 0.4.0 — 2026-12-18
 
 ### New utilities
 
@@ -15,7 +15,7 @@
 - Keep QR scanning limited to uploaded or dropped images. Microphone and webcam capture use dedicated documents with scoped permissions.
 - Start OCR after valid upload and Word conversion after acknowledgment. Prepare DOCX downloads after edits and invalidate stale results.
 - Provide responsive PDF previews, compact editor controls, bounded processing and explicit downloads. Whiteout is visual concealment and can leave underlying content recoverable.
-- The prepared release contains 46 utilities across twelve categories. IndexedDB, preferences and backup formats remain at version 4. M20 is complete under DD131-B, with the [recorded verification limitations](docs/TEST_PLAN.md#v040-release-acceptance). Publication is pending. The published stable release remains v0.3.0.
+- [v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) was published at 06:58:49 PHT on December 18 (22:58:49 UTC on December 17). The release contains 46 utilities across twelve categories. IndexedDB, preferences and backup formats remain at version 4. M20 is complete under DD131-B, with the [recorded verification limitations](docs/TEST_PLAN.md#v040-release-acceptance). See the [deployment record](docs/DEPLOYMENT.md#version-040-publication).
 
 ## 0.3.0 — 2026-12-17
 
