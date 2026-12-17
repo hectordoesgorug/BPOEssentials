@@ -38,7 +38,7 @@ export function EditorPreview({page,limits,objects,selected,onView,onDown,onMove
       const handle=await openPdf(page.source,controller.signal);close=handle.close;
       try{
         const p=await handle.pdf.getPage(page.index+1),base=p.getViewport({scale:1,rotation:(p.rotate+page.rotation)%360});
-        const v=p.getViewport({scale:Math.min(1,700/Math.max(base.width,base.height)),rotation:(p.rotate+page.rotation)%360});
+        const v=p.getViewport({scale:Math.min(1.5,1000/Math.max(base.width,base.height)),rotation:(p.rotate+page.rotation)%360});
         await renderPage(p,c,v,limits,controller.signal,1);
         controller.signal.throwIfAborted();setView(v);onView(v);
       }finally{await handle.close();close=undefined;}
@@ -52,7 +52,7 @@ export function EditorPreview({page,limits,objects,selected,onView,onDown,onMove
   }
   return <div className="min-w-0">
     {error&&<p role="alert" className="text-error">{error}</p>}
-    <div className="relative w-fit max-w-full border border-control bg-white">
+    <div className="relative w-fit min-w-0 max-w-full border border-control bg-white">
       <canvas ref={canvas} role="img" aria-label="PDF page preview" className="block h-auto max-w-full"/>
       {view&&<svg ref={svg} aria-label="Page overlay workspace" className="absolute inset-0 h-full w-full touch-none"
         viewBox={"0 0 "+view.width+" "+view.height}

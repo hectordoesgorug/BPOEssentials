@@ -6,7 +6,7 @@
 
 Use the existing typed registry, dedicated routes, searchable directory, Favorites and Recently Used. Add Diagnostics as a category when its first utility is implemented. Keep stable IDs and route metadata consistent. M19 groups are development steps, with no separate release gates. See the [roadmap](ROADMAP.md#batch-4-milestones-dd118-a).
 
-Process content locally after explicit user action for expensive operations. Keep working inputs, outputs, files, credentials, media, reports and OCR text in memory. Do not add durable stores, backup fields, telemetry or external processing. Retain IndexedDB 4, preference schema 4 and backup format 4. Existing favorite and visit records contain only approved navigation data.
+Process content locally using each tool's approved trigger. Image-to-Text starts after a valid upload and PDF-to-Word starts after acknowledgment. Keep working inputs, outputs, files, credentials, media, reports and OCR text in memory. Do not add durable stores, backup fields, telemetry or external processing. Retain IndexedDB 4, preference schema 4 and backup format 4. Existing favorite and visit records contain only approved navigation data.
 
 Use labeled controls, visible focus, keyboard-operable actions, status announcements and responsive layouts in all themes. Provide alternatives to pointer-only operations. Clear stale results when inputs change. Handle empty, invalid, unsupported, oversized and cancelled work without losing source inputs. Release workers, media tracks, audio contexts, object URLs and temporary buffers when no longer needed.
 
@@ -227,3 +227,11 @@ Image-to-Text uses the six pinned fast models under DD125-A and DD126-A. The des
 PDF-to-Word uses docx 9.17.0 on demand. Editable Text groups simple lines into paragraphs and infers larger headings. Missing-text pages receive markers. Preserve Appearance renders ordered page images at 96, 150 or 200 DPI, with 150 as the default. Word page sizes are bounded to 36–1,584 points per side. Image and output budgets follow DD128-A. Read-only admission permits supported signed sources and warns about feature loss. Existing restrictions remain in force.
 
 PDF Editor stores overlays in PDF coordinates and associates them with stable page IDs. Page operations and overlays share bounded session history. Standard Helvetica fonts follow DD129-A. Whiteout is visual concealment and may leave recoverable content. Freehand requires pointer input. Shapes and numeric controls provide keyboard alternatives. Limits follow DD130-A, including retained source and image budgets. Export reopens the PDF and renders representative pages. The original files remain unchanged.
+
+## Automatic OCR and Word previews
+
+Image-to-Text starts after a valid image is decoded. Language, preprocessing and committed region changes schedule a new recognition job after a short pause. Pointer movement updates the region preview and commits on release. Formatting changes reuse recognized text. Replacing manually edited text requires confirmation. Cancel pauses recognition until inputs change or Retry is selected. Reset and navigation release the worker and image resources.
+
+PDF-to-Word previews the admitted source immediately and starts conversion after feature-loss acknowledgment. Changing mode requires fresh acknowledgment. DPI and page-break changes update the conversion. Retry resumes a cancelled or failed conversion. The source and Word previews share page navigation. The editable document preview uses the reconstructed blocks and supports a plain-text editing mode. Appearance previews render the selected page on demand. The Word preview is approximate and may differ from Word pagination and formatting.
+
+PDF Editor places editing controls beside the larger page workspace on wider screens. Page operations sit above the preview. Narrow layouts stack the panels. Preview resizing leaves PDF-space coordinates unchanged.

@@ -2,6 +2,9 @@
 
 ## 0.4.0-dev.1 — Development
 
+- Start OCR after image upload and Word conversion after acknowledgment. Show responsive source and result previews with retry and cancellation controls.
+- Place PDF Editor controls beside the page workspace on wider screens.
+
 - Add Image-to-Text with six local language models, region selection and editable output.
 - Add PDF-to-Word conversion with simplified text and bounded page-image output.
 - Add PDF Editor with visual overlays, page operations and session undo and redo. The development inventory now contains 46 utilities.

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { MousePointer2, Type, Image, Highlighter, Eraser, Square, Slash, Pencil } from "lucide-react";
 import { Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
-import { Segmented } from "../segmented";
 import { EditorPreview } from "./pdf-editor-preview";
 import { useToolReset } from "./use-tool-reset";
 import { checkFiles, downloadFile, extensionParts, mobileLayout, numbered } from "@/lib/batch3/files";
@@ -13,6 +13,7 @@ import { commit, editorLimits, emptyEditor, exportEditor, overlayAt, redo, uid, 
   type EditorState, type History, type Overlay, type Point, type View } from "@/lib/batch4/pdf-editor";
 
 const kinds=["Select","Text","Image","Highlight","Whiteout","Rectangle","Line","Freehand"] as const;
+const icons=[MousePointer2,Type,Image,Highlighter,Eraser,Square,Slash,Pencil];
 type Tool=typeof kinds[number];
 const initial=():History=>({past:[],present:emptyEditor(),future:[]});
 type Pending={file:File;pages:number;navigation:boolean;credentials:boolean};
@@ -29,6 +30,7 @@ export function PdfEditor() {
   const [image,setImage]=useState<{blob:Blob;width:number;height:number;sourceBytes:number}>(),[view,setView]=useState<View>();
   const [draft,setDraft]=useState<Overlay>(),[result,setResult]=useState<Blob>();
   const drag=useRef<Drag|null>(null),path=useRef<Point[]|null>(null);
+  const [documents]=useState(()=>new WeakMap<Blob,{name:string;pages:number}>());
   const state=history.present,page=state.pages[index],objects=page?state.objects[page.id]??[]:[];
   const object=objects.find(o=>o.id===selected);
   function reset(){
@@ -82,6 +84,7 @@ export function PdfEditor() {
         groups:[[{document:0,pages:Array.from({length:pages},(_,i)=>i)}]],removeNavigation:navigation,removeCredentials:credentials},signal,report);
       return converted.files[0];
     },source=>{
+      documents.set(source,{name:file.name,pages});
       const added=selectedPages.map(i=>({id:uid(),source,index:i,width:612,height:792,rotation:0}));
       if(apply({...state,pages:[...state.pages,...added]})){setIndex(state.pages.length);setSelected(undefined);setPending(undefined);}
     });
@@ -200,9 +203,12 @@ export function PdfEditor() {
     },setResult);
   }
   const display=draft?(objects.some(o=>o.id===draft.id)?objects.map(o=>o.id===draft.id?draft:o):[...objects,draft]):objects;
-  return <>
+  return <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(15rem,30%)_minmax(0,1fr)]">
     <Panel>
       <Picker label="PDF document to add" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}/>
+      {page?.source&&documents.get(page.source)&&<p className="break-words text-sm">
+        {documents.get(page.source)!.name} · {documents.get(page.source)!.pages} source pages
+      </p>}
       {pending&&<section className="grid gap-2 rounded-xl border border-control p-3">
         <p className="break-all">{pending.file.name} · {pending.pages} pages</p>
         <label>Pages to add<input value={selection} onChange={e=>setSelection(e.target.value)} placeholder="1, 3-5"/></label>
@@ -217,28 +223,26 @@ export function PdfEditor() {
       <div className="actions">
         <button disabled={job.busy||!history.past.length} onClick={()=>step("undo")}>Undo</button>
         <button disabled={job.busy||!history.future.length} onClick={()=>step("redo")}>Redo</button>
-        <button disabled={job.busy} onClick={addBlank}>Insert blank page</button>
       </div>
       {page&&<>
-        <label>Current page<select value={index} disabled={job.busy} onChange={e=>selectPage(Number(e.target.value))}>
-          {state.pages.map((p,i)=><option key={p.id} value={i}>Page {i+1}</option>)}
-        </select></label>
-        <div className="actions">
-          <button disabled={job.busy||index===0} onClick={()=>selectPage(index-1)}>Previous</button>
-          <button disabled={job.busy||index===state.pages.length-1} onClick={()=>selectPage(index+1)}>Next</button>
-          <button disabled={job.busy||index===0} onClick={()=>pageAction("left")}>Move page up</button>
-          <button disabled={job.busy||index===state.pages.length-1} onClick={()=>pageAction("right")}>Move page down</button>
-          <button disabled={job.busy} onClick={()=>pageAction("rotate")}>Rotate page</button>
-          <button disabled={job.busy||state.pages.length===1} onClick={()=>pageAction("delete")}>Delete page</button>
-        </div>
-        <Segmented label="Editing tool" options={kinds} value={tool} disabled={job.busy} onChange={v=>{setTool(v);setSelected(undefined);}}/>
+        <fieldset disabled={job.busy}>
+          <legend className="mb-2 text-sm font-medium">Editing tool</legend>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1">
+            {kinds.map((kind,i)=>{const Icon=icons[i];return <label key={kind} className="relative">
+              <input type="radio" name="editing-tool" checked={tool===kind} onChange={()=>{setTool(kind);setSelected(undefined);}}
+                className="peer absolute inset-0 z-10 h-full min-h-0 w-full cursor-pointer opacity-0"/>
+              <span className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border p-1 text-xs peer-focus-visible:outline-2 ${tool===kind?"border-accent bg-selected text-accent":"border-control text-muted-foreground hover:bg-hover"}`}>
+                <Icon size={18} aria-hidden="true"/>{kind}
+              </span>
+            </label>;})}
+          </div>
+        </fieldset>
         {tool==="Image"&&<Picker label="Overlay image" accept="image/jpeg,image/png,image/webp" disabled={job.busy} onFiles={loadImage}/>}
         {tool!=="Select"&&tool!=="Freehand"&&<div className="actions">
           <button disabled={job.busy||!view||(tool==="Image"&&!image)} onClick={()=>{if(view)down({x:view.width/2,y:view.height/2},undefined,false);}}>Add at page center</button>
         </div>}
         <p className="text-sm text-muted-foreground">{tool==="Select"?"Select or drag an overlay. Use the controls below for keyboard adjustments.":
           tool==="Freehand"?"Draw with a pointer. Use Line or Rectangle for keyboard-accessible alternatives.":"Select a position on the preview to add the overlay."}</p>
-        <EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onDown={down} onMove={move} onUp={up}/>
         <label>Overlay object<select value={selected??""} disabled={job.busy} onChange={e=>setSelected(e.target.value||undefined)}>
           <option value="">Select an object</option>
           {objects.map((o,i)=><option key={o.id} value={o.id}>{i+1} · {o.kind}</option>)}
@@ -265,5 +269,24 @@ export function PdfEditor() {
         name:numbered(extensionParts("edited.pdf")[0],"",".pdf"),file:result})}>Download edited PDF</button></div>}
       {page&&!view&&<span className="sr-only">Loading page preview</span>}
     </Panel>
-  </>;
+    <Panel>
+      <h2 className="text-lg font-semibold">PDF workspace</h2>
+      {page?<>
+        <label>Current page<select value={index} disabled={job.busy} onChange={e=>selectPage(Number(e.target.value))}>
+          {state.pages.map((p,i)=><option key={p.id} value={i}>Page {i+1}</option>)}
+        </select></label>
+        <div className="actions">
+          <button disabled={job.busy||index===0} onClick={()=>selectPage(index-1)}>Previous</button>
+          <button disabled={job.busy||index===state.pages.length-1} onClick={()=>selectPage(index+1)}>Next</button>
+          <button disabled={job.busy||index===0} onClick={()=>pageAction("left")}>Move page up</button>
+          <button disabled={job.busy||index===state.pages.length-1} onClick={()=>pageAction("right")}>Move page down</button>
+          <button disabled={job.busy} onClick={()=>pageAction("rotate")}>Rotate page</button>
+          <button disabled={job.busy||state.pages.length===1} onClick={()=>pageAction("delete")}>Delete page</button>
+          <button disabled={job.busy} onClick={addBlank}>Insert blank page</button>
+        </div>
+        <div className="flex min-w-0 justify-center"><EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onDown={down} onMove={move} onUp={up}/></div>
+      </>:<><p className="text-sm text-muted-foreground">Add a PDF or insert a blank page to start editing.</p>
+        <button disabled={job.busy} onClick={addBlank}>Insert blank page</button></>}
+    </Panel>
+  </div>;
 }

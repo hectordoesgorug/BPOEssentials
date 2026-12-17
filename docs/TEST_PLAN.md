@@ -777,3 +777,11 @@ Microsoft Word opened representative editable and appearance DOCX files. The app
 Editor checks covered page operations, stable overlay ownership, history, font validation, image placement and export reopening. A synthetic alignment check compared rendered overlay centers across cropped pages at 0, 90, 180 and 270 degrees with a non-default user unit and found differences within one pixel. A 1,000-object export reopened successfully; validation also exercised 50,000 freehand points. These checks do not establish sustained performance at every ceiling.
 
 Light and Dark production layouts were inspected at 1440, 1024, 768 and 390 pixels. No page-level horizontal overflow was detected. Native Safari and Edge, physical devices, manual screen-reader acceptance and protected-preview checks remain pending.
+
+## Automatic processing and workspace previews
+
+Local checks passed ESLint, TypeScript, the production build and 320 Vitest tests across 31 files. The focused Chromium run passed 27 checks. The full Chromium regression passed 672 checks with no failures or skips. Git diff validation passed.
+
+Focused Chromium checks cover automatic OCR, formatting without another model load, protection of edited text, cancellation during initialization and reset. Word checks cover acknowledgment, cancellation and retry, synchronized previews, editing and generated DOCX content. The editor checks retain page operations, overlay editing and export validation.
+
+The production layouts were inspected in Light and Dark at 1440, 1024, 768 and 390 pixels. No page-level horizontal overflow was detected. The Word preview is approximate. Physical-device and manual screen-reader acceptance remain unverified.

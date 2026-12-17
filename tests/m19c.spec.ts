@@ -28,11 +28,10 @@ test("OCR loads one local model on demand and resets its editable output",async(
   await page.locator("input[type=file]").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:Buffer.from(image,"base64")});
   await page.getByRole("radio",{name:"Rectangular Region"}).check();
   await page.getByLabel("width (px)").fill("0");
-  await expect(page.getByRole("button",{name:"Recognize text"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Retry"})).toBeDisabled();
   await page.getByLabel("width (px)").fill("900");
   await page.getByLabel("Grayscale").check();
   expect(requests.some(u=>u.includes(".traineddata.gz"))).toBe(false);
-  await page.getByRole("button",{name:"Recognize text"}).click();
   await expect(page.getByLabel("Edit text")).toHaveValue(/meeting starts at nine/i,{timeout:90000});
   await page.getByLabel("Edit text").fill("Edited text");
   const download=page.waitForEvent("download");await page.getByRole("button",{name:"Download TXT"}).click();
@@ -41,7 +40,8 @@ test("OCR loads one local model on demand and resets its editable output",async(
   expect(requests.every(u=>u.startsWith("http://127.0.0.1:3100")||u.startsWith("data:")||u.startsWith("blob:"))).toBe(true);
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
-  await expect(page.getByLabel("Edit text")).toHaveCount(0);
+  await expect(page.getByLabel("Edit text")).toHaveValue("");
+  await expect(page.getByText(/sample.png ·/)).toHaveCount(0);
 });
 
 test("OCR recognizes each approved language",async({page})=>{
@@ -52,32 +52,40 @@ test("OCR recognizes each approved language",async({page})=>{
     ["German","Die Besprechung beginnt morgen."],["Portuguese","A reunião começa amanhã."]
   ];
   await page.goto("/tools/image-to-text");
+  page.on("dialog",d=>d.accept());
   for(const [language,transcript] of samples){
     const image=await page.evaluate(text=>{
       const c=document.createElement("canvas");c.width=1000;c.height=200;
       const x=c.getContext("2d")!;x.fillStyle="white";x.fillRect(0,0,1000,200);
       x.fillStyle="black";x.font="36px Arial";x.fillText(text,30,90);return c.toDataURL().split(",")[1];
     },transcript);
-    await page.locator("input[type=file]").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:Buffer.from(image,"base64")});
     await page.getByLabel("Language").selectOption({label:language});
-    await page.getByRole("button",{name:"Recognize text"}).click();
+    await page.locator("input[type=file]").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:Buffer.from(image,"base64")});
     await expect(page.getByLabel("Edit text")).toHaveValue(transcript,{timeout:60000});
-    page.once("dialog",d=>d.accept());
   }
 });
 
 test("Word conversion marks missing text and produces both document modes",async({page})=>{
   test.setTimeout(120000);
   await page.goto("/tools/pdf-to-word-converter");await uploadPdf(page);
+  await expect(page.getByRole("heading",{name:"Feature loss warning"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Generate DOCX"})).toHaveCount(0);
   await page.getByLabel("I acknowledge possible feature loss.").check();
-  await page.getByRole("button",{name:"Convert PDF"}).click();
   await expect(page.getByRole("alert").filter({hasText:"No extractable text"})).toContainText("3");
-  await expect(page.getByLabel("Converted text")).toHaveValue(/Quarterly support report/);
+  await expect(page.getByLabel("Approximate Word document")).toContainText("Quarterly support report");
+  await page.getByRole("button",{name:"Edit text",exact:true}).click();
+  await expect(page.getByLabel("Edit converted text")).toHaveValue(/Quarterly support report/);
+  await page.getByLabel("Edit converted text").fill("Updated report");
+  await page.getByRole("button",{name:"View document"}).click();
+  await expect(page.getByLabel("Approximate Word document")).toContainText("Updated report");
   await page.getByRole("button",{name:"Generate DOCX"}).click();
   await expect(page.getByRole("button",{name:"Download DOCX"})).toBeVisible();
+  const editedDownload=page.waitForEvent("download");await page.getByRole("button",{name:"Download DOCX"}).click();
+  const editedStream=await (await editedDownload).createReadStream(),editedChunks:Buffer[]=[];
+  for await(const chunk of editedStream)editedChunks.push(Buffer.from(chunk));
+  expect(strFromU8(unzipSync(Buffer.concat(editedChunks))["word/document.xml"])).toContain("Updated report");
   await page.getByRole("radio",{name:"Preserve Appearance"}).check();
   await page.getByLabel("I acknowledge possible feature loss.").check();
-  await page.getByRole("button",{name:"Convert PDF"}).click();
   const button=page.getByRole("button",{name:"Download DOCX"});await expect(button).toBeVisible({timeout:90000});
   const download=page.waitForEvent("download");await button.click();
   const stream=await (await download).createReadStream();const chunks:Buffer[]=[];
@@ -87,6 +95,58 @@ test("Word conversion marks missing text and produces both document modes",async
   expect(xml).toContain('w:w="7200"');
   await page.getByRole("button",{name:"Reset",exact:true}).click();await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(button).toHaveCount(0);
+});
+
+test("OCR protects edits and formats existing text without another model load",async({page,context})=>{
+  test.setTimeout(120000);
+  const models:string[]=[];
+  context.on("request",r=>{if(r.url().includes(".traineddata.gz"))models.push(r.url());});
+  await page.goto("/tools/image-to-text");
+  const image=await page.evaluate(()=>{
+    const c=document.createElement("canvas");c.width=900;c.height=220;
+    const x=c.getContext("2d")!;x.fillStyle="white";x.fillRect(0,0,900,220);
+    x.fillStyle="black";x.font="36px Arial";x.fillText("The meeting starts tomorrow.",30,90);
+    return c.toDataURL().split(",")[1];
+  });
+  await page.locator("input[type=file]").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:Buffer.from(image,"base64")});
+  await expect(page.getByLabel("Edit text")).toHaveValue(/meeting starts tomorrow/i,{timeout:90000});
+  const count=models.length;
+  await page.getByLabel("Reconstruct paragraphs").check();
+  expect(models.length).toBe(count);
+  await page.getByLabel("Edit text").fill("My corrections");
+  const dialog=page.waitForEvent("dialog");
+  const change=page.getByLabel("Grayscale").check();
+  await (await dialog).dismiss();await change;
+  await expect(page.getByLabel("Edit text")).toHaveValue("My corrections");
+  await expect(page.getByText("Recognition paused. Retry when ready.")).toBeVisible();
+  expect(models.length).toBe(count);
+  page.once("dialog",d=>d.accept());
+  await page.getByRole("button",{name:"Retry"}).click();
+  await expect(page.getByLabel("Edit text")).toHaveValue(/meeting starts tomorrow/i,{timeout:90000});
+});
+
+test("Word conversion waits for acknowledgment and can retry after cancellation",async({page,context})=>{
+  test.setTimeout(120000);
+  await page.goto("/tools/pdf-to-word-converter");await uploadPdf(page);
+  await expect(page.getByRole("img",{name:"Original PDF page preview"})).toBeVisible({timeout:60000});
+  await page.getByRole("radio",{name:"Preserve Appearance"}).check();
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toHaveCount(0);
+  let release=()=>{};
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  await context.route("**/batch-3-pdf/pdf.worker.min.mjs",async route=>{await gate;await route.continue().catch(()=>{});});
+  try{
+    const request=context.waitForEvent("request",{predicate:r=>r.url().includes("pdf.worker.min.mjs")});
+    await page.getByLabel("I acknowledge possible feature loss.").check();await request;
+    await page.getByRole("button",{name:"Cancel",exact:true}).click();
+    await expect(page.getByRole("button",{name:"Retry conversion"})).toBeVisible();
+    release();await context.unrouteAll({behavior:"wait"});
+    await page.getByRole("button",{name:"Retry conversion"}).click();
+    await expect(page.getByRole("button",{name:"Download DOCX"})).toBeVisible({timeout:90000});
+    await expect(page.getByRole("img",{name:"Word appearance page preview"})).toBeVisible();
+    await page.getByRole("button",{name:"Next",exact:true}).click();
+    await expect(page.getByLabel("Preview page")).toHaveValue("2");
+    await expect(page.getByRole("img",{name:"Word appearance page preview"})).toBeVisible();
+  }finally{release();}
 });
 
 test("Editor preserves page identity through edits and exports a validated PDF",async({page})=>{
@@ -135,11 +195,11 @@ test("OCR cancellation stops initialization and preserves the source",async({pag
     });
     await page.locator("input[type=file]").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")});
     const request=context.waitForEvent("request",{predicate:r=>r.url().includes("eng.traineddata.gz")});
-    await page.getByRole("button",{name:"Recognize text"}).click();await request;
+    await request;
     await page.getByRole("button",{name:"Cancel",exact:true}).click();
     await expect(page.getByText("Cancelled",{exact:true})).toBeVisible();
     await expect(page.getByText(/sample.png ·/)).toBeVisible();
-    await expect(page.getByLabel("Edit text")).toHaveCount(0);
+    await expect(page.getByLabel("Edit text")).toHaveValue("");
   }finally{release();}
 });
 

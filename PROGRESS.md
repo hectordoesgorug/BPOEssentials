@@ -259,3 +259,7 @@ Version 0.4.0-dev.1 adds seven browser-local utilities and Diagnostics to the re
 Image-to-Text, PDF-to-Word Converter and PDF Editor bring the development inventory to 46 utilities across twelve categories. OCR uses six pinned local models. Word conversion supports editable text and bounded page images. The editor supports overlays and page operations with session history. Version 0.4.0-dev.1 and storage formats 4 remain unchanged.
 
 The published v0.3.0 inventory remains 31 utilities. See the test plan for local verification and outstanding acceptance checks.
+
+## OCR and PDF workspace polishing
+
+Image-to-Text now recognizes uploaded images automatically, with Retry and cancellation controls and confirmation before replacing edited text. PDF-to-Word converts after acknowledgment and shows synchronized source and approximate document previews. PDF Editor places its controls beside the page workspace on wider screens. The utility inventory and storage formats remain unchanged.
