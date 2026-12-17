@@ -1382,3 +1382,9 @@ See the [Batch 4 specification](BATCH_4_SPEC.md) and [verification plan](TEST_PL
 
 - **Status:** Accepted
 - Use the EFF Long Wordlist, 7,776 distinct entries, with independent secure selection. Default to six words separated by hyphens and limit selection to twelve words. The unchanged source artifact, checksum and CC BY 4.0 attribution are recorded in [third-party notices](../THIRD_PARTY_NOTICES.md).
+
+## DD122-A — QR dependency review
+
+**Status:** Proposed, awaiting explicit owner approval.
+
+The candidates are qrcode-generator 2.0.4 (MIT) and jsqr 1.4.0 (Apache-2.0). The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records artifact integrity, license and security checks. Integration requires approval of these exact versions. No packages have been added to the application.

@@ -1,5 +1,9 @@
 # Project progress
 
+## 2026-12-17 — M19B development
+
+Device Information, Microphone Tester and Webcam Tester bring the development inventory to 41 utilities across twelve categories. QR integration awaits explicit DD122-A approval. M19C remains pending. Version 0.4.0-dev.1 and storage formats 4 are unchanged. See the [verification record](docs/TEST_PLAN.md#m19b-development-verification).
+
 ## 2026-12-13 — Discovery and planning
 
 - Repository initialized on GitHub with a README.

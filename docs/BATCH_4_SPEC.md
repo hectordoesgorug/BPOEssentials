@@ -211,3 +211,9 @@ Before integration, pin exact package versions and lockfile integrity, model rev
 ## Deferred and excluded work
 
 Background Remover, Internet Speed Test and Grammar Checker are deferred. Website Palette Extractor is discarded. Salary and Pay Calculator is removed from the standalone candidate backlog. No ONNX segmentation runtime or model is approved for Batch 4.
+
+## M19B implementation status
+
+Device Information, Microphone Tester and Webcam Tester are implemented. The QR utility remains pending explicit DD122-A approval. The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records the candidate review.
+
+Microphone and webcam launch separate documents. They request access only after Start, stop tracks on exit or device changes, and retain recordings and images in memory. Webcam mirroring applies to the preview only. Browser-reported device values can be reduced or unavailable.

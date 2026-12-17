@@ -152,3 +152,16 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 `diff@9.0.0` is the kpdecker/jsdiff package, distributed under BSD-3-Clause. Its exact license is reproduced in the [public notices](public/third-party-notices.txt). The package has built-in TypeScript declarations and browser ESM exports. The production npm audit reported zero vulnerabilities on 2026-12-17. The GitHub advisory review found no affected range for 9.0.0. Comparison runs in a bounded same-origin worker.
 
 The unchanged [EFF Long Wordlist](public/data/eff-large-wordlist.txt) is from [EFF](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases) and is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), per the [EFF copyright policy](https://www.eff.org/copyright). SHA-256: `ADDD35536511597A02FA0A9FF1E5284677B8883B83E986E43F15A3DB996B903E`. The file contains 7,776 distinct entries and is loaded on demand.
+
+## QR dependency candidates
+
+DD122-A remains pending. Neither candidate is distributed with the application. The published npm tarballs were inspected on 2026-12-17 without installing them.
+
+| Package | License and upstream | Registry SHA-512 integrity |
+| --- | --- | --- |
+| qrcode-generator 2.0.4 | MIT, [upstream](https://github.com/kazuhikoarase/qrcode-generator) | `sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==` |
+| jsqr 1.4.0 | Apache-2.0, [upstream](https://github.com/cozmo/jsQR) | `sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==` |
+
+Both manifests list no runtime dependencies. The generator supplies ESM, CommonJS and TypeScript declarations. Its source carries Kazuhiko Arase's MIT attribution. The decoder supplies a UMD bundle, declarations and an Apache license file. Preserve the corresponding notices if integrated.
+
+The generator ESM file is 51,907 bytes and the decoder bundle is 256,885 bytes before compression. These are artifact sizes, not measured application bundle increases. An isolated TypeScript bundler-resolution check passed for both packages. A local Unicode round trip succeeded using explicit UTF-8 byte encoding and a four-module quiet zone. The [OSV](https://osv.dev/) batch query returned no matching advisories for the pinned versions. The current application production audit also returned zero vulnerabilities. Browser bundling, native decoding and full application integration remain to be verified after approval.

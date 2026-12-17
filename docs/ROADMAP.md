@@ -103,3 +103,7 @@ Prefer straightforward, maintainable test selection. Any workflow, branch protec
 ## Phase 0 exit criteria
 
 Reviewed feature inventory; approved first-release scope (DD007); settled blocking design decisions; agreed technical stack; Batch 1 tool requirements and proportionate acceptance criteria; explicit implementation authorization.
+
+## M19B development status
+
+Device Information, Microphone Tester and Webcam Tester are implemented. QR Code Generator and Scanner awaits explicit DD122-A dependency approval. M19C remains pending. The development version stays at 0.4.0-dev.1.

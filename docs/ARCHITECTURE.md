@@ -148,3 +148,9 @@ Lazy-load heavy processors on the relevant route and action. Use application-man
 The typed registry adds Diagnostics and seven local routes. Favorites and recents continue to use registry IDs with the existing version 4 validators and storage contracts. No tool inputs or generated credentials enter persistent records.
 
 Text comparison runs in a same-origin worker with edit, time and output limits. Secure generators use browser cryptographic randomness. Passwords with required character types are sampled uniformly from the counted valid space. Passphrases load the verified local EFF list on demand. Keyboard events are scoped to the focused test area. Web Audio signals are user-initiated, bounded and disconnected after playback. No capture permissions are requested.
+
+## Media documents
+
+The microphone and webcam launch routes open `/media/microphone` and `/media/webcam` in separate tabs with `noopener` and `noreferrer`. The ordinary application retains its shell and session state. Media documents use a standalone frame with ordinary document links. Route-specific response headers allow only the required capture capability and permit local blob playback and images. All other routes retain the restrictive policy.
+
+Capture begins after Start, and switching devices stops the previous tracks. Page hiding, navigation, interruption and teardown stop capture. Audio analysis connects only to an analyser. Recording and still-image URLs remain in memory and are revoked when cleared or replaced. Browser policy support and native permission prompts require platform verification.

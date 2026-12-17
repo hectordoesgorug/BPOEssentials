@@ -657,3 +657,25 @@ The first focused run exposed an outdated worker termination count. The assertio
 Visual inspection covered all seven utilities in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. The keyboard scrolls within its region on narrow screens. Full-size and compact keyboard screenshots were captured for owner review. Long passwords, passphrases and the scrolling typing viewport were also inspected in both themes on mobile.
 
 Physical keyboard behavior, speaker and headphone listening, native Safari and spoken screen-reader acceptance remain unverified. Browser automation and simulated audio checks do not establish physical output quality. No CI run or deployment was initiated.
+
+## M19B development verification
+
+Local verification on 2026-12-17 covered the three implemented diagnostics tools. QR integration remains pending DD122-A approval.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 299 passed across 25 files |
+| npm run build | Passed, including 50 static pages |
+| npm run test:e2e -- --workers=3 --reporter=line | 582 passed in Chromium |
+| npm run test:e2e -- tests/batch4-media.spec.ts --workers=3 --reporter=line | 24 passed |
+| Firefox and WebKit desktop focused checks | 3 passed and 5 skipped per engine |
+| npm audit --omit=dev | 0 vulnerabilities |
+| git diff --check | Passed |
+
+Production responses contained the expected route-specific Permissions-Policy and CSP headers. Chromium fake devices verified capture isolation, explicit activation, switching, track stopping, recording and image downloads, the recording limit and original-tab timer and invoice handoff. A synthetic 440 Hz input produced a non-silent dBFS reading and painted the spectrum. The focused tests also simulate permission rejection and unavailable device-report queries.
+
+The initial focused run used the wrong invoice tab and was corrected. Supplemental WebKit testing exposed a DOMException handling difference, which was corrected. Firefox and WebKit checks covered headers, reports and simulated rejection. Five fake-capture checks per engine require Chromium flags and were skipped.
+
+Visual inspection covered the three tools and their media launch documents in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. Native permission prompts, physical microphone and camera behavior, native Safari and Edge, physical Android and spoken screen-reader acceptance remain pending. No CI or deployment was initiated.

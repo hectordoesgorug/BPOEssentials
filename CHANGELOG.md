@@ -2,6 +2,8 @@
 
 ## 0.4.0-dev.1 — Development
 
+- Add Device Information, Microphone Tester and Webcam Tester. Capture uses dedicated documents with scoped permissions. QR integration remains pending dependency approval.
+
 - Add Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester.
 - Refine comparison, typing, shortcut filters, generators and diagnostics with compact controls, clearer results and aligned keyboard layouts.
 - Add Diagnostics to the directory. The development inventory now contains 38 utilities.

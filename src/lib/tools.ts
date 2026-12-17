@@ -1,7 +1,7 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
-  type LucideIcon,
+  Monitor, Mic, Webcam, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
@@ -333,6 +333,9 @@ export const tools: readonly Tool[] = [
   { id: "password-generator", name: "Password Generator", description: "Generate secure passwords, passphrases and PINs locally.", category: "Developer Utilities", route: "/tools/password-generator", icon: KeyRound, keywords: ["credentials","passphrase","pin","security"], available: true },
   { id: "keyboard-tester", name: "Keyboard Tester", description: "Test focused keyboard keys and modifier combinations.", category: "Diagnostics", route: "/tools/keyboard-tester", icon: Keyboard, keywords: ["keys","hardware","modifiers"], available: true },
   { id: "speaker-headphone-tester", name: "Speaker and Headphone Tester", description: "Play channel, balance, sweep and phase test signals.", category: "Diagnostics", route: "/tools/speaker-headphone-tester", icon: Volume2, keywords: ["audio","sound","stereo","speakers","headphones"], available: true },
+  { id: "device-information", name: "Device Information", description: "Inspect browser-reported device, display and website storage information.", category: "Diagnostics", route: "/tools/device-information", icon: Monitor, keywords: ["system","browser","hardware","storage"], available: true },
+  { id: "microphone-tester", name: "Microphone Tester", description: "Inspect microphone levels and record a short local audio sample.", category: "Diagnostics", route: "/tools/microphone-tester", icon: Mic, keywords: ["audio","recording","input","sound"], available: true },
+  { id: "webcam-tester", name: "Webcam Tester", description: "Preview a camera and capture a local still image.", category: "Diagnostics", route: "/tools/webcam-tester", icon: Webcam, keywords: ["camera","preview","video"], available: true },
 ];
 
 export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));

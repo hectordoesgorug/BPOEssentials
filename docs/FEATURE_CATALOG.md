@@ -120,4 +120,10 @@ Background Remover, Internet Speed Test and Grammar Checker are deferred. Websit
 
 ### M19A development inventory
 
+The M19B diagnostics additions are Device Information, Microphone Tester and Webcam Tester. The development inventory now contains 41 utilities across twelve categories. QR Code Generator and Scanner remains pending DD122-A approval.
+
 Version 0.4.0-dev.1 adds Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester. The development registry contains 38 utilities across twelve categories. M19B and M19C remain pending. The published 0.3.0 inventory remains 31 utilities across eleven categories.
+
+### M19B development inventory
+
+The M19B diagnostics additions are Device Information, Microphone Tester and Webcam Tester. The development inventory now contains 41 utilities across twelve categories. QR Code Generator and Scanner remains pending DD122-A approval.

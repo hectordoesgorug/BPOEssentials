@@ -16,7 +16,7 @@ const config: NextConfig = {
       policy.push("default-src 'self'", "script-src 'self' 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "connect-src 'self'");
     }
-    return [{
+    const common = [{
       source: "/:path*",
       headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
@@ -26,6 +26,17 @@ const config: NextConfig = {
         { key: "Content-Security-Policy", value: policy.join("; ") },
       ],
     }];
+    const mediaPolicy = [...policy.filter(directive => !directive.startsWith("img-src ")),
+      "media-src 'self' blob:", "img-src 'self' data: blob:"];
+    return [...common, ...["microphone", "webcam"].map(kind => ({
+      source: "/media/" + kind,
+      headers: [
+        { key: "Permissions-Policy", value: kind === "microphone"
+          ? "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
+          : "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
+        { key: "Content-Security-Policy", value: mediaPolicy.join("; ") },
+      ],
+    }))];
   },
 };
 
