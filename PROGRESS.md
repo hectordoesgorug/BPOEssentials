@@ -1,5 +1,9 @@
 # Project progress
 
+## 2026-12-17 — PDF Compressor
+
+The development inventory contains 43 utilities across twelve categories. PDF Compressor provides browser-local structural rewriting and explicit raster compression with bounded rendering, consent and output validation. Version 0.4.0-dev.1 and storage formats 4 remain unchanged. See the [PDF contract](docs/BATCH_4_SPEC.md#pdf-compressor) and [verification](docs/TEST_PLAN.md#pdf-compressor-verification).
+
 ## 2026-12-17 — Site interface refinements
 
 Navigation uses the approved order and shorter sidebar labels. Tool workspaces share a confirmed Reset with scoped storage cleanup. Segmented controls share capsule styling, and Settings retains the license links. The development inventory remains 42 tools at 0.4.0-dev.1. See [the reset contract](docs/FOUNDATION_SPEC.md#tool-specific-reset) and [verification](docs/TEST_PLAN.md#site-interface-refinement-verification).

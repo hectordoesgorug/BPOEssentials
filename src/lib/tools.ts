@@ -337,6 +337,7 @@ export const tools: readonly Tool[] = [
   { id: "microphone-tester", name: "Microphone Tester", description: "Inspect microphone levels and record a short local audio sample.", category: "Diagnostics", route: "/tools/microphone-tester", icon: Mic, keywords: ["audio","recording","input","sound"], available: true },
   { id: "webcam-tester", name: "Webcam Tester", description: "Preview a camera and capture a local still image.", category: "Diagnostics", route: "/tools/webcam-tester", icon: Webcam, keywords: ["camera","preview","video"], available: true },
   { id: "qr-code-generator-scanner", name: "QR Code Generator and Scanner", description: "Generate and scan QR codes locally.", category: "Developer Utilities", route: "/tools/qr-code-generator-scanner", icon: QrCode, keywords: ["qr","barcode","scan","wifi"], available: true },
+  { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structures or compress pages as images locally.", category: "PDF Utilities", route: "/tools/pdf-compressor", icon: FileText, keywords: ["pdf","compress","optimize","reduce"], available: true },
 ];
 
 export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));

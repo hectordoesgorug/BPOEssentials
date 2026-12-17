@@ -732,3 +732,21 @@ Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels using th
 ## Targeted control verification
 
 Check invoice tab arrow, Home and End navigation and the header Reset, including pending preview cleanup and preservation of the hours session. Check all five timer modes and reset confirmation, shortcut category filtering, and preset dimensions and selection after manual edits. Verify keyboard focus and pressed states. Inspect the four controls in Light and Dark at 1440, 1024, 768 and 390 pixels for spacing, contrast, wrapping and page overflow.
+
+
+## PDF Compressor verification
+
+Synthetic browser checks cover structural text streams, links, crop and rotation, raster presets and grayscale, separate navigation and credential consent, larger outputs, cancellation, navigation and Reset. Unit checks cover malformed, signed and encrypted inputs and resource limits. Raster compression rejects visible link borders that PDF.js does not paint into its canvas.
+
+The following byte counts came from local Chromium runs using generated text and JPEG fixtures. The JPEG fixtures use 900 × 1200 images encoded at two source quality levels. Structural rewriting retained the source size for these pdf-lib-generated inputs.
+
+| Fixture | Original | Structural | Light | Balanced | Strong |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Text | 839 | 839 | 84,716 | 43,728 | 23,182 |
+| Image | 951,010 | 951,010 | 691,029 | 285,632 | 82,455 |
+| Already compressed | 446,546 | 446,546 | 686,820 | 287,139 | 82,912 |
+| Mixed | 951,287 | 951,287 | 237,548 | 90,086 | 34,362 |
+
+Local checks passed for ESLint, TypeScript, the production build and 311 Vitest tests. Focused Chromium coverage passed 15 tests across three viewports. The full Chromium suite passed 636 tests. No tests were skipped in the final runs.
+
+Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels for input, mode selection, warnings, custom settings, results and Reset confirmation. Keyboard focus, cancellation and local-only requests were checked at each width. Physical devices, native Safari and screen-reader acceptance remain unverified.

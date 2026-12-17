@@ -74,11 +74,11 @@ export function viewportSize(viewport:Pick<PageViewport,"width"|"height">,limits
   return {width,height};
 }
 
-export async function renderPage(page:PDFPageProxy,canvas:HTMLCanvasElement,viewport:PageViewport,limits:PdfLimits,signal:AbortSignal) {
+export async function renderPage(page:PDFPageProxy,canvas:HTMLCanvasElement,viewport:PageViewport,limits:PdfLimits,signal:AbortSignal,annotationMode:0|1=0) {
   signal.throwIfAborted();
   const {width,height}=viewportSize(viewport,limits);
   canvas.width=width;canvas.height=height;
-  const render=page.render({canvas,viewport,background:"white",annotationMode:0});
+  const render=page.render({canvas,viewport,background:"white",annotationMode});
   const abort=()=>render.cancel();
   signal.addEventListener("abort",abort,{once:true});
   try {

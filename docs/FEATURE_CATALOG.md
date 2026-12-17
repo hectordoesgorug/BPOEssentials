@@ -127,3 +127,7 @@ Version 0.4.0-dev.1 added Text Comparison, Typing Speed Test, Keyboard Shortcut 
 The M19B additions are Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. The development inventory now contains 42 utilities across twelve categories.
 
 Device Information reports browser-exposed graphics information locally. QR scanning accepts uploaded or dropped images. Microphone and webcam capture remain in dedicated tabs.
+
+### PDF Compressor development inventory
+
+PDF Compressor adds one PDF utility, bringing the development inventory to 43 utilities across twelve categories. It offers structural rewriting and acknowledged raster compression. The published inventory remains 31 utilities across eleven categories.

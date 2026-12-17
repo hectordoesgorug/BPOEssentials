@@ -181,6 +181,8 @@ The transaction advances the existing generation when clearing a record store. S
 | Font Browser and Preview | Preview font size |
 | Invoice Generator | Currency and paper size |
 
+PDF Compressor resets its selected file, settings, results, acknowledgments and active work through component teardown.
+
 The remaining utilities reset their working state. Image quality remains shared and is preserved. These utilities are listed below.
 
 - Word and Character Counter

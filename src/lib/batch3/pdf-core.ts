@@ -9,6 +9,7 @@ export type PdfLimits = ReturnType<typeof pdfLimits>;
 export type PageGroup = {document:number;pages:number[]};
 export type Placement = {page:number;x:number;y:number;width:number;height:number;rotation:number;opacity:number;image:number};
 export type PdfTask = { files:Blob[]; limits:PdfLimits } & (
+  {kind:"compress"; removeNavigation?:boolean; removeCredentials?:boolean} | {kind:"assemble"; geometry:{width:number;height:number}[]} |
   {kind:"inspect"; readOnly:boolean; raster?:boolean; assessNavigation?:boolean; assessCredentials?:boolean} | {kind:"copy"; groups:PageGroup[][]; removeNavigation?:boolean; removeCredentials?:boolean} | {kind:"sign"; placements:Placement[]; images:Blob[]; removeNavigation?:boolean; removeCredentials?:boolean}
 );
 
@@ -206,6 +207,26 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
 
 export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:string)=>void) {
   const {files,limits}=task;
+  if(task.kind==="assemble"){
+    if(!files.length||files.length>limits.pages||files.length!==task.geometry.length||
+      files.reduce((sum,file)=>sum+file.size,0)>limits.output)throw Error("Raster pages exceed the output limit.");
+    const doc=await PDFDocument.create({updateMetadata:false});
+    for(const [index,file] of files.entries()){
+      signal?.throwIfAborted();
+      const {width,height}=task.geometry[index];
+      if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error("Invalid page dimensions.");
+      report?.("Assembling page "+(index+1)+" of "+files.length);
+      const image=await doc.embedJpg(await file.arrayBuffer());
+      const page=doc.addPage([width,height]);
+      page.drawImage(image,{x:0,y:0,width,height});
+    }
+    signal?.throwIfAborted();
+    const blob=new Blob([new Uint8Array(await doc.save({useObjectStreams:true,updateFieldAppearances:false}))],{type:"application/pdf"});
+    if(blob.size>limits.output)throw Error("The exported PDF exceeds the output limit.");
+    const reopened=await admit(blob,false,{...limits,input:limits.output},signal);
+    if(reopened.doc.getPageCount()!==files.length)throw Error("The exported PDF has an unexpected page count.");
+    return {counts:[files.length],files:[blob],navigation:[false],credentials:[false]};
+  }
   checkFiles(files,limits.pages,limits.input,limits.total);
   const docs:PDFDocument[]=[],navigation:boolean[]=[],credentials:boolean[]=[];
   let pages=0;
@@ -239,7 +260,10 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
     if(reopened.getPageCount()!==doc.getPageCount())throw Error("The exported PDF has an unexpected page count.");
     output.push(blob);
   }
-  if(task.kind==="sign"){
+  if(task.kind==="compress"){
+    if(docs.length!==1)throw Error("Choose one PDF.");
+    await finish(docs[0]);
+  } else if(task.kind==="sign"){
     const [doc]=docs;
     const assets=[];
     for(const source of task.images) assets.push(await doc.embedPng(await source.arrayBuffer()));

@@ -1,6 +1,6 @@
 # Batch 4 specifications
 
-**Status** — Scope approved under [DD094–DD122](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The published 0.3.0 registry contains 31 utilities across eleven categories. Development version 0.4.0-dev.1 contains 42 utilities across twelve categories after M19A and M19B. M19C remains pending.
+**Status** — Scope approved under [DD094–DD122](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The published 0.3.0 registry contains 31 utilities across eleven categories. Development version 0.4.0-dev.1 contains 43 utilities across twelve categories, including PDF Compressor.
 
 ## Shared requirements
 
@@ -164,7 +164,7 @@ Show original and output sizes and percentage change. Warn when output is larger
 
 Retain current [PDF admission rules](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082), acknowledgment requirements and resource limits. Inputs are capped at 25 MiB mobile and 50 MiB desktop, with 150 and 300 pages, 10 and 16 MP per rendered page, and a 32 MiB decoded-content inspection budget. Preserve the 4,096 and 8,192 pixel side limits, 50,000-object inspection limit, source-image pixel limit and 50 and 100 MiB output limits. Process pages sequentially using visible dimensions, rotation and crop boundaries. Reopen and validate output page count and dimensions, and check visible rendering. Reject unsupported documents and cancel without replacing the source.
 
-Verify text-heavy, image-heavy, already compressed, rotated, cropped and linked files. Prototype outputs reopened and rendered for the tested synthetic corpus. Production preservation and performance require further validation.
+The implementation rewrites admitted documents with pdf-lib object streams. When removal is acknowledged, it uses the existing page reconstruction policy. Raster mode renders visible page bounds in order, optionally converts to grayscale and embeds JPEGs. Custom settings accept 72–300 DPI and 1–100% JPEG quality. Both modes reopen and render bounded output previews and compare page geometry before offering a download. Raster output loses selectable text and navigation. Raster mode rejects visible link borders because PDF.js draws them in its HTML annotation layer, outside the canvas. Structural Optimization can preserve supported links. Structural rewriting can leave size unchanged or increase it. Rendering and preservation of arbitrary documents remain subject to the existing admission limits.
 
 ## PDF Editor
 

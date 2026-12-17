@@ -164,3 +164,7 @@ The shell remounts the active route after a confirmed reset. Component teardown 
 The registry groups tools in presentation order without changing the registry array or the historical Batch 3 ID slice. Navigation uses short labels while the directory keeps the full category names. Segmented selectors share capsule styles and retain native radio or tab keyboard behavior. Timer modes and shortcut command categories use individual pressed-state buttons, while image presets use individual buttons with separate name and dimension lines.
 
 Tool reset transactions clear only the owned store or preference fields. Image quality is shared by the compressor and format converter and remains unchanged. The notes, checklist, template and hashtag stores advance the existing generation when cleared. Stale new-record writes are rejected, and existing records still require matching revisions. Reset notifications carry the tool ID and refresh other tabs. A failed transaction leaves the workspace and stored data intact.
+
+## PDF compression
+
+The compressor uses the existing PDF admission and worker paths. Structural mode rewrites the admitted document with pdf-lib object streams. Raster mode renders visible pages sequentially with PDF.js, encodes JPEGs in the browser and assembles them in the PDF worker. Both paths reopen the output, check page geometry and render bounded previews before exposing a download. Existing navigation and Content Credentials consent rules apply. All files and results remain in memory.
