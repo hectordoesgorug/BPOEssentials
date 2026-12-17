@@ -12,7 +12,12 @@ export function ShortcutDirectory() {
     <Panel title="Find shortcuts">
       <Segmented label="Operating system" value={system} options={systems} onChange={v => { setSystem(v); setApp("All"); }} />
       <Segmented label="Application or desktop" value={app} options={["All", ...apps]} onChange={setApp} />
-      <Segmented label="Command category" value={category} options={["All", ...shortcutCategories]} onChange={setCategory} />
+      <fieldset className="min-w-0">
+        <legend className="mb-1 text-sm font-medium">Command category</legend>
+        <div className="flex flex-wrap gap-2">{["All", ...shortcutCategories].map(option =>
+          <button key={option} type="button" className={"text-action border " + (category === option ? "border-accent bg-selected text-accent" : "border-control hover:bg-hover")} aria-pressed={category === option} onClick={() => setCategory(option)}>{option}</button>
+        )}</div>
+      </fieldset>
       <label className="grid gap-1">Search actions or keys<input className={field} type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
       <p role="status">{matches.length} shortcuts found.</p>
     </Panel>

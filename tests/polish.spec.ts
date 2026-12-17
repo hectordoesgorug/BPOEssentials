@@ -55,8 +55,8 @@ test("clearing an invoice invalidates pending preview and keeps the hours sessio
   await page.getByRole("tab",{name:"Items"}).click();
   await page.getByLabel("Description").fill("Services");
   await expect(page.getByText("Preparing preview…")).toBeVisible();
-  page.once("dialog",dialog=>dialog.accept());
-  await page.getByRole("button",{name:"Clear invoice"}).click();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(page.getByLabel("Invoice number")).toHaveValue("");
   await page.waitForTimeout(800);
   await expect(page.getByRole("button",{name:"Download invoice"})).toHaveCount(0);

@@ -1399,4 +1399,6 @@ Use qrcode-generator 2.0.4 (MIT) for generation and jsqr 1.4.0 (Apache-2.0) for 
 
 Use a two-activation page-level Reset beside the favorite control. Disarm after five seconds, on Escape or on navigation. Reset temporary work and exclusively owned saved data or preferences while preserving global settings, favorites, recents and other tools. Keep contextual actions and timer controls available.
 
-Use shortened category labels in navigation, the approved category and utility ordering, and shared capsule styling for segmented selectors. Keep full category names in the directory. Remove the source link from Settings while retaining license links.
+Use shortened category labels in navigation, the approved category and utility ordering, and shared capsule styling for compact modes, views and tabs. Keep full category names in the directory. Remove the source link from Settings while retaining license links.
+
+Keep invoice tabs sized to their contents. Use separate buttons for timer modes and shortcut command categories, and separate selectable cards for image presets with names and dimensions on distinct lines. Keep the shared segmented controls for shortcut operating systems and applications.

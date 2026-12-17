@@ -728,3 +728,7 @@ Local checks passed for ESLint, TypeScript, 305 Vitest tests and the production 
 The first full browser run exposed a microphone test locator that matched the new status region and a route metadata timeout. The locator now targets the capture status, and the route enumeration has a longer timeout. A mobile autosave check also timed out in that run and passed on the focused rerun and final regression.
 
 Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels using the production build in Chromium. Navigation, reset alignment and segmented controls were reviewed. The inspected pages had no horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.
+
+## Targeted control verification
+
+Check invoice tab arrow, Home and End navigation and the header Reset, including pending preview cleanup and preservation of the hours session. Check all five timer modes and reset confirmation, shortcut category filtering, and preset dimensions and selection after manual edits. Verify keyboard focus and pressed states. Inspect the four controls in Light and Dark at 1440, 1024, 768 and 390 pixels for spacing, contrast, wrapping and page overflow.
