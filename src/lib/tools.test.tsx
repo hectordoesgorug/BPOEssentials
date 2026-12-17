@@ -10,10 +10,10 @@ const fixture = tools.map((tool) => ({
   available: ["case-converter", "text-cleaner", "world-clock"].includes(tool.id),
 }));
 
-test("the thirty-one registered tools have unique stable IDs, routes and complete metadata", () => {
-  expect(tools).toHaveLength(31);
-  expect(new Set(tools.map((tool) => tool.id)).size).toBe(31);
-  expect(new Set(tools.map((tool) => tool.route)).size).toBe(31);
+test("the registered tools have unique stable IDs, routes and complete metadata", () => {
+  expect(tools).toHaveLength(46);
+  expect(new Set(tools.map((tool) => tool.id)).size).toBe(46);
+  expect(new Set(tools.map((tool) => tool.route)).size).toBe(46);
   for (const tool of tools) {
     expect(tool.id).toMatch(/^[a-z]+[a-z0-9-]*$/);
     expect(tool.route).toBe(`/tools/${tool.id}`);
@@ -25,19 +25,19 @@ test("the thirty-one registered tools have unique stable IDs, routes and complet
   }
 });
 
-test("thirty-one tools are discoverable in eleven categories", () => {
+test("46 tools are discoverable in twelve categories", () => {
   const groups = groupTools(tools);
-  expect([...groups.keys()]).toEqual(["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities"]);
-  expect([...groups.values()].map(group=>group.length)).toEqual([3,5,3,2,3,4,3,2,2,1,3]);
+  expect([...groups.keys()]).toEqual(["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"]);
+  expect([...groups.values()].map(group=>group.length)).toEqual([4,5,3,5,2,7,4,2,2,1,6,5]);
   expect(groups.get("Text Utilities")?.map((tool) => tool.id)).toEqual([
-    "word-character-counter", "case-converter", "text-cleaner",
+    "word-character-counter", "case-converter", "text-cleaner", "text-comparison",
   ]);
   expect(groupTools(tools, "uppercase").get("Text Utilities")?.[0].id).toBe("case-converter");
   expect(groupTools(tools, "reading time").get("Text Utilities")?.[0].id).toBe("word-character-counter");
   expect(groupTools(tools, "world clock").get("Time & Scheduling")?.[0].id).toBe("world-clock");
   expect(groups.get("Social Media")?.map((tool) => tool.id)).toEqual(["caption-formatter", "hashtag-organizer"]);
   expect(groupTools(tools, "Developer Utilities").get("Developer Utilities")?.map((tool) => tool.id)).toEqual([
-    "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder",
+    "password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder",
   ]);
   expect(groupTools(tools.map((tool) => ({ ...tool, available: false }))).size).toBe(0);
 });

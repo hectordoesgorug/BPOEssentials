@@ -1,14 +1,14 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
-  Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined,
-  type LucideIcon,
+  Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
+  Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -326,9 +326,24 @@ export const tools: readonly Tool[] = [
     keywords: ["invoice","tax","discount","billing"],
     available: true,
   },
+  { id: "text-comparison", name: "Text Comparison", description: "Compare original and modified text and export a patch.", category: "Text Utilities", route: "/tools/text-comparison", icon: FileDiff, keywords: ["diff","changes","lines","words"], available: true },
+  { id: "typing-speed-test", name: "Typing Speed Test", description: "Measure typing speed and accuracy with timed passages.", category: "Productivity", route: "/tools/typing-speed-test", icon: Keyboard, keywords: ["wpm","typing","practice"], available: true },
+  { id: "keyboard-shortcut-directory", name: "Keyboard Shortcut Directory", description: "Search keyboard shortcuts for Windows, macOS and Linux.", category: "Productivity", route: "/tools/keyboard-shortcut-directory", icon: Keyboard, keywords: ["hotkeys","commands","keys"], available: true },
+  { id: "random-number-generator", name: "Random Number Generator", description: "Generate secure random integers or decimals.", category: "Developer Utilities", route: "/tools/random-number-generator", icon: Shuffle, keywords: ["random","numbers","unique","decimal"], available: true },
+  { id: "password-generator", name: "Password Generator", description: "Generate secure passwords, passphrases and PINs locally.", category: "Developer Utilities", route: "/tools/password-generator", icon: KeyRound, keywords: ["credentials","passphrase","pin","security"], available: true },
+  { id: "keyboard-tester", name: "Keyboard Tester", description: "Test focused keyboard keys and modifier combinations.", category: "Diagnostics", route: "/tools/keyboard-tester", icon: Keyboard, keywords: ["keys","hardware","modifiers"], available: true },
+  { id: "speaker-headphone-tester", name: "Speaker and Headphone Tester", description: "Play channel, balance, sweep and phase test signals.", category: "Diagnostics", route: "/tools/speaker-headphone-tester", icon: Volume2, keywords: ["audio","sound","stereo","speakers","headphones"], available: true },
+  { id: "device-information", name: "Device Information", description: "Inspect browser-reported device, display and website storage information.", category: "Diagnostics", route: "/tools/device-information", icon: Monitor, keywords: ["system","browser","hardware","storage"], available: true },
+  { id: "microphone-tester", name: "Microphone Tester", description: "Inspect microphone levels and record a short local audio sample.", category: "Diagnostics", route: "/tools/microphone-tester", icon: Mic, keywords: ["audio","recording","input","sound"], available: true },
+  { id: "webcam-tester", name: "Webcam Tester", description: "Preview a camera and capture a local still image.", category: "Diagnostics", route: "/tools/webcam-tester", icon: Webcam, keywords: ["camera","preview","video"], available: true },
+  { id: "qr-code-generator-scanner", name: "QR Code Generator and Scanner", description: "Generate and scan QR codes locally.", category: "Developer Utilities", route: "/tools/qr-code-generator-scanner", icon: QrCode, keywords: ["qr","barcode","scan","wifi"], available: true },
+  { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structures or compress pages as images locally.", category: "PDF Utilities", route: "/tools/pdf-compressor", icon: FileText, keywords: ["pdf","compress","optimize","reduce"], available: true },
+  { id: "image-to-text", name: "Image-to-Text", description: "Recognize and edit text from an image locally.", category: "Image Utilities", route: "/tools/image-to-text", icon: ScanText, keywords: ["ocr","recognize","text","image"], available: true },
+  { id: "pdf-to-word-converter", name: "PDF-to-Word Converter", description: "Convert PDF text or page images to a Word document locally.", category: "PDF Utilities", route: "/tools/pdf-to-word-converter", icon: FileType, keywords: ["docx","word","convert","pdf"], available: true },
+  { id: "pdf-editor", name: "PDF Editor", description: "Add visual overlays and organize PDF pages locally.", category: "PDF Utilities", route: "/tools/pdf-editor", icon: FilePenLine, keywords: ["edit","annotate","pages","draw","pdf"], available: true },
 ];
 
-export const batch3ToolIds = new Set(tools.slice(-11).map(tool => tool.id));
+export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));
 
 export function toolMetadata(id: string) {
   const tool = tools.find(entry => entry.id === id);
@@ -349,6 +364,14 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  const order = ["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities"];
+  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
+  const priorities: Record<string, string[]> = {
+    "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
+    Diagnostics: ["microphone-tester", "speaker-headphone-tester", "webcam-tester", "keyboard-tester", "device-information"],
+  };
+  for (const [category, entries] of groups) {
+    const priority = priorities[category];
+    if (priority) entries.sort((a, b) => priority.indexOf(a.id) - priority.indexOf(b.id));
+  }
   return new Map([...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }

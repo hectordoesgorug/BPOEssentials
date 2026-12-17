@@ -1,5 +1,27 @@
 # Test plan
 
+## v0.4.0 release acceptance
+
+M20 is complete under [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness), which supersedes DD131-A. The local v0.4.0 release is prepared for publication. Production remains v0.3.0.
+
+[Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50149570660) passed for `bc64625dd3312461aaf22b65cbb46c15d9ac5fb0`. Protected preview `dpl_7x218K23BE6xth4uMsVcHazRqjSb` was ready at that revision. Production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` serves v0.3.0.
+
+The consolidated local and release-candidate regressions passed. Supplemental Firefox and Playwright WebKit checks covered the recorded routes and layouts. Protected-preview safeguards were confirmed. Representative hosted smoke checks covered all fifteen Batch 4 utilities. Hosted English OCR succeeded, PDF output was validated, and Microsoft Word opened both generated DOCX modes. Existing storage, backup and recovery checks covered synthetic data.
+
+The hosted document review requested an export and exercised synthetic import, invalid-backup rejection and note persistence. The downloaded backup was not independently inspected. A subsequent focused attempt could not authenticate to the protected preview, so actual worker response CSP and the two-language model and lazy-loading network trace remain unverified. Source configuration alone does not establish hosted headers. The analytics metadata discrepancy was investigated without identifying a tracking integration or sampled analytics traffic.
+
+Physical desktop and Android devices, native media behavior and permissions, further native-browser acceptance, native screen-reader announcements, exhaustive Word visual fidelity, and in-place production upgrade and rollback remain unverified. Playwright WebKit does not establish native Safari acceptance. Production profiles were not modified.
+
+The final local v0.4.0 metadata and documentation preparation passed lint (11.0 s), typecheck (4.8 s), Vitest (320 tests in 31 files, 5.5 s), the production build (9.6 s), Chromium Playwright (681 tests, 491 s) and `git diff --check`. No tests failed or were skipped. Playwright reported that `NO_COLOR` was ignored because `FORCE_COLOR` was set. Git warned about future LF-to-CRLF conversion of the package files.
+
+The fresh build displays v0.4.0 and contains all 46 utility routes across twelve categories. The lockfile changes only the two root application version fields. Storage and backup formats remain at version 4.
+
+## v0.4.0-rc.1 release readiness
+
+The consolidated local audit ran on Windows against `d4433b4668ee558588dfe92e7dd1edf32d14c656` at 0.4.0-dev.1. Lint, typecheck, production build and `git diff --check` passed. Vitest passed 320 tests across 31 files and Chromium passed 681 cases across desktop, tablet and mobile. Supplemental Firefox and Playwright WebKit layout checks passed 32 combinations each across seven routes, two widths and two color schemes. `npm audit --json` reported zero known vulnerabilities at inspection time. A limited credential-pattern scan found no matches in 737 distributed text artifacts. These checks do not establish comprehensive security assurance.
+
+The separate Windows v0.4.0-rc.1 run passed `npm run lint` (9.8 s), `npm run typecheck` (4.1 s), `npm test` (320 tests in 31 files, 5.0 s), `npm run build` (9.2 s), `npm run test:e2e` (681 Chromium cases, 490.5 s) and `git diff --check`. No tests failed or were skipped. Node reported that `NO_COLOR` was ignored because `FORCE_COLOR` was set during Playwright; the build completed without compilation errors. The built Settings page displays the candidate version. Exact protected-preview acceptance, hosted headers and worker CSP, hosted OCR loading and network behavior, native browsers, physical media devices and permissions, manual screen-reader acceptance, candidate-level Microsoft Word validation and applicable hosted recovery checks remain pending. Playwright WebKit does not establish native Safari acceptance.
+
 ## Interface and PDF assessment checks
 
 Check category accents and clock status colors in both themes. Verify overtime totals, resize presets and alignment, image clearing during processing, per-file target handling, rename ZIP bytes and JSON actions at desktop and mobile widths.
@@ -580,3 +602,216 @@ Local v0.3.0 release preparation passed ESLint, TypeScript, 264 Vitest tests acr
 [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed at `afc82a1`. Staged Chrome verification rendered the synthetic JPX fixture to a nonblank 750 × 525 PNG. The PDF.js worker, OpenJPEG JavaScript fallback and local font requests returned HTTP 200. The document security headers matched the configured policy, and no external application requests or file-content transmission were observed. The WebAssembly decoder was not exercised in that session.
 
 The approved deployment was promoted and [v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published. Native-browser and spoken screen-reader limitations remain accepted as recorded above.
+
+## Batch 4 verification plan
+
+DD117-A calls for focused development checks during M19A–M19C and full regression at M20. The current CI workflow and required checks remain unchanged. Production acceptance is pending.
+
+| Area | Planned checks |
+| --- | --- |
+| Text Comparison | Unicode, line endings, filters, counts, large inputs, cancellation and application of the unfiltered patch |
+| Typing Speed Test | Fixed scoring sequences, corrections, first input, expiry, completion, restart, paste scope and background-tab timing |
+| Keyboard Shortcut Directory | Platform and desktop labels, search, empty results and source accuracy |
+| Random Number Generator | Inclusive bounds, decimal precision, unique capacity, unbiased sampling, sorting and secure-random failure |
+| Password Generator | Required character types, exclusions, limits, entropy calculation, word-list review and credential privacy |
+| Keyboard Tester | Modifiers, simultaneous keys, repeat, focus loss, reset and reserved-key limitations |
+| Speaker and Headphone Tester | User activation, channel balance, phase, bounded sweep, volume and immediate stop |
+| Device Information | Missing or reduced values, unmasked and fallback graphics renderers, context release, storage query failure, report copy and download |
+| Microphone Tester | Permission denial, missing devices, levels, recording limit, playback, download and track cleanup |
+| Webcam Tester | Permission denial, switching, mirror, still dimensions, interruption and track cleanup |
+| QR Code Generator and Scanner | Payload escaping, capacity, quiet zone, PNG/SVG exports, image upload and drop scanning, retired route permission denial and explicit link validation |
+| Image-to-Text | Known transcripts for six languages, broader fil/tgl comparison, regions, preprocessing, cancellation, asset requests and memory |
+| PDF Compressor | Structural and raster output reopening, rendering, dimensions, text and navigation losses, size increases and admission failures |
+| PDF Editor | Overlay encoding, freehand accessibility, rotated and cropped coordinates, page operations, undo/redo and export validation |
+| PDF-to-Word | Text order, missing-text warnings, mixed page sizes, image bounds, DOCX reopening and actual Microsoft Word rendering |
+
+Verify direct entry, internal navigation and browser history across media documents. Confirm ordinary documents deny capture, each media document permits only its required capability, tracks stop on exit, and main-tab timer and Work Hours handoff survive opening a dedicated tab. Check worker-scoped WASM, blocked string evaluation, same-origin assets and unchanged PDF.js behavior. Verify temporary content never enters storage, backups or network requests.
+
+Run focused unit and browser tests for affected tools during development. At M20 run lint, type checking, the complete unit suite, production build and full Playwright regression. Check existing utilities, navigation, themes, responsive layouts and keyboard accessibility. Include current native browsers, physical Android and manual accessibility acceptance where available. Record unavailable checks and obtain acceptance for any remaining limitations. Do not equate Playwright WebKit with native Safari.
+
+### Feasibility evidence
+
+The isolated prototype used seven OCR models across six languages. Short clean synthetic samples had zero character and word errors. Dark synthetic images remained unreliable after preprocessing. Terminating the OCR worker left a pending promise, motivating application-managed cancellation. Broader language accuracy and physical-device limits remain unverified.
+
+Compact background segmentation retained unwanted background and lost fine edges in several samples. It is deferred. The production-like Next.js harness reproduced document-scoped media policies and demonstrated worker-scoped WASM without string evaluation. Fake devices exercised capture and teardown. Native permission prompts and physical interruptions remain unverified.
+
+All 35 synthetic source and output PDFs reopened and rendered without fully blank pages. Structural and raster modes differed in text and link preservation. Ten generated DOCX files opened in Microsoft Word. Editable column and table layout fidelity was limited. The image-only fixture did not establish scanned-text recognition.
+
+Playwright Chromium, Firefox and WebKit completed basic OCR and segmentation trials. Native Safari, Edge and physical devices remain unverified. Process working-set samples covered several operations and did not establish reliable per-operation peak memory. These research results do not replace production acceptance.
+
+## M19A verification
+
+Local checks on 2026-12-17 used Node 26.13.0 and npm 11.20.0.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 296 passed across 24 files |
+| npm run build | Passed, including 45 static pages |
+| npm run test:e2e -- --workers=4 --reporter=line | 540 passed across Chromium desktop, tablet and mobile |
+| npm run test:e2e -- tests/batch4.spec.ts --grep "comparison cancels workers|audio reports unavailable" --workers=3 --reporter=line | 6 passed in a separate run |
+| npm audit --omit=dev | 0 vulnerabilities |
+| git diff --check | Passed |
+
+The full regression initially found two stale directory count assertions. The assertions were updated for the 38-tool inventory and the full regression passed on the next run. The six additional focused checks cover simulated worker cancellation and cleanup, plus unavailable and blocked audio. A real worker and unfiltered patch download were also exercised in Chromium.
+
+Unit tests cover patch application, Unicode and line endings, scoring and delayed deadlines, secure sampling and constrained password space, EFF checksum and entry validation, keyboard state, audio node routing and cleanup, and version 4 favorite and backup round trips. Browser checks cover the seven routes, navigation, temporary results, keyboard interactions and layout in light and dark themes. Visual inspection covered desktop light, tablet dark and mobile dark. Narrow keyboard layouts scroll within their region.
+
+Physical speaker and headphone listening, hardware keyboard behavior, native Safari and spoken screen-reader acceptance remain unverified. Web Audio node tests and browser automation do not establish physical output quality. No CI run or deployment was initiated.
+
+## M19A interface refinement verification
+
+Local checks on 2026-12-17 used Node 26.13.0 and npm 11.20.0.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 297 passed across 24 files |
+| npm run build | Passed, including 45 static pages |
+| npm run test:e2e -- --workers=3 --reporter=line | 558 passed across Chromium desktop, tablet and mobile |
+| npm run test:e2e -- tests/batch4.spec.ts --workers=3 --reporter=line | 42 passed, including three additional debounce and stale-response checks |
+| git diff --check | Passed |
+
+The first focused run exposed an outdated worker termination count. The assertion was corrected to reflect that empty inputs do not start a worker. An initial full run with concurrent visual capture passed 553 tests and failed two unrelated checks in route metadata and Notes. Both passed in subsequent full runs without concurrent capture. The final run also included the added debounce and stale-response test.
+
+Visual inspection covered all seven utilities in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. The keyboard scrolls within its region on narrow screens. Full-size and compact keyboard screenshots were captured for owner review. Long passwords, passphrases and the scrolling typing viewport were also inspected in both themes on mobile.
+
+Physical keyboard behavior, speaker and headphone listening, native Safari and spoken screen-reader acceptance remain unverified. Browser automation and simulated audio checks do not establish physical output quality. No CI run or deployment was initiated.
+
+## M19B development verification
+
+Local verification on 2026-12-17 covered the three implemented diagnostics tools. QR integration remains pending DD122-A approval.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 299 passed across 25 files |
+| npm run build | Passed, including 50 static pages |
+| npm run test:e2e -- --workers=3 --reporter=line | 582 passed in Chromium |
+| npm run test:e2e -- tests/batch4-media.spec.ts --workers=3 --reporter=line | 24 passed |
+| Firefox and WebKit desktop focused checks | 3 passed and 5 skipped per engine |
+| npm audit --omit=dev | 0 vulnerabilities |
+| git diff --check | Passed |
+
+Production responses contained the expected route-specific Permissions-Policy and CSP headers. Chromium fake devices verified capture isolation, explicit activation, switching, track stopping, recording and image downloads, the recording limit and original-tab timer and invoice handoff. A synthetic 440 Hz input produced a non-silent dBFS reading and painted the spectrum. The focused tests also simulate permission rejection and unavailable device-report queries.
+
+The initial focused run used the wrong invoice tab and was corrected. Supplemental WebKit testing exposed a DOMException handling difference, which was corrected. Firefox and WebKit checks covered headers, reports and simulated rejection. Five fake-capture checks per engine require Chromium flags and were skipped.
+
+Visual inspection covered the three tools and their media launch documents in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. Native permission prompts, physical microphone and camera behavior, native Safari and Edge, physical Android and spoken screen-reader acceptance remain pending. No CI or deployment was initiated.
+
+## M19B QR and consolidated verification
+
+Local checks on 2026-12-17 covered the four M19B utilities after DD122-A approval.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed without warnings |
+| npm run typecheck | Passed |
+| npm test | 301 passed across 26 files |
+| npm run build | Passed, including 52 static pages |
+| npm run test:e2e -- tests/batch4-qr.spec.ts --workers=3 --reporter=line | 9 passed |
+| npm run test:e2e -- tests/home.spec.ts tests/distribution.spec.ts --workers=3 --reporter=line | 42 passed |
+| npm run test:e2e -- --workers=3 --reporter=line | 591 passed in Chromium |
+| Firefox and WebKit desktop QR and media checks | 5 passed and 6 skipped per engine |
+| npm audit --omit=dev | 0 vulnerabilities |
+| git diff --check | Passed |
+
+QR checks covered structured payloads, Unicode round trips, capacity and quiet zones, SVG geometry, PNG upload and explicit paste, safe link handling, and live scanning with a synthetic camera stream. Production response headers isolate the QR camera document. The first full run had three failures from an outdated Developer Utilities count. Updating the count resolved them. A supplemental WebKit run needed a hydration wait before entering text, and the rerun passed. The six skipped checks per alternate engine require Chromium capture flags or canvas captureStream.
+
+Visual inspection covered the four tools and their media documents in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. Physical devices, native Safari and Edge, native permission prompts, physical Android and spoken screen-reader acceptance remain pending.
+
+## M19B polishing verification
+
+Local checks on 2026-12-17 covered the responsive layouts, image-only QR scanning and graphics renderer reporting.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 303 passed across 26 files |
+| npm run build | Passed, including 51 static pages |
+| npm run test:e2e -- tests/batch4-qr.spec.ts tests/batch4-media.spec.ts --workers=3 --reporter=line | 33 passed |
+| npm run test:e2e -- --workers=2 --reporter=line | 591 passed in Chromium |
+| git diff --check | Passed |
+
+The first full run passed 590 checks and timed out on the route-metadata test. That test passed separately in 16.3 seconds. The full rerun with two workers passed without changing its assertions.
+
+QR checks covered preview placement, PNG and SVG export, upload and drop decoding, safe links and cancellation. Production headers deny capture at the retired QR path. Microphone and webcam checks covered dedicated tabs, capability isolation and track cleanup. Graphics tests covered unmasked, restricted and unavailable results and context release. Device Information report copying and TXT download passed.
+
+Light and Dark layouts were inspected at 1440, 768 and 390 pixels. The two-column layouts stacked on mobile without page overflow. Physical devices, native permission prompts and manual screen-reader acceptance remain unverified.
+
+## Site interface refinement verification
+
+Local checks passed for ESLint, TypeScript, 305 Vitest tests and the production build. The final Chromium regression passed 609 tests across desktop, tablet and mobile. The focused site refinement suite passed 18 tests covering reset confirmation, expiry, Escape, navigation, scoped deletion, cross-tab updates, stale drafts and storage failure. A further three browser checks verified that Reset terminates an active comparison worker. Existing backup tests cover version 4 and legacy imports.
+
+The first full browser run exposed a microphone test locator that matched the new status region and a route metadata timeout. The locator now targets the capture status, and the route enumeration has a longer timeout. A mobile autosave check also timed out in that run and passed on the focused rerun and final regression.
+
+Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels using the production build in Chromium. Navigation, reset alignment and segmented controls were reviewed. The inspected pages had no horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.
+
+## Targeted control verification
+
+Check invoice tab arrow, Home and End navigation and the header Reset, including pending preview cleanup and preservation of the hours session. Check all five timer modes and reset confirmation, shortcut category filtering, and preset dimensions and selection after manual edits. Verify keyboard focus and pressed states. Inspect the four controls in Light and Dark at 1440, 1024, 768 and 390 pixels for spacing, contrast, wrapping and page overflow.
+
+
+## PDF Compressor verification
+
+Synthetic browser checks cover structural text streams, links, crop and rotation, raster presets and grayscale, separate navigation and credential consent, larger outputs, cancellation, navigation and Reset. Unit checks cover malformed, signed and encrypted inputs and resource limits. Raster compression rejects visible link borders that PDF.js does not paint into its canvas.
+
+The following byte counts came from local Chromium runs using generated text and JPEG fixtures. The JPEG fixtures use 900 × 1200 images encoded at two source quality levels. Structural rewriting retained the source size for these pdf-lib-generated inputs.
+
+| Fixture | Original | Structural | Light | Balanced | Strong |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Text | 839 | 839 | 84,716 | 43,728 | 23,182 |
+| Image | 951,010 | 951,010 | 691,029 | 285,632 | 82,455 |
+| Already compressed | 446,546 | 446,546 | 686,820 | 287,139 | 82,912 |
+| Mixed | 951,287 | 951,287 | 237,548 | 90,086 | 34,362 |
+
+Local checks passed for ESLint, TypeScript, the production build and 311 Vitest tests. Focused Chromium coverage passed 15 tests across three viewports. The full Chromium suite passed 636 tests. No tests were skipped in the final runs.
+
+Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels for input, mode selection, warnings, custom settings, results and Reset confirmation. Keyboard focus, cancellation and local-only requests were checked at each width. Physical devices, native Safari and screen-reader acceptance remain unverified.
+
+
+## PDF Compressor interface verification
+
+Check Raster Compression and Balanced defaults after Reset, all preset choices, custom settings and grayscale. Verify fresh acknowledgments after mode changes. Check completed-page progress, indeterminate stages, cancellation and stale-result protection. Verify smaller, unchanged and larger result presentation and downloads.
+
+Inspect Light and Dark at 1440, 1024, 768 and 390 pixels. Check selector wrapping, progress, result colors, download placement and page overflow.
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 311 tests. Focused Chromium coverage passed 24 tests and the full Chromium suite passed 645 tests. The final runs had no failures or skips.
+
+The production build was inspected in Light and Dark at all four widths. The selectors shared a row at 1440, 1024 and 768 pixels and stacked at 390 pixels. Progress, Reset confirmation and all three result states were inspected without horizontal page overflow. Native browsers, physical devices and screen-reader acceptance remain unverified.
+
+## OCR and PDF workspace verification
+
+Local checks on 2026-12-18 passed ESLint, TypeScript, the production build and 320 Vitest tests across 31 files. The focused Chromium suite passed 21 checks and the full suite passed 666 checks across desktop, tablet and mobile viewports. The final runs had no failures or skips. Git diff validation passed.
+
+Synthetic transcripts exercised all six OCR models, region selection, preprocessing, cancellation, reset and editable export. Local production requests loaded only the selected language and the detected LSTM core from the same origin. The worker response permits WebAssembly; document policy continues to deny ordinary evaluation and WebAssembly. IndexedDB remained at version 4 with no model database. PDF.js retains its disabled WebAssembly setting.
+
+The production worker is 111,307 bytes. The scalar, SIMD and relaxed-SIMD core files are 3,896,484, 3,899,472 and 3,905,767 bytes. The six compressed models total 6,449,926 bytes. Their raw and compressed hashes are in assets/ocr/manifest.json and runtime hashes are in assets/ocr/runtime-hashes.json. The production chunk containing the lazy DOCX generator measured 242,652 bytes before compression and 70,925 bytes with gzip. These are file sizes, not measured transfer totals.
+
+On one local Chromium run, synthetic 4 MP and 12 MP OCR jobs took approximately 5.8 and 9.5 seconds. Sampled sums of Chromium process working sets peaked at approximately 762 and 969 MB respectively, from baselines of 608 and 679 MB. These figures include browser overhead and shared pages and may miss peaks. They do not establish device memory requirements.
+
+Microsoft Word opened representative editable and appearance DOCX files. The appearance fixture contained three differently sized sections, including a cropped and rotated page. Automated checks also covered all three resolutions and document bounds. Complex reading order, tables and equations remain approximate. Word rendering on other platforms remains unverified.
+
+Editor checks covered page operations, stable overlay ownership, history, font validation, image placement and export reopening. A synthetic alignment check compared rendered overlay centers across cropped pages at 0, 90, 180 and 270 degrees with a non-default user unit and found differences within one pixel. A 1,000-object export reopened successfully; validation also exercised 50,000 freehand points. These checks do not establish sustained performance at every ceiling.
+
+Light and Dark production layouts were inspected at 1440, 1024, 768 and 390 pixels. No page-level horizontal overflow was detected. Native Safari and Edge, physical devices, manual screen-reader acceptance and protected-preview checks remain pending.
+
+## Automatic processing and workspace previews
+
+Local checks passed ESLint, TypeScript, the production build and 320 Vitest tests across 31 files. The focused Chromium run passed 27 checks. The full Chromium regression passed 672 checks with no failures or skips. Git diff validation passed.
+
+Focused Chromium checks cover automatic OCR, formatting without another model load, protection of edited text, cancellation during initialization and reset. Word checks cover acknowledgment, cancellation and retry, synchronized previews, editing and generated DOCX content. The editor checks retain page operations, overlay editing and export validation.
+
+The production layouts were inspected in Light and Dark at 1440, 1024, 768 and 390 pixels. No page-level horizontal overflow was detected. The Word preview is approximate. Physical-device and manual screen-reader acceptance remain unverified.
+
+## Utility interface tuning verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 320 tests across 31 files. Focused Chromium checks passed 123 tests. The full Chromium regression passed 681 tests with no failures or skips. Git diff validation passed.
+
+Word checks cover aligned page navigation, automatic DOCX preparation, edited content, stale-download prevention, cancellation, retry and reset. Editor checks cover page controls, focus tooltips, object settings, validated export and invalidation after edits. Template checks cover the initial empty state, explicit selection, custom definitions and reset.
+
+Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels. All 24 layout measurements showed no page-level horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.

@@ -145,3 +145,31 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 1. Compare manifests, lockfile and `npm ls --all` with the installed package metadata, license files, NOTICE files and upstream tags. Review assets and copied code independently.
 2. Run `npm run build`. Inspect HTML, CSS, JavaScript including polyfills, public assets, `.next/next-server.js.nft.json`, route traces and framework production source maps. Compare the actual target artifact before shipping.
 3. Update this table and copy applicable texts into the public file, preserving all attributions and grouping identical texts only. Record missing evidence here. Rebuild and run `npm run test:e2e -- distribution.spec.ts`. Compare the served plain text and both Settings links against the source files.
+
+
+## M19A development distribution
+
+`diff@9.0.0` is the kpdecker/jsdiff package, distributed under BSD-3-Clause. Its exact license is reproduced in the [public notices](public/third-party-notices.txt). The package has built-in TypeScript declarations and browser ESM exports. The production npm audit reported zero vulnerabilities on 2026-12-17. The GitHub advisory review found no affected range for 9.0.0. Comparison runs in a bounded same-origin worker.
+
+The unchanged [EFF Long Wordlist](public/data/eff-large-wordlist.txt) is from [EFF](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases) and is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), per the [EFF copyright policy](https://www.eff.org/copyright). SHA-256: `ADDD35536511597A02FA0A9FF1E5284677B8883B83E986E43F15A3DB996B903E`. The file contains 7,776 distinct entries and is loaded on demand.
+
+## QR dependency candidates
+
+DD122-A approved the following exact versions on 2026-12-17. Both are integrated in the development application and loaded on demand. The published npm tarballs were inspected before installation.
+
+| Package | License and upstream | Registry SHA-512 integrity |
+| --- | --- | --- |
+| qrcode-generator 2.0.4 | MIT, [upstream](https://github.com/kazuhikoarase/qrcode-generator) | `sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==` |
+| jsqr 1.4.0 | Apache-2.0, [upstream](https://github.com/cozmo/jsQR) | `sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==` |
+
+Both manifests list no runtime dependencies. The generator supplies ESM, CommonJS and TypeScript declarations. Its source carries Kazuhiko Arase's MIT attribution. The decoder supplies a UMD bundle, declarations and an Apache license file. The [public notices](public/third-party-notices.txt) include the MIT and Apache license texts.
+
+The generator ESM file is 51,907 bytes and the decoder bundle is 256,885 bytes before compression. These are artifact sizes, not measured application bundle increases. An isolated TypeScript bundler-resolution check passed for both packages. A local Unicode round trip succeeded using explicit UTF-8 byte encoding and a four-module quiet zone. The [OSV](https://osv.dev/) batch query returned no matching advisories for the pinned versions. The production audit after installation returned zero vulnerabilities. Generation and local decoding are lazy-loaded. Native browser detection is optional and falls back to jsqr.
+
+## OCR and DOCX development distribution
+
+DD125-A through DD128-A approve tesseract.js 7.0.0, tesseract.js-core 7.0.0 and docx 9.17.0. Exact npm integrity values and transitive versions are recorded in the lockfile. The OCR worker and three LSTM variants are copied from the pinned packages. The model manifest in assets/ocr records raw and gzip SHA-256 values for the six tessdata_fast files. The preparation script verifies these values before serving the files.
+
+The [public notices](public/third-party-notices.txt) include the worker's bundled JavaScript notices and the licenses for Tesseract, Leptonica, giflib, JPEG, PNG, TIFF, WebP, openlibm and zlib from the core's pinned submodules. DOCX and nanoid use MIT. The application already includes fflate. Type declarations and Node-only dependencies are not served as OCR assets.
+
+The runtime worker and model files load only on OCR activation. Browser selection determines the core variant. The DOCX module loads for export. Registry advisory checks report known advisories at the time of review and do not establish a comprehensive security audit.

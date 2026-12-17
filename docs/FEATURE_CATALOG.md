@@ -23,7 +23,7 @@ Candidate status progression: proposed → approved or deferred → specified �
 
 The [original 33](FEATURE_DISCOVERY.md) plus Meeting Planner, Date and Working Days Calculator, Phonetic Alphabet and Performance Metrics Calculator give **37 batched utilities** (9 + 10 + 11 + 7). Communication Templates replaces Email Templates. Focus & Break Timer expands Focus Timer. Bulk File Renamer moves to Batch 3. These changes add no other entries.
 
-Three additional deferred candidates remain unassigned — Salary and Pay Calculator, Typing Speed Test and Text Comparison. Including them gives **40 named utilities**. Batch 4 remains provisional.
+The earlier queue left Salary and Pay Calculator, Typing Speed Test and Text Comparison unassigned, for 40 named utilities. DD094–DD118 supersede that planning state. The approved Batch 4 inventory appears below.
 
 ### Batch 1 — Foundational utilities (9)
 
@@ -78,18 +78,60 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14�
 | PDF-to-Image Converter | PDF Utilities | DD069 |
 | Invoice Generator | Work & Billing | DD070 |
 
-### Batch 4 — Advanced utilities (7)
+### Batch 4 — Additional utilities (15 implemented)
 
-Difficulty: High or uncertain.
+The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. All fifteen tools are implemented in the locally prepared 0.4.0 release, bringing the inventory to 46 utilities across twelve categories. None are included in the published 0.3.0 release.
 
-- Image-to-text (OCR)
-- Background remover
-- Website palette extractor
-- PDF compressor
-- PDF editor
-- PDF-to-Word converter
-- Grammar checker
+| Utility | Category | Decision |
+| --- | --- | --- |
+| Text Comparison | Text Utilities | DD104-A |
+| Typing Speed Test | Productivity | DD105-A |
+| Keyboard Shortcut Directory | Productivity | DD106-A |
+| Random Number Generator | Developer Utilities | DD112-A |
+| Password Generator | Developer Utilities | DD113-A |
+| Keyboard Tester | Diagnostics | DD110-A |
+| Speaker and Headphone Tester | Diagnostics | DD108-A |
+| Device Information | Diagnostics | DD111-A |
+| Microphone Tester | Diagnostics | DD107-A |
+| Webcam Tester | Diagnostics | DD109-A |
+| QR Code Generator and Scanner | Developer Utilities | DD114-A |
+| Image-to-Text | Image Utilities | DD100-A |
+| PDF Compressor | PDF Utilities | DD101-A |
+| PDF Editor | PDF Utilities | DD102-A |
+| PDF-to-Word Converter | PDF Utilities | DD103-A |
 
-Considerations: Feasibility gates for model size, accuracy, conversion fidelity, cross-origin restrictions, privacy, security and hosting cost.
+| Category | 0.3.0 baseline | Batch 4 additions | Planned total |
+| --- | ---: | ---: | ---: |
+| Text Utilities | 3 | 1 | 4 |
+| Time & Scheduling | 5 | 0 | 5 |
+| Productivity | 3 | 2 | 5 |
+| Communication | 2 | 0 | 2 |
+| Work & Billing | 3 | 0 | 3 |
+| PDF Utilities | 4 | 3 | 7 |
+| Image Utilities | 3 | 1 | 4 |
+| Social Media | 2 | 0 | 2 |
+| Design Utilities | 2 | 0 | 2 |
+| File Utilities | 1 | 0 | 1 |
+| Developer Utilities | 3 | 3 | 6 |
+| Diagnostics | 0 | 5 | 5 |
+| Total | 31 | 15 | 46 |
 
-Additional BPO-specific candidates will be assigned to these or later batches once approved. Shared navigation, accessibility, theme, storage and test foundations are prerequisites where applicable, rather than separate utility counts.
+Background Remover, Internet Speed Test and Grammar Checker are deferred. Website Palette Extractor is discarded. Salary and Pay Calculator is removed from the standalone backlog. See DD097-A. The historical discovery queue above predates these decisions.
+
+### M19A development inventory
+
+Version 0.4.0-dev.1 added Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester. At M19A completion the development registry contained 38 utilities across twelve categories. The published 0.3.0 inventory contains 31 utilities across eleven categories.
+
+### M19B development inventory
+
+At M19B completion, Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner brought the development inventory to 42 utilities across twelve categories.
+
+Device Information reports browser-exposed graphics information locally. QR scanning accepts uploaded or dropped images. Microphone and webcam capture remain in dedicated tabs.
+
+### PDF Compressor development inventory
+
+At the PDF Compressor checkpoint, one PDF utility brought the development inventory to 43 utilities across twelve categories. It offers structural rewriting and acknowledged raster compression. The published inventory remains 31 utilities across eleven categories.
+
+### Release candidate inventory
+
+The development registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The published v0.3.0 inventory remains unchanged.

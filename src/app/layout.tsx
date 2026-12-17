@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Shell } from "@/components/shell";
+import { ApplicationFrame } from "@/components/application-frame";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="bg-background text-foreground">
-        <Shell>{children}</Shell>
+        <ApplicationFrame>{children}</ApplicationFrame>
       </body>
     </html>
   );

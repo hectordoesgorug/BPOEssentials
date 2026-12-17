@@ -138,7 +138,7 @@ export function Converter() {
         choose("");
         setDate("");
         setTime("");
-      }}>Reset</button>
+      }}>Clear date and time</button>
     </div>
   </Panel>;
 }
@@ -194,14 +194,6 @@ export function Planner() {
             </div>
           </details>;
         })}
-        {locations.length > 0 && <button type="button" onClick={() => {
-          if (!confirm("Clear the saved reference location and all meeting participants?")) return;
-          select(undefined);
-          setDate("");
-          edit(undefined);
-          report("");
-          update({ locations: [] });
-        }}>Reset</button>}
         <div className="fields">
           <DateInput date={date} set={setDate} />
           <label>Interval (minutes)

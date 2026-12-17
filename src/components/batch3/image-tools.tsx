@@ -126,12 +126,12 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
             <option value="pixels">Pixels</option><option value="percent">Percentage</option></select></label>
           {units==="pixels"&&<div className="grid gap-2"><h3 className="font-semibold">Presets</h3>
             <small>Convenient dimensions for drafting. Platform requirements may change.</small>
-            {Object.entries(imagePresets).map(([category,entries])=><div key={category}><p className="text-sm font-semibold">{category}</p>
+            {Object.entries(imagePresets).map(([category,entries])=><div key={category} className="grid gap-1"><p className="text-sm font-semibold">{category}</p>
               <div className="flex flex-wrap gap-2">{entries.map(([name,width,height])=>{
                 const id=category+":"+name;
-                return <button type="button" key={id} aria-pressed={preset===id} onClick={()=>{
+                return <button type="button" key={id} className="flex flex-col items-start justify-center text-left" aria-pressed={preset===id} onClick={()=>{
                   setPreset(id);setResize({...resize,width,height,lock:false});invalidate();
-                }}>{name} <small>{width} × {height}</small></button>;
+                }}><span>{name}</span><span className="text-xs">{width} × {height}</span></button>;
               })}</div></div>)}</div>}
           <div className="grid items-end gap-3 sm:grid-cols-2 @3xl:grid-cols-4">
             {units==="pixels"?<>

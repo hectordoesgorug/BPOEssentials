@@ -209,6 +209,7 @@ export function legacySnapshot(raw: string | null): Snapshot {
 }
 
 export type Mutation =
+  | { action: "tool-reset"; id: string }
   | { action: "daily" }
   | { action: "settings"; change: (current: Preferences) => Preferences }
   | { action: "record"; store: Store; item: Item; remove?: boolean; generation: number; committed?: (revision: number) => void }
@@ -223,6 +224,7 @@ export type Mutation =
 export function update(state: Preferences, op: Mutation): Preferences | null {
   const clock = state.worldClock;
   switch (op.action) {
+    case "tool-reset": return state;
     case "settings": return op.change(state);
     case "daily":
     case "record": return state;

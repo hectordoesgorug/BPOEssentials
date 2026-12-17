@@ -80,7 +80,12 @@ export function useLocalPreferences(path: string) {
 
     try {
       channel.current = new BroadcastChannel("bpo-essentials:preferences");
-      channel.current.onmessage = refresh;
+      channel.current.onmessage = async event => {
+        await refresh();
+        if (event.data?.toolReset && typeof event.data.toolReset === "string") {
+          window.dispatchEvent(new CustomEvent("bpo-tool-reset", { detail: event.data.toolReset }));
+        }
+      };
     } catch {
       // Focus and page restoration also refresh from the authoritative store.
     }
@@ -108,6 +113,10 @@ export function useLocalPreferences(path: string) {
     const db = database.current;
     const prior = current.current;
     if (!prior) return false;
+    if (op.action === "tool-reset" && (!db || prior.status !== "ready")) {
+      setError("Saved data could not be reset. Check browser storage and try again.");
+      return false;
+    }
     const user = op.action !== "visit" && op.action !== "daily";
     const protect = user && prior.status !== "unavailable" && (prior.status === "ready" || "original" in op);
     if (protect && ++departures.current === 1) window.addEventListener("beforeunload", warnOnDeparture);
@@ -128,9 +137,12 @@ export function useLocalPreferences(path: string) {
           if (user) setError("");
           if (op.action === "record") op.committed?.(base.revision);
           try {
-            channel.current?.postMessage(base.revision);
+            channel.current?.postMessage(op.action === "tool-reset" ? { toolReset: op.id } : base.revision);
           } catch {
             // Notification failure cannot undo a committed transaction.
+          }
+          if (op.action === "tool-reset") {
+            window.dispatchEvent(new CustomEvent("bpo-tool-reset", { detail: op.id }));
           }
           if (op.action === "reset") {
             try {

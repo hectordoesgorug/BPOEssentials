@@ -32,7 +32,7 @@ function MetricCard({ i }: { i: number }) {
     </div>
     <div className="actions">
       <button className="primary" onClick={() => setResult(attempt(() => metric(i, values)))}>Calculate</button>
-      <button onClick={() => { set([]); setResult(undefined); }}>Reset</button>
+      <button onClick={() => { set([]); setResult(undefined); }}>Clear calculation</button>
       {result?.value && <Copy label="Copy summary" value={name + ": " + result.value.result + " " + unit(i) + "\n" + result.value.expression + "\n" + meaning}/>}
     </div>
     {result?.error && <p role="alert">{result.error}</p>}

@@ -69,6 +69,8 @@ test("template subject and body share values and copy independently", async ({ p
   });
   await page.goto("/tools/communication-templates");
   await ready(page);
+  await page.getByRole("button", { name: /^Email ·/ }).click();
+  await page.getByRole("button", { name: "Follow-up", exact: true }).click();
   await page.getByRole("button", { name: "Duplicate" }).click();
   await page.getByLabel("Subject (optional)").fill("Update {{name}}");
   await page.getByLabel("Template body").fill("Hello {{name}}");

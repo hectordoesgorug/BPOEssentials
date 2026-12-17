@@ -12,7 +12,10 @@ test("template categories expand independently and search includes custom catego
   await page.goto("/tools/communication-templates");
   const email=page.getByRole("button",{name:/^Email ·/});
   const chat=page.getByRole("button",{name:/^Live Chat ·/});
-  await expect(email).toHaveAttribute("aria-expanded","true");
+  await expect(email).toHaveAttribute("aria-expanded","false");
+  await expect(chat).toHaveAttribute("aria-expanded","false");
+  await expect(page.getByText("Select a template to preview it.")).toBeVisible();
+  await email.click();
   await chat.click();
   await expect(chat).toHaveAttribute("aria-expanded","true");
   await expect(email).toHaveAttribute("aria-expanded","true");
@@ -55,8 +58,8 @@ test("clearing an invoice invalidates pending preview and keeps the hours sessio
   await page.getByRole("tab",{name:"Items"}).click();
   await page.getByLabel("Description").fill("Services");
   await expect(page.getByText("Preparing preview…")).toBeVisible();
-  page.once("dialog",dialog=>dialog.accept());
-  await page.getByRole("button",{name:"Clear invoice"}).click();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(page.getByLabel("Invoice number")).toHaveValue("");
   await page.waitForTimeout(800);
   await expect(page.getByRole("button",{name:"Download invoice"})).toHaveCount(0);

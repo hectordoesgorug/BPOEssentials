@@ -1,5 +1,23 @@
 # Project progress
 
+## 2026-12-18 — v0.4.0 prepared locally
+
+M20 is complete under DD131-B with documented verification limitations. M21 release preparation is in progress. The prepared version contains 46 utilities across twelve categories and retains storage formats 4. Published v0.3.0 remains at 31 utilities across eleven categories. See the [acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) and [roadmap](docs/ROADMAP.md).
+
+## 2026-12-17 — PDF Compressor checkpoint
+
+The development inventory contains 43 utilities across twelve categories. PDF Compressor defaults to Balanced raster compression and retains structural rewriting as an alternative. The interface shows processing progress and compares output sizes. Both modes retain bounded processing, consent and output validation. Version 0.4.0-dev.1 and storage formats 4 remain unchanged. See the [PDF contract](docs/BATCH_4_SPEC.md#pdf-compressor) and [verification](docs/TEST_PLAN.md#pdf-compressor-verification).
+
+## 2026-12-17 — Site interface refinements checkpoint
+
+Navigation uses the approved order and shorter sidebar labels. Tool workspaces share a confirmed Reset with scoped storage cleanup. Segmented controls share capsule styling, and Settings retains the license links. The development inventory remains 42 tools at 0.4.0-dev.1. See [the reset contract](docs/FOUNDATION_SPEC.md#tool-specific-reset) and [verification](docs/TEST_PLAN.md#site-interface-refinement-verification).
+
+## 2026-12-17 — M19B development checkpoint
+
+Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner bring the development inventory to 42 utilities across twelve categories. M19C remains pending. Version 0.4.0-dev.1 and storage formats 4 are unchanged. See the [consolidated verification record](docs/TEST_PLAN.md#m19b-qr-and-consolidated-verification).
+
+The M19B polishing pass adds responsive QR and Device Information layouts, improves browser-reported graphics detection, and limits QR scanning to image files. See the [polishing verification](docs/TEST_PLAN.md#m19b-polishing-verification).
+
 ## 2026-12-13 — Discovery and planning
 
 - Repository initialized on GitHub with a README.
@@ -208,15 +226,15 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Versioning | SemVer (DD010). Version 0.3.0 published December 17, 2026 PHT |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 31 public utilities across eleven categories in 0.3.0 |
+| Tool registry | 31 public utilities across eleven categories in 0.3.0. The prepared 0.4.0 release contains 46 across twelve categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1–3 and Holiday Calendar released. M16 complete within accepted limitations; M17 publication complete |
-| Automated tests/builds and CI | [Candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49840400063) passed at 1ac9158. Local release verification is recorded in the [test plan](docs/TEST_PLAN.md#release-preparation-and-acceptance) |
+| Application implementation | Batches 1–3 and Holiday Calendar released. Batch 4 complete, with M20 accepted under DD131-B and M21 preparation in progress |
+| Automated tests/builds and CI | [v0.4.0 candidate CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50149570660) passed at bc64625. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) |
 | Vercel setup and deployment | Production serves v0.3.0. The maintainer confirmed Standard Protection, disabled automatic production domain assignment and manual promotion |
 | Releases | Website, annotated tags and GitHub Releases published through 0.3.0. |
 
@@ -229,3 +247,27 @@ The directory, navigation, Notes and Sign PDF refinements are included in the re
 ## 2026-12-17 — Version 0.3.0 published
 
 M17 publication is complete. [PR #7](https://github.com/hectordoesgorug/BPOEssentials/pull/7) merged the release at `afc82a1ef808daaf779ce6907110bb2d9eac465c`; [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/49860728786) passed. The approved production deployment `dpl_78N2CDsPEsYRtjJQbiDcwew4CAmR` serves the public site. [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published at 02:11:21 PHT. The annotated tag resolves to the published revision. See the [deployment record](docs/DEPLOYMENT.md#version-030-publication) for recovery guidance and publication details.
+
+## 2026-12-17 — Batch 4 specification
+
+M18 discovery, feasibility and specification are complete. The [Batch 4 contract](docs/BATCH_4_SPEC.md) and [decisions](docs/DESIGN_DECISIONS.md#dd094--revised-utility-catalog) define fifteen additions for a planned total of 46 utilities across twelve categories. Version 0.3.0 remains published with 31 utilities across eleven categories.
+
+The [verification plan](docs/TEST_PLAN.md#batch-4-verification-plan) records the isolated prototype evidence and outstanding production checks. At the M18 checkpoint, M19A was ready for implementation review and no M19 integration had started.
+
+## 2026-12-17 — M19A development
+
+Version 0.4.0-dev.1 adds seven browser-local utilities and Diagnostics to the registry, for 38 utilities across twelve categories. IndexedDB, preferences and backups remain at version 4. The published version remains 0.3.0. M19B and M19C are pending. See the [verification record](docs/TEST_PLAN.md#m19a-verification) and [distribution notices](THIRD_PARTY_NOTICES.md). The seven utilities have received interface refinements, including automatic comparison, a scrolling typing viewport and aligned keyboard grids. See the [refinement verification](docs/TEST_PLAN.md#m19a-interface-refinement-verification).
+
+## 2026-12-18 — OCR and PDF development
+
+Image-to-Text, PDF-to-Word Converter and PDF Editor bring the development inventory to 46 utilities across twelve categories. OCR uses six pinned local models. Word conversion supports editable text and bounded page images. The editor supports overlays and page operations with session history. Version 0.4.0-dev.1 and storage formats 4 remain unchanged.
+
+The published v0.3.0 inventory remains 31 utilities. See the test plan for local verification and outstanding acceptance checks.
+
+## OCR and PDF workspace polishing
+
+Image-to-Text now recognizes uploaded images automatically, with Retry and cancellation controls and confirmation before replacing edited text. PDF-to-Word converts after acknowledgment and shows synchronized source and approximate document previews. PDF Editor places its controls beside the page workspace on wider screens. The utility inventory and storage formats remain unchanged.
+
+## Utility interface tuning
+
+Word conversion prepares downloads automatically and regenerates edited text after a short pause. PDF Editor uses compact page controls and a single export or download action. Communication Templates opens without a selection and keeps categories collapsed until expanded. The existing storage formats and reset scope remain unchanged.

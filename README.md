@@ -51,6 +51,10 @@ Use the [Batch 2 specifications](docs/BATCH_2_SPEC.md) for calculation conventio
 
 The timer runs across pages in the same tab. Reloading stops it. A suspended tab can alert late and sound may be blocked. World Clock uses fixed Monday–Friday, 9 AM–5 PM hours in each city; Meeting Planner retains configurable schedules. Checklist cards can be expanded independently. Daily resets use the device clock and catch up once after missed days. Notes autosave after 500 ms idle. Wait for **Saved** before closing the tab. If saving fails, keep the tab open and copy or download the draft before recovery.
 
+## PDF Compressor development preview
+
+[PDF Compressor](/tools/pdf-compressor) defaults to Balanced raster compression in the browser. Structural Optimization remains available for supported PDF content. Raster mode can remove text, vectors and navigation. Compare the actual sizes and retain the original if the output grows. See the [processing limits](docs/BATCH_4_SPEC.md#pdf-compressor).
+
 ## Using the shell
 
 - Search the directory at `/` by tool name, description, category or keyword. Only available tools appear.
@@ -102,6 +106,7 @@ The first public release launched with nine utilities and displayed `In developm
 - [Batch 1 tool specifications](docs/BATCH_1_SPEC.md)
 - [Batch 2 specifications](docs/BATCH_2_SPEC.md)
 - [Batch 3 specifications and development inventory](docs/BATCH_3_SPEC.md)
+- [Batch 4 specifications](docs/BATCH_4_SPEC.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Repository development instructions](AGENTS.md)
@@ -137,3 +142,11 @@ Run `npx playwright install chromium --only-shell` before the first browser test
 ## License
 
 Project source code and original documentation are licensed under the [MIT License](LICENSE). Third-party materials retain their respective licenses. Settings → About BPO Essentials shows the application version and links to both local license sections and the GitHub repository. See the [third-party notices](public/third-party-notices.txt) and [distribution inventory](THIRD_PARTY_NOTICES.md).
+
+## Version 0.4.0 — prepared locally
+
+Image-to-Text recognizes one local JPEG, PNG or WebP in six languages. Select a rectangular region or use the whole image, then edit, copy or download the text. Recognition quality varies with the image.
+
+PDF-to-Word Converter offers simplified editable text and page-image output. Complex layouts can change in editable mode. PDF Editor adds visual overlays and organizes pages. Whiteout can leave underlying content recoverable. Keep the original PDF and download the validated result when ready.
+
+The prepared v0.4.0 release contains 46 utilities across twelve categories. Files and editing sessions remain in memory. IndexedDB, preferences and backups remain at version 4. The public site continues to serve v0.3.0. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) for verification and accepted limitations.

@@ -132,3 +132,49 @@ The [foundation specification](FOUNDATION_SPEC.md) documents the routes, navigat
 Production CSP defaults to the same origin, including network connections, and permits data images. Static rendering uses inline hydration scripts and styles. Allowing inline scripts leaves an injection risk. Keep external script origins and string evaluation disabled. A stricter policy needs a separate [CSP design review](https://nextjs.org/docs/app/guides/content-security-policy) across generated documents. Development retains the structural restrictions without production resource limits. Verify HTTPS, HSTS and effective host headers separately.
 
 The refinement persistence contract uses IndexedDB version 4, preference schema 4, backup format 4 and five stores. Its forward migration adds neutral note/checklist colors, empty checklist one-off tasks and a hashtag collection store. Checklist one-off tasks remain separate from recurring tasks in the owning checklist record, and recurring resets leave one-off completion unchanged. Note accents flow through the same revision-checked draft and autosave path as note text. Saved hashtag collections use their own validated store, up to 100 collections with 500 tags each and 100 units per tag; working input, output and per-use options stay temporary. World Clock uses fixed Monday–Friday 09:00–17:00 hours in each city. Legacy customized schedule fields remain in preferences and backups for compatibility and no longer control the interface. All stores share the 10 MiB serialized payload limit and transactional revision, generation, validation and restore rules. Version 4 backups include saved collections but never unsaved hashtag input. See the current persistence contract in the foundation specification for record limits, backup and rollback behavior.
+
+<a id="planned-batch-4-architecture"></a>
+
+## Batch 4 architecture
+
+The registry and shared shell include Diagnostics and fifteen Batch 4 utility routes. Processing stays local, with tool-specific triggers for expensive jobs and no new durable stores. The existing Sign PDF route retains its admission and export checks.
+
+Under DD098-C, open Microphone Tester and Webcam Tester in separately loaded dedicated browser tabs. Keep the ordinary document's camera and microphone policies denied. Each media document permits only its required capability, requests it after user action, and stops tracks on exit. Use full document navigation when crossing permission contexts. Preserve the main tab's timer and Work Hours-to-Invoice handoff. Avoid opener access and cross-tab synchronization.
+
+Under DD099-A, serve designated workers, WASM and model assets from the application origin. Allow WASM in the worker response policy while retaining restrictive document CSP and blocking string evaluation. Worker CSP does not establish route authorization. Preserve PDF.js useWasm false and avoid global cross-origin isolation.
+
+Lazy-load heavy processors on the relevant route and action. Use application-managed cancellation and terminate workers when work ends. Review exact dependencies, asset licenses, sizes and browser compatibility before integration. The published production headers and application remain unchanged. The M19A development implementation is described below.
+
+## M19A implementation
+
+The typed registry adds Diagnostics and seven local routes. Favorites and recents continue to use registry IDs with the existing version 4 validators and storage contracts. No tool inputs or generated credentials enter persistent records.
+
+Text comparison runs in a same-origin worker with edit, time and output limits. Secure generators use browser cryptographic randomness. Passwords with required character types are sampled uniformly from the counted valid space. Passphrases load the verified local EFF list on demand. Keyboard events are scoped to the focused test area. Web Audio signals are user-initiated, bounded and disconnected after playback. No capture permissions are requested.
+
+## Media documents
+
+The microphone and webcam launch routes open `/media/microphone` and `/media/webcam` in separate tabs with `noopener` and `noreferrer`. The ordinary application retains its shell and session state. Media documents use a standalone frame with ordinary document links. Route-specific response headers allow only the required capture capability and permit local blob playback or images. All other routes retain the restrictive policy.
+
+Capture begins after Start, and switching devices stops the previous tracks. Page hiding, navigation, interruption and teardown stop capture. Audio analysis connects only to an analyser. Recording and still-image URLs remain in memory and are revoked when cleared or replaced. Browser policy support and native permission prompts require platform verification.
+
+QR generation loads qrcode-generator on demand. Uploaded or dropped images use the browser detector where available and jsqr as a local fallback. Image processing is bounded to 12 MiB and 16 megapixels, with a maximum decoded canvas dimension of 2048 pixels. Decoded content is rendered as text. Only validated HTTP and HTTPS links can be opened explicitly. QR content and credentials remain outside persistent storage. Device Information queries the unmasked WebGL renderer where available, falls back to the standard renderer, and releases the temporary context.
+
+## Tool reset and navigation
+
+The shell remounts the active route after a confirmed reset. Component teardown cancels jobs and releases resources through the existing cleanup paths. The shared Reset control lives beside the favorite button. Dedicated media documents use the same confirmation control and remount their capture workspace.
+
+The registry groups tools in presentation order without changing the registry array or the historical Batch 3 ID slice. Navigation uses short labels while the directory keeps the full category names. Segmented selectors share capsule styles and retain native radio or tab keyboard behavior. Timer modes and shortcut command categories use individual pressed-state buttons, while image presets use individual buttons with separate name and dimension lines.
+
+Tool reset transactions clear only the owned store or preference fields. Image quality is shared by the compressor and format converter and remains unchanged. The notes, checklist, template and hashtag stores advance the existing generation when cleared. Stale new-record writes are rejected, and existing records still require matching revisions. Reset notifications carry the tool ID and refresh other tabs. A failed transaction leaves the workspace and stored data intact.
+
+## PDF compression
+
+The compressor uses the existing PDF admission and worker paths. Structural mode rewrites the admitted document with pdf-lib object streams. Raster mode renders visible pages sequentially with PDF.js, encodes JPEGs in the browser and assembles them in the PDF worker. Both paths reopen the output, check page geometry and render bounded previews before exposing a download. Existing navigation and Content Credentials consent rules apply. All files and results remain in memory.
+
+PDF Compressor reports completed pages during raster rendering. Inspection, structural rewriting, assembly and output validation use indeterminate progress. Cancellation and Reset use the shared job lifecycle.
+
+## Local OCR and PDF editing
+
+The OCR integration serves verified LSTM core variants and language files from the application origin. A native worker is created on request and terminated on completion or cancellation. Its response allows WebAssembly while the document policy remains restrictive. The worker messages follow the pinned Tesseract.js worker protocol.
+
+Word conversion reuses PDF read-only admission and PDF.js rendering. The DOCX generator loads on demand during conversion. Editable text changes invalidate the previous output and schedule a debounced generation job without repeating extraction. PDF Editor uses the existing write admission, coordinate transforms and pdf-lib page copying. Page IDs and overlay IDs remain stable through reordering. History retains immutable source and image references within the approved budgets.

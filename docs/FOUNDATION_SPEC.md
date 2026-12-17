@@ -72,7 +72,7 @@ The first implementation milestone establishes the runnable application, compati
 
 ### Records
 
-Open `bpo-essentials` at database version 2. Retain `preferences` key `state` with its positive safe integer revision. Make this revision cover every committed mutation, including collection changes. Keep a replacement generation in the same wrapper, initially zero, advanced on restore and Clear All Data. Neither counter belongs in a backup. Never wrap counters on overflow.
+The historical v2 contract uses four stores: preferences, templates, checklists and notes. Open `bpo-essentials` at database version 2. Retain `preferences` key `state` with its positive safe integer revision. Make this revision cover every committed mutation, including collection changes. Keep a replacement generation in the same wrapper, initially zero, advanced on restore and Clear All Data. Neither counter belongs in a backup. Never wrap counters on overflow.
 
 Preference schema 2 retains theme, ordered favorites, recents and World Clock exactly as above, accepting the expanded registry for favorites and recents. Require these additional groups and use their defaults for fresh installs and v1 imports.
 
@@ -112,7 +112,7 @@ Autosave notes after 500 ms idle and flush pending edits before internal navigat
 - Warn that backups include private user-created content. IndexedDB supplies no inherent application-level encryption or access control. Export only on request after pending edits settle. Read all stores in one consistent transaction. Validate the snapshot. Do not present a partial export as complete.
 - Keep the existing filename and format identifier. Require exactly `format`, `backupVersion` (2), `exportedAt` (UTC), `state` (schema 2), `templates`, `checklists` and `notes` (arrays). Include only the fields above. Exclude built-ins, internal counters, uncommitted drafts, placeholder values, generated responses, active timer state, clipboard data, transient inputs, calculations, selected meeting slots and history beyond approved recents. Include committed note text, template definitions and checklist state.
 - Check the **12 MiB (12,582,912 bytes)** import limit before reading either supported version. Count actual file bytes including envelope and whitespace. Measure exports in UTF-8 bytes and require every generated file to pass the same format and size checks on reimport. Decode strict UTF-8 and validate the entire JSON envelope, fields, IDs, timestamps, types, bounds, uniqueness and relationships before any mutation. Reject unsupported versions and missing v2 collections. For v1 use the original schema, preserve its preferences, add new defaults and initialize all three collections empty. No merge.
-- Show current and incoming record counts before explicit full replacement. For v1 prominently warn that newer settings revert to defaults and **all current saved records will be removed**. Allow cancellation and backup first. Recheck the confirmed revision and generation in one transaction covering all four stores. If stale, require fresh confirmation. Clear collections, insert validated records with fresh local revisions and replace preferences atomically. Abort the whole transaction on any failure. Refresh views after commit and reject pending writes from the previous generation.
+- Show current and incoming record counts before explicit full replacement. For v1 prominently warn that newer settings revert to defaults and **all current saved records will be removed**. Allow cancellation and backup first. For the current v4 contract, recheck the confirmed revision and generation in one transaction covering all five stores: preferences, templates, checklists, notes and hashtag collections. If stale, require fresh confirmation. Clear collections, insert validated records with fresh local revisions and replace preferences atomically. Abort the whole transaction on any failure. Refresh views after commit and reject pending writes from the previous generation.
 - Clear All Data requires the same confirmation and atomic replacement with defaults and empty collections. Retain initialization metadata, then attempt legacy cleanup and report any failure separately. Leave downloads and unrelated site data alone. Clear Recently Used compares and clears only the visit list. See [planned storage tests](TEST_PLAN.md#batch-2-acceptance-plan).
 
 ## Batch 3 storage and backup
@@ -147,3 +147,75 @@ The refinement candidate opens IndexedDB version **4** with five stores: prefere
 Opening a valid version 2 or 3 database migrates preferences and records in one version-change transaction, creates the hashtag store, adds neutral note/checklist colors and empty one-off/hashtag collections, and advances the preference revision and replacement generation. Invalid rows, unexpected store layouts, blocked upgrades or a migrated payload over budget abort the transaction, leaving the prior database version authoritative. A fresh database uses the version 4 schema. The build imports backup formats 1, 2, 3 and 4; imports of formats 1–3 receive neutral colors, default clock schedule behavior and empty new collections. Format 4 exports all validated collections. Restore remains a full atomic replacement.
 
 Website rollback does not downgrade IndexedDB. A pre-upgrade backup is recommended before opening the version 4 build on an origin with saved data. Older builds that request an earlier database version cannot open or clear a version 4 database. Recovery requires a compatible version 4 build on the same origin or a suitable backup in an environment that supports its format. Never delete the upgraded database to make an older build open.
+
+## Batch 4 boundaries
+
+DD098-C requires separately loaded media documents in dedicated tabs for Microphone Tester and Webcam Tester exclusively. Ordinary documents deny capture. Preserve main-tab session state, use full document navigation across permission contexts, avoid opener access and stop tracks on teardown. The [architecture](ARCHITECTURE.md#batch-4-architecture) describes the worker policy and media boundaries.
+
+DD116-A retains IndexedDB 4, preference schema 4 and backup format 4. Batch 4 adds no durable stores. Files, media buffers, diagnostic reports, generated credentials, QR payloads and OCR text stay in memory and outside backups. Existing preferences, favorites and recents retain their current contracts.
+
+Retain PDF admission limits of 25 MiB mobile and 50 MiB desktop input, 150 and 300 pages, 10 and 16 MP per rendered page, and 32 MiB decoded-content inspection. Preserve structural and output limits and existing acknowledgment rules. OCR starts at 4 MP mobile and 12 MP desktop. Further workspace and output bounds require measurement and review.
+
+The microphone and webcam documents use route-specific Permissions-Policy headers. Ordinary routes, including the retired QR media path, deny both capture capabilities. Media documents allow local blob playback or images through their scoped CSP. No media content, QR payloads or Wi-Fi credentials enter the version 4 stores or backups.
+
+## Tool-specific reset
+
+A confirmed tool reset preserves theme, favorites, recents and unrelated records. Notes, checklists, custom templates and hashtag collections are cleared in their respective stores. Built-in templates remain available. Exclusively owned preferences are restored to defaults. Shared image quality and unused legacy fields are preserved.
+
+The transaction advances the existing generation when clearing a record store. Stale new-record saves cannot recreate deleted data. Existing records require matching revisions. Other tabs refresh after the committed reset. The database, preference and backup versions remain 4.
+
+### Reset coverage
+
+| Utility | Saved data cleared or restored |
+| --- | --- |
+| Notes | All notes |
+| Daily Checklist | All checklists and their tasks |
+| Communication Templates | Custom templates, with built-in templates available |
+| Hashtag Organizer | All saved collections |
+| World Clock | City selection, time format and legacy clock schedules |
+| Time Zone Converter | Reference, destinations and time format |
+| Meeting Planner | Locations, interval and duration |
+| Date and Working Days Calculator | Excluded weekdays |
+| Focus & Break Timer | Duration and sound/transition preferences |
+| Image Format Converter | Output format |
+| Font Browser and Preview | Preview font size |
+| Invoice Generator | Currency and paper size |
+
+PDF Compressor resets its selected file, results, acknowledgments and active work through component teardown. It restores Raster Compression, the Balanced preset and grayscale off.
+
+The remaining utilities reset their working state. Image quality remains shared and is preserved. These utilities are listed below.
+
+- Word and Character Counter
+- Case Converter
+- Text Cleaner
+- Work Hours Calculator
+- Holiday Calendar
+- Phonetic Alphabet
+- Performance Metrics Calculator
+- Caption Formatter
+- JSON Formatter and Validator
+- Base64 Encoder/Decoder
+- URL Encoder/Decoder
+- Bulk File Renamer
+- Image Compressor
+- Image Resizer
+- Image Color Analysis
+- PDF Merger
+- PDF Splitter
+- Sign PDF
+- PDF-to-Image Converter
+- Text Comparison
+- Typing Speed Test
+- Keyboard Shortcut Directory
+- Random Number Generator
+- Password Generator
+- Keyboard Tester
+- Speaker and Headphone Tester
+- Device Information
+- Microphone Tester
+- Webcam Tester
+- QR Code Generator and Scanner
+
+## OCR and PDF workspace reset
+
+Image-to-Text, PDF-to-Word Converter and PDF Editor use the shared two-activation Reset with a five-second expiry. Reset cancels active work and clears the owning workspace, including previews, results and history. These tools add no IndexedDB stores or backup fields. Global preferences, favorites and recents remain intact.

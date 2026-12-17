@@ -147,3 +147,15 @@ test("city selection remains idempotent at capacity", () => {
   expect(update(full, { action: "city", selected: true, id: cities[0].id })).toBe(full);
   expect(update(full, { action: "city", selected: true, id: cities[20].id })).toBeNull();
 });
+
+test("all Batch 4 tools round-trip favorites and recent IDs through v4 backups", () => {
+  const additions = tools.slice(31);
+  expect(additions).toHaveLength(15);
+  let state = defaults();
+  for (const tool of additions) {
+    state = recordVisit(setFavorite(state, tool, true), tool, date);
+  }
+  expect(isPreferences(state)).toBe(true);
+  expect(parseBackup(JSON.stringify(backup(state)))).toEqual(state);
+  expect(state.schemaVersion).toBe(4);
+});

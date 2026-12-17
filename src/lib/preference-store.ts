@@ -1,5 +1,6 @@
 import { bytes, empty, fields, serialized, storageLimit, stores, validRecords, type Collections, type Item, type Store } from "./records";
 import { resetDue } from "./productivity";
+import { resetPreferences, resetStore } from "./tool-reset";
 import {
   migrate, migrateV2, migrateV3, defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
   type Mutation, type Preferences, type Snapshot,
@@ -170,6 +171,14 @@ export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutati
               replaced.splice(0, replaced.length, ...rows.map(row => ({ ...row, revision })));
               for (const row of records[name]) target.add(row);
             }
+          } else if (action.action === "tool-reset") {
+            next = resetPreferences(current.state, action.id);
+            const name = resetStore(action.id);
+            if (name) {
+              generation++;
+              tx.objectStore(name).clear();
+              records[name] = [] as never;
+            }
           } else if (action.action === "daily") {
             // Evaluate against the latest committed tasks. Concurrent wake-ups are idempotent.
             const now = new Date();
@@ -187,7 +196,7 @@ export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutati
             const { store: name, item, remove } = action;
             const rows: Item[] = records[name];
             const index = rows.findIndex(row => row.id === item.id);
-            if (generation !== action.generation || (index < 0 ? item.revision !== 0 || remove : rows[index].revision !== item.revision)) {
+            if ((generation !== action.generation && index < 0) || (index < 0 ? item.revision !== 0 || remove : rows[index].revision !== item.revision)) {
               result.error = "Record changed or was deleted. Review the latest copy before saving.";
               return;
             }

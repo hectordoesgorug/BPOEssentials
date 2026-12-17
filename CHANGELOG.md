@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 — Prepared locally
+
+### New utilities
+
+- **Text and productivity** — Text Comparison, Typing Speed Test and Keyboard Shortcut Directory.
+- **Developer utilities** — Random Number Generator, Password Generator and QR Code Generator and Scanner.
+- **Diagnostics** — Keyboard Tester, Speaker and Headphone Tester, Device Information, Microphone Tester and Webcam Tester.
+- **Images and PDF** — Image-to-Text with six local language models, PDF Compressor, PDF-to-Word Converter and PDF Editor.
+
+### Interface and processing
+
+- Refine navigation, category ordering, segmented controls and tool-specific Reset behavior.
+- Keep QR scanning limited to uploaded or dropped images. Microphone and webcam capture use dedicated documents with scoped permissions.
+- Start OCR after valid upload and Word conversion after acknowledgment. Prepare DOCX downloads after edits and invalidate stale results.
+- Provide responsive PDF previews, compact editor controls, bounded processing and explicit downloads. Whiteout is visual concealment and can leave underlying content recoverable.
+- The prepared release contains 46 utilities across twelve categories. IndexedDB, preferences and backup formats remain at version 4. M20 is complete under DD131-B, with the [recorded verification limitations](docs/TEST_PLAN.md#v040-release-acceptance). Publication is pending. The published stable release remains v0.3.0.
+
 ## 0.3.0 — 2026-12-17
 
 [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published at 02:11:21 PHT (18:11:21 UTC on December 16). The release adds twelve utilities to the 19 in v0.2.1, bringing the directory to 31 utilities across eleven categories. See the [production record](docs/DEPLOYMENT.md#version-030-publication).

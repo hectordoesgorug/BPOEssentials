@@ -6,7 +6,7 @@ import { HoursSession } from "./hours-session";
 import { ChecklistResets } from "./checklists";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, History, House, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X } from "lucide-react";
 import { version } from "../../package.json";
 import { groupTools, tools, type Tool } from "@/lib/tools";
@@ -23,6 +23,10 @@ const pages = [
 const categories = groupTools(tools);
 
 type Category = Tool["category"];
+const shortCategories: Partial<Record<Category, string>> = {
+  "Text Utilities": "Text", "PDF Utilities": "PDF", "Image Utilities": "Image",
+  "Design Utilities": "Design", "File Utilities": "File", "Developer Utilities": "Developer",
+};
 function currentCategory(path:string):Category|undefined {
   return tools.find(tool=>tool.available && tool.route===path)?.category;
 }
@@ -36,7 +40,7 @@ function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
     return <Link key={route} href={route} title={compact?name:undefined}
       aria-current={path===route?"page":undefined} tabIndex={0} onClick={close}
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[0.95rem] font-medium text-muted-foreground hover:bg-hover",
+        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-[0.875rem] font-medium text-muted-foreground hover:bg-hover",
         "aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-foreground",
         compact&&"justify-center",tone
       )}>
@@ -51,14 +55,14 @@ function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
       const isOpen=expanded.has(category), active=currentCategory(path)===category;
       const Chevron=isOpen?ChevronDown:ChevronRight;
       return <section key={category} className={cn("mt-2",config.tone)}>
-        <button type="button" title={compact?category:undefined} aria-label={compact?category:undefined}
+        <button type="button" title={compact?category:undefined} aria-label={category}
           aria-expanded={compact?false:isOpen} aria-controls={compact?undefined:id+index}
           aria-description={active?"Current tool: "+tools.find(tool=>tool.route===path)?.name:undefined}
-          className={cn("flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold hover:bg-hover",
+          className={cn("flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-[0.8125rem] font-semibold hover:bg-hover",
             compact&&"justify-center",active&&"bg-selected")}
           onClick={()=>{if(compact){toggle(category,true);openSidebar?.();}else toggle(category);}}>
           <span className="category-icon nav-category-icon"><Icon size={18} aria-hidden/></span>
-          {!compact&&<><span className="min-w-0 flex-1">{category}</span>
+          {!compact&&<><span className="min-w-0 flex-1">{shortCategories[category] ?? category}</span>
             <span className="text-xs text-muted-foreground">{entries.length}</span><Chevron size={16} aria-hidden/></>}
         </button>
         {!compact&&<ul id={id+index} hidden={!isOpen} className="nav-category-tools">
@@ -85,6 +89,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
   const preferences = useLocalPreferences(path);
+  const [resetVersion, setResetVersion] = useState(0);
+  const restoreResetFocus = useRef(false);
+  useEffect(() => {
+    const reset = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (tools.some(tool => tool.id === id && tool.route === path)) {
+        restoreResetFocus.current = document.activeElement?.hasAttribute("data-tool-reset") ?? false;
+        setResetVersion(n => n + 1);
+      }
+    };
+    window.addEventListener("bpo-tool-reset", reset);
+    return () => window.removeEventListener("bpo-tool-reset", reset);
+  }, [path]);
+  useLayoutEffect(() => {
+    if (restoreResetFocus.current) {
+      document.querySelector<HTMLButtonElement>("#content [data-tool-reset]")?.focus();
+      restoreResetFocus.current = false;
+    }
+  }, [resetVersion]);
   const [expansion,setExpansion]=useState(()=>({path,open:new Set<Category>(currentCategory(path)?[currentCategory(path)!]:[])}));
   if(expansion.path!==path){
     const open=new Set(expansion.open),category=currentCategory(path);
@@ -163,7 +186,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             path === "/" ? "max-w-[90rem]" : "max-w-5xl",
           )}>
             <StorageNotice />
-            {children}
+            <div key={path + ":" + resetVersion}>{children}</div>
           </main>
         </div>
 

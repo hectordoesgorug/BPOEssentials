@@ -12,6 +12,15 @@ function useClock() {
   const [warning, warn] = useState("");
   const settings = state.timer;
   const active = !!timer.deadline;
+  useEffect(() => {
+    const resetTool = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== "focus-break-timer") return;
+      set(idle); warn("");
+      if (audio.current) { void audio.current.close(); audio.current = null; }
+    };
+    window.addEventListener("bpo-tool-reset", resetTool);
+    return () => window.removeEventListener("bpo-tool-reset", resetTool);
+  }, []);
   function enable() {
     try {
       const ctx = audio.current ??= new AudioContext();
@@ -99,9 +108,9 @@ export function TimerTool() {
   const settings = state.timer;
   const change = (patch: Partial<typeof settings>) => save({ action: "settings", change: s => ({ ...s, timer: { ...s.timer, ...patch } }) });
   return <Panel>
-    <div className="actions justify-center">
+    <div role="group" aria-label="Timer mode" className="flex flex-wrap justify-center gap-2">
       {(["countdown", "pomodoro", "shortBreak", "longBreak", "lunch"] as const).map(mode =>
-        <button key={mode} aria-pressed={mode === timer.mode} onClick={() => reset(mode)}>
+        <button key={mode} type="button" aria-pressed={mode === timer.mode} onClick={() => reset(mode)}>
           {mode === "pomodoro" ? "Pomodoro" : mode === "lunch" ? "Lunch" : phases[mode]}
         </button>)}
     </div>
@@ -121,7 +130,7 @@ export function TimerTool() {
       <button className="primary" onClick={active ? pause : start}>
         {active ? "Pause" : timer.paused ? "Resume" : "Start"}
       </button>
-      <button onClick={() => reset(timer.mode)}>Reset</button>
+      <button onClick={() => reset(timer.mode)}>Reset timer</button>
     </div>
     <h2>Durations in minutes</h2>
     <div className="fields">

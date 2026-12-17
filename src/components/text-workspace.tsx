@@ -3,11 +3,14 @@
 import { Copy, RotateCcw } from "lucide-react";
 import { controlledButton } from "@/lib/utils";
 import { useRef, useState } from "react";
+import { ToolReset } from "./tool-reset";
+import { usePathname } from "next/navigation";
 import { tools } from "@/lib/tools";
 import { categoryPresentation } from "../lib/category-presentation";
 import { FavoriteButton } from "./directory";
 
 export function TextWorkspace({ id, children }: { id: string; children: React.ReactNode }) {
+  const path = usePathname();
   const tool = tools.find((entry) => entry.id === id);
   if (!tool) throw new Error("Missing tool registration");
   const Icon = tool.icon;
@@ -17,11 +20,14 @@ export function TextWorkspace({ id, children }: { id: string; children: React.Re
     <>
       <div className="workspace-heading mb-7 flex items-start gap-3">
         <span className={`category-icon mt-1 ${categoryPresentation[tool.category].tone}`}><Icon aria-hidden /></span>
-        <div className="min-w-0 flex-1">
+        <div className="workspace-title min-w-0 flex-1">
           <h1 className="leading-tight">{name}{suffix && <>/<wbr />{suffix}</>}</h1>
           <p className="mt-2 text-muted-foreground">{tool.description}</p>
         </div>
-        <FavoriteButton tool={tool} className="border bg-surface" />
+        <div className="workspace-actions flex items-start justify-end gap-2">
+          <ToolReset key={path} id={id} />
+          <FavoriteButton tool={tool} className="border bg-surface" />
+        </div>
       </div>
       {children}
     </>

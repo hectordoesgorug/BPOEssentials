@@ -25,7 +25,6 @@ export default function Settings() {
         <div className="mt-2 flex flex-wrap gap-x-5 text-sm text-accent underline">
           <Link tabIndex={0} className="py-3" prefetch={false} href="/licenses#project">MIT License</Link>
           <Link tabIndex={0} className="py-3" prefetch={false} href="/licenses#third-party">Third-party notices</Link>
-          <a tabIndex={0} className="py-3" href="https://github.com/hectordoesgorug/BPOEssentials">Source on GitHub</a>
         </div>
       </section>
     </>
