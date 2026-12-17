@@ -234,4 +234,8 @@ M17 publication is complete. [PR #7](https://github.com/hectordoesgorug/BPOEssen
 
 M18 discovery, feasibility and specification are complete. The [Batch 4 contract](docs/BATCH_4_SPEC.md) and [decisions](docs/DESIGN_DECISIONS.md#dd094--revised-utility-catalog) define fifteen additions for a planned total of 46 utilities across twelve categories. Version 0.3.0 remains published with 31 utilities across eleven categories.
 
-The [verification plan](docs/TEST_PLAN.md#batch-4-verification-plan) records the isolated prototype evidence and outstanding production checks. M19A is ready for implementation review. No M19 implementation or dependency integration has started.
+The [verification plan](docs/TEST_PLAN.md#batch-4-verification-plan) records the isolated prototype evidence and outstanding production checks. At the M18 checkpoint, M19A was ready for implementation review and no M19 integration had started.
+
+## 2026-12-17 — M19A development
+
+Version 0.4.0-dev.1 adds seven browser-local utilities and Diagnostics to the registry, for 38 utilities across twelve categories. IndexedDB, preferences and backups remain at version 4. The published version remains 0.3.0. M19B and M19C are pending. See the [verification record](docs/TEST_PLAN.md#m19a-verification) and [distribution notices](THIRD_PARTY_NOTICES.md).

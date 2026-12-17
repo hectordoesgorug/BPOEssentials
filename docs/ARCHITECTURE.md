@@ -141,4 +141,10 @@ Under DD098-C, open microphone, webcam and camera QR scanning in separately load
 
 Under DD099-A, serve designated workers, WASM and model assets from the application origin. Allow WASM in the worker response policy while retaining restrictive document CSP and blocking string evaluation. Worker CSP does not establish route authorization. Preserve PDF.js useWasm false and avoid global cross-origin isolation.
 
-Lazy-load heavy processors on the relevant route and action. Use application-managed cancellation and terminate workers when work ends. Review exact dependencies, asset licenses, sizes and browser compatibility before integration. These are planned boundaries; the current production headers and application remain unchanged.
+Lazy-load heavy processors on the relevant route and action. Use application-managed cancellation and terminate workers when work ends. Review exact dependencies, asset licenses, sizes and browser compatibility before integration. The published production headers and application remain unchanged. The M19A development implementation is described below.
+
+## M19A implementation
+
+The typed registry adds Diagnostics and seven local routes. Favorites and recents continue to use registry IDs with the existing version 4 validators and storage contracts. No tool inputs or generated credentials enter persistent records.
+
+Text comparison runs in a same-origin worker with edit, time and output limits. Secure generators use browser cryptographic randomness. Passwords with required character types are sampled uniformly from the counted valid space. Passphrases load the verified local EFF list on demand. Keyboard events are scoped to the focused test area. Web Audio signals are user-initiated, bounded and disconnected after playback. No capture permissions are requested.

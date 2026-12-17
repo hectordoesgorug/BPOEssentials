@@ -80,7 +80,7 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14�
 
 ### Batch 4 — Additional utilities (15 planned)
 
-The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD118. These tools are not yet in the registry or the published release.
+The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD121. Seven tools are implemented in 0.4.0-dev.1. The remaining eight are pending. None are included in the published 0.3.0 release.
 
 | Utility | Category | Decision |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD
 | PDF Editor | PDF Utilities | DD102-A |
 | PDF-to-Word Converter | PDF Utilities | DD103-A |
 
-| Category | Current | Added | Planned |
+| Category | 0.3.0 baseline | Batch 4 additions | Planned total |
 | --- | ---: | ---: | ---: |
 | Text Utilities | 3 | 1 | 4 |
 | Time & Scheduling | 5 | 0 | 5 |
@@ -117,3 +117,7 @@ The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD
 | Total | 31 | 15 | 46 |
 
 Background Remover, Internet Speed Test and Grammar Checker are deferred. Website Palette Extractor is discarded. Salary and Pay Calculator is removed from the standalone backlog. See DD097-A. The historical discovery queue above predates these decisions.
+
+### M19A development inventory
+
+Version 0.4.0-dev.1 adds Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester. The development registry contains 38 utilities across twelve categories. M19B and M19C remain pending. The published 0.3.0 inventory remains 31 utilities across eleven categories.

@@ -1,6 +1,6 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
-  Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined,
+  Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -8,7 +8,7 @@ export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -326,9 +326,16 @@ export const tools: readonly Tool[] = [
     keywords: ["invoice","tax","discount","billing"],
     available: true,
   },
+  { id: "text-comparison", name: "Text Comparison", description: "Compare original and modified text and export a patch.", category: "Text Utilities", route: "/tools/text-comparison", icon: FileDiff, keywords: ["diff","changes","lines","words"], available: true },
+  { id: "typing-speed-test", name: "Typing Speed Test", description: "Measure typing speed and accuracy with timed passages.", category: "Productivity", route: "/tools/typing-speed-test", icon: Keyboard, keywords: ["wpm","typing","practice"], available: true },
+  { id: "keyboard-shortcut-directory", name: "Keyboard Shortcut Directory", description: "Search keyboard shortcuts for Windows, macOS and Linux.", category: "Productivity", route: "/tools/keyboard-shortcut-directory", icon: Keyboard, keywords: ["hotkeys","commands","keys"], available: true },
+  { id: "random-number-generator", name: "Random Number Generator", description: "Generate secure random integers or decimals.", category: "Developer Utilities", route: "/tools/random-number-generator", icon: Shuffle, keywords: ["random","numbers","unique","decimal"], available: true },
+  { id: "password-generator", name: "Password Generator", description: "Generate secure passwords, passphrases and PINs locally.", category: "Developer Utilities", route: "/tools/password-generator", icon: KeyRound, keywords: ["credentials","passphrase","pin","security"], available: true },
+  { id: "keyboard-tester", name: "Keyboard Tester", description: "Test focused keyboard keys and modifier combinations.", category: "Diagnostics", route: "/tools/keyboard-tester", icon: Keyboard, keywords: ["keys","hardware","modifiers"], available: true },
+  { id: "speaker-headphone-tester", name: "Speaker and Headphone Tester", description: "Play channel, balance, sweep and phase test signals.", category: "Diagnostics", route: "/tools/speaker-headphone-tester", icon: Volume2, keywords: ["audio","sound","stereo","speakers","headphones"], available: true },
 ];
 
-export const batch3ToolIds = new Set(tools.slice(-11).map(tool => tool.id));
+export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));
 
 export function toolMetadata(id: string) {
   const tool = tools.find(entry => entry.id === id);
@@ -349,6 +356,6 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  const order = ["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities"];
+  const order = ["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
   return new Map([...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }

@@ -616,3 +616,24 @@ Compact background segmentation retained unwanted background and lost fine edges
 All 35 synthetic source and output PDFs reopened and rendered without fully blank pages. Structural and raster modes differed in text and link preservation. Ten generated DOCX files opened in Microsoft Word. Editable column and table layout fidelity was limited. The image-only fixture did not establish scanned-text recognition.
 
 Playwright Chromium, Firefox and WebKit completed basic OCR and segmentation trials. Native Safari, Edge and physical devices remain unverified. Process working-set samples covered several operations and did not establish reliable per-operation peak memory. These research results do not replace production acceptance.
+
+## M19A verification
+
+Local checks on 2026-12-17 used Node 26.13.0 and npm 11.20.0.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 296 passed across 24 files |
+| npm run build | Passed, including 45 static pages |
+| npm run test:e2e -- --workers=4 --reporter=line | 540 passed across Chromium desktop, tablet and mobile |
+| npm run test:e2e -- tests/batch4.spec.ts --grep "comparison cancels workers|audio reports unavailable" --workers=3 --reporter=line | 6 passed in a separate run |
+| npm audit --omit=dev | 0 vulnerabilities |
+| git diff --check | Passed |
+
+The full regression initially found two stale directory count assertions. The assertions were updated for the 38-tool inventory and the full regression passed on the next run. The six additional focused checks cover simulated worker cancellation and cleanup, plus unavailable and blocked audio. A real worker and unfiltered patch download were also exercised in Chromium.
+
+Unit tests cover patch application, Unicode and line endings, scoring and delayed deadlines, secure sampling and constrained password space, EFF checksum and entry validation, keyboard state, audio node routing and cleanup, and version 4 favorite and backup round trips. Browser checks cover the seven routes, navigation, temporary results, keyboard interactions and layout in light and dark themes. Visual inspection covered desktop light, tablet dark and mobile dark. Narrow keyboard layouts scroll within their region.
+
+Physical speaker and headphone listening, hardware keyboard behavior, native Safari and spoken screen-reader acceptance remain unverified. Web Audio node tests and browser automation do not establish physical output quality. No CI run or deployment was initiated.

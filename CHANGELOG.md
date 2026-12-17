@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0-dev.1 — Development
+
+- Add Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester.
+- Add Diagnostics to the directory. The development inventory now contains 38 utilities.
+- Use bounded local comparison and secure random generation with the attributed EFF Long Wordlist. Storage and backup formats remain at version 4. M19B and M19C remain pending.
+
+
 ## 0.3.0 — 2026-12-17
 
 [GitHub Release v0.3.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.3.0) was published at 02:11:21 PHT (18:11:21 UTC on December 16). The release adds twelve utilities to the 19 in v0.2.1, bringing the directory to 31 utilities across eleven categories. See the [production record](docs/DEPLOYMENT.md#version-030-publication).

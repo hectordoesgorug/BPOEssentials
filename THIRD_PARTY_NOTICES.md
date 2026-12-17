@@ -145,3 +145,10 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 1. Compare manifests, lockfile and `npm ls --all` with the installed package metadata, license files, NOTICE files and upstream tags. Review assets and copied code independently.
 2. Run `npm run build`. Inspect HTML, CSS, JavaScript including polyfills, public assets, `.next/next-server.js.nft.json`, route traces and framework production source maps. Compare the actual target artifact before shipping.
 3. Update this table and copy applicable texts into the public file, preserving all attributions and grouping identical texts only. Record missing evidence here. Rebuild and run `npm run test:e2e -- distribution.spec.ts`. Compare the served plain text and both Settings links against the source files.
+
+
+## M19A development distribution
+
+`diff@9.0.0` is the kpdecker/jsdiff package, distributed under BSD-3-Clause. Its exact license is reproduced in the [public notices](public/third-party-notices.txt). The package has built-in TypeScript declarations and browser ESM exports. The production npm audit reported zero vulnerabilities on 2026-12-17. The GitHub advisory review found no affected range for 9.0.0. Comparison runs in a bounded same-origin worker.
+
+The unchanged [EFF Long Wordlist](public/data/eff-large-wordlist.txt) is from [EFF](https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases) and is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), per the [EFF copyright policy](https://www.eff.org/copyright). SHA-256: `ADDD35536511597A02FA0A9FF1E5284677B8883B83E986E43F15A3DB996B903E`. The file contains 7,776 distinct entries and is loaded on demand.

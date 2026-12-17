@@ -1367,3 +1367,18 @@ Use focused checks during development and full regression for consolidated relea
 M18 covers discovery and specification. M19A, M19B and M19C implement seven, four and four utilities in 0.4.0-dev.1. M20 targets 0.4.0-rc.1 readiness and M21 targets authorized 0.4.0 publication. Development groups have no mandatory release boundaries.
 
 See the [Batch 4 specification](BATCH_4_SPEC.md) and [verification plan](TEST_PLAN.md#batch-4-verification-plan).
+
+## DD119-A — Typing scoring
+
+- **Status:** Accepted
+- Count committed Unicode character-entry attempts for raw WPM and accuracy. Net WPM uses correct characters remaining. Count spaces and punctuation, exclude Backspace, and retain historical errors after corrections. End when the passage finishes or the deadline is reached. Count completed reference words by matching their characters.
+
+## DD120-A — Text comparison dependency
+
+- **Status:** Accepted
+- Pin kpdecker/jsdiff as diff@9.0.0. The package supplies TypeScript declarations and browser ESM exports under BSD-3-Clause. The production audit and advisory review found no affected versions for the pinned package. Bound edit distance, execution time and output in a same-origin worker. Export patches from unfiltered inputs.
+
+## DD121-A — Passphrase word list
+
+- **Status:** Accepted
+- Use the EFF Long Wordlist, 7,776 distinct entries, with independent secure selection. Default to six words separated by hyphens and limit selection to twelve words. The unchanged source artifact, checksum and CC BY 4.0 attribution are recorded in [third-party notices](../THIRD_PARTY_NOTICES.md).

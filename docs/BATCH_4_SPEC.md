@@ -1,6 +1,6 @@
 # Batch 4 specifications
 
-**Status** — Scope approved under [DD094–DD118](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The current 0.3.0 registry contains 31 utilities across eleven categories.
+**Status** — Scope approved under [DD094–DD121](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The published 0.3.0 registry contains 31 utilities across eleven categories. Development version 0.4.0-dev.1 adds the seven M19A utilities, bringing the local registry to 38 utilities across twelve categories. M19B and M19C remain pending.
 
 ## Shared requirements
 
@@ -14,7 +14,7 @@ Media capture follows DD098-C. Open a separately loaded dedicated document in a 
 
 Worker security follows DD099-A. Serve designated workers, runtimes and models from the application origin. Allow WebAssembly in the designated worker response policy while retaining restrictive document CSP and blocking ordinary string evaluation. Worker CSP does not authorize a route. Keep PDF.js WebAssembly disabled and avoid global cross-origin isolation.
 
-Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. Candidate packages are not current production dependencies. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
+Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. The approved diff package and EFF word list are integrated for M19A. Other candidate packages remain unapproved for integration. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
 
 ## Text Comparison
 
@@ -34,7 +34,7 @@ Offer 1, 3 and 5 minute tests with Easy, Medium and Hard original bundled passag
 
 Show WPM, raw WPM, accuracy and correct and incorrect character counts. Use elapsed time from a monotonic clock and stop accepting input at the deadline or when the passage is completed. Freeze the result on completion. Handle background-tab delays using elapsed time rather than counting timer ticks.
 
-The proposed deterministic scoring convention uses five characters per word. Raw WPM is all typed characters divided by five and elapsed minutes. WPM uses correct characters in the current result divided by five and elapsed minutes. Accuracy is correct characters divided by current entered characters, with an empty entry reported as zero. Corrections update current counts and do not add to current-result totals. For the proposed convention, use at least one millisecond as the elapsed denominator and round displayed rates and percentages to one decimal place. Compare entered characters with the corresponding passage positions, counting mismatches as incorrect. Whether raw WPM should instead count all keystrokes, and whether a passage should end early or continue with another passage, remain scoring decisions for review before implementation. The proposed early-completion behavior is described above.
+DD119-A uses five characters per word. Raw WPM counts all committed character-entry attempts, divided by five and elapsed minutes. Net WPM counts correct characters remaining in the passage using the same denominator. Accuracy is correct attempts divided by all attempts. Errors count incorrect attempts, including corrected mistakes. Backspace is not an attempt. Count Unicode code points, spaces and punctuation consistently. Completed words are reference words whose characters match. A completed passage ends the test early. Display rates to one decimal place with a minimum elapsed denominator of one millisecond.
 
 Handle empty passages, restart and timer expiry without retaining prior results. Keep tests in memory. Exclude accounts, leaderboards and persistent history. Verify scoring with fixed input sequences, corrections, early completion and expiry. Announce completion without announcing every character.
 
@@ -62,7 +62,7 @@ Keep results temporary. Show an error without replacing the previous valid resul
 
 Provide password, passphrase and PIN modes. Passwords support character-type selection, custom symbols, exclusions, avoidance of visually ambiguous characters and a requirement for selected character types. Generate up to 20 results, with at most 128 password characters, 12 passphrase words or 12 PIN digits. Copy and regenerate explicitly.
 
-Use cryptographically secure, unbiased sampling. Validate nonempty character sets, compatible exclusions and sufficient length for required types. Select passphrase words from a reviewed, pinned and redistributable local list. The word-list source remains pending approval. Estimate entropy from the actual generation method and constraints, and label estimates honestly.
+Use cryptographically secure, unbiased sampling. Validate nonempty character sets, compatible exclusions and sufficient length for required types. Select passphrase words from a reviewed, pinned and redistributable local list. The approved EFF Long Wordlist is pinned and attributed under DD121-A. Estimate entropy from the actual generation method and constraints, and label estimates honestly.
 
 Keep generated credentials and inputs out of storage, backups, logs and URLs. Copy only on request. Clear removes the current results. Verify character restrictions, required types, bounds and secure-random failure handling. Never fall back to a nonsecure generator.
 
