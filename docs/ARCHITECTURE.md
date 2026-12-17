@@ -170,3 +170,9 @@ Tool reset transactions clear only the owned store or preference fields. Image q
 The compressor uses the existing PDF admission and worker paths. Structural mode rewrites the admitted document with pdf-lib object streams. Raster mode renders visible pages sequentially with PDF.js, encodes JPEGs in the browser and assembles them in the PDF worker. Both paths reopen the output, check page geometry and render bounded previews before exposing a download. Existing navigation and Content Credentials consent rules apply. All files and results remain in memory.
 
 PDF Compressor reports completed pages during raster rendering. Inspection, structural rewriting, assembly and output validation use indeterminate progress. Cancellation and Reset use the shared job lifecycle.
+
+## Local OCR and PDF editing
+
+The OCR integration serves verified LSTM core variants and language files from the application origin. A native worker is created on request and terminated on completion or cancellation. Its response allows WebAssembly while the document policy remains restrictive. The worker messages follow the pinned Tesseract.js worker protocol.
+
+Word conversion reuses PDF read-only admission and PDF.js rendering. The DOCX generator loads when exporting. PDF Editor uses the existing write admission, coordinate transforms and pdf-lib page copying. Page IDs and overlay IDs remain stable through reordering. History retains immutable source and image references within the approved budgets.

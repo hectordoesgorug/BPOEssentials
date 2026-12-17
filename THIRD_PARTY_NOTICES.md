@@ -165,3 +165,11 @@ DD122-A approved the following exact versions on 2026-12-17. Both are integrated
 Both manifests list no runtime dependencies. The generator supplies ESM, CommonJS and TypeScript declarations. Its source carries Kazuhiko Arase's MIT attribution. The decoder supplies a UMD bundle, declarations and an Apache license file. The [public notices](public/third-party-notices.txt) include the MIT and Apache license texts.
 
 The generator ESM file is 51,907 bytes and the decoder bundle is 256,885 bytes before compression. These are artifact sizes, not measured application bundle increases. An isolated TypeScript bundler-resolution check passed for both packages. A local Unicode round trip succeeded using explicit UTF-8 byte encoding and a four-module quiet zone. The [OSV](https://osv.dev/) batch query returned no matching advisories for the pinned versions. The production audit after installation returned zero vulnerabilities. Generation and local decoding are lazy-loaded. Native browser detection is optional and falls back to jsqr.
+
+## OCR and DOCX development distribution
+
+DD125-A through DD128-A approve tesseract.js 7.0.0, tesseract.js-core 7.0.0 and docx 9.17.0. Exact npm integrity values and transitive versions are recorded in the lockfile. The OCR worker and three LSTM variants are copied from the pinned packages. The model manifest in assets/ocr records raw and gzip SHA-256 values for the six tessdata_fast files. The preparation script verifies these values before serving the files.
+
+The [public notices](public/third-party-notices.txt) include the worker's bundled JavaScript notices and the licenses for Tesseract, Leptonica, giflib, JPEG, PNG, TIFF, WebP, openlibm and zlib from the core's pinned submodules. DOCX and nanoid use MIT. The application already includes fflate. Type declarations and Node-only dependencies are not served as OCR assets.
+
+The runtime worker and model files load only on OCR activation. Browser selection determines the core variant. The DOCX module loads for export. Registry advisory checks report known advisories at the time of review and do not establish a comprehensive security audit.

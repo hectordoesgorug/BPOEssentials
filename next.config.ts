@@ -28,7 +28,10 @@ const config: NextConfig = {
     }];
     const mediaPolicy = [...policy.filter(directive => !directive.startsWith("img-src ")),
       "media-src 'self' blob:", "img-src 'self' data: blob:"];
-    return [...common, ...["microphone", "webcam"].map(kind => ({
+    return [...common, {
+      source: "/batch-4-ocr/worker.min.js",
+      headers: [{ key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'" }],
+    }, ...["microphone", "webcam"].map(kind => ({
       source: "/media/" + kind,
       headers: [
         { key: "Permissions-Policy", value: kind === "microphone"

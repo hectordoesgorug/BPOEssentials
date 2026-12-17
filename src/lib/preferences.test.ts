@@ -150,7 +150,7 @@ test("city selection remains idempotent at capacity", () => {
 
 test("all Batch 4 tools round-trip favorites and recent IDs through v4 backups", () => {
   const additions = tools.slice(31);
-  expect(additions).toHaveLength(12);
+  expect(additions).toHaveLength(15);
   let state = defaults();
   for (const tool of additions) {
     state = recordVisit(setFavorite(state, tool, true), tool, date);

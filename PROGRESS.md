@@ -253,3 +253,9 @@ The [verification plan](docs/TEST_PLAN.md#batch-4-verification-plan) records the
 ## 2026-12-17 — M19A development
 
 Version 0.4.0-dev.1 adds seven browser-local utilities and Diagnostics to the registry, for 38 utilities across twelve categories. IndexedDB, preferences and backups remain at version 4. The published version remains 0.3.0. M19B and M19C are pending. See the [verification record](docs/TEST_PLAN.md#m19a-verification) and [distribution notices](THIRD_PARTY_NOTICES.md). The seven utilities have received interface refinements, including automatic comparison, a scrolling typing viewport and aligned keyboard grids. See the [refinement verification](docs/TEST_PLAN.md#m19a-interface-refinement-verification).
+
+## 2026-12-18 — OCR and PDF development
+
+Image-to-Text, PDF-to-Word Converter and PDF Editor bring the development inventory to 46 utilities across twelve categories. OCR uses six pinned local models. Word conversion supports editable text and bounded page images. The editor supports overlays and page operations with session history. Version 0.4.0-dev.1 and storage formats 4 remain unchanged.
+
+The published v0.3.0 inventory remains 31 utilities. See the test plan for local verification and outstanding acceptance checks.

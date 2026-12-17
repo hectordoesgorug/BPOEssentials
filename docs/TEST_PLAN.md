@@ -761,3 +761,19 @@ Inspect Light and Dark at 1440, 1024, 768 and 390 pixels. Check selector wrappin
 Local ESLint, TypeScript and the production build passed. Vitest passed 311 tests. Focused Chromium coverage passed 24 tests and the full Chromium suite passed 645 tests. The final runs had no failures or skips.
 
 The production build was inspected in Light and Dark at all four widths. The selectors shared a row at 1440, 1024 and 768 pixels and stacked at 390 pixels. Progress, Reset confirmation and all three result states were inspected without horizontal page overflow. Native browsers, physical devices and screen-reader acceptance remain unverified.
+
+## OCR and PDF workspace verification
+
+Local checks on 2026-12-18 passed ESLint, TypeScript, the production build and 320 Vitest tests across 31 files. The focused Chromium suite passed 21 checks and the full suite passed 666 checks across desktop, tablet and mobile viewports. The final runs had no failures or skips. Git diff validation passed.
+
+Synthetic transcripts exercised all six OCR models, region selection, preprocessing, cancellation, reset and editable export. Local production requests loaded only the selected language and the detected LSTM core from the same origin. The worker response permits WebAssembly; document policy continues to deny ordinary evaluation and WebAssembly. IndexedDB remained at version 4 with no model database. PDF.js retains its disabled WebAssembly setting.
+
+The production worker is 111,307 bytes. The scalar, SIMD and relaxed-SIMD core files are 3,896,484, 3,899,472 and 3,905,767 bytes. The six compressed models total 6,449,926 bytes. Their raw and compressed hashes are in assets/ocr/manifest.json and runtime hashes are in assets/ocr/runtime-hashes.json. The production chunk containing the lazy DOCX generator measured 242,652 bytes before compression and 70,925 bytes with gzip. These are file sizes, not measured transfer totals.
+
+On one local Chromium run, synthetic 4 MP and 12 MP OCR jobs took approximately 5.8 and 9.5 seconds. Sampled sums of Chromium process working sets peaked at approximately 762 and 969 MB respectively, from baselines of 608 and 679 MB. These figures include browser overhead and shared pages and may miss peaks. They do not establish device memory requirements.
+
+Microsoft Word opened representative editable and appearance DOCX files. The appearance fixture contained three differently sized sections, including a cropped and rotated page. Automated checks also covered all three resolutions and document bounds. Complex reading order, tables and equations remain approximate. Word rendering on other platforms remains unverified.
+
+Editor checks covered page operations, stable overlay ownership, history, font validation, image placement and export reopening. A synthetic alignment check compared rendered overlay centers across cropped pages at 0, 90, 180 and 270 degrees with a non-default user unit and found differences within one pixel. A 1,000-object export reopened successfully; validation also exercised 50,000 freehand points. These checks do not establish sustained performance at every ceiling.
+
+Light and Dark production layouts were inspected at 1440, 1024, 768 and 390 pixels. No page-level horizontal overflow was detected. Native Safari and Edge, physical devices, manual screen-reader acceptance and protected-preview checks remain pending.

@@ -149,7 +149,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     }
     else if(streams)throw Error("Invalid PDF page content.");
   }
-  let signed=false, unsupportedNavigation=false, navigationSafe=removableOutlines(doc,navigationActions);
+  let signed=false, links=allowedLinks.size>0, annotationsPresent=false, unsupportedNavigation=false, navigationSafe=removableOutlines(doc,navigationActions);
   const navigation = new Set<string>();
   while(pending.length) {
     const object=pending.pop()!;
@@ -163,6 +163,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     } else if(object instanceof PDFDict){
       const type=caption(object.lookup(name("Type"))), subtype=caption(object.lookup(name("Subtype")));
       const action=caption(object.lookup(name("S"))), field=caption(object.lookup(name("FT")));
+      if(subtype==="Link")links=true;
       if(type==="Sig"||field==="Sig"||object.has(name("ByteRange"))||object.has(name("DocMDP")))signed=true;
       if(field&&field!=="Sig"||subtype==="Widget"&&field!=="Sig")throw Error("Interactive PDF forms are unsupported.");
       if((type==="EmbeddedFile"&&credentials.get(object)!=="EmbeddedFile"||object.has(name("EF"))&&credentials.get(object)!=="EF")||subtype==="FileAttachment"||object.has(name("FS")))throw Error("Embedded PDF files are unsupported.");
@@ -185,6 +186,7 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
         if(label==="Outlines") { unsupportedNavigation=true; navigation.add("bookmarks"); }
         if(label==="Annots"){
           const annotations=doc.context.lookup(value);
+          if(annotations instanceof PDFArray&&annotations.size()>0)annotationsPresent=true;
           if(!(annotations instanceof PDFArray)||Array.from({length:annotations.size()},(_,i)=>annotations.lookup(i)).some(item=>!(item instanceof PDFDict)||!removableLink(item)))navigationSafe=false;
           if(!(annotations instanceof PDFArray)||Array.from({length:annotations.size()},(_,i)=>annotations.lookup(i)).some(item=>!(item instanceof PDFDict)||!allowedLinks.has(item))){
             unsupportedNavigation=true;navigation.add("annotations");
@@ -202,7 +204,8 @@ async function admit(file:Blob, readOnly:boolean, limits:PdfLimits, signal?:Abor
     signal?.throwIfAborted();
     budget-=await inspectContent(stream,budget);
   }
-  return {doc,navigation:unsupportedNavigation,credentials:credentials.size>0};
+  return {doc,navigation:unsupportedNavigation,credentials:credentials.size>0,
+    features:{links,annotations:annotationsPresent,signatures:signed,credentials:credentials.size>0,forms:false}};
 }
 
 export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:string)=>void) {
@@ -228,7 +231,7 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
     return {counts:[files.length],files:[blob],navigation:[false],credentials:[false]};
   }
   checkFiles(files,limits.pages,limits.input,limits.total);
-  const docs:PDFDocument[]=[],navigation:boolean[]=[],credentials:boolean[]=[];
+  const docs:PDFDocument[]=[],navigation:boolean[]=[],credentials:boolean[]=[],features:Awaited<ReturnType<typeof admit>>["features"][]=[];
   let pages=0;
   for(const [index,file] of files.entries()){
     signal?.throwIfAborted();
@@ -236,6 +239,7 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
     const admitted=await admit(file,task.kind==="inspect"&&task.readOnly,limits,signal,task.kind==="inspect"?task:{assessNavigation:!!task.removeNavigation,assessCredentials:!!task.removeCredentials});
     let {doc}=admitted;
     navigation.push(admitted.navigation);credentials.push(admitted.credentials);
+    features.push(admitted.features);
     if(task.kind!=="inspect"&&(task.removeNavigation&&admitted.navigation||task.removeCredentials&&admitted.credentials)){
       if(task.removeNavigation&&admitted.navigation)removeNavigation(doc);
       const rebuilt=await PDFDocument.create({updateMetadata:false});
@@ -248,7 +252,7 @@ export async function processPdf(task:PdfTask,signal?:AbortSignal,report?:(text:
     if(pages>limits.pages)throw Error("The combined PDF page count exceeds the limit.");
     docs.push(doc);
   }
-  if(task.kind==="inspect")return { counts:docs.map(doc=>doc.getPageCount()), files:[], navigation, credentials };
+  if(task.kind==="inspect")return { counts:docs.map(doc=>doc.getPageCount()), files:[], navigation, credentials, features };
   const output:Blob[]=[];
   let bytes=0;
   async function finish(doc:PDFDocument) {

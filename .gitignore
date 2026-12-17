@@ -14,3 +14,4 @@ next-env.d.ts
 *.key
 .npmrc
 public/batch-3-pdf/
+public/batch-4-ocr/

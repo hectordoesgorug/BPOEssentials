@@ -131,3 +131,7 @@ Device Information reports browser-exposed graphics information locally. QR scan
 ### PDF Compressor development inventory
 
 PDF Compressor adds one PDF utility, bringing the development inventory to 43 utilities across twelve categories. It offers structural rewriting and acknowledged raster compression. The published inventory remains 31 utilities across eleven categories.
+
+### Current development inventory
+
+The development registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The published v0.3.0 inventory remains unchanged.

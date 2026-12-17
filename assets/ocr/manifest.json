@@ -1,0 +1,50 @@
+[
+  {
+    "lang": "eng",
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "rawBytes": 4113088,
+    "gzipBytes": 1962155,
+    "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "gzipSha256": "b130d16b69e3888bc099133991a50a5b50e1da0e3ff6ca31a5496fab0fb386c3"
+  },
+  {
+    "lang": "fil",
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "rawBytes": 1841715,
+    "gzipBytes": 907783,
+    "sha256": "2b17f68014ab44b88b5e2334ebcd0ce0090d9af7c6fbef6fab22e0bbd9a934dd",
+    "gzipSha256": "6aa7e7c7ec374182a3e149e5f44f086beaff49070b2b1bcf581d888203ac3427"
+  },
+  {
+    "lang": "spa",
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "rawBytes": 2294433,
+    "gzipBytes": 1125535,
+    "sha256": "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
+    "gzipSha256": "b088edf7bb347765cac72538cae5665d97dc442890341356c80f38efb70b3ce0"
+  },
+  {
+    "lang": "fra",
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "rawBytes": 1130365,
+    "gzipBytes": 605839,
+    "sha256": "ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca",
+    "gzipSha256": "09ca4bc39c0764b4a7766204f64cf73b47720fad566b478ac46b2f364b1fff82"
+  },
+  {
+    "lang": "deu",
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "rawBytes": 1525436,
+    "gzipBytes": 850091,
+    "sha256": "19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d",
+    "gzipSha256": "98e6a6c6724ae7abf773a82bf0dd67ca2c66b3c1e0f99a3ab57ec33c76c01786"
+  },
+  {
+    "lang": "por",
+    "revision": "87416418657359cb625c412a48b6e1d6d41c29bd",
+    "rawBytes": 1982756,
+    "gzipBytes": 998523,
+    "sha256": "c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb",
+    "gzipSha256": "d30dce9a259bc2b86cdd47daf02c1daffa875437ba1ecc44f0e0f0fefaf53cc3"
+  }
+]

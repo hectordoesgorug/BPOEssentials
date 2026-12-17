@@ -107,3 +107,7 @@ Reviewed feature inventory; approved first-release scope (DD007); settled blocki
 ## M19B development status
 
 Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner are implemented. M19C remains pending. The development version stays at 0.4.0-dev.1.
+
+### Batch 4 implementation status
+
+All fifteen approved additions are implemented in the development inventory of 46 utilities. The next milestone covers integration and release readiness. Publication and deployment require separate authorization.

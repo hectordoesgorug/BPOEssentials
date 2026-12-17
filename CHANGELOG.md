@@ -2,6 +2,11 @@
 
 ## 0.4.0-dev.1 — Development
 
+- Add Image-to-Text with six local language models, region selection and editable output.
+- Add PDF-to-Word conversion with simplified text and bounded page-image output.
+- Add PDF Editor with visual overlays, page operations and session undo and redo. The development inventory now contains 46 utilities.
+
+
 - Arrange QR settings and preview and Device Information in responsive columns. Limit QR scanning to uploaded or dropped images and improve browser-reported graphics detection.
 
 - Add Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. Capture uses dedicated documents with scoped permissions. QR generation and decoding run locally.

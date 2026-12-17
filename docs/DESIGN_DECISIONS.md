@@ -1410,3 +1410,39 @@ Keep invoice tabs sized to their contents. Use separate buttons for timer modes 
 Default to Raster Compression with the Balanced preset, 110 DPI, 75% JPEG quality and grayscale off. Reset restores these defaults. Retain Structural Optimization as an alternative for supported documents that need selectable text and vectors. Already optimized PDFs may not become smaller.
 
 Use shared segmented controls for mode and preset, wrapping the groups when space is limited. Show completed pages during rendering and indeterminate progress for other stages. Compare exact byte counts before formatting Before and After sizes. Distinguish smaller, unchanged and larger outputs, and recommend retaining the original when output grows. The original remains available in memory for another attempt.
+
+## DD125-A — OCR runtime
+
+**Status:** Accepted
+
+Pin Tesseract.js and Tesseract.js Core to 7.0.0. Serve the LSTM worker and core variants from the same origin on demand. Permit WebAssembly in the designated worker response only. Keep document CSP and PDF.js WebAssembly restrictions unchanged. Do not cache models in IndexedDB.
+
+## DD126-A — OCR models and limits
+
+**Status:** Accepted
+
+Use English, Filipino, Spanish, French, German and Portuguese from tessdata_fast revision 87416418657359cb625c412a48b6e1d6d41c29bd. Load one selected model per job. Limit images to 25 MiB and 4 MP on mobile or 12 MP on desktop. Preserve line breaks by default and offer optional paragraph reconstruction. Support managed cancellation and editable text.
+
+## DD127-A — DOCX dependency
+
+**Status:** Accepted
+
+Use docx 9.17.0 under MIT. Load the generator when producing a DOCX. Keep conversion in the browser.
+
+## DD128-A — Word appearance limits
+
+**Status:** Accepted
+
+Offer 96, 150 and 200 DPI, defaulting to 150. Limit cumulative encoded images to 32 MiB mobile and 64 MiB desktop, and DOCX output to 50 MiB and 100 MiB respectively. Retain the PDF rendering and admission limits.
+
+## DD129-A — Editor fonts
+
+**Status:** Accepted
+
+Use standard Helvetica and Helvetica Bold with WinAnsi encoding. Normalize to NFC and identify unsupported characters before export. Custom font embedding and fontkit remain excluded.
+
+## DD130-A — Editor limits
+
+**Status:** Accepted
+
+Limit overlays to 500/1,000 total and 100/200 per page on mobile/desktop. Limit images to 20/40 and cumulative image source bytes to 20/40 MiB. Allow 100/200 freehand paths, 1,000 points per path and 20,000/50,000 points overall. Limit history to 25/50 steps, total pages to 150/300, cumulative PDF sources to 25/50 MiB and output to 50/100 MiB. These ceilings require device validation.

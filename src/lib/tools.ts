@@ -1,7 +1,7 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
-  Monitor, Mic, Webcam, QrCode, type LucideIcon,
+  Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
@@ -338,6 +338,9 @@ export const tools: readonly Tool[] = [
   { id: "webcam-tester", name: "Webcam Tester", description: "Preview a camera and capture a local still image.", category: "Diagnostics", route: "/tools/webcam-tester", icon: Webcam, keywords: ["camera","preview","video"], available: true },
   { id: "qr-code-generator-scanner", name: "QR Code Generator and Scanner", description: "Generate and scan QR codes locally.", category: "Developer Utilities", route: "/tools/qr-code-generator-scanner", icon: QrCode, keywords: ["qr","barcode","scan","wifi"], available: true },
   { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structures or compress pages as images locally.", category: "PDF Utilities", route: "/tools/pdf-compressor", icon: FileText, keywords: ["pdf","compress","optimize","reduce"], available: true },
+  { id: "image-to-text", name: "Image-to-Text", description: "Recognize and edit text from an image locally.", category: "Image Utilities", route: "/tools/image-to-text", icon: ScanText, keywords: ["ocr","recognize","text","image"], available: true },
+  { id: "pdf-to-word-converter", name: "PDF-to-Word Converter", description: "Convert PDF text or page images to a Word document locally.", category: "PDF Utilities", route: "/tools/pdf-to-word-converter", icon: FileType, keywords: ["docx","word","convert","pdf"], available: true },
+  { id: "pdf-editor", name: "PDF Editor", description: "Add visual overlays and organize PDF pages locally.", category: "PDF Utilities", route: "/tools/pdf-editor", icon: FilePenLine, keywords: ["edit","annotate","pages","draw","pdf"], available: true },
 ];
 
 export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));

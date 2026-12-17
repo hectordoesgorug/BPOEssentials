@@ -66,7 +66,7 @@ test("platform limit cards show compact comparison values and retain progress", 
   await expect(instagram.getByRole("status")).toContainText("Over the 2,200 character limit");
 });
 
-test("the directory loads with branding and exposes the 43 registered utilities", async ({ page }) => {
+test("the directory loads with branding and exposes the 46 registered utilities", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
@@ -80,7 +80,7 @@ test("the directory loads with branding and exposes the 43 registered utilities"
   const cards = main.getByRole("link");
   await expect(main.getByRole("heading", { name: "Text Utilities" })).toBeInViewport();
   await expect(main.locator(".category-card")).toHaveCount(12);
-  await expect(cards).toHaveCount(43);
+  await expect(cards).toHaveCount(46);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
   await search.fill("   UPPERCASE  ");
@@ -102,7 +102,7 @@ test("the directory loads with branding and exposes the 43 registered utilities"
   await expect(main.getByText("No matching tools")).toBeVisible();
   await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(cards).toHaveCount(43);
+  await expect(cards).toHaveCount(46);
   const nav = await navigation(page);
   const textCategory=nav.getByRole("button",{name:/Text Utilities/});
   const developerCategory=nav.getByRole("button",{name:/Developer Utilities/});
@@ -113,7 +113,7 @@ test("the directory loads with branding and exposes the 43 registered utilities"
   await expect(nav.getByRole("link",{name:"Text Cleaner",exact:true})).toBeVisible();
   await textCategory.click();await developerCategory.click();
   while(await nav.locator('button[aria-expanded="false"]').count())await nav.locator('button[aria-expanded="false"]').first().click();
-  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(43);
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(46);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();
   const routes = await page.locator('a[href^="/tools/"]').evaluateAll(links => [...new Set(links.map(a=>a.getAttribute("href")))].sort());

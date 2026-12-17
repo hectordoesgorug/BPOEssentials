@@ -215,3 +215,7 @@ The remaining utilities reset their working state. Image quality remains shared 
 - Microphone Tester
 - Webcam Tester
 - QR Code Generator and Scanner
+
+## OCR and PDF workspace reset
+
+Image-to-Text, PDF-to-Word Converter and PDF Editor use the shared two-activation Reset with a five-second expiry. Reset cancels active work and clears the owning workspace, including previews, results and history. These tools add no IndexedDB stores or backup fields. Global preferences, favorites and recents remain intact.

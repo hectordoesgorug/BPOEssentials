@@ -197,7 +197,7 @@ DD115-A conditionally approves the candidate families below for evaluation and i
 | Candidate | Evaluated or identified version | License and boundary |
 | --- | --- | --- |
 | Tesseract.js and Tesseract.js Core | 7.0.0 each | Apache-2.0. Load the API, worker and selected core variant on OCR use. |
-| Tesseract language data | Pinned fast and full revisions below | Apache-2.0. Load only the selected language. Final Filipino or Tagalog selection remains pending. |
+| Tesseract language data | Pinned fast and full revisions below | Apache-2.0. Load only the selected language. Filipino is selected under DD126-A. |
 | docx | 9.17.0 | MIT. Load only for DOCX export. |
 | qrcode-generator | 2.0.4 | MIT. Load for QR generation. |
 | jsQR | 1.4.0 | Apache-2.0. Load for scanning fallback. |
@@ -219,3 +219,11 @@ Background Remover, Internet Speed Test and Grammar Checker are deferred. Websit
 Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner are implemented. DD122-A approved the pinned QR dependencies. The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records the review.
 
 Microphone and webcam launch separate documents. They request access only after Start, stop tracks on exit or device changes, and retain recordings and images in memory. Webcam mirroring applies to the preview only. Browser-reported device values can be reduced or unavailable.
+
+## Image-to-Text and PDF implementation boundaries
+
+Image-to-Text uses the six pinned fast models under DD125-A and DD126-A. The designated worker runs with a worker-scoped WebAssembly policy. Recognition owns the native worker so cancellation can terminate initialization as well as recognition. Models are loaded individually without persistent caching. Reset restores English, Whole Image and line-break preservation.
+
+PDF-to-Word uses docx 9.17.0 on demand. Editable Text groups simple lines into paragraphs and infers larger headings. Missing-text pages receive markers. Preserve Appearance renders ordered page images at 96, 150 or 200 DPI, with 150 as the default. Word page sizes are bounded to 36–1,584 points per side. Image and output budgets follow DD128-A. Read-only admission permits supported signed sources and warns about feature loss. Existing restrictions remain in force.
+
+PDF Editor stores overlays in PDF coordinates and associates them with stable page IDs. Page operations and overlays share bounded session history. Standard Helvetica fonts follow DD129-A. Whiteout is visual concealment and may leave recoverable content. Freehand requires pointer input. Shapes and numeric controls provide keyboard alternatives. Limits follow DD130-A, including retained source and image budgets. Export reopens the PDF and renders representative pages. The original files remain unchanged.
