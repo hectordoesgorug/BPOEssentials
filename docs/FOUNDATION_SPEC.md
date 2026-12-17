@@ -157,3 +157,59 @@ DD116-A retains IndexedDB 4, preference schema 4 and backup format 4. No new sto
 Retain PDF admission limits of 25 MiB mobile and 50 MiB desktop input, 150 and 300 pages, 10 and 16 MP per rendered page, and 32 MiB decoded-content inspection. Preserve structural and output limits and existing acknowledgment rules. OCR starts at 4 MP mobile and 12 MP desktop. Further workspace and output bounds require measurement and review.
 
 The microphone and webcam documents use route-specific Permissions-Policy headers. Ordinary routes, including the retired QR media path, deny both capture capabilities. Media documents allow local blob playback or images through their scoped CSP. No media content, QR payloads or Wi-Fi credentials enter the version 4 stores or backups.
+
+## Tool-specific reset
+
+A confirmed tool reset preserves theme, favorites, recents and unrelated records. Notes, checklists, custom templates and hashtag collections are cleared in their respective stores. Built-in templates remain available. Exclusively owned preferences are restored to defaults. Shared image quality and unused legacy fields are preserved.
+
+The transaction advances the existing generation when clearing a record store. Stale new-record saves cannot recreate deleted data. Existing records require matching revisions. Other tabs refresh after the committed reset. The database, preference and backup versions remain 4.
+
+### Reset coverage
+
+| Utility | Saved data cleared or restored |
+| --- | --- |
+| Notes | All notes |
+| Daily Checklist | All checklists and their tasks |
+| Communication Templates | Custom templates, with built-in templates available |
+| Hashtag Organizer | All saved collections |
+| World Clock | City selection, time format and legacy clock schedules |
+| Time Zone Converter | Reference, destinations and time format |
+| Meeting Planner | Locations, interval and duration |
+| Date and Working Days Calculator | Excluded weekdays |
+| Focus & Break Timer | Duration and sound/transition preferences |
+| Image Format Converter | Output format |
+| Font Browser and Preview | Preview font size |
+| Invoice Generator | Currency and paper size |
+
+The remaining utilities reset their working state. Image quality remains shared and is preserved. These utilities are listed below.
+
+- Word and Character Counter
+- Case Converter
+- Text Cleaner
+- Work Hours Calculator
+- Holiday Calendar
+- Phonetic Alphabet
+- Performance Metrics Calculator
+- Caption Formatter
+- JSON Formatter and Validator
+- Base64 Encoder/Decoder
+- URL Encoder/Decoder
+- Bulk File Renamer
+- Image Compressor
+- Image Resizer
+- Image Color Analysis
+- PDF Merger
+- PDF Splitter
+- Sign PDF
+- PDF-to-Image Converter
+- Text Comparison
+- Typing Speed Test
+- Keyboard Shortcut Directory
+- Random Number Generator
+- Password Generator
+- Keyboard Tester
+- Speaker and Headphone Tester
+- Device Information
+- Microphone Tester
+- Webcam Tester
+- QR Code Generator and Scanner

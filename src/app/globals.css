@@ -202,8 +202,8 @@ body:has(dialog[open]) { overflow: hidden; }
 @container (width < 24rem) {
   .workspace-heading { display: grid; grid-template-columns: 1fr auto; }
   .workspace-heading > span { justify-self: start; }
-  .workspace-heading > div { grid-column: 1 / -1; grid-row: 2; }
-  .workspace-heading > button { grid-area: 1 / 2; }
+  .workspace-heading > .workspace-title { grid-column: 1 / -1; grid-row: 2; }
+  .workspace-heading > .workspace-actions { grid-column: 2; grid-row: 1; }
 }
 /* A native select cannot wrap the longest preset. Keep its arrow, focus and interaction. */
 @container (width < 16rem) {

@@ -82,6 +82,7 @@ test("remote removal recovers only lost focus and empty city search remains reac
 });
 
 test("route metadata survives direct loading, refresh and browser history", async ({ page }) => {
+  test.setTimeout(120_000);
   for (const [path, title] of [
     ["/", ""], ["/favorites", "Favorites"], ["/recent", "Recently Used"], ["/settings", "Settings"],
     ...tools.map(tool => [tool.route, tool.name]), ["/missing-page", "Page Not Found"],

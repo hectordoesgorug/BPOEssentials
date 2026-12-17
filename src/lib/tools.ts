@@ -360,6 +360,14 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  const order = ["Text Utilities", "Time & Scheduling", "Productivity", "Communication", "Work & Billing", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
+  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
+  const priorities: Record<string, string[]> = {
+    "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
+    Diagnostics: ["microphone-tester", "speaker-headphone-tester", "webcam-tester", "keyboard-tester", "device-information"],
+  };
+  for (const [category, entries] of groups) {
+    const priority = priorities[category];
+    if (priority) entries.sort((a, b) => priority.indexOf(a.id) - priority.indexOf(b.id));
+  }
   return new Map([...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }

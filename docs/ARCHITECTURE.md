@@ -156,3 +156,11 @@ The microphone and webcam launch routes open `/media/microphone` and `/media/web
 Capture begins after Start, and switching devices stops the previous tracks. Page hiding, navigation, interruption and teardown stop capture. Audio analysis connects only to an analyser. Recording and still-image URLs remain in memory and are revoked when cleared or replaced. Browser policy support and native permission prompts require platform verification.
 
 QR generation loads qrcode-generator on demand. Uploaded or dropped images use the browser detector where available and jsqr as a local fallback. Image processing is bounded to 12 MiB and 16 megapixels, with a maximum decoded canvas dimension of 2048 pixels. Decoded content is rendered as text. Only validated HTTP and HTTPS links can be opened explicitly. QR content and credentials remain outside persistent storage. Device Information queries the unmasked WebGL renderer where available, falls back to the standard renderer, and releases the temporary context.
+
+## Tool reset and navigation
+
+The shell remounts the active route after a confirmed reset. Component teardown cancels jobs and releases resources through the existing cleanup paths. The shared Reset control lives beside the favorite button. Dedicated media documents use the same confirmation control and remount their capture workspace.
+
+The registry groups tools in presentation order without changing the registry array or the historical Batch 3 ID slice. Navigation uses short labels while the directory keeps the full category names. Segmented selectors share capsule styles and retain native radio or tab keyboard behavior.
+
+Tool reset transactions clear only the owned store or preference fields. Image quality is shared by the compressor and format converter and remains unchanged. The notes, checklist, template and hashtag stores advance the existing generation when cleared. Stale new-record writes are rejected, and existing records still require matching revisions. Reset notifications carry the tool ID and refresh other tabs. A failed transaction leaves the workspace and stored data intact.

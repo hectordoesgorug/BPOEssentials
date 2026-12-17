@@ -75,7 +75,7 @@ test("dedicated microphone requires Start, records locally and stops tracks", as
       const stream = await original(constraints); state.tracks.push(...stream.getTracks()); return stream;
     };
   });
-  await expect(media.getByRole("status").first()).toHaveText(/Select Start/);
+  await expect(media.getByText(/Select Start to request access/)).toBeVisible();
   await media.getByRole("button", { name: "Start", exact: true }).click();
   await expect(media.getByText("Capture active.")).toBeVisible();
   await expect(media.getByText(/Digital level -?[\d.]+ dBFS/)).toBeVisible();

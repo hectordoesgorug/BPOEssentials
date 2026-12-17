@@ -74,19 +74,6 @@ export function WorkHours() {
     }
   }
 
-  function reset() {
-    setRows(defaults());
-    setMode("per-shift");
-    setPerShift("480");
-    setPeriod("2400");
-    setRate("");
-    setCurrency("PHP");
-    setMultiplier("1.5");
-    setCalculation(undefined);
-    publish(undefined);
-    setError("");
-  }
-
   function invalidate() { setCalculation(undefined); publish(undefined); setError(""); }
   return <div onChangeCapture={invalidate}>
     <Panel>
@@ -132,7 +119,6 @@ export function WorkHours() {
       </div>
       <div className="actions">
         <button type="button" disabled={rows.length >= 100} onClick={() => addRow()}>Add shift</button>
-        <button type="button" onClick={reset}>Reset</button>
       </div>
     </Panel>
     <Panel>

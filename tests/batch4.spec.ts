@@ -99,7 +99,8 @@ test("keyboard test captures only focused keys and clears pressed state on blur"
   await page.getByRole("button", { name: "Reset" }).focus();
   await expect(page.getByText("ControlLeft + KeyA")).toHaveCount(0);
   await page.keyboard.up("a"); await page.keyboard.up("Control");
-  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm Reset" }).click();
   await page.getByRole("radio", { name: "Compact", exact: true }).check();
   await expect(page.getByText("NumpadEnter")).toHaveCount(0);
 });
@@ -142,8 +143,15 @@ test("comparison cancels workers on cancel, edits and navigation", async ({ page
   expect(await page.evaluate(() => (window as unknown as { workerStops: number }).workerStops)).toBe(1);
   await page.getByLabel("Modified text").fill("Changed");
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "BPO Essentials home" }).click();
+  await page.locator("[data-tool-reset]").click();
+  await page.getByRole("button", { name: "Confirm Reset" }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { workerStops: number }).workerStops)).toBe(2);
+  await expect(page.getByLabel("Original text")).toHaveValue("");
+  await page.getByLabel("Original text").fill("New original");
+  await page.getByLabel("Modified text").fill("New comparison");
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "BPO Essentials home" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { workerStops: number }).workerStops)).toBe(3);
 });
 
 test("audio reports unavailable and blocked playback", async ({ page }) => {

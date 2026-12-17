@@ -720,3 +720,11 @@ The first full run passed 590 checks and timed out on the route-metadata test. T
 QR checks covered preview placement, PNG and SVG export, upload and drop decoding, safe links and cancellation. Production headers deny capture at the retired QR path. Microphone and webcam checks covered dedicated tabs, capability isolation and track cleanup. Graphics tests covered unmasked, restricted and unavailable results and context release. Device Information report copying and TXT download passed.
 
 Light and Dark layouts were inspected at 1440, 768 and 390 pixels. The two-column layouts stacked on mobile without page overflow. Physical devices, native permission prompts and manual screen-reader acceptance remain unverified.
+
+## Site interface refinement verification
+
+Local checks passed for ESLint, TypeScript, 305 Vitest tests and the production build. The final Chromium regression passed 609 tests across desktop, tablet and mobile. The focused site refinement suite passed 18 tests covering reset confirmation, expiry, Escape, navigation, scoped deletion, cross-tab updates, stale drafts and storage failure. A further three browser checks verified that Reset terminates an active comparison worker. Existing backup tests cover version 4 and legacy imports.
+
+The first full browser run exposed a microphone test locator that matched the new status region and a route metadata timeout. The locator now targets the capture status, and the route enumeration has a longer timeout. A mobile autosave check also timed out in that run and passed on the focused rerun and final regression.
+
+Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels using the production build in Chromium. Navigation, reset alignment and segmented controls were reviewed. The inspected pages had no horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.

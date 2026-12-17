@@ -1,5 +1,9 @@
 # Project progress
 
+## 2026-12-17 — Site interface refinements
+
+Navigation uses the approved order and shorter sidebar labels. Tool workspaces share a confirmed Reset with scoped storage cleanup. Segmented controls share capsule styling, and Settings retains the license links. The development inventory remains 42 tools at 0.4.0-dev.1. See [the reset contract](docs/FOUNDATION_SPEC.md#tool-specific-reset) and [verification](docs/TEST_PLAN.md#site-interface-refinement-verification).
+
 ## 2026-12-17 — M19B development
 
 Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner bring the development inventory to 42 utilities across twelve categories. M19C remains pending. Version 0.4.0-dev.1 and storage formats 4 are unchanged. See the [consolidated verification record](docs/TEST_PLAN.md#m19b-qr-and-consolidated-verification).

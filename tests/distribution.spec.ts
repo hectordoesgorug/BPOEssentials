@@ -29,17 +29,16 @@ test("production pages and local assets carry the application header policy", as
   expect((await request.get(chunk + ".map")).status()).toBe(404);
 });
 
-test("Settings exposes local license texts and a user-initiated source link", async ({ page, baseURL }) => {
+test("Settings exposes local license texts without a source link", async ({ page, baseURL }) => {
   const external: string[] = [];
   page.on("request", r => { if (new URL(r.url()).origin !== baseURL) external.push(r.url()); });
   await page.goto("/settings");
   await ready(page);
   const main = page.getByRole("main");
   await expect(main.getByText("v" + version)).toBeVisible();
-  await expect(main.getByRole("link", { name: "Source on GitHub" }))
-    .toHaveAttribute("href", "https://github.com/hectordoesgorug/BPOEssentials");
+  await expect(main.getByRole("link", { name: "Source on GitHub" })).toHaveCount(0);
   await main.getByRole("button", { name: "Clear All Data", exact: true }).focus();
-  for (const name of ["MIT License", "Third-party notices", "Source on GitHub"]) {
+  for (const name of ["MIT License", "Third-party notices"]) {
     await page.keyboard.press("Tab");
     await expect(main.getByRole("link", { name, exact: true })).toBeFocused();
   }

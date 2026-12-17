@@ -14,7 +14,7 @@ Media capture follows DD098-C. Open a separately loaded dedicated document in a 
 
 Worker security follows DD099-A. Serve designated workers, runtimes and models from the application origin. Allow WebAssembly in the designated worker response policy while retaining restrictive document CSP and blocking ordinary string evaluation. Worker CSP does not authorize a route. Keep PDF.js WebAssembly disabled and avoid global cross-origin isolation.
 
-Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. The approved diff package and EFF word list are integrated for M19A. Other candidate packages remain unapproved for integration. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
+Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. The approved diff package and EFF word list are integrated for M19A. QR dependencies are integrated for M19B. OCR and DOCX dependencies remain subject to separate approval. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
 
 ## Text Comparison
 
@@ -201,8 +201,8 @@ DD115-A conditionally approves the candidate families below for evaluation and i
 | docx | 9.17.0 | MIT. Load only for DOCX export. |
 | qrcode-generator | 2.0.4 | MIT. Load for QR generation. |
 | jsQR | 1.4.0 | Apache-2.0. Load for scanning fallback. |
-| jsdiff | Version pending | Review the exact version, license, browser bundle and bounded diff behavior before integration. |
-| Passphrase word list | Source pending | Review the source, redistribution terms, attribution and selection method before bundling. |
+| jsdiff | diff 9.0.0 | Approved under DD120-A, BSD-3-Clause. Bounded worker integration is complete. |
+| Passphrase word list | EFF Long Wordlist | Approved under DD121-A, CC BY 4.0. The pinned local list is loaded on demand. |
 
 The OCR prototype used [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd) at `87416418657359cb625c412a48b6e1d6d41c29bd` for eng, fil, spa, fra, deu and por. The [full tessdata](https://github.com/tesseract-ocr/tessdata/tree/ced78752cc61322fb554c280d13360b35b8684e4) revision `ced78752cc61322fb554c280d13360b35b8684e4` supplied tgl. Short clean samples did not establish which Filipino model is more accurate.
 

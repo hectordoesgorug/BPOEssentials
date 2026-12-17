@@ -3,6 +3,7 @@
 import { usePreferences } from "./preferences";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn, controlledButton } from "@/lib/utils";
+import { segmentGroup, segmentBase, segmentSelected, segmentIdle } from "./segmented";
 
 const modes = { system: Monitor, light: Sun, dark: Moon };
 type Theme = keyof typeof modes;
@@ -12,7 +13,7 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
 
   return (
     <div role="group" aria-label="Appearance" className={cn(
-      "flex rounded-xl border bg-background p-1",
+      segmentGroup,
       compact ? "hidden sm:flex" : "max-w-md flex-wrap",
     )}>
       {(Object.keys(modes) as Theme[]).map((mode) => {
@@ -28,9 +29,8 @@ export function ThemePicker({ compact = false }: { compact?: boolean }) {
             aria-pressed={state.theme === mode}
             onClick={() => void save({ action: "theme", theme: mode })}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-hover",
-              "aria-pressed:bg-selected aria-pressed:text-accent aria-pressed:ring-1 aria-pressed:ring-accent",
-              compact ? "h-9 w-10" : "min-h-12 flex-auto flex-col py-2 sm:flex-row",
+              segmentBase, state.theme === mode ? segmentSelected : segmentIdle,
+              compact ? "h-9 w-10 px-2" : "min-h-11 gap-2",
             )}
           >
             <Icon size={18} aria-hidden />

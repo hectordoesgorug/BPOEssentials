@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { emptyKeyboard, updateKeyboard, mainPositions, navigationPositions, keypadPositions, keyLabel, type KeyPosition } from "@/lib/keyboard-test";
 import { Segmented } from "@/components/segmented";
-import { button, primary, Panel } from "./shared";
+import { primary, Panel } from "./shared";
 
 const shortLabels: Record<string, string> = {
   PrintScreen: "PrtSc", ScrollLock: "ScrLk", CapsLock: "Caps", PageUp: "PgUp", PageDown: "PgDn",
@@ -50,7 +50,6 @@ export function KeyboardTester() {
       </div>
       <div className="mx-auto grid w-full max-w-xs grid-cols-2 gap-2">
         <button className={primary} onClick={start}>Start</button>
-        <button className={button} onClick={() => { setActive(false); setState(emptyKeyboard()); }}>Reset</button>
       </div>
       <dl className="grid gap-2 sm:grid-cols-2">
         {[["Last key", state.key], ["Code", state.code], ["Modifiers", state.modifiers.join(" + ")], ["Simultaneous keys", state.pressed.join(" + ")]].map(([label, value]) =>

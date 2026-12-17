@@ -19,8 +19,22 @@ function useEditor(path: string) {
   const busy = useRef(false);
   const failed = useRef(false);
   const timeout = useRef<number | undefined>(undefined);
+  const resetToken = useRef(0);
+  useEffect(() => {
+    const reset = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== "notes") return;
+      resetToken.current++;
+      clearTimeout(timeout.current);
+      current.current = undefined;
+      failed.current = false;
+      show(undefined); select(""); report("");
+    };
+    window.addEventListener("bpo-tool-reset", reset);
+    return () => window.removeEventListener("bpo-tool-reset", reset);
+  }, []);
 
   async function flush() {
+    const token = resetToken.current;
     const submitted = current.current;
     if (!submitted || busy.current) return;
     clearTimeout(timeout.current);
@@ -32,6 +46,7 @@ function useEditor(path: string) {
       committed: r => { revision = r; }
     });
     busy.current = false;
+    if (token !== resetToken.current) return;
     failed.current = !ok;
     if (!ok) {
       report("Save failed or conflicting edit. Your draft is still here.");

@@ -130,11 +130,9 @@ test("planner reset clears saved locations and selection after confirmation", as
   await page.getByLabel("Date", { exact: true }).fill("2026-12-16");
   await page.getByRole("region", { name: "Meeting timetable" }).getByRole("button", { name: /Manila/ }).first().click();
   await expect(page.locator("output")).toBeVisible();
-  page.once("dialog", dialog => dialog.dismiss());
   await button(page, "Reset").click();
   await expect(page.locator("output")).toBeVisible();
-  page.once("dialog", dialog => dialog.accept());
-  await button(page, "Reset").click();
+  await button(page, "Confirm Reset").click();
   await ready(page);
   await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
   await expect(page.locator("output")).toHaveCount(0);
@@ -185,7 +183,7 @@ test("converter reset clears the date and time while retaining locations and for
   await ready(page);
   await button(page, "Now").click();
   await expect(main(page).getByText(/London ·/)).toBeVisible();
-  await button(page, "Reset").click();
+  await button(page, "Clear date and time").click();
   await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Reference time")).toHaveValue("");
   await expect(page.getByLabel("Display")).toHaveValue("24h");

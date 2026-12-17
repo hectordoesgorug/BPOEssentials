@@ -63,6 +63,7 @@ test("per-shift and total-period thresholds differ, and duplicate dated shifts s
   await expect(page.getByLabel("Calculation summary")).toContainText("Overtime 2h 00m (2.00 h)");
   await expect(page.getByLabel("Calculation summary")).not.toContainText("Estimated earnings (");
   await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm Reset" }).click();
   const dated = rows(page).nth(0);
   await dated.getByText("Optional dates").click();
   await dated.getByLabel("Start date").fill("2026-01-05");

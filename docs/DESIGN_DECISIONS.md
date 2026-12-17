@@ -1392,3 +1392,11 @@ See the [Batch 4 specification](BATCH_4_SPEC.md) and [verification plan](TEST_PL
 **Status:** Accepted
 
 Use qrcode-generator 2.0.4 (MIT) for generation and jsqr 1.4.0 (Apache-2.0) for local decoding when native detection is unavailable or unsuccessful. The exact versions were approved on 2026-12-17. The [dependency assessment](../THIRD_PARTY_NOTICES.md#qr-dependency-candidates) records artifact integrity, license and security checks.
+
+## DD123-A — Tool resets and interface consistency
+
+- **Status:** Accepted
+
+Use a two-activation page-level Reset beside the favorite control. Disarm after five seconds, on Escape or on navigation. Reset temporary work and exclusively owned saved data or preferences while preserving global settings, favorites, recents and other tools. Keep contextual actions and timer controls available.
+
+Use shortened category labels in navigation, the approved category and utility ordering, and shared capsule styling for segmented selectors. Keep full category names in the directory. Remove the source link from Settings while retaining license links.
