@@ -133,9 +133,11 @@ Production CSP defaults to the same origin, including network connections, and p
 
 The refinement persistence contract uses IndexedDB version 4, preference schema 4, backup format 4 and five stores. Its forward migration adds neutral note/checklist colors, empty checklist one-off tasks and a hashtag collection store. Checklist one-off tasks remain separate from recurring tasks in the owning checklist record, and recurring resets leave one-off completion unchanged. Note accents flow through the same revision-checked draft and autosave path as note text. Saved hashtag collections use their own validated store, up to 100 collections with 500 tags each and 100 units per tag; working input, output and per-use options stay temporary. World Clock uses fixed Monday–Friday 09:00–17:00 hours in each city. Legacy customized schedule fields remain in preferences and backups for compatibility and no longer control the interface. All stores share the 10 MiB serialized payload limit and transactional revision, generation, validation and restore rules. Version 4 backups include saved collections but never unsaved hashtag input. See the current persistence contract in the foundation specification for record limits, backup and rollback behavior.
 
-## Planned Batch 4 architecture
+<a id="planned-batch-4-architecture"></a>
 
-The [Batch 4 specification](BATCH_4_SPEC.md) extends the registry and shared shell with Diagnostics and fifteen dedicated utility routes. Keep all work local, with explicit processing for expensive jobs and no new durable stores. Preserve the existing Sign PDF route and PDF admission and export checks.
+## Batch 4 architecture
+
+The registry and shared shell include Diagnostics and fifteen Batch 4 utility routes. Processing stays local, with tool-specific triggers for expensive jobs and no new durable stores. The existing Sign PDF route retains its admission and export checks.
 
 Under DD098-C, open Microphone Tester and Webcam Tester in separately loaded dedicated browser tabs. Keep the ordinary document's camera and microphone policies denied. Each media document permits only its required capability, requests it after user action, and stops tracks on exit. Use full document navigation when crossing permission contexts. Preserve the main tab's timer and Work Hours-to-Invoice handoff. Avoid opener access and cross-tab synchronization.
 

@@ -1,5 +1,11 @@
 # Test plan
 
+## v0.4.0-rc.1 release readiness
+
+The consolidated local audit ran on Windows against `d4433b4668ee558588dfe92e7dd1edf32d14c656` at 0.4.0-dev.1. Lint, typecheck, production build and `git diff --check` passed. Vitest passed 320 tests across 31 files and Chromium passed 681 cases across desktop, tablet and mobile. Supplemental Firefox and Playwright WebKit layout checks passed 32 combinations each across seven routes, two widths and two color schemes. `npm audit --json` reported zero known vulnerabilities at inspection time. A limited credential-pattern scan found no matches in 737 distributed text artifacts. These checks do not establish comprehensive security assurance.
+
+The separate Windows v0.4.0-rc.1 run passed `npm run lint` (9.8 s), `npm run typecheck` (4.1 s), `npm test` (320 tests in 31 files, 5.0 s), `npm run build` (9.2 s), `npm run test:e2e` (681 Chromium cases, 490.5 s) and `git diff --check`. No tests failed or were skipped. Node reported that `NO_COLOR` was ignored because `FORCE_COLOR` was set during Playwright; the build completed without compilation errors. The built Settings page displays the candidate version. Exact protected-preview acceptance, hosted headers and worker CSP, hosted OCR loading and network behavior, native browsers, physical media devices and permissions, manual screen-reader acceptance, candidate-level Microsoft Word validation and applicable hosted recovery checks remain pending. Playwright WebKit does not establish native Safari acceptance.
+
 ## Interface and PDF assessment checks
 
 Check category accents and clock status colors in both themes. Verify overtime totals, resize presets and alignment, image clearing during processing, per-file target handling, rename ZIP bytes and JSON actions at desktop and mobile widths.

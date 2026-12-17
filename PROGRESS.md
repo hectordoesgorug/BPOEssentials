@@ -1,14 +1,18 @@
 # Project progress
 
-## 2026-12-17 — PDF Compressor
+## 2026-12-18 — v0.4.0-rc.1 local candidate
+
+All fifteen Batch 4 additions are implemented. The local candidate contains 46 utilities across twelve categories and retains storage formats 4. Published v0.3.0 remains at 31 utilities across eleven categories. Release readiness is in progress, with hosted and manual acceptance pending. See the [test plan](docs/TEST_PLAN.md) and [roadmap](docs/ROADMAP.md).
+
+## 2026-12-17 — PDF Compressor checkpoint
 
 The development inventory contains 43 utilities across twelve categories. PDF Compressor defaults to Balanced raster compression and retains structural rewriting as an alternative. The interface shows processing progress and compares output sizes. Both modes retain bounded processing, consent and output validation. Version 0.4.0-dev.1 and storage formats 4 remain unchanged. See the [PDF contract](docs/BATCH_4_SPEC.md#pdf-compressor) and [verification](docs/TEST_PLAN.md#pdf-compressor-verification).
 
-## 2026-12-17 — Site interface refinements
+## 2026-12-17 — Site interface refinements checkpoint
 
 Navigation uses the approved order and shorter sidebar labels. Tool workspaces share a confirmed Reset with scoped storage cleanup. Segmented controls share capsule styling, and Settings retains the license links. The development inventory remains 42 tools at 0.4.0-dev.1. See [the reset contract](docs/FOUNDATION_SPEC.md#tool-specific-reset) and [verification](docs/TEST_PLAN.md#site-interface-refinement-verification).
 
-## 2026-12-17 — M19B development
+## 2026-12-17 — M19B development checkpoint
 
 Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner bring the development inventory to 42 utilities across twelve categories. M19C remains pending. Version 0.4.0-dev.1 and storage formats 4 are unchanged. See the [consolidated verification record](docs/TEST_PLAN.md#m19b-qr-and-consolidated-verification).
 

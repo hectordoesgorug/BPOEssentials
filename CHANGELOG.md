@@ -1,27 +1,21 @@
 # Changelog
 
-## 0.4.0-dev.1 — Development
+## 0.4.0-rc.1 — Local release candidate
 
-- Prepare Word downloads automatically after conversion and edits. Compact PDF Editor page controls and keep one export or download action.
-- Start Communication Templates with collapsed categories and an empty preview.
+### New utilities
 
-- Start OCR after image upload and Word conversion after acknowledgment. Show responsive source and result previews with retry and cancellation controls.
-- Place PDF Editor controls beside the page workspace on wider screens.
+- **Text and productivity** — Text Comparison, Typing Speed Test and Keyboard Shortcut Directory.
+- **Developer utilities** — Random Number Generator, Password Generator and QR Code Generator and Scanner.
+- **Diagnostics** — Keyboard Tester, Speaker and Headphone Tester, Device Information, Microphone Tester and Webcam Tester.
+- **Images and PDF** — Image-to-Text with six local language models, PDF Compressor, PDF-to-Word Converter and PDF Editor.
 
-- Add Image-to-Text with six local language models, region selection and editable output.
-- Add PDF-to-Word conversion with simplified text and bounded page-image output.
-- Add PDF Editor with visual overlays, page operations and session undo and redo. The development inventory now contains 46 utilities.
+### Interface and processing
 
-
-- Arrange QR settings and preview and Device Information in responsive columns. Limit QR scanning to uploaded or dropped images and improve browser-reported graphics detection.
-
-- Add Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. Capture uses dedicated documents with scoped permissions. QR generation and decoding run locally.
-
-- Add Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester.
-- Refine comparison, typing, shortcut filters, generators and diagnostics with compact controls, clearer results and aligned keyboard layouts.
-- Add Diagnostics to the directory and PDF Compressor with structural and raster modes. The development inventory now contains 43 utilities.
-- Use bounded local comparison and secure random generation with the attributed EFF Long Wordlist. Storage and backup formats remain at version 4.
-
+- Refine navigation, category ordering, segmented controls and tool-specific Reset behavior.
+- Keep QR scanning limited to uploaded or dropped images. Microphone and webcam capture use dedicated documents with scoped permissions.
+- Start OCR after valid upload and Word conversion after acknowledgment. Prepare DOCX downloads after edits and invalidate stale results.
+- Provide responsive PDF previews, compact editor controls, bounded processing and explicit downloads. Whiteout is visual concealment and can leave underlying content recoverable.
+- The local candidate contains 46 utilities across twelve categories. IndexedDB, preferences and backup formats remain at version 4. Published v0.3.0 remains unchanged. Hosted and manual acceptance are pending.
 
 ## 0.3.0 — 2026-12-17
 

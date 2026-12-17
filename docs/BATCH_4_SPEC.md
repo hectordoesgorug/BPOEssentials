@@ -1,6 +1,6 @@
 # Batch 4 specifications
 
-**Status** — Scope approved under [DD094–DD122](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). M18 covers discovery and specification. The fifteen utilities are planned for one 0.4.0 release after M19 development and M20 readiness review. The published 0.3.0 registry contains 31 utilities across eleven categories. Development version 0.4.0-dev.1 contains 43 utilities across twelve categories, including PDF Compressor.
+**Status** — All fifteen Batch 4 utilities are implemented under [DD094–DD130](DESIGN_DECISIONS.md#dd094--revised-utility-catalog). The local 0.4.0-rc.1 candidate contains 46 utilities across twelve categories. Published v0.3.0 contains 31 utilities across eleven categories. Hosted and manual acceptance remain pending.
 
 ## Shared requirements
 
@@ -10,11 +10,11 @@ Process content locally using each tool's approved trigger. Image-to-Text starts
 
 Use labeled controls, visible focus, keyboard-operable actions, status announcements and responsive layouts in all themes. Provide alternatives to pointer-only operations. Clear stale results when inputs change. Handle empty, invalid, unsupported, oversized and cancelled work without losing source inputs. Release workers, media tracks, audio contexts, object URLs and temporary buffers when no longer needed.
 
-Media capture follows DD098-C. Open a separately loaded dedicated document in a browser tab for microphone, webcam or camera scanning. Deny both capture capabilities in the ordinary document and permit only the required capability in each media document. Use full document navigation when leaving or crossing permission contexts. Preserve the main tab's timer and temporary handoff state. Avoid opener access and cross-tab synchronization. Request capture only after explicit activation and browser consent. Audio output needs no microphone permission.
+Media capture follows DD098-C. Open a separately loaded dedicated document in a browser tab for microphone or webcam capture. Deny both capture capabilities in the ordinary document and permit only the required capability in each media document. Use full document navigation when leaving or crossing permission contexts. Preserve the main tab's timer and temporary handoff state. Avoid opener access and cross-tab synchronization. Request capture only after explicit activation and browser consent. Audio output needs no microphone permission.
 
 Worker security follows DD099-A. Serve designated workers, runtimes and models from the application origin. Allow WebAssembly in the designated worker response policy while retaining restrictive document CSP and blocking ordinary string evaluation. Worker CSP does not authorize a route. Keep PDF.js WebAssembly disabled and avoid global cross-origin isolation.
 
-Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. The approved diff package and EFF word list are integrated for M19A. QR dependencies are integrated for M19B. OCR and DOCX dependencies remain subject to separate approval. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
+Dependencies and assets remain subject to the [distribution review](../THIRD_PARTY_NOTICES.md) and DD115-A. Pin versions, revisions and hashes, retain required notices and lazy-load each feature. The approved diff package, EFF word list, QR libraries, Tesseract.js and Core 7.0.0, six pinned tessdata_fast models and docx 9.17.0 are integrated. OCR and DOCX decisions are recorded under DD125-A–DD128-A. See the [verification plan](TEST_PLAN.md#batch-4-verification-plan).
 
 ## Text Comparison
 
@@ -142,7 +142,7 @@ Handle unreadable images, unsupported files, multiple codes and cancellation. Bo
 
 Accept JPEG, PNG and WebP. Offer whole-image and rectangular-region recognition, explicit English, Filipino, Spanish, French, German and Portuguese selection, optional grayscale and contrast enhancement, and line-break preservation or paragraph reconstruction. Show estimated confidence and progress. Provide editable text, Copy and TXT download.
 
-Apply the initial 4 MP mobile and 12 MP desktop limits before decoding or processing. Validate image dimensions and region bounds. Compare Filipino and Tagalog candidates on broader representative text before final model selection. Lazy-load same-origin runtime and language assets without IndexedDB model caching.
+Apply the initial 4 MP mobile and 12 MP desktop limits before decoding or processing. Validate image dimensions and region bounds. The feasibility comparison did not establish a clear accuracy advantage for Filipino or Tagalog on short samples. DD126-A selects the pinned Filipino model. Lazy-load same-origin runtime and language assets without IndexedDB model caching.
 
 Use an application-managed cancellation promise and terminate the worker on cancellation or teardown. A terminated recognition promise may remain pending. Handle model load failure and unsupported images without discarding the source. Keep text and images temporary. Exclude guaranteed handwriting recognition, complex-layout recognition and automatic language detection.
 
@@ -192,7 +192,7 @@ Verify single-column, multicolumn, table, figure, mixed-size and image-only inpu
 
 ## Dependency and asset review
 
-DD115-A conditionally approves the candidate families below for evaluation and integration review. No package or asset is added by this specification.
+The feasibility record below documents the initial DD115-A review. The approved dependencies and selected models are now integrated under DD120-A–DD128-A. The [distribution inventory](../THIRD_PARTY_NOTICES.md) records the integrated assets and notices.
 
 | Candidate | Evaluated or identified version | License and boundary |
 | --- | --- | --- |

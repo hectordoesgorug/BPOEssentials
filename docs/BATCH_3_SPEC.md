@@ -1,6 +1,6 @@
 # Batch 3 specifications
 
-**Status:** M14–M15 implement eleven utilities in 0.3.0-dev.1, for a development inventory of 30 utilities across eleven categories. M16 is the separate integration and release-readiness gate. Version 0.2.1 has 19 publicly released utilities in seven categories. See the [decision log](DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) and [roadmap](ROADMAP.md#batch-3-milestones-dd080).
+**Historical status:** M14–M15 implemented eleven utilities in 0.3.0-dev.1, for a development inventory of 30 utilities across eleven categories. M16 covered integration and release readiness. Published v0.3.0 includes 31 utilities; the local v0.4.0-rc.1 candidate includes 46 across twelve categories. See the [decision log](DESIGN_DECISIONS.md#dd059--all-eleven-batch-3-utilities) and [roadmap](ROADMAP.md#batch-3-milestones-dd080).
 
 ## Shared requirements
 

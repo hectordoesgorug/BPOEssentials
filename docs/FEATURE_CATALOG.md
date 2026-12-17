@@ -78,9 +78,9 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14�
 | PDF-to-Image Converter | PDF Utilities | DD069 |
 | Invoice Generator | Work & Billing | DD070 |
 
-### Batch 4 — Additional utilities (15 planned)
+### Batch 4 — Additional utilities (15 implemented)
 
-The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. Eleven tools are implemented in 0.4.0-dev.1. Four remain pending. None are included in the published 0.3.0 release.
+The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD094–DD123. All fifteen tools are implemented in the local 0.4.0-rc.1 candidate, bringing the inventory to 46 utilities across twelve categories. None are included in the published 0.3.0 release.
 
 | Utility | Category | Decision |
 | --- | --- | --- |
@@ -124,14 +124,14 @@ Version 0.4.0-dev.1 added Text Comparison, Typing Speed Test, Keyboard Shortcut 
 
 ### M19B development inventory
 
-The M19B additions are Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner. The development inventory now contains 42 utilities across twelve categories.
+At M19B completion, Device Information, Microphone Tester, Webcam Tester and QR Code Generator and Scanner brought the development inventory to 42 utilities across twelve categories.
 
 Device Information reports browser-exposed graphics information locally. QR scanning accepts uploaded or dropped images. Microphone and webcam capture remain in dedicated tabs.
 
 ### PDF Compressor development inventory
 
-PDF Compressor adds one PDF utility, bringing the development inventory to 43 utilities across twelve categories. It offers structural rewriting and acknowledged raster compression. The published inventory remains 31 utilities across eleven categories.
+At the PDF Compressor checkpoint, one PDF utility brought the development inventory to 43 utilities across twelve categories. It offers structural rewriting and acknowledged raster compression. The published inventory remains 31 utilities across eleven categories.
 
-### Current development inventory
+### Release candidate inventory
 
 The development registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The published v0.3.0 inventory remains unchanged.
