@@ -637,3 +637,23 @@ The full regression initially found two stale directory count assertions. The as
 Unit tests cover patch application, Unicode and line endings, scoring and delayed deadlines, secure sampling and constrained password space, EFF checksum and entry validation, keyboard state, audio node routing and cleanup, and version 4 favorite and backup round trips. Browser checks cover the seven routes, navigation, temporary results, keyboard interactions and layout in light and dark themes. Visual inspection covered desktop light, tablet dark and mobile dark. Narrow keyboard layouts scroll within their region.
 
 Physical speaker and headphone listening, hardware keyboard behavior, native Safari and spoken screen-reader acceptance remain unverified. Web Audio node tests and browser automation do not establish physical output quality. No CI run or deployment was initiated.
+
+## M19A interface refinement verification
+
+Local checks on 2026-12-17 used Node 26.13.0 and npm 11.20.0.
+
+| Check | Result |
+| --- | --- |
+| npm run lint | Passed |
+| npm run typecheck | Passed |
+| npm test | 297 passed across 24 files |
+| npm run build | Passed, including 45 static pages |
+| npm run test:e2e -- --workers=3 --reporter=line | 558 passed across Chromium desktop, tablet and mobile |
+| npm run test:e2e -- tests/batch4.spec.ts --workers=3 --reporter=line | 42 passed, including three additional debounce and stale-response checks |
+| git diff --check | Passed |
+
+The first focused run exposed an outdated worker termination count. The assertion was corrected to reflect that empty inputs do not start a worker. An initial full run with concurrent visual capture passed 553 tests and failed two unrelated checks in route metadata and Notes. Both passed in subsequent full runs without concurrent capture. The final run also included the added debounce and stale-response test.
+
+Visual inspection covered all seven utilities in Light and Dark at 1440, 768 and 390 pixels. No page-level horizontal overflow was detected. The keyboard scrolls within its region on narrow screens. Full-size and compact keyboard screenshots were captured for owner review. Long passwords, passphrases and the scrolling typing viewport were also inspected in both themes on mobile.
+
+Physical keyboard behavior, speaker and headphone listening, native Safari and spoken screen-reader acceptance remain unverified. Browser automation and simulated audio checks do not establish physical output quality. No CI run or deployment was initiated.

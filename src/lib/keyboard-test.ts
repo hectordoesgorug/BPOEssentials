@@ -29,3 +29,41 @@ export function updateKeyboard(state: KeyboardState, event: { code: string; key:
   const modifiers = [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", event.metaKey && "Meta"].filter((v): v is string => !!v);
   return { pressed: [...pressed], tested: [...tested], key: down ? event.key : state.key, code: down ? code : state.code, modifiers };
 }
+
+export type KeyPosition = { code: string; row: number; column: number; width: number; height: number };
+function positionRows(rows: string[][], widths: number[][]): KeyPosition[] {
+  return rows.flatMap((keys, r) => {
+    let column = 1;
+    return keys.map((code, i) => {
+      const width = widths[r][i] ?? 4;
+      const position = { code, row: r + 1, column, width, height: 1 };
+      column += width;
+      return position;
+    });
+  });
+}
+export const mainPositions: KeyPosition[] = [
+  ...["Escape", ...Array.from({length:12},(_,i)=>"F"+(i+1))].map((code,i)=>({
+    code, row:1, column:[1,7,11,15,19,24,28,32,36,41,45,49,53][i], width:i===0?5:4, height:1
+  })),
+  ...positionRows(keyRows.slice(1), keyRows.slice(1).map(row => row.map(code => ({
+    Backspace:8, Tab:6, Backslash:6, CapsLock:7, Enter:9, ShiftLeft:9, ShiftRight:11,
+    ControlLeft:6, MetaLeft:5, AltLeft:5, Space:25, AltRight:5, MetaRight:5, ContextMenu:4, ControlRight:5
+  } as Record<string,number>)[code] ?? 4))).map(p=>({...p,row:p.row+1}))
+];
+export const navigationPositions: KeyPosition[] = [
+  ...["PrintScreen","ScrollLock","Pause"].map((code,i)=>({code,row:1,column:i*4+1,width:4,height:1})),
+  ...["Insert","Home","PageUp"].map((code,i)=>({code,row:2,column:i*4+1,width:4,height:1})),
+  ...["Delete","End","PageDown"].map((code,i)=>({code,row:3,column:i*4+1,width:4,height:1})),
+  {code:"ArrowUp",row:5,column:5,width:4,height:1},
+  ...["ArrowLeft","ArrowDown","ArrowRight"].map((code,i)=>({code,row:6,column:i*4+1,width:4,height:1})),
+];
+export const keypadPositions: KeyPosition[] = [
+  ...["NumLock","NumpadDivide","NumpadMultiply","NumpadSubtract"].map((code,i)=>({code,row:2,column:i*4+1,width:4,height:1})),
+  ...["Numpad7","Numpad8","Numpad9"].map((code,i)=>({code,row:3,column:i*4+1,width:4,height:1})),
+  {code:"NumpadAdd",row:3,column:13,width:4,height:2},
+  ...["Numpad4","Numpad5","Numpad6"].map((code,i)=>({code,row:4,column:i*4+1,width:4,height:1})),
+  ...["Numpad1","Numpad2","Numpad3"].map((code,i)=>({code,row:5,column:i*4+1,width:4,height:1})),
+  {code:"NumpadEnter",row:5,column:13,width:4,height:2},
+  {code:"Numpad0",row:6,column:1,width:8,height:1},{code:"NumpadDecimal",row:6,column:9,width:4,height:1},
+];

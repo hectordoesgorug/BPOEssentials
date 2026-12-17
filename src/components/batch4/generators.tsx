@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { generateNumbers, passwordGroups, passwordSpace, entropyBits, parseEffWords, generatePassphrase, type GroupName, characterGroups } from "@/lib/secure-generation";
 import { download } from "@/components/workbench";
 import { button, primary, field, Panel, Select, Check, CopyButton, message } from "./shared";
+import { Segmented } from "@/components/segmented";
 
 export function NumberGenerator() {
   const [min, setMin] = useState("1"), [max, setMax] = useState("100"), [count, setCount] = useState("5");
@@ -16,18 +17,20 @@ export function NumberGenerator() {
   }
   return <>
     <Panel title="Number settings">
-      <div className="grid gap-3 sm:grid-cols-3">
-        {[["Minimum", min, setMin], ["Maximum", max, setMax], ["Count", count, setCount]].map(([label, value, setter]) =>
-          <label key={label as string} className="grid gap-1">{label as string}<input className={field} inputMode="decimal" value={value as string} onChange={e => { clear(); (setter as (v: string) => void)(e.target.value); }} /></label>)}
-        <Select label="Number type" value={mode} options={["Integer", "Decimal"]} onChange={v => { clear(); setMode(v); }} />
+      <div className={"grid gap-2 " + (mode === "Decimal" ? "grid-cols-4" : "grid-cols-3")}>
+        {([["Minimum", min, setMin], ["Maximum", max, setMax], ["Count", count, setCount]] as const).map(([label, value, setter]) =>
+          <label key={label} className="grid min-w-0 gap-1 text-sm">{label}<input className={field + " min-w-0"} inputMode="decimal" value={value} onChange={e => { clear(); setter(e.target.value); }} /></label>)}
         {mode === "Decimal" && <Select label="Decimal places" value={places} options={["1", "2", "3", "4", "5", "6"]} onChange={v => { clear(); setPlaces(v); }} />}
-        <Select label="Sort" value={sort} options={["None", "Ascending", "Descending"]} onChange={v => { clear(); setSort(v as typeof sort); }} />
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <Segmented label="Number type" value={mode} options={["Integer", "Decimal"]} onChange={v => { clear(); setMode(v); }} />
+        <Segmented label="Sort" value={sort} options={["None", "Ascending", "Descending"]} onChange={v => { clear(); setSort(v as typeof sort); }} />
       </div>
       <Check label="Unique results" checked={unique} onChange={v => { clear(); setUnique(v); }} />
       <button className={primary + " justify-self-start"} onClick={generate}>Generate</button>
       <p role="status">{status}</p>
     </Panel>
-    {values.length > 0 && <Panel title="Results"><textarea className={field + " min-h-40"} aria-label="Generated numbers" readOnly value={values.join("\n")} />
+    {values.length > 0 && <Panel title="Results"><div aria-label="Generated numbers" className={"grid max-h-80 gap-2 overflow-auto rounded-xl border border-accent bg-selected p-4 text-accent " + (values.length === 1 ? "text-center text-5xl font-bold" : "grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] text-xl font-bold")}>{values.map((value, i) => <span key={i} className="break-all tabular-nums">{value}</span>)}</div>
       <div className="flex flex-wrap gap-2"><CopyButton value={values.join("\n")} /><button className={button} onClick={() => download("random-numbers.txt", values.join("\n"), "text/plain")}>Download TXT</button></div>
     </Panel>}
   </>;
@@ -72,7 +75,7 @@ export function PasswordGenerator() {
   return <>
     <Panel title="Generation settings">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Select label="Mode" value={mode} options={["Password", "Passphrase", "PIN"]} onChange={v => { clear(); setMode(v); }} />
+        <Segmented label="Mode" value={mode} options={["Password", "Passphrase", "PIN"]} onChange={v => { clear(); setMode(v); }} />
         <label className="grid gap-1">{mode === "Passphrase" ? "Word count" : mode === "PIN" ? "Digits" : "Length"}
           <input className={field} type="number" min={1} max={mode === "Passphrase" || mode === "PIN" ? 12 : 128}
             value={mode === "Passphrase" ? words : mode === "PIN" ? pin : length}
@@ -84,8 +87,8 @@ export function PasswordGenerator() {
           {(Object.keys(characterGroups) as GroupName[]).map(group => <Check key={group} label={group} checked={selected.includes(group)}
             onChange={v => { clear(); setSelected(s => v ? [...s, group] : s.filter(x => x !== group)); }} />)}
         </div></fieldset>
-        <label className="grid gap-1">Custom symbols<input className={field} value={symbols} onChange={e => { clear(); setSymbols(e.target.value); }} /></label>
-        <label className="grid gap-1">Exclude characters<input className={field} value={exclude} onChange={e => { clear(); setExclude(e.target.value); }} /></label>
+        <div className="grid gap-3 sm:grid-cols-2"><label className="grid gap-1">Custom symbols<input className={field} value={symbols} onChange={e => { clear(); setSymbols(e.target.value); }} /></label>
+        <label className="grid gap-1">Exclude characters<input className={field} value={exclude} onChange={e => { clear(); setExclude(e.target.value); }} /></label></div>
         <Check label="Avoid visually ambiguous characters" checked={ambiguous} onChange={v => { clear(); setAmbiguous(v); }} />
         <Check label="Require each selected type" checked={required} onChange={v => { clear(); setRequired(v); }} />
       </>}
@@ -96,7 +99,7 @@ export function PasswordGenerator() {
     {results.length > 0 && <Panel title="Generated credentials">
       <p className="text-sm text-muted-foreground">Estimated entropy per result {entropy.toFixed(1)} bits, assuming secure uniform randomness. Results are temporary.</p>
       <ul className="grid gap-2">{results.map((value, i) => <li key={i} className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
-        <code className="min-w-0 flex-1 break-all">{value}</code><CopyButton value={value} />
+        <code className="min-w-0 flex-1 break-all text-lg font-semibold sm:text-xl">{mode === "Password" ? Array.from(value).map((c, j) => <span key={j} className={/\p{L}/u.test(c) ? "text-foreground" : /\p{N}/u.test(c) ? "text-accent" : "text-success"}>{c}</span>) : value}</code><CopyButton value={value} />
       </li>)}</ul>
       <div className="flex flex-wrap gap-2"><button className={button} disabled={busy} onClick={generate}>Regenerate</button><button className={button} onClick={clear}>Clear results</button></div>
     </Panel>}

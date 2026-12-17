@@ -4,7 +4,8 @@ import type { Comparison, Granularity } from "@/lib/text-comparison";
 import { textLimit } from "@/lib/text-limits";
 import { displayRows } from "@/lib/comparison-display";
 import { download } from "@/components/workbench";
-import { button, primary, Panel, Select, Check, CopyButton, message } from "./shared";
+import { Segmented } from "@/components/segmented";
+import { button, Panel, Check, CopyButton, message } from "./shared";
 
 export function TextComparison() {
   const [original, setOriginal] = useState(""), [modified, setModified] = useState("");
@@ -12,20 +13,41 @@ export function TextComparison() {
   const [view, setView] = useState("Side by side");
   const [ignoreWhitespace, setWhitespace] = useState(false), [ignoreCase, setCase] = useState(false), [hide, setHide] = useState(false);
   const [result, setResult] = useState<Comparison | null>(null), [status, setStatus] = useState(""), [busy, setBusy] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
   const worker = useRef<Worker | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null), revision = useRef(0);
   function release() {
     worker.current?.terminate(); worker.current = null;
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   }
-  useEffect(() => () => { worker.current?.terminate(); if (timer.current) clearTimeout(timer.current); revision.current++; }, []);
   function invalidate() {
-    revision.current++; release(); setBusy(false); setResult(null); setStatus("");
+    revision.current++; release(); setBusy(false); setResult(null); setStatus(""); setCancelled(false);
   }
+  useEffect(() => {
+    if (!original || !modified || cancelled) return;
+    const debounce = setTimeout(() => {
+      setBusy(true);
+      try {
+        const current = new Worker(new URL("../../lib/text-comparison.worker.ts", import.meta.url), { type: "module" });
+        worker.current = current;
+        const finish = () => {
+          if (worker.current !== current) return false;
+          release(); setBusy(false); return true;
+        };
+        current.onmessage = (e: MessageEvent<{ result?: Comparison; error?: string }>) => {
+          if (finish()) { setResult(e.data.result ?? null); setStatus(e.data.error ?? "Comparison complete."); }
+        };
+        current.onerror = () => { if (finish()) setStatus("Comparison worker failed."); };
+        timer.current = setTimeout(() => { if (finish()) setStatus("Comparison timed out."); }, 6000);
+        current.postMessage({ original, modified, options: { granularity, ignoreWhitespace, ignoreCase } });
+      } catch (error) { release(); setBusy(false); setStatus(message(error)); }
+    }, 300);
+    return () => { clearTimeout(debounce); release(); };
+  }, [original, modified, granularity, ignoreWhitespace, ignoreCase, cancelled]);
   function edit(which: "original" | "modified", value: string) {
-    invalidate();
+    if (value === (which === "original" ? original : modified)) return;
     if (value.length > textLimit) { setStatus("Edit rejected. Limit 200,000 UTF-16 units."); return; }
-    (which === "original" ? setOriginal : setModified)(value);
+    invalidate(); (which === "original" ? setOriginal : setModified)(value);
   }
   async function importFile(which: "original" | "modified", file?: File) {
     if (!file) return;
@@ -42,20 +64,6 @@ export function TextComparison() {
     try { const value = await navigator.clipboard.readText(); if (request === revision.current) edit(which, value); }
     catch { if (request === revision.current) setStatus("Clipboard unavailable. Paste into the text field."); }
   }
-  function compare() {
-    release(); setResult(null); setStatus(""); setBusy(true);
-    try {
-      const current = new Worker(new URL("../../lib/text-comparison.worker.ts", import.meta.url), { type: "module" });
-      worker.current = current;
-      current.onmessage = (e: MessageEvent<{ result?: Comparison; error?: string }>) => {
-        if (worker.current !== current) return;
-        release(); setBusy(false); setResult(e.data.result ?? null); setStatus(e.data.error ?? "Comparison complete.");
-      };
-      current.onerror = () => { if (worker.current === current) { release(); setBusy(false); setStatus("Comparison worker failed."); } };
-      timer.current = setTimeout(() => { release(); setBusy(false); setStatus("Comparison timed out."); }, 6000);
-      current.postMessage({ original, modified, options: { granularity, ignoreWhitespace, ignoreCase } });
-    } catch (error) { release(); setBusy(false); setStatus(message(error)); }
-  }
   const rows = result ? displayRows(result.changes).filter(r => !hide || r.changed) : [];
   const copyText = rows.flatMap(r => r.changed
     ? [r.left && "- " + r.left.parts.map(p => p.text).join(""), r.right && "+ " + r.right.parts.map(p => p.text).join("")].filter(Boolean)
@@ -65,7 +73,26 @@ export function TextComparison() {
       {line.parts.map((part, i) => <span key={i} className={part.kind === "added" ? "text-success" : part.kind === "removed" ? "text-error" : ""}>{part.text.replace(/\r/g, "")}</span>)}</>;
   }
   return <>
-    <Panel title="Text inputs">
+    <Panel title="Comparison settings">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Segmented label="Compare by" value={granularity} options={["Line", "Word", "Character"]} onChange={v => { invalidate(); setGranularity(v); }} />
+        <Segmented label="View" value={view} options={["Side by side", "Unified"]} onChange={setView} />
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <Check label="Ignore whitespace" checked={ignoreWhitespace} onChange={v => { invalidate(); setWhitespace(v); }} />
+        <Check label="Ignore case" checked={ignoreCase} onChange={v => { invalidate(); setCase(v); }} />
+        <Check label="Hide unchanged" checked={hide} onChange={setHide} />
+      </div>
+      {busy && <button className={button + " justify-self-start"} onClick={() => { release(); setBusy(false); setResult(null); setCancelled(true); setStatus("Comparison cancelled."); }}>Cancel</button>}
+      <p role="status" className="text-sm text-muted-foreground">{busy ? "Comparing…" : status}</p>
+    </Panel>
+    <Panel>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Text inputs</h2>
+        <div className="flex flex-wrap gap-2">
+          <button className={button} onClick={() => { if (original === modified) return; invalidate(); setOriginal(modified); setModified(original); }}>Swap</button>
+          <button className={button} onClick={() => { if (!original && !modified) return; invalidate(); setOriginal(""); setModified(""); }}>Clear</button>
+        </div>
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {(["original", "modified"] as const).map(which => <div key={which} className="grid min-w-0 gap-2">
           <label className="font-medium" htmlFor={which}>{which === "original" ? "Original text" : "Modified text"}</label>
@@ -76,24 +103,6 @@ export function TextComparison() {
           </div>
         </div>)}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button className={button} onClick={() => { invalidate(); setOriginal(modified); setModified(original); }}>Swap</button>
-        <button className={button} onClick={() => { invalidate(); setOriginal(""); setModified(""); }}>Clear</button>
-      </div>
-    </Panel>
-    <Panel title="Comparison settings">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Select label="Compare by" value={granularity} options={["Line", "Word", "Character"]} onChange={v => { invalidate(); setGranularity(v as Granularity); }} />
-        <Select label="View" value={view} options={["Side by side", "Unified"]} onChange={setView} />
-      </div>
-      <div className="flex flex-wrap gap-4">
-        <Check label="Ignore whitespace" checked={ignoreWhitespace} onChange={v => { invalidate(); setWhitespace(v); }} />
-        <Check label="Ignore case" checked={ignoreCase} onChange={v => { invalidate(); setCase(v); }} />
-        <Check label="Hide unchanged" checked={hide} onChange={setHide} />
-      </div>
-      <div className="flex flex-wrap gap-2"><button className={primary} disabled={busy} onClick={compare}>Compare</button>
-        {busy && <button className={button} onClick={() => { invalidate(); setStatus("Comparison cancelled."); }}>Cancel</button>}</div>
-      <p role="status" className="text-sm text-muted-foreground">{busy ? "Comparing…" : status}</p>
     </Panel>
     {result && <Panel title="Comparison result">
       <p>Added lines {result.counts.added} · Removed lines {result.counts.removed} · Unchanged lines {result.counts.unchanged}</p>

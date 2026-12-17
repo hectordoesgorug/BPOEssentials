@@ -3,6 +3,7 @@
 ## 0.4.0-dev.1 — Development
 
 - Add Text Comparison, Typing Speed Test, Keyboard Shortcut Directory, Random Number Generator, Password Generator, Keyboard Tester, and Speaker and Headphone Tester.
+- Refine comparison, typing, shortcut filters, generators and diagnostics with compact controls, clearer results and aligned keyboard layouts.
 - Add Diagnostics to the directory. The development inventory now contains 38 utilities.
 - Use bounded local comparison and secure random generation with the attributed EFF Long Wordlist. Storage and backup formats remain at version 4. M19B and M19C remain pending.
 

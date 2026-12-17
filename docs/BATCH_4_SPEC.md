@@ -24,6 +24,8 @@ Accept original and modified text through labeled inputs, explicit paste or text
 
 Compare by line, word or character. Offer side-by-side and unified views, ignore-whitespace and ignore-case options, and hide unchanged lines. Show added, removed and unchanged line counts with text labels as well as visual highlighting. Swap inputs, clear the workspace and copy the displayed result. Download a .diff patch built from the actual unfiltered sources, including meaningful whitespace and case changes even when the view ignores them.
 
+Place settings above the inputs and provide pillbox controls for comparison granularity and view. Swap and Clear sit in the input panel header. Compare automatically after a 300 ms debounce when both inputs contain text. Cancel superseded work and discard stale responses. Cancel remains effective until an input or comparison setting changes. View and Hide unchanged only affect presentation.
+
 Handle identical and empty inputs explicitly. Bound comparison work and rendered rows for large inputs. Cancel expensive work and report a limit if comparison cannot finish. Preserve source text on failure. Keep inputs and patches temporary. Acceptance includes Unicode, line endings, insertions, deletions, identical content, filter changes and patch application against the original source.
 
 ## Typing Speed Test
@@ -31,6 +33,8 @@ Handle identical and empty inputs explicitly. Bound comparison work and rendered
 **Category** — Productivity
 
 Offer 1, 3 and 5 minute tests with Easy, Medium and Hard original bundled passages. Highlight current, correct and incorrect characters. Start the timer on the first typed character. Restrict paste only in the active test input. Restart resets the session and alternate passage selection starts a fresh test.
+
+Display the selected duration as an MM:SS countdown before typing starts. Show at most three visually wrapped reference lines and scroll the current character into view as typing or backspacing changes the position. Keep the full passage for scoring. The typing field has a visible TYPE HERE placeholder and an accessible label.
 
 Show WPM, raw WPM, accuracy and correct and incorrect character counts. Use elapsed time from a monotonic clock and stop accepting input at the deadline or when the passage is completed. Freeze the result on completion. Handle background-tab delays using elapsed time rather than counting timer ticks.
 
@@ -44,6 +48,8 @@ Handle empty passages, restart and timer expiry without retaining prior results.
 
 Provide a locally curated, searchable directory for Windows, macOS and Linux. Filter by operating system, applicable application or desktop environment and command category. Cover general commands, text editing, window management, files and folders, system controls, web browsing, screenshots and accessibility.
 
+Use pillbox selectors for operating system, application or desktop, and command category. Update application choices when the operating system changes. Display shortcuts in two columns where space permits and one column on narrow screens.
+
 Label Linux desktop environments and application-specific differences. Keep command labels, key combinations and platform notes visible. Search and filtering operate locally. Show an empty result when no shortcuts match. Verify representative entries against platform and application documentation. Exclude external APIs and custom shortcut management.
 
 ## Random Number Generator
@@ -51,6 +57,8 @@ Label Linux desktop environments and application-specific differences. Keep comm
 **Category** — Developer Utilities
 
 Accept minimum, maximum, result count, integer or decimal mode, duplicate policy and optional sort order. Generate up to 1,000 results with at most six decimal places. Copy results or download TXT.
+
+Arrange bounds, count and decimal places in a compact row. Use pillbox controls for number type and sorting. Present results on a prominent surface, with a larger single-result display and a bounded scroll area for multiple results. Copy and export the exact generated strings.
 
 Use cryptographically secure randomness with unbiased rejection sampling. Reject random draws outside the largest multiple of the range that fits the sampled integer space before mapping values into the range. Convert decimal bounds to a bounded integer scale, validate precision and safe arithmetic, and sample from the inclusive representable range. Reject reversed, nonfinite, unsupported or empty bounds. When uniqueness is required, reject counts larger than the available distinct values and use a bounded method for dense ranges.
 
@@ -62,6 +70,8 @@ Keep results temporary. Show an error without replacing the previous valid resul
 
 Provide password, passphrase and PIN modes. Passwords support character-type selection, custom symbols, exclusions, avoidance of visually ambiguous characters and a requirement for selected character types. Generate up to 20 results, with at most 128 password characters, 12 passphrase words or 12 PIN digits. Copy and regenerate explicitly.
 
+Use pillbox controls for mode and place custom symbols and exclusions side by side where space permits. Render credentials as wrapping monospaced text. In Password mode, distinguish letters, digits and symbols with theme colors while preserving the exact copied value.
+
 Use cryptographically secure, unbiased sampling. Validate nonempty character sets, compatible exclusions and sufficient length for required types. Select passphrase words from a reviewed, pinned and redistributable local list. The approved EFF Long Wordlist is pinned and attributed under DD121-A. Estimate entropy from the actual generation method and constraints, and label estimates honestly.
 
 Keep generated credentials and inputs out of storage, backups, logs and URLs. Copy only on request. Clear removes the current results. Verify character restrictions, required types, bounds and secure-random failure handling. Never fall back to a nonsecure generator.
@@ -72,6 +82,8 @@ Keep generated credentials and inputs out of storage, backups, logs and URLs. Co
 
 Display full-size and compact keyboard representations, current and previously tested keys, the last key, key and code values, modifier state and simultaneous presses. Reset clears the current test. Use keyboard events only while the tester is active and focused. Clear pressed state on blur or teardown to avoid stuck keys.
 
+Use a grid for key sizes and alignment, including the navigation cluster, inverted-T arrows and numeric keypad spans. Keep labels and tested markers inside fixed key boundaries. Compact mode omits the navigation cluster and keypad. Start focuses the testing area and activates capture. Reset clears the test. Keep both buttons centered at equal widths. Release pressed states on blur or visibility changes and allow keyboard navigation out of the area. Scroll the representation horizontally on narrow screens.
+
 Explain that browser and operating-system shortcuts may be intercepted and mobile keyboards may not expose physical key codes. Avoid key logging and persistent history. Verify modifier combinations, repeated events, focus loss, reset and keyboard navigation around the test surface.
 
 ## Speaker and Headphone Tester
@@ -79,6 +91,8 @@ Explain that browser and operating-system shortcuts may be intercepted and mobil
 **Category** — Diagnostics
 
 Provide user-initiated left, right and both-channel playback, channel balance, frequency sweep, phase comparison, volume control and immediate Stop. Offer user-confirmed observations. Use Web Audio with conservative initial volume and bounded durations. Stop playback and release audio resources on navigation and teardown.
+
+Use pillbox controls for Listening observations with Not checked, As expected, Unexpected and Unsure choices.
 
 Handle unavailable audio contexts and blocked playback. Do not request microphone access. Explain that the browser cannot identify the physical output device or calibrate hearing. Verify channel routing, balance, phase, sweep bounds and stop behavior. Keep observations temporary.
 

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { playSignal, signals, type Signal, type PlayingSignal } from "@/lib/audio-test";
-import { button, primary, Panel, Select, message } from "./shared";
+import { button, primary, Panel, message } from "./shared";
+import { Segmented } from "@/components/segmented";
 export function AudioTester() {
   const [volume, setVolume] = useState(20), [balance, setBalance] = useState(0), [playing, setPlaying] = useState(false), [status, setStatus] = useState("");
   const [observations, setObservations] = useState<Record<string, string>>({});
@@ -49,7 +50,7 @@ export function AudioTester() {
     <Panel title="Listening observations">
       <p className="text-sm text-muted-foreground">Record what you heard during this visit.</p>
       {["Left channel", "Right channel", "Both channels", "Sweep", "Phase comparison"].map(label =>
-        <Select key={label} label={label} value={observations[label] ?? "Not checked"} options={["Not checked", "As expected", "Unexpected", "Unsure"]}
+        <Segmented key={label} label={label} value={observations[label] ?? "Not checked"} options={["Not checked", "As expected", "Unexpected", "Unsure"]}
           onChange={v => setObservations(s => ({ ...s, [label]: v }))} />)}
       <button className={button + " justify-self-start"} onClick={() => setObservations({})}>Clear observations</button>
     </Panel>

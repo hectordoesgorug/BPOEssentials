@@ -6,7 +6,7 @@ import { compareText } from "./text-comparison";
 import { displayRows } from "./comparison-display";
 import { enterTyping, newTypingSession, tickTyping, typingPassage, typingScore } from "./typing-test";
 import { generateNumbers, parseScaled, passwordGroups, passwordSpace, randomBelow, parseEffWords, generatePassphrase, entropyBits, type RandomBytes } from "./secure-generation";
-import { emptyKeyboard, updateKeyboard, keyRows, extraRows } from "./keyboard-test";
+import { emptyKeyboard, updateKeyboard, keyRows, extraRows, mainPositions, navigationPositions, keypadPositions } from "./keyboard-test";
 import { signalPlan, playSignal } from "./audio-test";
 import { shortcuts, systems, shortcutCategories } from "./shortcuts";
 
@@ -143,4 +143,22 @@ test("audio nodes stop, update and disconnect", () => {
   playing.volume(0.5); playing.balance(0.2); playing.stop(); playing.stop(); nodes[0].onended?.(); nodes[0].onended?.();
   expect(calls.filter(c => c === "disconnect")).toHaveLength(6);
   expect(calls.filter(c => c === "ended")).toHaveLength(1);
+});
+
+test("keyboard grid positions do not overlap and stay within their clusters", () => {
+  for (const [positions, columns] of [[mainPositions,60],[navigationPositions,12],[keypadPositions,16]] as const) {
+    const occupied = new Set<string>();
+    for (const p of positions) {
+      expect(p.column + p.width - 1).toBeLessThanOrEqual(columns);
+      expect(p.row + p.height - 1).toBeLessThanOrEqual(6);
+      for (let r=p.row;r<p.row+p.height;r++) for(let c=p.column;c<p.column+p.width;c++) {
+        const cell = r + ":" + c;
+        expect(occupied.has(cell), p.code + " overlaps " + cell).toBe(false);
+        occupied.add(cell);
+      }
+    }
+  }
+  expect(keypadPositions.find(p=>p.code==="NumpadAdd")?.height).toBe(2);
+  expect(keypadPositions.find(p=>p.code==="NumpadEnter")?.height).toBe(2);
+  expect(keypadPositions.find(p=>p.code==="Numpad0")?.width).toBe(8);
 });

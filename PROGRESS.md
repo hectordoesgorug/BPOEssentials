@@ -238,4 +238,4 @@ The [verification plan](docs/TEST_PLAN.md#batch-4-verification-plan) records the
 
 ## 2026-12-17 — M19A development
 
-Version 0.4.0-dev.1 adds seven browser-local utilities and Diagnostics to the registry, for 38 utilities across twelve categories. IndexedDB, preferences and backups remain at version 4. The published version remains 0.3.0. M19B and M19C are pending. See the [verification record](docs/TEST_PLAN.md#m19a-verification) and [distribution notices](THIRD_PARTY_NOTICES.md).
+Version 0.4.0-dev.1 adds seven browser-local utilities and Diagnostics to the registry, for 38 utilities across twelve categories. IndexedDB, preferences and backups remain at version 4. The published version remains 0.3.0. M19B and M19C are pending. See the [verification record](docs/TEST_PLAN.md#m19a-verification) and [distribution notices](THIRD_PARTY_NOTICES.md). The seven utilities have received interface refinements, including automatic comparison, a scrolling typing viewport and aligned keyboard grids. See the [refinement verification](docs/TEST_PLAN.md#m19a-interface-refinement-verification).
