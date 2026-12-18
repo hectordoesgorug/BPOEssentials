@@ -1476,3 +1476,9 @@ Alternatives considered: stabilization-only work and reactive maintenance withou
 Recent Actions timing shows Playwright consumes most CI job execution, including documentation-only changes. Introduce an explicit, dependency-free documentation-only classifier and Markdown validation in advisory shadow mode while retaining the existing full `checks` job. Classify complete push or pull-request changes at verified revisions; route missing, uncertain, shared, risky or unrecognized changes to full CI. Require full validation for main integration and releases.
 
 Validate the classifier and document checks before activating the documentation fast path. Introduce a small affected-utility allowlist and shared smoke suite separately, compare selected tests with full regression, and benchmark two-shard execution before adopting it. Preserve full lint, type checking, Vitest and build checks for application changes. No repository settings, dependencies or application version changes are required for the shadow pilot.
+
+## DD134-A — Explicit Tailwind documentation isolation
+
+**Status:** Accepted — December 18, 2026. Targeted CI activation remains separate.
+
+Exclude only README.md, CHANGELOG.md, PROGRESS.md and docs/ROADMAP.md from Tailwind source detection. Verify that changes to each file no longer affect generated CSS and that the exclusions preserve existing CSS output. Other documentation and uncertain changes retain full validation. Maintain the existing required CI workflow and release safeguards.

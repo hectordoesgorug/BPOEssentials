@@ -1,5 +1,9 @@
 # Project progress
 
+## 2026-12-18 — Tailwind documentation source isolation
+
+[DD134-A](docs/DESIGN_DECISIONS.md#dd134-a--explicit-tailwind-documentation-isolation) restricts Tailwind source detection for four explicitly identified documentation files. Four isolated production builds using the locked dependencies and Node.js 26.13.0 verified that each Markdown probe affected the original CSS, none affected the CSS after exclusions, and the unmodified baseline and both excluded builds generated identical CSS (56,806 bytes; SHA-256 3a242071c3fc5b39d8e885e447798c03b33dfcb943ef4b5eb28d40885d3739f8). Temporary probes were removed. Lint, type checking and all 320 Vitest tests across 31 files passed. Local Chromium regression was unavailable because the pinned browser download failed; hosted full CI remains required. The exclusions are prepared for review; targeted CI remains inactive.
+
 ## 2026-12-18 — CI documentation shadow evaluation
 
 [DD133-A](docs/DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) adopts conservative CI optimization. The documentation-only classifier and Markdown validator run as advisory shadow steps, preserving the existing full application checks. Historical timing of 30 recent CI runs identified Playwright as the main bottleneck (85.1% of job execution); validation and activation of any reduced execution path remain separate. See the [development guide](docs/DEVELOPMENT_GUIDELINES.md#ci-and-integration).

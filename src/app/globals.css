@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@source not "../../README.md";
+@source not "../../CHANGELOG.md";
+@source not "../../PROGRESS.md";
+@source not "../../docs/ROADMAP.md";
+
 :root {
   color-scheme: light dark;
   --background: light-dark(#f6f8fa, #101517);
