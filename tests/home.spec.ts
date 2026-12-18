@@ -78,7 +78,7 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   await expect(wordmark.locator("text").last()).toHaveText("Essentials");
   const wordmarkFits = await wordmark.evaluate((svg: SVGSVGElement) => {
     const view = svg.viewBox.baseVal;
-    const text = svg.querySelector("text:last-of-type")?.getBBox();
+    const text = svg.querySelector<SVGTextElement>("text:last-of-type")?.getBBox();
     return !!text && text.x + text.width <= view.x + view.width;
   });
   expect(wordmarkFits).toBe(true);
