@@ -99,9 +99,17 @@ M22 focuses on maintenance and development workflow improvements without additio
 
 Product stabilization and v1.0.0 readiness remain future work. Corrections can justify a 0.4.x release; any release candidate or version increment requires separate scope and readiness review.
 
-## Version 0.5.0 planning
+## Version 0.5.0 — Layout Redesign
 
-**Status:** Proposed final feature batch for the pre-1.0 series. Complete the current repository and documentation standards alignment first. Priorities guide specification; they do not commit features to shipping.
+**Status:** Planned redesign of existing tool pages. No new tools are planned for this release.
+
+Use more of the available workspace on large desktops while retaining comfortable outer margins and preserving mobile and tablet behavior. Removing gutters does not mean applying zero padding across the site.
+
+The Word Counter mockup is a design reference. Tool-by-tool specifications are pending.
+
+## Version 0.6.0 — Feature batch planning
+
+**Status:** Proposed final feature batch for the pre-1.0 series. Priorities guide specification; they do not commit features to shipping.
 
 | Priority | Category | Candidate and scope |
 | --- | --- | --- |
