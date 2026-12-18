@@ -79,7 +79,8 @@ function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
 function Brand() {
   return (
     <span className="wordmark">
-      <span><strong className="font-extrabold text-accent">BPO</strong> Essentials</span>
+      <strong className="font-extrabold text-accent">BP<span className="wordmark-o">O<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M2 13v-1a10 10 0 0 1 20 0v1M22 17c0 3-2 4.5-5 5h-2"/><path d="M2 13v3m20-3v3" strokeWidth="2.4"/></svg></span></strong>{" "}
+      <span>Essentials</span>
     </span>
   );
 }

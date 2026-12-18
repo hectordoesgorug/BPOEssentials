@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 246" role="img" aria-labelledby="title subtitle">
+  <title id="title">BPO Essentials</title>
+  <desc id="subtitle">Browser tools for BPO teams, virtual assistants, and remote workers.</desc>
+  <rect width="1280" height="246" rx="14" fill="#161f22"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="96">
+    <text x="50" y="133" fill="#5ce0cb" textLength="128" lengthAdjust="spacingAndGlyphs">BP</text>
+    <text x="215" y="133" fill="#5ce0cb" text-anchor="middle">O</text>
+    <text x="277" y="133" fill="#f5f8f8">Essentials</text>
+  </g>
+  <g fill="none" stroke="#d7f9ee" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M174 102v-6a41 41 0 0 1 82 0v6m0 17c-3 11-11 16-23 17" stroke-width="4"/>
+    <path d="M174 99v14m82-14v14m-23 23h-5" stroke-width="7"/>
+  </g>
+  <text x="53" y="187" font-family="Arial, Helvetica, sans-serif" font-weight="500" font-size="27" fill="#e4efee">Browser tools for BPO teams, virtual assistants, and remote workers.</text>
+  <g fill="none" stroke="#5ce0cb" stroke-opacity=".72" stroke-width="2">
+    <path d="M950 61h77m162 115h37m-145 19h145" stroke-linecap="round"/>
+    <rect x="1110" y="70" width="116" height="83" rx="11"/>
+    <rect x="1063" y="93" width="102" height="69" rx="9" fill="#161f22"/>
+    <rect x="1029" y="118" width="80" height="52" rx="8" fill="#161f22"/>
+  </g>
+</svg>

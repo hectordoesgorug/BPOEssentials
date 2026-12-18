@@ -55,11 +55,11 @@ test("platform limit cards show compact comparison values and retain progress", 
   await ready(page);
   const limits = page.getByRole("main").locator(".limit-meter");
   const instagram = limits.filter({ has: page.getByRole("heading", { name: "Instagram caption" }) });
-  await expect(instagram).toContainText("0 / 2,200 · Comparison limit");
+  await expect(instagram).toContainText("0 / 2,200 � Comparison limit");
   await expect(instagram.getByRole("link")).toHaveCount(0);
   await expect(instagram.locator("p")).toHaveCount(0);
-  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook post" }) })).toContainText("0 / 63,206 · Comparison limit");
-  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok caption" }) })).toContainText("0 / 4,000 · Comparison limit");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook post" }) })).toContainText("0 / 63,206 � Comparison limit");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok caption" }) })).toContainText("0 / 4,000 � Comparison limit");
   await expect(page.getByText("Platform counting rules may differ from this Unicode code-point count.")).toBeVisible();
   await page.getByLabel("Original text").fill("a".repeat(2201));
   await expect(instagram.getByRole("progressbar")).toHaveJSProperty("value", 2200);
@@ -70,7 +70,10 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
-  await expect(page.getByRole("link", { name: "BPO Essentials home" })).toBeVisible();
+  const brand = page.getByRole("link", { name: "BPO Essentials home" });
+  await expect(brand).toBeVisible();
+  await expect(brand).toContainText("BPO Essentials");
+  await expect(brand.locator("svg")).toHaveAttribute("aria-hidden", "true");
   const icon = page.locator('link[rel="icon"]');
   await expect(icon).toHaveAttribute("href", "/mark.svg");
   expect((await page.request.get("/mark.svg")).headers()["content-type"]).toContain("image/svg+xml");
@@ -134,7 +137,7 @@ test("Holiday Calendar renders the approved countries, coverage, sources and loc
   });
   const response = await page.goto("/tools/holiday-calendar");
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle("Holiday Calendar · BPO Essentials");
+  await expect(page).toHaveTitle("Holiday Calendar � BPO Essentials");
   await expect(page.getByRole("heading", { level: 1, name: "Holiday Calendar" })).toBeVisible();
   const country = page.getByRole("combobox", { name: "Country" });
   await expect(country.locator("option")).toHaveCount(12);
