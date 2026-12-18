@@ -19,22 +19,68 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      # Enable only after the docs-only path is separately approved.
+      DOCS_FAST_PATH: "false"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Continue to full checks on a helper failure; the active gate still fails.
+      - name: Test documentation CI helpers
+        id: helpers
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node --test scripts/ci-shadow.test.mjs
+      - name: Evaluate documentation CI (shadow)
+        if: ${{ env.DOCS_FAST_PATH != 'true' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/ci-shadow.mjs
+      - name: Select CI lane and validate eligible changes
+        id: route
+        if: ${{ env.DOCS_FAST_PATH == 'true' && steps.helpers.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node scripts/ci-shadow.mjs --route
       - run: npm ci
+        id: install
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
       - run: npm run lint
+        id: lint
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
       - run: npm run typecheck
+        id: typecheck
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
       - run: npm test
+        id: unit
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
       - run: npm run build
+        id: build
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
       - run: npx playwright install --with-deps --only-shell chromium
+        id: chromium
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v7
+        id: e2e
+        if: ${{ steps.route.outputs.lane != 'documentation' }}
+      - name: Verify required checks
+        if: ${{ always() && !cancelled() }}
+        env:
+          CI_HELPER_OUTCOME: ${{ steps.helpers.outcome }}
+          CI_ROUTE_OUTCOME: ${{ steps.route.outcome }}
+          CI_LANE: ${{ steps.route.outputs.lane }}
+          CI_FULL_PASSED: >-
+            ${{ steps.install.outcome == 'success' && steps.lint.outcome == 'success'
+                && steps.typecheck.outcome == 'success' && steps.unit.outcome == 'success'
+                && steps.build.outcome == 'success' && steps.chromium.outcome == 'success'
+                && steps.e2e.outcome == 'success' }}
+        run: node scripts/ci-shadow.mjs --gate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: playwright-results

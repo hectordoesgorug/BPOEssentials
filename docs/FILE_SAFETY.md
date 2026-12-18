@@ -1,0 +1,48 @@
+# File and data safety
+
+BPO Essentials processes user content in the browser and selectively persists approved records. This guide summarizes the current safety boundaries; the linked specifications define detailed contracts and limits.
+
+## Input and processing
+
+- Treat uploaded files, imported backups, text and URLs as untrusted. Validate formats, sizes, supported content and resource limits before processing.
+- Keep user content local. Do not send files, generated results, OCR text or media buffers to external processing services.
+- PDF and OCR processing assets are served from the same origin. Media capture is limited to dedicated microphone and webcam documents and requires explicit activation and browser consent.
+- Keep temporary files, workspaces, conversion outputs, invoice content, QR payloads and diagnostic/media data in memory rather than persisted stores or backups.
+
+See [architecture](ARCHITECTURE.md), [Batch 3 specifications](BATCH_3_SPEC.md) and [Batch 4 specifications](BATCH_4_SPEC.md).
+
+## File outputs and recovery
+
+Keep original input files and download the intended output before resetting, leaving or closing a tool. Preview and validate generated results when applicable; inspect actual output rather than assuming a successful preview preserves every original feature.
+
+- Image tools apply admission and output limits; if a WebP opens in the browser, use Download ZIP.
+- PDF processing applies document, page, rendering and decoded-content limits. Depending on the operation, navigation, links, annotations, bookmarks, vectors or text may be lost. Acknowledge applicable losses before export.
+- PDF Compressor may produce a larger file. Compare sizes and retain the original when appropriate.
+- PDF Editor whiteout is a visual overlay, not secure redaction; underlying content can remain recoverable.
+- PDF-to-Word editable output can change complex layouts. OCR precision depends on the image and model.
+
+See [image limits](BATCH_3_SPEC.md#image-admission-and-output-dd075-dd081-dd087dd089), [PDF admission](BATCH_3_SPEC.md#pdf-admission-preview-and-export-dd076-dd082) and the [Batch 4 processing contracts](BATCH_4_SPEC.md).
+
+## Storage and backups
+
+The current IndexedDB version, preference schema and backup format are all 4. Preferences, custom templates, checklists, notes and hashtag collections share a 10 MiB serialized payload budget; browser quota can be lower. Data is tied to the site's origin and browser profile and is not encrypted by the application.
+
+- Export backup downloads a dated JSON file containing validated saved application data, excluding temporary inputs, active timers, unsaved drafts and generated results. Keep backups private.
+- Import accepts supported formats 1–4, validates a local file up to 12 MiB, then requires confirmation before full atomic replacement. There is no merge.
+- Invalid, unsupported, blocked or failed migrations and writes must preserve existing records. Keep an unsaved draft available for copying or downloading if a save fails.
+- Clear Recently Used removes only visit history. Clear All Data resets saved application records and preferences after confirmation; downloaded files are not removed.
+- Confirmed tool Reset clears only its owning tool's state or records, preserving unrelated records and global settings.
+
+See the [current persistence contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) and [tool-specific reset](FOUNDATION_SPEC.md#tool-specific-reset) for exact behavior.
+
+## Upgrade and rollback
+
+Export a compatible backup before upgrading on the same origin, and close older tabs. A website rollback does not downgrade IndexedDB. Older incompatible builds may not open the upgraded database or restore a later backup format.
+
+If recovery is required, preserve the existing site data, return to a compatible build on the same origin or restore a suitable backup in a compatible environment. Do not delete the upgraded database to force an older build to open. See [rollback compatibility](DEPLOYMENT.md#database-compatibility-during-rollback).
+
+## Verification and limitations
+
+Use isolated synthetic files and browser profiles for testing. Do not use private client files, credentials, real user records or signed release material as test data. Record actual results for invalid inputs, processing bounds, storage failures, backups and recovery.
+
+Release verification is representative rather than exhaustive. Hosted backup inspection, physical-device and native media checks, additional native-browser and screen-reader checks, exhaustive Word fidelity, and in-place production upgrade and rollback remain limited or unverified. The [v0.4.0 acceptance record](TEST_PLAN.md#v040-release-acceptance) and [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness) define the scope and provenance.

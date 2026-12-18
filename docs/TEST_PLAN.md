@@ -120,7 +120,7 @@ The [deployment record](DEPLOYMENT.md#first-public-release) documents the Vercel
 
 ## Approved test tooling (DD003)
 
-Use the [pinned runtime](../README.md#development) from the repository root. On Windows, run
+Use the [pinned runtime](DEVELOPMENT_GUIDELINES.md#prerequisites-and-setup) from the repository root. On Windows, run
 
 ```sh
 npm ci

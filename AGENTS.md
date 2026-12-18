@@ -2,7 +2,7 @@
 
 ## Project scope
 
-BPO Essentials is a modular web toolkit for BPO professionals, virtual assistants and remote workers. The approved initial product is account-free, browser-first and selectively persistent. Development proceeds in difficulty-based batches; the first public release requires the shared application foundation and nine approved Batch 1 utilities.
+BPO Essentials is a modular web toolkit for BPO professionals, virtual assistants and remote workers. The approved initial product is account-free, browser-first and selectively persistent. The four initial utility batches are complete in v0.4.0. Maintenance, stabilization and future additions require separately defined scope.
 
 The approved stack is Next.js, TypeScript, React, Tailwind CSS, shadcn/ui, Lucide, Node.js LTS, npm, Vitest and Playwright. GitHub is the source repository and Vercel is the hosting platform. Exact dependency versions and source layout are established during implementation, not assumed from this document.
 
@@ -10,7 +10,7 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 
 ## Core engineering rules
 
-- Prefer the simplest maintainable solution that satisfies approved requirements. Avoid speculative abstractions, redundant services, unnecessary dependencies and unrelated refactoring.
+- **DO NOT ENGINEER BEYOND WHAT IS SPECIFIED.** Make the smallest complete change that satisfies approved acceptance criteria. Avoid speculative abstractions, redundant services, unnecessary dependencies, unrelated refactoring, cleanup and broad reformatting. Report optional improvements separately; stop when an essential prerequisite would change scope or safety.
 - Keep tools modular. Separate testable calculations, transformations and validation from presentation; reuse components where meaningful.
 - Use existing conventions and dependencies where practical. Explain and obtain applicable authorization for new dependencies, infrastructure or consequential architectural changes.
 - Implement only approved scope. Do not introduce later-batch features, accounts, cloud storage, PWA service workers, offline caching, telemetry or external processing preemptively. Follow DD011 and DD012.
@@ -33,19 +33,19 @@ Read [README.md](README.md), [project specification](docs/PROJECT_SPEC.md), [des
 - Process user content in the browser by default. Do not transmit user inputs, uploaded files or generated content to external services without an approved exception.
 - Follow DD005: persist only approved preferences and records. Do not automatically save arbitrary tool inputs, files or conversion results. Recents retain only tool identifiers and usage timestamps. Never monitor clipboard contents automatically.
 - Follow DD031–DD033. Keep one authoritative IndexedDB preference record. Use localStorage only for legacy migration and confirmed cleanup. Handle unavailable storage, quota limits, schema changes and failed writes without silently losing existing records.
-- Treat imported backups, uploaded documents, URLs and other external inputs as untrusted. Follow DD014: versioned JSON backups, complete validation before confirmed full replacement, no merge, no transient content, and preservation of existing data on failure. Prevent injection, unsafe file handling and unintended overwrites; confirm destructive actions. Follow the foundation specification; never clear unrelated site storage.
+- Read [file and data safety](docs/FILE_SAFETY.md) for file, storage and recovery work. Treat imported backups, uploaded documents, URLs and other external inputs as untrusted. Follow DD014: versioned JSON backups, complete validation before confirmed full replacement, no merge, no transient content, and preservation of existing data on failure. Prevent injection, unsafe file handling and unintended overwrites; confirm destructive actions. Follow the foundation specification; never clear unrelated site storage.
 - Never commit credentials, API keys, confidential client data or real private fixtures. Keep server secrets out of client bundles, public configuration, logs and URLs.
 - Keep test data isolated. Do not modify or delete real user data without explicit authorization. Do not claim browser storage is encrypted, fully private or a cloud backup without supporting evidence.
 
 ## Testing and CI
 
 - Use the configured npm scripts and pinned Node.js runtime; use npm ci for reproducible installation from an existing lockfile. Review dependency compatibility and licenses.
-- Introduce lightweight GitHub Actions CI with the first runnable foundation checks. Include lint, type checking, Vitest and production build checks as applicable; add focused Playwright smoke tests when pages exist.
+- Preserve the current GitHub Actions workflow and required `checks` gate. CI runs lint, type checking, Vitest, the production build and Chromium Playwright regression tests. Evaluate targeting separately; do not reduce required integration or release coverage.
 - Run proportionate focused checks during development and the full applicable suite before reporting completion. Verify relevant failure paths, regression cases, responsive layouts, accessibility, persistence and privacy boundaries.
 - Do not skip, remove or weaken valid tests merely to obtain a passing result. Do not report nonexistent scripts or unexecuted checks as successful.
 - Documentation-only changes require review of the diff and relevant links; application builds or tests are not required solely because Markdown changed.
 - Report actual commands and outcomes, CI status when available, failures, skips and unavailable checks. Distinguish local results, CI results, manually reported browser tests and historical evidence. Do not equate Playwright WebKit with actual Safari verification.
-- CI is a validation gate, not independent authorization to publish. Keep the initial workflow simple.
+- CI is a validation gate, not independent authorization to publish. Keep the workflow simple and maintainable.
 
 ## Repository workflow and authorization
 
@@ -64,6 +64,8 @@ Original project source and documentation use the [MIT License](LICENSE). Review
 ## Documentation and project status
 
 Maintain existing documentation rather than creating redundant status files. Use this file for repository-wide development instructions, [development guidelines](docs/DEVELOPMENT_GUIDELINES.md) for the concise contributor overview, the design-decision log for accepted requirements, [PROGRESS.md](PROGRESS.md) for current status and [CHANGELOG.md](CHANGELOG.md) for release history.
+
+Keep [README.md](README.md) public-facing and concise; link technical contracts, limitations and verification records rather than duplicating them. Follow [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
 Keep documents synchronized with actual behavior. Distinguish proposed, approved, implemented, verified and released work. Preserve historical findings and record material limitations or changes accurately.
 

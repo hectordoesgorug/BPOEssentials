@@ -1,17 +1,17 @@
 # Roadmap
 
-**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication is complete. Repository synchronization remains pending verification. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
+**Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication and repository synchronization are complete. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–3 released |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released |
 | 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
 | 6 | Release readiness, documentation and authorized production deployments | Versions through 0.4.0 published |
-| 7 | Ongoing maintenance and future feature evaluation | Planned |
+| 7 | Ongoing maintenance and future feature evaluation | In progress |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
 
@@ -81,13 +81,60 @@ The [Batch 4 specification](BATCH_4_SPEC.md) defines fifteen additions. M18 comp
 | M19B | Device Information, Microphone Tester, Webcam Tester, QR Code Generator and Scanner | 0.4.0-dev.1 |
 | M19C | Image-to-Text, PDF Compressor, PDF Editor, PDF-to-Word Converter | 0.4.0-dev.1 |
 | M20 | Integration and release readiness, complete under DD131-B | 0.4.0-rc.1 |
-| M21 | Publication complete, repository synchronization pending verification | 0.4.0 |
+| M21 | Publication and repository synchronization complete | 0.4.0 |
 
-M19A–M19C and M20 are complete. Version 0.4.0 was published under DD131-B using the preview-first workflow. M21 repository synchronization remains pending verification. The CI optimization proposal below remains deferred.
+M19A–M19C and M20 are complete. Version 0.4.0 was published under DD131-B using the preview-first workflow. M21 repository synchronization is complete at `3a56573d08f3433be505d871d2814d928120edea`. See the [synchronization record](../PROGRESS.md#2026-12-18--version-040-published).
+
+## Engineering and maintenance foundation (DD132-A)
+
+M22 focuses on maintenance and development workflow improvements without additional utility batches or an application version increment.
+
+| Area | Scope |
+| --- | --- |
+| Repository standards | Align public documentation and reconcile the release status |
+| CI feasibility | Measure existing runs and evaluate affected Playwright coverage and sharding |
+| CI implementation | Conditional on benchmark and routing validation; preserve the full required gate |
+| Dependency and security maintenance | Assess Dependabot, CodeQL and action pinning before configuration |
+| Closure | Review changes and evidence without promoting a deployment |
+
+Product stabilization and v1.0.0 readiness remain future work. Corrections can justify a 0.4.x release; any release candidate or version increment requires separate scope and readiness review.
+
+## Version 0.5.0 planning
+
+**Status:** Proposed final feature batch for the pre-1.0 series. Complete the current repository and documentation standards alignment first. Priorities guide specification; they do not commit features to shipping.
+
+| Priority | Category | Candidate and scope |
+| --- | --- | --- |
+| High | Communication | **Phone Number Formatter:** format numbers, look up country and area codes, and explain how to dial from a selected origin. |
+| High | Productivity | **Sales & Conversion Tracker:** record counts and calculate conversion rates with an explicit denominator such as calls or leads. |
+| High | Productivity | **QA & Call/Chat Audit Scorecard:** weighted criteria, not-applicable handling, and a separate critical-fail rule. |
+| Medium | Communication | **End-of-Day & Shift Handoff Generator:** copy-ready summaries of completed work, open items, blockers, and next actions. |
+| Medium | Developer | **Unit Converter:** common unit families and clear conversions, without network requests once loaded. |
+| Medium | File | **File Encrypt/Decrypt:** evaluate password-based, on-device processing that never overwrites the original file. Document format limits and the absence of password recovery. |
+
+### Career & Resources
+
+High-priority proposed category for BPO agents, virtual assistants, and freelancers. Prefer a curated reference collection over accounts or a crowdsourced directory.
+
+- **Résumé and cover letter builder:** generate output from user-entered details, with on-device processing and no automatic saving by default.
+- **Job search:** job-site directory and common interview questions.
+- **On the job:** BPO, call-center, VA, and freelance terminology, plus useful tools such as CRMs; prefer free options.
+- **Learning and certificates:** free courses and certificates where available. Distinguish free coursework from paid certificates.
+- **Suggested reading:** prioritize freely accessible articles and add a short book list.
+
+### Revisit deferred tools
+
+Review the [catalog](FEATURE_CATALOG.md) and [earlier feasibility decisions](DESIGN_DECISIONS.md#dd097-a--defer-background-removal). Prototype **Background Remover** against fine edges, product photos, and complex backgrounds. Evaluate **Internet Speed Test** only after identifying a measurement endpoint, expected bandwidth use, and the privacy implications of network requests. Neither is a release requirement until feasibility is verified. Grammar Checker remains deferred; Website Palette Extractor remains discarded, and Salary and Pay Calculator remains outside the standalone backlog.
+
+### Polish and pre-release acceptance
+
+After feature freeze, polish About, Install guidance, and small visual details, then complete a scoped cleanup and presentation review of the repository. Install guidance does not imply PWA or offline support; that scope remains separate.
+
+Run the final planned minor-release audit on the exact release candidate. Require full CI and tool-by-tool manual acceptance, including representative real desktop and mobile browsers, keyboard and assistive-technology workflows, data persistence and recovery, and file integrity and failure handling. Record unverified cases explicitly and complete go/no-go review before publication.
 
 ## Post-v0.3.0 — CI optimization
 
-**Status:** Deferred for evaluation after v0.3.0 publication. This is a maintenance proposal, not an approved implementation milestone or a change to the M16/M17 release gates.
+**Status:** Historical CI analysis is complete. [DD133-A](DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) records a conservative, incremental approach. The documentation classifier and validator are advisory in shadow mode; all existing required checks remain unchanged. Fast-path activation, affected browser testing and sharding remain conditional on validation.
 
 The current workflow runs lint, type checking, the unit test suite, a production build and Chromium Playwright regression tests across desktop, tablet and mobile viewports on each development push. Evaluate ways to reduce feedback time without weakening release validation:
 
