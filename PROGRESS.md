@@ -1,5 +1,9 @@
 # Project progress
 
+## 2026-12-18 — CI documentation shadow evaluation
+
+[DD133-A](docs/DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) adopts conservative CI optimization. The documentation-only classifier and Markdown validator run as advisory shadow steps, preserving the existing full application checks. Historical timing of 30 recent CI runs identified Playwright as the main bottleneck (85.1% of job execution); validation and activation of any reduced execution path remain separate. See the [development guide](docs/DEVELOPMENT_GUIDELINES.md#ci-and-integration).
+
 ## 2026-12-18 — Engineering maintenance
 
 The initial four utility batches are complete. Development shifts to repository maintainability, CI evaluation and stabilization under [DD132-A](docs/DESIGN_DECISIONS.md#dd132-a--engineering-and-maintenance-foundation). The documentation standards review aligns the README, development guide, repository instructions, security policy and file-safety guidance. CI targeting, dependency automation and code scanning require separate evaluation and authorization. Application version and storage formats remain unchanged.

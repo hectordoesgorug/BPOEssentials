@@ -1468,3 +1468,11 @@ Maintain a concise public README and a single authoritative source for each tech
 Evaluate affected Playwright selection and parallel sharding against measured full-suite performance. Preserve the required `checks` gate and full applicable regression coverage for main integration and release preparation. Evaluate dependency automation and code scanning separately before any configuration change. No application version increment is required for documentation and development-infrastructure maintenance.
 
 Alternatives considered: stabilization-only work and reactive maintenance without a dedicated engineering phase. Workflow improvements are prioritized to reduce repeated maintenance friction without expanding product scope. Existing DD131-B residual verification limitations remain recorded.
+
+## DD133-A — Conservative CI optimization
+
+**Status:** Accepted — December 18, 2026. Activation remains conditional on validation.
+
+Recent Actions timing shows Playwright consumes most CI job execution, including documentation-only changes. Introduce an explicit, dependency-free documentation-only classifier and Markdown validation in advisory shadow mode while retaining the existing full `checks` job. Classify complete push or pull-request changes at verified revisions; route missing, uncertain, shared, risky or unrecognized changes to full CI. Require full validation for main integration and releases.
+
+Validate the classifier and document checks before activating the documentation fast path. Introduce a small affected-utility allowlist and shared smoke suite separately, compare selected tests with full regression, and benchmark two-shard execution before adopting it. Preserve full lint, type checking, Vitest and build checks for application changes. No repository settings, dependencies or application version changes are required for the shadow pilot.
