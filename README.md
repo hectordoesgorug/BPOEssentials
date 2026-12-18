@@ -1,5 +1,7 @@
 # BPO Essentials
 
+![BPO Essentials: Browser tools for BPO teams, virtual assistants, and remote workers.](docs/assets/readme-banner.svg)
+
 A modular web-based toolkit for BPO professionals, virtual assistants and remote workers.
 
 [Open BPO Essentials](https://bpo-essentials.vercel.app/) — Version 0.4.0 offers 46 browser-based utilities across twelve categories. No account is required.

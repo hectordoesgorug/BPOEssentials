@@ -70,7 +70,10 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
-  await expect(page.getByRole("link", { name: "BPO Essentials home" })).toBeVisible();
+  const brand = page.getByRole("link", { name: "BPO Essentials home" });
+  await expect(brand).toBeVisible();
+  await expect(brand).toContainText("BPO Essentials");
+  await expect(brand.locator("svg")).toHaveAttribute("aria-hidden", "true");
   const icon = page.locator('link[rel="icon"]');
   await expect(icon).toHaveAttribute("href", "/mark.svg");
   expect((await page.request.get("/mark.svg")).headers()["content-type"]).toContain("image/svg+xml");
