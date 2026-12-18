@@ -1456,3 +1456,15 @@ M20 is complete with residual verification risk accepted. Development and polish
 The actual hosted OCR worker response CSP, complete model-request and lazy-loading trace, and independent inspection of the downloaded hosted v4 backup were unavailable. Physical devices and native media permissions, additional native-browser acceptance, native screen-reader announcements, exhaustive Microsoft Word visual-fidelity comparison, and in-place production upgrade and rollback remain unverified. These limitations do not establish failed functionality. Production upgrade and rollback were deliberately not tested on real profiles.
 
 The analytics metadata discrepancy was investigated. No tracking integration or sampled analytics traffic was identified, and no application or hosting correction was established as necessary. DD131-B accepts residual risk within the recorded scope and does not establish exhaustive verification. M21 publication remains subject to separate authorization and the preview-first workflow.
+
+## DD132-A — Engineering and maintenance foundation
+
+**Status:** Accepted — December 18, 2026.
+
+Version 0.4.0 completes the initial four utility batches. Prioritize repository standards alignment, measured CI evaluation and stabilization ahead of additional features. Preserve browser-local processing, storage compatibility, protected integration and manual production promotion.
+
+Maintain a concise public README and a single authoritative source for each technical contract, decision, progress record and verification result. Retain suitable existing documentation equivalents rather than duplicating them.
+
+Evaluate affected Playwright selection and parallel sharding against measured full-suite performance. Preserve the required `checks` gate and full applicable regression coverage for main integration and release preparation. Evaluate dependency automation and code scanning separately before any configuration change. No application version increment is required for documentation and development-infrastructure maintenance.
+
+Alternatives considered: stabilization-only work and reactive maintenance without a dedicated engineering phase. Workflow improvements are prioritized to reduce repeated maintenance friction without expanding product scope. Existing DD131-B residual verification limitations remain recorded.
