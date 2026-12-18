@@ -19,8 +19,11 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      # Enable only after the docs-only path is separately approved.
-      DOCS_FAST_PATH: "false"
+      # Only develop pushes and pull requests into develop may use the docs lane.
+      DOCS_FAST_PATH: >-
+        ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/develop')
+            || (github.event_name == 'pull_request' && github.base_ref == 'develop'))
+            && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
