@@ -109,7 +109,7 @@ Product stabilization and v1.0.0 readiness remain future work. Corrections can j
 | High | Productivity | **Sales & Conversion Tracker:** record counts and calculate conversion rates with an explicit denominator such as calls or leads. |
 | High | Productivity | **QA & Call/Chat Audit Scorecard:** weighted criteria, not-applicable handling, and a separate critical-fail rule. |
 | Medium | Communication | **End-of-Day & Shift Handoff Generator:** copy-ready summaries of completed work, open items, blockers, and next actions. |
-| Medium | Developer | **Unit Converter:** common unit families and clear conversions, without network requests once loaded. Review the [reference converter](https://worktoolhub.vercel.app/tools/unit-converter) before finalizing interactions. |
+| Medium | Developer | **Unit Converter:** common unit families and clear conversions, without network requests once loaded. |
 | Medium | File | **File Encrypt/Decrypt:** evaluate password-based, on-device processing that never overwrites the original file. Document format limits and the absence of password recovery. |
 
 ### Career & Resources
