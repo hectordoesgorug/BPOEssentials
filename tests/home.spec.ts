@@ -74,6 +74,14 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   await expect(brand).toBeVisible();
   await expect(brand).toContainText("BPO Essentials");
   await expect(brand.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  const wordmark = brand.locator("svg");
+  await expect(wordmark.locator("text").last()).toHaveText("Essentials");
+  const wordmarkFits = await wordmark.evaluate((svg: SVGSVGElement) => {
+    const view = svg.viewBox.baseVal;
+    const text = svg.querySelector("text:last-of-type")?.getBBox();
+    return !!text && text.x + text.width <= view.x + view.width;
+  });
+  expect(wordmarkFits).toBe(true);
   const icon = page.locator('link[rel="icon"]');
   await expect(icon).toHaveAttribute("href", "/mark.svg");
   expect((await page.request.get("/mark.svg")).headers()["content-type"]).toContain("image/svg+xml");
