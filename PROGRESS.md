@@ -1,8 +1,26 @@
 # Project progress
 
+## 2026-12-18 — Version 0.4.1 release preparation
+
+The patch release combines the corrected site and repository branding with documentation and CI maintenance. Full CI remains required; the documentation-only fast path is disabled. The release does not add utilities or alter persisted data formats. Publication is pending preview acceptance, staged production verification, and manual promotion.
+
+## 2026-12-18 — Tailwind documentation source isolation
+
+[DD134-A](docs/DESIGN_DECISIONS.md#dd134-a--explicit-tailwind-documentation-isolation) restricts Tailwind source detection for four explicitly identified documentation files. Four isolated production builds using the locked dependencies and Node.js 26.13.0 verified that each Markdown probe affected the original CSS, none affected the CSS after exclusions, and the unmodified baseline and both excluded builds generated identical CSS (56,806 bytes; SHA-256 3a242071c3fc5b39d8e885e447798c03b33dfcb943ef4b5eb28d40885d3739f8). Temporary probes were removed. Lint, type checking and all 320 Vitest tests across 31 files passed. Local Chromium regression was unavailable because the pinned browser download failed; hosted full CI remains required. The exclusions are prepared for review; targeted CI remains inactive.
+
+## 2026-12-18 — CI documentation shadow evaluation
+
+[DD133-A](docs/DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) adopts conservative CI optimization. The documentation-only classifier and Markdown validator run as advisory shadow steps, preserving the existing full application checks. Historical timing of 30 recent CI runs identified Playwright as the main bottleneck (85.1% of job execution); validation and activation of any reduced execution path remain separate. See the [development guide](docs/DEVELOPMENT_GUIDELINES.md#ci-and-integration).
+
+[PR #12](https://github.com/hectordoesgorug/BPOEssentials/pull/12) integrated the shadow workflow into `develop` at `6523a9c2fa9e90a4d278bada23be8b82376a417e`. [Pull-request CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50212668421) and [post-merge push CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50213981467) both passed using Node.js 26.13.0: 17 shadow helper tests, 320 Vitest tests across 31 files and all 681 Chromium Playwright tests. Both events correctly classified the workflow and script changes as `full`; documentation-only validation was not applicable. Total run durations were 9m 07s and 9m 39s, respectively. A hosted documentation-only changeset is still needed to validate the other classification path. Full CI remains required; `main`, v0.4.0 and production were unchanged.
+
+## 2026-12-18 — Engineering maintenance
+
+The initial four utility batches are complete. Development shifts to repository maintainability, CI evaluation and stabilization under [DD132-A](docs/DESIGN_DECISIONS.md#dd132-a--engineering-and-maintenance-foundation). The documentation standards review aligns the README, development guide, repository instructions, security policy and file-safety guidance. CI targeting, dependency automation and code scanning require separate evaluation and authorization. Application version and storage formats remain unchanged.
+
 ## 2026-12-18 — Version 0.4.0 published
 
-M21 publication is complete. [GitHub Release v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) was published at 06:58:49 PHT (22:58:49 UTC on December 17), release ID `487144469`. [PR #9](https://github.com/hectordoesgorug/BPOEssentials/pull/9) merged at `9552afa4875919fbbf9d6f8568bbd8c9e30d6f38` and [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed. The annotated tag resolves to that revision. Production serves deployment `dpl_7BLZYa9p8piV4ctW8t8CPEmZ1KsJ`. See the [deployment record](docs/DEPLOYMENT.md#version-040-publication) for acceptance and recovery details. Repository synchronization remains pending verification.
+M21 publication is complete. [GitHub Release v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) was published at 06:58:49 PHT (22:58:49 UTC on December 17), release ID `487144469`. [PR #9](https://github.com/hectordoesgorug/BPOEssentials/pull/9) merged at `9552afa4875919fbbf9d6f8568bbd8c9e30d6f38` and [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed. The annotated tag resolves to that revision. Production serves deployment `dpl_7BLZYa9p8piV4ctW8t8CPEmZ1KsJ`. See the [deployment record](docs/DEPLOYMENT.md#version-040-publication) for acceptance and recovery details. Repository reconciliation through [PR #10](https://github.com/hectordoesgorug/BPOEssentials/pull/10) completed at `3a56573d08f3433be505d871d2814d928120edea`. Remote main and develop matched; [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50188045334) and [synchronization CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50192634103) passed. The published tag and production deployment remain unchanged.
 
 ## 2026-12-18 — v0.4.0 prepared locally
 

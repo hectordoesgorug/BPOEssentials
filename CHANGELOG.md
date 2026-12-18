@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- Refresh the site wordmark and favicon, and add a matching repository banner.
+- Improve repository documentation for development, security reporting, and safe file handling.
+- Pin GitHub Actions to exact commits and evaluate documentation-only changes without skipping the full CI suite.
+- Keep the existing 46 utilities, storage formats, and user data behavior unchanged.
+
 ## 0.4.0 — 2026-12-18
 
 ### New utilities
