@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import process from "node:process";
+import { fileURLToPath, URL } from "node:url";
 import { checkGate, classify, diffEntries, evaluate, git, validateMarkdown } from "./ci-shadow.mjs";
 
 function fixture(t) {
