@@ -99,6 +99,39 @@ M22 focuses on maintenance and development workflow improvements without additio
 
 Product stabilization and v1.0.0 readiness remain future work. Corrections can justify a 0.4.x release; any release candidate or version increment requires separate scope and readiness review.
 
+## Version 0.5.0 planning
+
+**Status:** Proposed final feature batch for the pre-1.0 series. Complete the current repository and documentation standards alignment first. Priorities guide specification; they do not commit features to shipping.
+
+| Priority | Category | Candidate and scope |
+| --- | --- | --- |
+| High | Communication | **Phone Number Formatter:** format numbers, look up country and area codes, and explain how to dial from a selected origin. |
+| High | Productivity | **Sales & Conversion Tracker:** record counts and calculate conversion rates with an explicit denominator such as calls or leads. |
+| High | Productivity | **QA & Call/Chat Audit Scorecard:** weighted criteria, not-applicable handling, and a separate critical-fail rule. |
+| Medium | Communication | **End-of-Day & Shift Handoff Generator:** copy-ready summaries of completed work, open items, blockers, and next actions. |
+| Medium | Developer | **Unit Converter:** common unit families and clear conversions, without network requests once loaded. Review the [reference converter](https://worktoolhub.vercel.app/tools/unit-converter) before finalizing interactions. |
+| Medium | File | **File Encrypt/Decrypt:** evaluate password-based, on-device processing that never overwrites the original file. Document format limits and the absence of password recovery. |
+
+### Career & Resources
+
+High-priority proposed category for BPO agents, virtual assistants, and freelancers. Prefer a curated reference collection over accounts or a crowdsourced directory.
+
+- **Résumé and cover letter builder:** generate output from user-entered details, with on-device processing and no automatic saving by default.
+- **Job search:** job-site directory and common interview questions.
+- **On the job:** BPO, call-center, VA, and freelance terminology, plus useful tools such as CRMs; prefer free options.
+- **Learning and certificates:** free courses and certificates where available. Distinguish free coursework from paid certificates.
+- **Suggested reading:** prioritize freely accessible articles and add a short book list.
+
+### Revisit deferred tools
+
+Review the [catalog](FEATURE_CATALOG.md) and [earlier feasibility decisions](DESIGN_DECISIONS.md#dd097-a--defer-background-removal). Prototype **Background Remover** against fine edges, product photos, and complex backgrounds. Evaluate **Internet Speed Test** only after identifying a measurement endpoint, expected bandwidth use, and the privacy implications of network requests. Neither is a release requirement until feasibility is verified. Grammar Checker remains deferred; Website Palette Extractor remains discarded, and Salary and Pay Calculator remains outside the standalone backlog.
+
+### Polish and pre-release acceptance
+
+After feature freeze, polish About, Install guidance, and small visual details, then complete a scoped cleanup and presentation review of the repository. Install guidance does not imply PWA or offline support; that scope remains separate.
+
+Run the final planned minor-release audit on the exact release candidate. Require full CI and tool-by-tool manual acceptance, including representative real desktop and mobile browsers, keyboard and assistive-technology workflows, data persistence and recovery, and file integrity and failure handling. Record unverified cases explicitly and complete go/no-go review before publication.
+
 ## Post-v0.3.0 — CI optimization
 
 **Status:** Historical CI analysis is complete. [DD133-A](DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) records a conservative, incremental approach. The documentation classifier and validator are advisory in shadow mode; all existing required checks remain unchanged. Fast-path activation, affected browser testing and sharding remain conditional on validation.
