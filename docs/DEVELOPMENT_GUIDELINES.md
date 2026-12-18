@@ -47,6 +47,10 @@ Start with focused checks for feedback, then run the applicable required checks.
 
 The [CI workflow](../.github/workflows/ci.yml) runs on pushes and pull requests targeting `develop` and `main`: clean dependency installation, lint, type checking, Vitest, production build, Chromium installation and Playwright regression tests across desktop, tablet and mobile viewports. The protected main branch requires the `checks` status. CI targeting and sharding remain subject to separate evaluation.
 
+The workflow includes an advisory documentation-only classifier and validator in shadow mode ([DD133-A](DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization)). It compares verified push or pull-request revisions, selects full validation by default, and checks modified allowlisted Markdown documents for structure, links, inbound heading references and diff whitespace. Changes to policy, licenses, workflows, unknown files, additions, renames or deletions remain full-path candidates. Unsupported or unavailable validation is reported rather than treated as a successful documentation check. Both shadow steps are advisory; every original required application check still runs.
+
+Run `node --test scripts/ci-shadow.test.mjs` to test the classifier and validator against isolated synthetic repositories. The pilot validates repository-style inline links and ATX headings; it is not a general Markdown renderer or external-link checker. Review its logged classification, result and reasons before considering activation.
+
 Use `develop` for development integration and protected `main` for approved production-ready changes. Follow the [preview-first workflow](DEPLOYMENT.md#approved-workflow): Git integration, release tagging and manual production promotion are separate operations. Automatic production-domain assignment remains disabled.
 
 ## Documentation

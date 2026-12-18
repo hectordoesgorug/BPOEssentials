@@ -101,7 +101,7 @@ Product stabilization and v1.0.0 readiness remain future work. Corrections can j
 
 ## Post-v0.3.0 — CI optimization
 
-**Status:** Evaluation planned under M22. Workflow changes remain conditional; no existing release gates are changed.
+**Status:** Historical CI analysis is complete. [DD133-A](DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) records a conservative, incremental approach. The documentation classifier and validator are advisory in shadow mode; all existing required checks remain unchanged. Fast-path activation, affected browser testing and sharding remain conditional on validation.
 
 The current workflow runs lint, type checking, the unit test suite, a production build and Chromium Playwright regression tests across desktop, tablet and mobile viewports on each development push. Evaluate ways to reduce feedback time without weakening release validation:
 
