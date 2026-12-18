@@ -1,8 +1,12 @@
 # Project progress
 
+## 2026-12-18 — Engineering maintenance
+
+The initial four utility batches are complete. Development shifts to repository maintainability, CI evaluation and stabilization under [DD132-A](docs/DESIGN_DECISIONS.md#dd132-a--engineering-and-maintenance-foundation). The documentation standards review aligns the README, development guide, repository instructions, security policy and file-safety guidance. CI targeting, dependency automation and code scanning require separate evaluation and authorization. Application version and storage formats remain unchanged.
+
 ## 2026-12-18 — Version 0.4.0 published
 
-M21 publication is complete. [GitHub Release v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) was published at 06:58:49 PHT (22:58:49 UTC on December 17), release ID `487144469`. [PR #9](https://github.com/hectordoesgorug/BPOEssentials/pull/9) merged at `9552afa4875919fbbf9d6f8568bbd8c9e30d6f38` and [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed. The annotated tag resolves to that revision. Production serves deployment `dpl_7BLZYa9p8piV4ctW8t8CPEmZ1KsJ`. See the [deployment record](docs/DEPLOYMENT.md#version-040-publication) for acceptance and recovery details. Repository synchronization remains pending verification.
+M21 publication is complete. [GitHub Release v0.4.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.0) was published at 06:58:49 PHT (22:58:49 UTC on December 17), release ID `487144469`. [PR #9](https://github.com/hectordoesgorug/BPOEssentials/pull/9) merged at `9552afa4875919fbbf9d6f8568bbd8c9e30d6f38` and [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed. The annotated tag resolves to that revision. Production serves deployment `dpl_7BLZYa9p8piV4ctW8t8CPEmZ1KsJ`. See the [deployment record](docs/DEPLOYMENT.md#version-040-publication) for acceptance and recovery details. Repository reconciliation through [PR #10](https://github.com/hectordoesgorug/BPOEssentials/pull/10) completed at `3a56573d08f3433be505d871d2814d928120edea`. Remote main and develop matched; [main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50188045334) and [synchronization CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50192634103) passed. The published tag and production deployment remain unchanged.
 
 ## 2026-12-18 — v0.4.0 prepared locally
 
