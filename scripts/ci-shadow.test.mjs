@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { classify, diffEntries, evaluate, git, validateMarkdown } from "./ci-shadow.mjs";
+import { fileURLToPath } from "node:url";
+import { checkGate, classify, diffEntries, evaluate, git, validateMarkdown } from "./ci-shadow.mjs";
 
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), "bpo-ci-shadow-"));
@@ -113,9 +115,10 @@ test("PR requires actual merge parents and checks both trees", t => {
   const event = { pull_request: { base: { ref: "develop", sha: base }, head: { sha: head } } };
   const input = { cwd: f.cwd, eventName: "pull_request", githubSha: tested, event };
   assert.equal(classify(input).classification, "documentation");
+  assert.equal(classify({ ...input, active: true }).classification, "documentation");
   assert.equal(classify({ ...input, githubSha: head }).classification, "full");
   event.pull_request.base.ref = "main";
-  assert.equal(classify(input).classification, "full");
+  assert.equal(classify({ ...input, active: true }).classification, "full");
   event.pull_request.base.ref = "develop";
   event.pull_request.base.sha = f.base;
   assert.equal(classify(input).classification, "full");
@@ -173,4 +176,84 @@ test("diff whitespace check reports failure without changing classification", t 
   const route = f.push();
   assert.equal(route.classification, "documentation");
   assert(evaluate(f.cwd, route).errors.includes("git diff --check failed"));
+});
+
+const cli = fileURLToPath(new URL("./ci-shadow.mjs", import.meta.url));
+
+function runRoute(f, { active = "true", before = f.base } = {}) {
+  const sha = f.run("rev-parse", "HEAD");
+  const eventPath = join(f.cwd, "event.json");
+  const output = join(f.cwd, "output");
+  writeFileSync(eventPath, JSON.stringify({ ref: "refs/heads/develop", before, after: sha }));
+  writeFileSync(output, "");
+  const result = spawnSync(process.execPath, [cli, "--route"], {
+    cwd: f.cwd, encoding: "utf8",
+    env: { ...process.env, DOCS_FAST_PATH: active, GITHUB_SHA: sha,
+      GITHUB_EVENT_NAME: "push", GITHUB_EVENT_PATH: eventPath, GITHUB_OUTPUT: output },
+  });
+  assert.ifError(result.error);
+  return { ...result, lane: readFileSync(output, "utf8").trim() };
+}
+
+test("disabled route does not publish a fast-path lane", t => {
+  const f = fixture(t);
+  f.write("README.md", "# Updated\n");
+  f.commit();
+  const result = runRoute(f, { active: "false" });
+  assert.equal(result.status, 0);
+  assert.equal(result.lane, "");
+  assert.match(result.stdout, /Full CI remains mandatory/);
+});
+
+test("active route allows only build-isolated existing Markdown", t => {
+  const f = fixture(t);
+  f.write("SECURITY.md", "# Security\n");
+  f.write("src/app/globals.css", "@import 'tailwindcss';\n");
+  const base = f.commit();
+  f.write("README.md", "# Updated\n");
+  const docsHead = f.commit();
+  let result = runRoute(f, { before: base });
+  assert.equal(result.status, 0);
+  assert.equal(result.lane, "lane=documentation");
+  f.write("SECURITY.md", "# Updated security\n");
+  const otherDoc = f.commit();
+  result = runRoute(f, { before: docsHead });
+  assert.equal(result.status, 0);
+  assert.equal(result.lane, "lane=full");
+  f.write("README.md", "# Mixed change\n");
+  f.write("src/app/globals.css", "@import 'tailwindcss';\n:root { color: red; }\n");
+  f.commit();
+  assert.equal(runRoute(f, { before: otherDoc }).lane, "lane=full");
+  assert.equal(runRoute(f, { before: "1".repeat(40) }).lane, "lane=full");
+});
+
+test("active broken documentation fails without falling back to a passing full run", t => {
+  const f = fixture(t);
+  f.write("README.md", "# Updated\n\n[Missing](docs/ROADMAP.md#missing)\n");
+  f.commit();
+  const result = runRoute(f);
+  assert.equal(result.status, 1);
+  assert.equal(result.lane, "lane=documentation");
+  assert.match(result.stdout, /missing heading/);
+  const final = spawnSync(process.execPath, [cli, "--gate"], { cwd: f.cwd, encoding: "utf8",
+    env: { ...process.env, DOCS_FAST_PATH: "true", CI_HELPER_OUTCOME: "success",
+      CI_ROUTE_OUTCOME: "failure", CI_LANE: "documentation", CI_FULL_PASSED: "true" } });
+  assert.ifError(final.error);
+  assert.equal(final.status, 1);
+  assert.match(final.stderr, /documentation validation did not pass/);
+});
+
+test("required gate rejects helper failure, missing outcomes, skipped checks and cancellation", () => {
+  const active = { active: true, helper: "success", route: "success", lane: "full", full: true };
+  assert.equal(checkGate(active), null);
+  assert.equal(checkGate({ ...active, lane: "documentation", full: false }), null);
+  assert.equal(checkGate({ ...active, active: false, route: "skipped", lane: "", full: true }), null);
+  assert.equal(checkGate({ ...active, route: "failure", lane: "" }), null);
+  assert(checkGate({ ...active, helper: "failure" }));
+  assert(checkGate({ ...active, route: "skipped", lane: "" }));
+  assert(checkGate({ ...active, route: "cancelled", lane: "" }));
+  assert(checkGate({ ...active, route: "failure", lane: "documentation" }));
+  assert(checkGate({ ...active, lane: "" }));
+  assert(checkGate({ ...active, full: false }));
+  assert(checkGate({ ...active, active: false, route: "skipped", lane: "", full: false }));
 });

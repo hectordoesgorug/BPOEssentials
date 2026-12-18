@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
 import process from "node:process";
 import console from "node:console";
@@ -15,6 +15,8 @@ const docs = new Set([
   "docs/FOUNDATION_SPEC.md", "docs/HOLIDAY_CALENDAR_DATA.md",
   "docs/PROJECT_SPEC.md", "docs/ROADMAP.md", "docs/TEST_PLAN.md",
 ]);
+// Only these documents have verified Tailwind build isolation (DD134-A).
+const activeDocs = new Set(["README.md", "CHANGELOG.md", "PROGRESS.md", "docs/ROADMAP.md"]);
 const isSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value) && !/^0+$/.test(value);
 export const git = (cwd, ...args) => execFileSync("git", args, {
   cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024, timeout: 15_000,
@@ -47,7 +49,7 @@ export function diffEntries(raw) {
 const diff = (cwd, old, head) => diffEntries(git(cwd, "diff", "--name-status", "-z", "--find-renames", old, head, "--"));
 
 // Only the exact tested revision and a complete, verifiable diff can qualify.
-export function classify({ cwd, eventName, event, githubSha }) {
+export function classify({ cwd, eventName, event, githubSha, active = false }) {
   const result = { event: eventName, base: null, head: null, tested: null, branch: null,
     classification: "full", reason: "", changes: [] };
   const full = reason => ({ ...result, reason });
@@ -86,7 +88,7 @@ export function classify({ cwd, eventName, event, githubSha }) {
       return full("Unsupported event or manual full run");
     }
     if (!result.changes.length) return full("No verified changes");
-    if (result.changes.some(e => e.status !== "M" || e.paths.length !== 1 || !docs.has(e.paths[0])))
+    if (result.changes.some(e => e.status !== "M" || e.paths.length !== 1 || !(active ? activeDocs : docs).has(e.paths[0])))
       return full("Non-allowlisted path, addition, rename, deletion or type change");
     // A mode change can be reported as M. Only regular, non-executable Markdown qualifies.
     for (const path of new Set(result.changes.flatMap(e => e.paths))) {
@@ -200,18 +202,47 @@ export function evaluate(cwd, classification) {
   return { status: result.errors.length ? "failed" : "passed", ...result };
 }
 
+export function checkGate({ active, helper, route, lane, full }) {
+  if (!active) return full ? null : "Required full checks did not all pass";
+  if (helper !== "success") return "Classifier self-tests did not pass; full checks required";
+  if (lane === "documentation")
+    return route === "success" ? null : "Required documentation validation did not pass";
+  if (route === "success" && lane !== "full")
+    return "CI routing did not return an expected result";
+  if (route !== "success" && route !== "failure")
+    return "CI routing was unexpectedly skipped or cancelled";
+  return full ? null : "Required full checks did not all pass";
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    const result = classify({ cwd: process.cwd(), eventName: process.env.GITHUB_EVENT_NAME,
-      event: JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")),
-      githubSha: process.env.GITHUB_SHA });
-    console.log("CI shadow classification:", JSON.stringify(result));
-    const validation = evaluate(process.cwd(), result);
-    console.log("CI shadow documentation validation:", JSON.stringify(validation));
-    console.log("Full CI remains mandatory in shadow mode.");
-    if (validation.status === "failed") process.exitCode = 1;
-  } catch (error) {
-    console.error("CI shadow evaluation unavailable; full CI remains mandatory:", JSON.stringify(String(error)));
-    process.exitCode = 1;
+  const [mode] = process.argv.slice(2);
+  const active = process.env.DOCS_FAST_PATH === "true";
+  if (mode === "--gate") {
+    const error = checkGate({ active,
+      helper: process.env.CI_HELPER_OUTCOME, route: process.env.CI_ROUTE_OUTCOME,
+      lane: process.env.CI_LANE, full: process.env.CI_FULL_PASSED === "true" });
+    if (error) {
+      console.error(error);
+      process.exitCode = 1;
+    }
+  } else {
+    const routing = mode === "--route" && active;
+    const label = routing ? "CI active" : "CI shadow";
+    try {
+      const result = classify({ cwd: process.cwd(), eventName: process.env.GITHUB_EVENT_NAME,
+        event: JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")),
+        githubSha: process.env.GITHUB_SHA, active: routing });
+      console.log(label + " classification:", JSON.stringify(result));
+      // Publish the selected lane before validation. A docs failure must not be
+      // reinterpreted as an unavailable classifier and hidden by a passing full run.
+      if (routing) appendFileSync(process.env.GITHUB_OUTPUT, "lane=" + result.classification + "\n");
+      const validation = evaluate(process.cwd(), result);
+      console.log(label + " documentation validation:", JSON.stringify(validation));
+      if (!routing) console.log("Full CI remains mandatory in shadow mode.");
+      if (validation.status === "failed") process.exitCode = 1;
+    } catch (error) {
+      console.error(label + " evaluation failed:", JSON.stringify(String(error)));
+      process.exitCode = 1;
+    }
   }
 }
