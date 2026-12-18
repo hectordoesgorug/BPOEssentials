@@ -62,7 +62,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .preference-status {
     @apply grid min-h-8 items-center sm:min-h-12;
     /* Reserve the same space when idle, even if the message wraps. */
-    &::before { content: "Updating preferences."; visibility: hidden; grid-area: 1 / 1; }
+    &::before { content: "Updating preferences…"; visibility: hidden; grid-area: 1 / 1; }
   }
   .card-grid {
     display: grid;
@@ -162,7 +162,7 @@ body:has(dialog[open]) { overflow: hidden; }
     background-color: var(--record-accent-color);
   }
   .accent-choice:has(input:checked) .accent-swatch::after {
-    content: "�";
+    content: "✓";
     color: var(--surface);
     font-size: 0.75rem;
     font-weight: 700;
