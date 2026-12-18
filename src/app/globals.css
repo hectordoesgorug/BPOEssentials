@@ -177,18 +177,14 @@ body:has(dialog[open]) { overflow: hidden; }
     @apply grid size-[clamp(44px,2.75rem,52px)] shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground;
   }
   .wordmark {
-    @apply inline-flex min-w-0 flex-wrap items-baseline gap-x-2 text-xl font-semibold tracking-tight;
-    line-height: 1.2;
-  }
-  .wordmark-o { position: relative; display: inline-block; }
-  .wordmark-o svg {
-    position: absolute;
-    inset: -0.13em auto auto 50%;
-    width: 1.13em;
-    height: 1.13em;
-    transform: translateX(-50%);
+    @apply block min-w-0 max-w-full;
+    width: 11rem;
     color: var(--foreground);
-    pointer-events: none;
+  }
+  .wordmark svg {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .page-intro { @apply mt-1 mb-7 text-[0.975rem] leading-6 text-muted-foreground; }
   .panel { @apply rounded-2xl border bg-surface; }
@@ -225,7 +221,7 @@ body:has(dialog[open]) { overflow: hidden; }
   }
 }
 @container (width < 18rem) {
-  header .wordmark { justify-content: center; text-align: center; margin: auto; }
+  header .wordmark { margin-inline: auto; }
   .panel { padding: 12px; }
   article.panel:has(> a) { padding: 0; }
   .tool-field, .data-action, .text-action { padding-inline: 8px; }
