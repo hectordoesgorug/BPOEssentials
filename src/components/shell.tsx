@@ -80,7 +80,7 @@ function Brand() {
   return (
     <span className="wordmark">
       <span className="sr-only">BPO Essentials</span>
-      <svg aria-hidden="true" focusable="false" viewBox="47 48 711 97">
+      <svg aria-hidden="true" focusable="false" viewBox="47 48 800 97">
         <g fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="96">
           <text x="50" y="133" className="fill-accent" textLength="128" lengthAdjust="spacingAndGlyphs">BP</text>
           <text x="215" y="133" className="fill-accent" textAnchor="middle">O</text>
