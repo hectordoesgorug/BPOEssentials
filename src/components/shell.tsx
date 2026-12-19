@@ -99,6 +99,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [compact, setCompact] = useState(false);
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
+  const isToolPage = path.startsWith("/tools/");
+  // Keep narrow pages outside the container so their existing queries stay unchanged.
   const preferences = useLocalPreferences(path);
   const [resetVersion, setResetVersion] = useState(0);
   const restoreResetFocus = useRef(false);
@@ -192,13 +194,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}>
             <Navigation compact={compact} expanded={expansion.open} toggle={toggleCategory} openSidebar={()=>setCompact(false)}/>
           </aside>
-          <main id="content" tabIndex={-1} className={cn(
-            "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
-            path === "/" ? "max-w-[90rem]" : "max-w-5xl",
-          )}>
-            <StorageNotice />
-            <div key={path + ":" + resetVersion}>{children}</div>
-          </main>
+          <div className={isToolPage ? "min-w-0 flex-1 min-[1280px]:@container" : "contents"}>
+            <main id="content" tabIndex={-1} className={cn(
+              "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
+              path === "/" ? "max-w-[90rem]" : "max-w-5xl",
+              isToolPage && "@[1280px]:max-w-none @[1280px]:px-8",
+            )}>
+              <StorageNotice />
+              <div key={path + ":" + resetVersion}>{children}</div>
+            </main>
+          </div>
         </div>
 
         <dialog
