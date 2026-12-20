@@ -103,7 +103,7 @@ The invoice layout uses `pdf-lib`’s standard Helvetica font references and Win
 
 Load processors lazily on feature use and serve workers and version-matched assets from the same origin. Use a sequential job with progress and cancellation, favor same-origin workers, and support a Canvas fallback where needed. Prefer static Canvas previews and PDF.js without WASM. Verify effective production CSP, network requests and worker startup on the protected preview. Keep source files and working contents in browser memory, with no application upload, remote processing or new service. Dispose of temporary resources on cancellation, clearing or navigation.
 
-Use the [current version 4 storage contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) for settings and tool IDs. Preserve transactional boundaries. Keep temporary tool content and generated assets outside persistent state and backups.
+Use the [version 4 preference contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) for settings and tool IDs. Preserve transactional boundaries. Keep temporary tool content and generated assets outside persistent state and backups. The development build adds a [separate invoice draft store](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
 
 The Holiday Calendar uses a small, validated, statically bundled date-only dataset. It does not fetch a calendar service or persist the selected country or month. Every supported country/year has explicit coverage metadata, a stated jurisdiction, verification date and source links; partial and unavailable coverage must never be rendered as a verified empty month. Keep observed dates separate from actual dates and use local Gregorian date construction for display. See the [coverage and source record](HOLIDAY_CALENDAR_DATA.md) and [calendar acceptance cases](TEST_PLAN.md#holiday-calendar).
 
@@ -178,3 +178,9 @@ PDF Compressor reports completed pages during raster rendering. Inspection, stru
 The OCR integration serves verified LSTM core variants and language files from the application origin. A native worker is created on request and terminated on completion or cancellation. Its response allows WebAssembly while the document policy remains restrictive. The worker messages follow the pinned Tesseract.js worker protocol.
 
 Word conversion reuses PDF read-only admission and PDF.js rendering. The DOCX generator loads on demand during conversion. Editable text changes invalidate the previous output and schedule a debounced generation job without repeating extraction. PDF Editor uses the existing write admission, coordinate transforms and pdf-lib page copying. Page IDs and overlay IDs remain stable through reordering. History retains immutable source and image references within the approved budgets.
+
+## Tool workspace and invoice draft
+
+The shared shell selects wide tool pages from the tool registry and uses a container query against the space remaining after the sidebar. At 1,280 CSS px of workspace, eligible tools use the full width with 32 px side padding. The compact tool set, diagnostics, remaining developer tools and non-tool routes retain the existing cap. Home and navigation remain unchanged.
+
+The invoice editor owns a debounced, separately validated draft in the version 5 IndexedDB `invoiceDraft` store. Writes compare a token inside the transaction, and tabs refresh on broadcast or focus. The draft and logo are excluded from backups. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for reset and recovery behavior.

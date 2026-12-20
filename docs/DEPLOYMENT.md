@@ -106,7 +106,7 @@ The first public release requires the shared foundation and all nine Batch 1 too
 
 Once the [Batch 2 migration](FOUNDATION_SPEC.md#batch-2-storage-and-backup) runs, rolling back production leaves each browser’s IndexedDB at version 2. The tagged 0.1.0 build reported unavailable storage in the [local rollback exercise](TEST_PLAN.md#release-candidate-verification). Returning to a compatible build on the same origin restored access. If this happens, stop editing in the older app, keep site data intact and return to a compatible build. Changes made in temporary storage will not migrate. Version 0.1.0 cannot import v2 backups. Check the recovery build against upgraded profiles before promotion. Retain a pre-upgrade v1 backup and preserve newer records in a v2 export for a compatible build. Never automatically downgrade or delete a database to recover access.
 
-The [current persistence contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) uses IndexedDB v4, preference schema 4 and backup format 4. The five stores share a 10 MiB saved-data budget. Backup imports accept formats 1–4 up to 12 MiB.
+The v0.4.0 [persistence contract](FOUNDATION_SPEC.md#current-persistence-contract-indexeddb-4) uses IndexedDB v4, preference schema 4 and backup format 4. The five stores share a 10 MiB saved-data budget. Backup imports accept formats 1–4 up to 12 MiB. The [development contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) adds an invoice draft store in IndexedDB 5.
 
 Recommend exporting a v0.2.1 backup before upgrading and closing older tabs. A deployment rollback does not downgrade IndexedDB. Version 0.2.1 cannot open the upgraded database or import a v4 backup. Keep site data intact and return to a v4-compatible build on the same origin to recover migrated records. A pre-upgrade backup can restore the earlier state in a build that supports its format. Never automatically downgrade or delete the database.
 
@@ -141,3 +141,9 @@ Do not enable application analytics, usage telemetry or external error reporting
 | Distribution | [Browser-hosted assessment](../THIRD_PARTY_NOTICES.md) accepted with limitations. | Reassess before distributing server binaries. |
 | GitHub | DD040 verified. Release CI passed for 0.1.0, 0.2.0, 0.2.1 and 0.3.0. | Require fresh CI for subsequent revisions. |
 | Production | Git-triggered staging and manual promotion verified. | Verify the recovery target and preference compatibility. Keep each new production build staged until separately approved. |
+
+## IndexedDB 5 compatibility
+
+The development build adds a separate invoice draft store. Preference schema and backup format remain 4. Close older tabs and export existing saved records before an in-place upgrade. Invoice drafts are excluded from backups, so download any required invoice PDFs separately.
+
+A deployment rollback leaves the browser database at version 5. Builds that open an earlier version cannot access it. Preserve site data and return to a compatible build on the same origin. Do not delete the upgraded database to force a rollback. Production upgrade and rollback have not been verified for this change.

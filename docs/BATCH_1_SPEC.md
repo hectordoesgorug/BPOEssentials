@@ -15,7 +15,7 @@ Purpose: assess text length and approximate delivery time for written or spoken 
 - Input: multiline plain text. Update statistics immediately when input changes.
 - Outputs: words, characters including whitespace, characters excluding whitespace, lines, sentences, paragraphs, estimated reading time and estimated speaking time.
 - Controls: clear text.
-- Technical baseline: count words as nonempty whitespace-delimited tokens; count characters as Unicode code points, not UTF-16 code units or grapheme clusters. Treat CRLF as one line separator for line counting; a nonempty input has one line plus its line separators. Paragraphs are nonempty groups separated by blank or whitespace-only lines. Sentence count is approximate; use a documented deterministic sentence-boundary method and test punctuation and abbreviations. Clearly distinguish estimates from exact statistics.
+- Count words as whitespace-delimited tokens containing a Unicode letter or number. Count characters as Unicode code points, not UTF-16 code units or grapheme clusters. Treat CRLF as one line separator for line counting; a nonempty input has one line plus its line separators. Paragraphs are nonempty groups separated by blank or whitespace-only lines. Sentence count is approximate; use a documented deterministic sentence-boundary method and test punctuation and abbreviations. Clearly distinguish estimates from exact statistics.
 - Reading and speaking estimates use 200 and 130 words per minute respectively, rounded to the nearest second. Show zero for empty input.
 
 Word and whitespace rules follow JavaScript `\s`, including tabs and nonbreaking spaces. Punctuation within a token doesn’t split a word. A combining mark counts separately, so precomposed é counts as one character and e followed by a combining acute accent counts as two. An emoji sequence can include multiple code points. CRLF counts as two characters and one line break in raw strings. CR, LF, U+2028 and U+2029 also separate lines. A trailing break adds a line.
@@ -24,7 +24,7 @@ Sentence estimates count spans containing a Unicode letter or number between run
 
 Acceptance cases: empty input returns zero statistics; "Hello world." returns 2 words, 12 characters, 11 non-whitespace characters, 1 line, 1 sentence and 1 paragraph; "a\n\nb" returns 2 words, 3 lines and 2 paragraphs. Test CRLF, tabs, punctuation, emoji, combining marks and long input. Verify estimates, live updates, clear behavior and absence of persistent content.
 
-The approved counter refinement adds Platform Limits and Top Keywords beneath the existing editor and statistics. The small bundled keyword stop-word list is manually curated in `src/lib/text.ts`; it is case-insensitive, Unicode-aware and does not change the existing whitespace-delimited word count. Show up to ten repeated words, ordered by frequency and then lowercase token order. Common English words are excluded by default and can be included with a control. Text and results remain temporary.
+The counter places statistics beneath the editor, with Platform Limits and Top Keywords alongside it when space permits. The small bundled keyword stop-word list is manually curated in `src/lib/text.ts`; it is case-insensitive, Unicode-aware and does not change the whitespace-delimited word count. Show up to ten repeated words, ordered by frequency and then lowercase token order. Common English words are excluded by default and can be included with a control. Text and results remain temporary.
 
 The shared [platform-limit catalog](../src/lib/platform-limits.ts) records source, content type, verification date and caveats. The current references were checked on 2026-12-15:
 
@@ -158,3 +158,9 @@ Acceptance cases: component encoding of "customer service & support" yields "cus
 ## Scope completion
 
 All nine first-release utilities are implemented. Integration, accessibility, browser and release checks remain open. Later-batch tools remain outside first-release scope.
+
+## Text workspace refinements
+
+Word Counter counts whitespace-delimited tokens containing a Unicode letter or number. Character counts use Unicode code points. Words in scripts without spaces may count as one token. Sentence counts are approximate and can split abbreviations and decimals. The editor groups live statistics below the input, with platform limits and repeated keywords alongside when space permits.
+
+Text Cleaner updates its output as options or input change and reports reductions in characters, spaces and logical lines. Case Converter includes dot.case and starts in Sentence case. Clearing or changing input does not persist tool content.

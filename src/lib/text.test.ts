@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cleanText, convertCase, countText, defaultCleaning, formats, topKeywords } from "./text";
+import { cleanText, cleaningReductions, convertCase, countText, defaultCleaning, formats, topKeywords } from "./text";
 
 test("empty input has no lines or time", () => {
   expect(Object.values(countText("")).every((value) => value === 0)).toBe(true);
@@ -21,7 +21,7 @@ test("blank lines separate paragraphs, CRLF counts as one break", () => {
 });
 
 test("counts code points and Unicode whitespace, without normalizing marks", () => {
-  expect(countText("é\u00a0e\u0301\t😀")).toMatchObject({ words: 3, characters: 6, nonWhitespace: 4 });
+  expect(countText("é\u00a0e\u0301\t😀")).toMatchObject({ words: 2, characters: 6, nonWhitespace: 4 });
   expect(countText("👩‍💻").characters).toBe(3);
 });
 
@@ -39,9 +39,9 @@ test("time estimates round to the nearest second for long text", () => {
   expect(countText("x ".repeat(5)).readingSeconds).toBe(2);
 });
 
-test("all nine conversion examples", () => {
+test("all ten conversion examples", () => {
   expect(formats.map((format) => convertCase("Hello World", format))).toEqual([
-    "Hello world", "hello world", "HELLO WORLD", "Hello World", "Hello World", "helloWorld", "HelloWorld", "hello_world", "hello-world",
+    "Hello world", "hello world", "HELLO WORLD", "Hello World", "Hello World", "helloWorld", "HelloWorld", "hello_world", "hello-world", "hello.world",
   ]);
   for (const format of formats) expect(convertCase("", format)).toBe("");
 });
@@ -66,6 +66,21 @@ test("separator formats retain other punctuation", () => {
 
 const none = { trim: false, collapse: false, blank: false, duplicates: false, join: false, removeEmoji: false, removeMarkers: false, removeHidden: false };
 const sample = "  Hello   world  \n\nHello world\nThank you  ";
+
+test.each([
+  ["hello !!! world", 2], ["!!!", 0], ["don't stop", 2], ["well-known phrase", 2],
+  ["Hello 😊 world", 2], ["Magandang umaga", 2], ["你好 world", 2],
+  ["123 + 😀", 1], ["e\u0301\t猫123\r\n!", 2], ["   ", 0],
+])("counts qualifying whitespace tokens in %s", (input, words) => {
+  expect(countText(input).words).toBe(words);
+});
+
+test("cleaning reductions count code points, horizontal spaces and logical lines", () => {
+  expect(cleaningReductions(" 😀  \r\n\tA", "😀\nA")).toEqual({ characters: 5, spaces: 4, lines: 0 });
+  expect(cleaningReductions("a\n\na", "a")).toEqual({ characters: 3, spaces: 0, lines: 2 });
+  expect(cleaningReductions("", "")).toEqual({ characters: 0, spaces: 0, lines: 0 });
+  expect(cleaningReductions("a", "longer\n")).toEqual({ characters: 0, spaces: 0, lines: 0 });
+});
 
 test("cleaning order applies normalization before deduplication and joining", () => {
   expect(cleanText(sample, defaultCleaning)).toBe("Hello world\nThank you");

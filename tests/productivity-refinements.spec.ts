@@ -206,6 +206,7 @@ test("note accent changes autosave with current text and survive reload", async 
   const listEntry = main(page).getByRole("button", { name: /Client notes/ });
   await expect(listEntry).toHaveClass(/record-accent-purple/);
   await listEntry.click();
+  await page.getByRole("button", { name: "Edit note" }).click();
   await expect(page.getByRole("radio", { name: "Purple" })).toBeChecked();
   await expect(page.locator("main section.record-accent-border.record-accent-purple")).toBeVisible();
   const toolbar = main(page).getByRole("toolbar", { name: "Note actions" });

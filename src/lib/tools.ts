@@ -326,7 +326,7 @@ export const tools: readonly Tool[] = [
     keywords: ["invoice","tax","discount","billing"],
     available: true,
   },
-  { id: "text-comparison", name: "Text Comparison", description: "Compare original and modified text and export a patch.", category: "Text Utilities", route: "/tools/text-comparison", icon: FileDiff, keywords: ["diff","changes","lines","words"], available: true },
+  { id: "text-comparison", name: "Text Diff", description: "Compare original and modified text and export a patch.", category: "Text Utilities", route: "/tools/text-comparison", icon: FileDiff, keywords: ["diff","changes","lines","words"], available: true },
   { id: "typing-speed-test", name: "Typing Speed Test", description: "Measure typing speed and accuracy with timed passages.", category: "Productivity", route: "/tools/typing-speed-test", icon: Keyboard, keywords: ["wpm","typing","practice"], available: true },
   { id: "keyboard-shortcut-directory", name: "Keyboard Shortcut Directory", description: "Search keyboard shortcuts for Windows, macOS and Linux.", category: "Productivity", route: "/tools/keyboard-shortcut-directory", icon: Keyboard, keywords: ["hotkeys","commands","keys"], available: true },
   { id: "random-number-generator", name: "Random Number Generator", description: "Generate secure random integers or decimals.", category: "Developer Utilities", route: "/tools/random-number-generator", icon: Shuffle, keywords: ["random","numbers","unique","decimal"], available: true },

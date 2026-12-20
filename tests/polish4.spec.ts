@@ -84,7 +84,7 @@ test("work hours overtime and resize presets retain their behavior",async({page}
   await page.getByRole("button",{name:"Calculate",exact:true}).click();
   await expect(page.getByRole("button",{name:"Duplicate shift 1"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Delete shift 1"})).toBeVisible();
-  await expect(page.getByLabel("Calculation summary").filter({hasText:"Net 37h 00m"})).toBeVisible();
+  await expect(page.getByLabel("Calculation summary").filter({hasText:"37h 00m"})).toBeVisible();
   await page.goto("/tools/image-resizer");
   await page.getByRole("button",{name:/Portrait post/}).click();
   await expect(page.getByLabel("Width",{exact:true})).toHaveValue("1080");

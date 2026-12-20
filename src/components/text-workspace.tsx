@@ -36,10 +36,11 @@ export function TextWorkspace({ id, children }: { id: string; children: React.Re
 
 const inputLimit = 200_000;
 
-export function SourceText({ value, onChange, onClear }: {
+export function SourceText({ value, onChange, onClear, children }: {
   value: string;
   onChange: (text: string) => void;
   onClear: () => void;
+  children?: React.ReactNode;
 }) {
   const [tooLong, setTooLong] = useState(false);
   return (
@@ -60,6 +61,7 @@ export function SourceText({ value, onChange, onClear }: {
           setTooLong(next.length > inputLimit);
           if (next.length <= inputLimit) onChange(next);
         }} />
+      {children}
       {tooLong && (
         <p role="alert" className="mt-3 text-sm text-error">
           Edit rejected. The limit is 200,000 UTF-16 units. Some emoji use two or more. Try a smaller section.
@@ -69,7 +71,7 @@ export function SourceText({ value, onChange, onClear }: {
   );
 }
 
-export function OutputText({ value, hint }: { value: string; hint: string }) {
+export function OutputText({ value, hint, summary }: { value: string; hint: string; summary?: React.ReactNode }) {
   const [feedback, setFeedback] = useState<{ text: string; message: string } | null>(null);
   const pending = useRef(0);
   if (feedback && feedback.text !== value) setFeedback(null);
@@ -91,6 +93,7 @@ export function OutputText({ value, hint }: { value: string; hint: string }) {
     <section className="panel flex flex-col p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="output">Output</label>
+        {summary && <div className="min-w-0 flex-1 text-right text-xs text-muted-foreground" role="status">{summary}</div>}
         <button {...controlledButton} className="text-action bg-selected text-accent enabled:hover:underline"
           onClick={copy} disabled={!value}>
           <Copy size={16} aria-hidden /> Copy Output

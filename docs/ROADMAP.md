@@ -101,11 +101,13 @@ Product stabilization and v1.0.0 readiness remain future work. Corrections can j
 
 ## Version 0.5.0 — Layout Redesign
 
-**Status:** Planned redesign of existing tool pages. No new tools are planned for this release.
+**Status:** Existing tool page refinements are in development. No new tools are planned for this release.
 
 Use more of the available workspace on large desktops while retaining comfortable outer margins and preserving mobile and tablet behavior. Removing gutters does not mean applying zero padding across the site.
 
 The Word Counter mockup is a design reference. Tool-by-tool specifications are pending.
+
+The current development changes refine the shared workspace and selected existing tools. Invoice drafts use separate local storage. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for backup and recovery limits. Release readiness and publication remain separate decisions.
 
 ## Version 0.6.0 — Feature batch planning
 

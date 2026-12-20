@@ -237,3 +237,9 @@ PDF-to-Word previews the admitted source immediately and starts conversion after
 PDF Editor places editing controls beside the larger page workspace on wider screens. Page operations sit above the preview. Narrow layouts stack the panels. Preview resizing leaves PDF-space coordinates unchanged.
 
 Editable Text prepares DOCX output automatically after conversion and after edits settle. Changes immediately invalidate the previous download. Preparation can be cancelled or retried, and downloading requires an explicit action. PDF Editor replaces Export PDF with Download PDF after validation. Document changes invalidate that download. Page navigation preserves it.
+
+## Tool reference refinements
+
+Text Comparison is displayed as Text Diff. Its route and stored tool ID remain unchanged. Keyboard Shortcut Directory includes additional platform and application references. Availability can vary by desktop environment, application and system settings. Follow the source links in the directory for the applicable platform.
+
+The development catalog contains 95 entries, up from 45. Windows has 30, macOS has 28 and Linux has 37. Linux entries identify GNOME, KDE Plasma, application-specific or common-app shortcuts where applicable.

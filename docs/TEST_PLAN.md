@@ -823,3 +823,11 @@ Local ESLint, TypeScript and the production build passed. Vitest passed 320 test
 Word checks cover aligned page navigation, automatic DOCX preparation, edited content, stale-download prevention, cancellation, retry and reset. Editor checks cover page controls, focus tooltips, object settings, validated export and invalidation after edits. Template checks cover the initial empty state, explicit selection, custom definitions and reset.
 
 Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels. All 24 layout measurements showed no page-level horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.
+
+## Version 0.5.0 workspace development verification
+
+The local production build passed ESLint, TypeScript and 331 Vitest tests across 31 files. The full Chromium run passed 705 tests across the desktop, tablet and mobile projects, with no failures or skips. Focused checks cover the shared width threshold, compact routes, invoice draft migration, navigation, conflicting writes, failed writes and confirmed reset.
+
+Chromium layout measurements covered seven tools at 320, 390, 768, 1,280, 1,520 and 1,920 CSS px in Light and Dark. All 84 measurements showed no page-level horizontal overflow. The desktop and narrow counter and invoice layouts were inspected. Chrome at 200% zoom was also checked on the counter, invoice, holiday calendar and cleaner. Each reported a 950 CSS px viewport and no page-level overflow.
+
+These checks use local synthetic data. Physical devices, native assistive technology, production upgrade and rollback remain unverified. The supplied invoice PDF was unavailable for direct binary comparison. The sample preview and generated PDF were checked by the automated invoice tests.

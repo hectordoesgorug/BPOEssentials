@@ -41,7 +41,7 @@ test("v3 IndexedDB upgrade preserves saved rows and applies v4 defaults", async 
   await ready(page);
   expect(await record(page)).toMatchObject({ revision: 13, generation: 5, state: { schemaVersion: 4, clockSchedules: {} } });
   const db = await page.evaluate(() => new Promise<{ version: number; stores: string[] }>((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 4);
+    const request = indexedDB.open("bpo-essentials", 5);
     request.onerror = () => reject(request.error);
     request.onblocked = () => reject(new Error("Unexpected blocked open"));
     request.onsuccess = () => {
@@ -51,7 +51,7 @@ test("v3 IndexedDB upgrade preserves saved rows and applies v4 defaults", async 
       resolve(result);
     };
   }));
-  expect(db).toEqual({ version: 4, stores: ["checklists", "hashtagCollections", "notes", "preferences", "templates"] });
+  expect(db).toEqual({ version: 5, stores: ["checklists", "hashtagCollections", "invoiceDraft", "notes", "preferences", "templates"] });
 });
 
 test("over-budget v3 migration aborts without changing the source database", async ({ page }) => {
@@ -186,7 +186,7 @@ test("version changes disconnect the old connection and a newer database stays p
   await page.goto("/settings");
   await ready(page);
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 5);
+    const request = indexedDB.open("bpo-essentials", 6);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => { request.result.close(); resolve(); };
   }));

@@ -66,8 +66,7 @@ test("summary and CSV include row details, totals, estimates and safe escaped la
   const result = calculateHours(rows, "480");
   const estimate = earningsEstimate(result.total, "150", "USD", "1.5");
   const summary = workHoursSummary(rows, result, "150", "USD", "1.5", estimate);
-  expect(summary).toContain("Paid break 0 min · Unpaid break 30 min");
-  expect(summary).toContain("Estimated earnings (USD");
+  expect(summary).toBe("Shift 1: 09:00–17:00, 7h 30m\nTotal: 7h 30m (7.50 hours)\nAmount: USD 1125.00");
   const csv = workHoursCsv(rows, result, "150", "USD", "1.5");
   expect(csv).toContain("\r\n");
   expect(csv).toContain(`"'=HYPERLINK(""a,b"", ""x"")\r\ncontinued"`);

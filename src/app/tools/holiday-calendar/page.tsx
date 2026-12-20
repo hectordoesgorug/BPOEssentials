@@ -68,7 +68,7 @@ export default function HolidayCalendar() {
 
       <section className="panel p-4 sm:p-5" aria-labelledby="holiday-month">
         <h2 id="holiday-month" aria-live="polite" className="mb-4 text-xl font-semibold">{monthLabel}</h2>
-        <table className="w-full table-fixed text-center">
+        <table className="w-full table-fixed border-collapse border border-border text-center [&_td]:border [&_td]:border-border [&_th]:border [&_th]:border-border">
           <caption className="sr-only">Calendar for {monthLabel}</caption>
           <thead>
             <tr>{weekdays.map((day) => <th key={day} scope="col" className="pb-2 text-xs font-medium text-muted-foreground sm:text-sm">

@@ -22,7 +22,7 @@ export function ShortcutDirectory() {
       <p role="status">{matches.length} shortcuts found.</p>
     </Panel>
     <Panel title="Shortcuts">
-      {matches.length ? <ul className="grid gap-2 md:grid-cols-2">{matches.map(s => <li key={s.app + s.action} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+      {matches.length ? <ul className="grid gap-2 md:grid-cols-2">{matches.map(s => <li key={JSON.stringify([s.system,s.app,s.action,s.keys])} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
         <div><strong>{s.action}</strong><p className="text-sm text-muted-foreground">{s.app} · {s.category}{s.note && " · " + s.note}</p></div>
         <kbd className="rounded border bg-background px-2 py-1">{s.keys}</kbd>
       </li>)}</ul> : <p>No shortcuts match these filters.</p>}

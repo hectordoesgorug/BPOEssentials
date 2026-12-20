@@ -3,6 +3,7 @@ import { useState } from "react";
 import { dates } from "@/lib/schedule";
 import { Calculate, Days, Panel } from "./workbench";
 import { usePreferences } from "./preferences";
+import { Segmented } from "./segmented";
 
 export { WorkHours } from "./work-hours-calculator";
 
@@ -13,13 +14,8 @@ export function DateCalculator() {
   const [start, from] = useState(""), [end, to] = useState(""), [amount, count] = useState("1");
   const [inclusive, include] = useState(false), [holidays, exclude] = useState("");
   return <Panel>
-    <label>Mode
-      <select value={mode} onChange={e => choose(e.target.value)}>
-        <option>Date Difference</option>
-        <option value="Calendar Days">Add/Subtract Calendar Days</option>
-        <option value="Working Days">Add/Subtract Working Days</option>
-      </select>
-    </label>
+    <Segmented label="Mode" value={mode} options={["Date Difference", "Calendar Days", "Working Days"]}
+      labels={{"Calendar Days":"Add/Subtract Calendar Days","Working Days":"Add/Subtract Working Days"}} onChange={choose} />
     <div className="fields">
       <label>Start date<input type="date" value={start} onChange={e => from(e.target.value)} /></label>
       {mode === "Date Difference" ? <label>End date<input type="date" value={end} onChange={e => to(e.target.value)} /></label> :

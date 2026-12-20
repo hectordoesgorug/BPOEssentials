@@ -18,7 +18,7 @@ test("additional overtime extends the shift once and flows into earnings and inv
   const snapshot:HoursSnapshot={rows:rows.map(row=>({...row,day:"Monday"})),result,rate:"12",currency:"USD",multiplier:"1.5"};
   expect(hoursInvoice(snapshot,"total","12","USD").total).toBe(12000n);
   expect(workHoursCsv(rows,result,"12","USD","1.5")).toContain('"120","600","540","420","120"');
-  expect(workHoursSummary(rows,result,"12","USD","1.5",earnings)).toContain("Additional overtime 120 min");
+  expect(workHoursSummary(rows,result,"12","USD","1.5",earnings)).toContain("additional overtime 120 min");
 });
 
 test("effective duration and dated overlap include additional overtime",()=>{

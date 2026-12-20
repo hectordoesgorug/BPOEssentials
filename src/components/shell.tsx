@@ -21,6 +21,10 @@ const pages = [
   { name: "Recently Used", route: "/recent", icon: History },
 ];
 const categories = groupTools(tools);
+const cappedTools = new Set(["world-clock", "time-zone-converter", "meeting-planner",
+  "date-working-days-calculator", "holiday-calendar", "focus-break-timer", "daily-checklist",
+  "notes", "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet"]);
+const expandedDeveloperTools = new Set(["json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]);
 
 type Category = Tool["category"];
 const shortCategories: Partial<Record<Category, string>> = {
@@ -99,7 +103,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [compact, setCompact] = useState(false);
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
-  const isToolPage = path.startsWith("/tools/");
+  const tool = tools.find(entry => entry.route === path);
+  const capped = !!tool && (cappedTools.has(tool.id) || tool.category === "Diagnostics" ||
+    (tool.category === "Developer Utilities" && !expandedDeveloperTools.has(tool.id)));
+  const isToolPage = path.startsWith("/tools/") && !capped;
   // Keep narrow pages outside the container so their existing queries stay unchanged.
   const preferences = useLocalPreferences(path);
   const [resetVersion, setResetVersion] = useState(0);

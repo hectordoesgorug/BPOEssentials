@@ -1482,3 +1482,9 @@ Validate the classifier and document checks before activating the documentation 
 **Status:** Accepted — December 18, 2026. Targeted CI activation remains separate.
 
 Exclude only README.md, CHANGELOG.md, PROGRESS.md and docs/ROADMAP.md from Tailwind source detection. Verify that changes to each file no longer affect generated CSS and that the exclusions preserve existing CSS output. Other documentation and uncertain changes retain full validation. Maintain the existing required CI workflow and release safeguards.
+
+## Tool workspace and invoice draft
+
+The shared shell measures workspace width after the sidebar. Eligible tools expand at 1,280 CSS px of workspace with 32 px gutters. Compact tools and non-tool pages keep their existing widths. Existing tool grids determine their own reflow.
+
+Store one invoice draft separately in IndexedDB 5 so editing can resume after navigation or reload. Keep preferences and backup format 4. Exclude the draft and logo from backups, preserve them during restore, and clear them on confirmed invoice reset or Clear All Data. Compare draft tokens inside write transactions to protect newer edits from stale tabs. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).

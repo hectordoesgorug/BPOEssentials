@@ -142,6 +142,8 @@ Recommend a v0.2.1 backup before upgrading. Rolling back the website leaves Inde
 
 ### Current persistence contract (IndexedDB 4)
 
+This contract describes the v0.4.0 release. The separate invoice draft in the current development build uses the [IndexedDB 5 contract](#invoice-draft-storage-indexeddb-5).
+
 The refinement candidate opens IndexedDB version **4** with five stores: preferences, templates, checklists, notes and hashtag collections. Preference schema and backup format are **4**. The serialized UTF-8 payload remains capped at 10 MiB and backup import at 12 MiB. World Clock uses fixed Monday–Friday, 09:00–17:00 hours; legacy customized clock schedules remain in preferences and backups for compatibility. The timer's existing `workplace` duration stores Lunch minutes: new installations default to 60, while existing values are retained. Notes and recurring checklists default to the neutral accent. Checklists include a separate one-off task list. Hashtag collections are explicit saved records with stable IDs and revisions. These records share the aggregate budget and replacement generation safeguards.
 
 Opening a valid version 2 or 3 database migrates preferences and records in one version-change transaction, creates the hashtag store, adds neutral note/checklist colors and empty one-off/hashtag collections, and advances the preference revision and replacement generation. Invalid rows, unexpected store layouts, blocked upgrades or a migrated payload over budget abort the transaction, leaving the prior database version authoritative. A fresh database uses the version 4 schema. The build imports backup formats 1, 2, 3 and 4; imports of formats 1–3 receive neutral colors, default clock schedule behavior and empty new collections. Format 4 exports all validated collections. Restore remains a full atomic replacement.
@@ -219,3 +221,11 @@ The remaining utilities reset their working state. Image quality remains shared 
 ## OCR and PDF workspace reset
 
 Image-to-Text, PDF-to-Word Converter and PDF Editor use the shared two-activation Reset with a five-second expiry. Reset cancels active work and clears the owning workspace, including previews, results and history. These tools add no IndexedDB stores or backup fields. Global preferences, favorites and recents remain intact.
+
+## Invoice draft storage (IndexedDB 5)
+
+The development build opens IndexedDB version 5 with the existing five stores and a separate `invoiceDraft` store. The version 4 upgrade adds the store in the version-change transaction without changing existing records. Earlier supported upgrades create it alongside the other stores. Preference schema and backup format remain 4, with imports of formats 1–4.
+
+The invoice editor saves one draft and an optional PNG, JPEG or WebP logo of up to 5 MiB in the current browser profile. It validates field bounds before writing and uses a token to detect competing writes. Failed or conflicting saves retain the editor contents and display a warning. Reload to review a draft changed in another tab. Browser storage is not encrypted by the app.
+
+The invoice draft is excluded from backup export and remains untouched when a backup is restored. Clear All Data and the confirmed invoice reset clear it. A tombstone prevents stale tabs from recreating a cleared draft. Currency and paper preferences remain in the preference record. Generated PDFs stay in memory.

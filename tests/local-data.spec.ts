@@ -37,7 +37,7 @@ function confirm(page: Page, name: string) {
 for (const [trigger, title, detail, action, feedback] of [
   ["Clear Recently Used", "Clear Recently Used?", "Your favorites and other preferences will stay the same.", "Clear Recently Used", "Recently Used cleared."],
   ["Clear All Data", "Clear all BPO Essentials data?", "This removes templates, notes, checklists", "Clear All Data", "Local data cleared."],
-  ["Restore backup", "Replace local data?", "This replaces all saved records and preferences.", "Replace local data", "Backup restored."],
+  ["Restore backup", "Replace local data?", "This replaces backed-up records and preferences. The separate invoice draft stays untouched.", "Replace local data", "Backup restored."],
 ]) {
   test(`reopened confirmation keeps its warning and action for ${trigger}`, async ({ page }) => {
     await seed(page);

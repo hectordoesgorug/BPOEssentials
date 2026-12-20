@@ -46,10 +46,12 @@ test("tool workspace follows available space beside the sidebar", async ({ page 
     expect(size.padding).toBe(workspace >= 1280 ? 32 : 56);
   }
 
-  const panels = await page.locator(".text-columns > *").evaluateAll(nodes =>
-    nodes.map(node => ({ top: node.getBoundingClientRect().top, left: node.getBoundingClientRect().left })));
-  expect(panels[0].top).toBeCloseTo(panels[1].top, 0);
-  expect(panels[1].left).toBeGreaterThan(panels[0].left);
+  const editor = await page.getByLabel("Original text").boundingBox();
+  const stats = await page.getByLabel("Live statistics").boundingBox();
+  const limits = await page.getByRole("region", { name: "Platform Limits" }).boundingBox();
+  expect(stats!.y).toBeGreaterThan(editor!.y);
+  expect(limits!.x).toBeGreaterThan(editor!.x + editor!.width);
+  await expect(page.getByLabel("Live statistics").locator("dd")).toHaveCount(8);
   await page.goto("/settings");
   const settings = await layout(page);
   expect(settings.width).toBe(1024);
@@ -70,6 +72,30 @@ test("representative tools keep controls and content within the page", async ({ 
   await page.goto("/tools/word-character-counter");
   expect((await layout(page)).overflow).toBe(false);
   // A 958 CSS px viewport models a 1916 px window at 200% browser zoom.
+});
+
+test("compact and expanded tool routes follow the shared width rule", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1920, height: 900 });
+  for (const route of [
+    "world-clock", "time-zone-converter", "meeting-planner", "date-working-days-calculator",
+    "holiday-calendar", "focus-break-timer", "daily-checklist", "notes",
+    "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet",
+    "device-information", "keyboard-tester", "password-generator",
+  ]) {
+    await page.goto("/tools/" + route);
+    await expect(page.locator("main h1")).toBeVisible();
+    const size = await layout(page);
+    expect(size.width, route).toBe(1024);
+    expect(size.overflow, route).toBe(false);
+  }
+  for (const route of ["word-character-counter", "invoice-generator", "json-formatter-validator",
+    "base64-encoder-decoder", "url-encoder-decoder"]) {
+    await page.goto("/tools/" + route);
+    const size = await layout(page);
+    expect(size.width, route).toBe(size.viewport - size.sidebar);
+    expect(size.padding, route).toBe(32);
+  }
 });
 test("PDF preview stays within the workspace at narrow and wide sizes", async ({ page }) => {
   const document = await PDFDocument.create();

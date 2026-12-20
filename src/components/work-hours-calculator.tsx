@@ -30,7 +30,7 @@ export function WorkHours() {
     if (!snapshot) return undefined;
     const earnings = earningsEstimate(snapshot.result.total, rate, currency, multiplier);
     return { key: calculationKey, result: snapshot.result, earnings,
-      summary: workHoursSummary(inputRows, snapshot.result, rate, currency, multiplier, earnings),
+      summary: workHoursSummary(rows, snapshot.result, rate, currency, multiplier, earnings),
       csv: workHoursCsv(inputRows, snapshot.result, rate, currency, multiplier) };
   });
   const current = calculation?.key === calculationKey ? calculation : undefined;
@@ -62,7 +62,7 @@ export function WorkHours() {
       const result = calculateHours(inputRows, threshold, mode);
       const earnings = earningsEstimate(result.total, rate, currency, multiplier);
       setCalculation({ key: calculationKey, result, earnings,
-        summary: workHoursSummary(inputRows, result, rate, currency, multiplier, earnings),
+        summary: workHoursSummary(rows, result, rate, currency, multiplier, earnings),
         csv: workHoursCsv(inputRows, result, rate, currency, multiplier),
       });
       publish({ rows: inputRows.map((row, i) => ({ ...row, day: rows[i].day })), result, rate, currency, multiplier });
@@ -150,7 +150,13 @@ export function WorkHours() {
         <button type="button" disabled={!current} onClick={() => current && download("work-hours.csv", current.csv, "text/csv")}>Export CSV</button>
       </div>
       {error && <p role="alert" className="text-error">{error}</p>}
-      {current && <output className="summary block" aria-label="Calculation summary">{current.summary}</output>}
+      {current && <div className="rounded-xl border bg-selected p-5" aria-label="Calculation summary">
+        <p className="text-sm text-muted-foreground">Total</p>
+        <p className="text-4xl font-bold tabular-nums">{Math.floor(current.result.total.net / 60)}h {String(current.result.total.net % 60).padStart(2, "0")}m</p>
+        <p>{(current.result.total.net / 60).toFixed(2)} hours in decimal</p>
+        {current.earnings && <div className="mt-3 border-t pt-3"><p className="text-sm text-muted-foreground">Earnings</p>
+          <p className="text-3xl font-bold text-accent">{moneyOrCode(current.earnings.total, current.earnings.minor, currency)}</p></div>}
+      </div>}
     </Panel>
   </div>;
 }

@@ -64,10 +64,10 @@ test("all case modes update live, copy explicitly and preserve source", async ({
   await ready(page);
   const input = "Hello World";
   await source(page).fill(input);
-  const formats = ["Sentence case", "lowercase", "UPPERCASE", "Title Case", "Capitalize Each Word", "camelCase", "PascalCase", "snake_case", "kebab-case"];
-  await expect(main(page).locator("section.panel").first().locator('button[aria-pressed]')).toHaveCount(9);
+  const formats = ["Sentence case", "lowercase", "UPPERCASE", "Title Case", "Capitalize Each Word", "camelCase", "PascalCase", "snake_case", "kebab-case", "dot.case"];
+  await expect(main(page).locator("section.panel").first().locator('button[aria-pressed]')).toHaveCount(10);
   await expect(output(page)).toHaveJSProperty("readOnly", true);
-  const results = ["Hello world", "hello world", "HELLO WORLD", "Hello World", "Hello World", "helloWorld", "HelloWorld", "hello_world", "hello-world"];
+  const results = ["Hello world", "hello world", "HELLO WORLD", "Hello World", "Hello World", "helloWorld", "HelloWorld", "hello_world", "hello-world", "hello.world"];
   for (const [index, expected] of results.entries()) {
     await main(page).getByRole("button", { name: new RegExp(`^${formats[index]}\\b`) }).click();
     await expect(output(page)).toHaveValue(expected);
@@ -75,7 +75,7 @@ test("all case modes update live, copy explicitly and preserve source", async ({
   }
   await button(page, "Copy Output").press("Enter");
   await expect(page.getByText("Output copied.")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello-world");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello.world");
   await expect(source(page)).toHaveValue(input);
   await button(page, "Clear").click();
   await expect(source(page)).toHaveValue("");
@@ -83,24 +83,20 @@ test("all case modes update live, copy explicitly and preserve source", async ({
   await expect(button(page, "Copy Output")).toBeDisabled();
 });
 
-test("clean only on request, discard stale output, handle denied copy and reset", async ({ page }) => {
+test("clean live, report reductions, handle denied copy and clear", async ({ page }) => {
   await page.goto(route(cleaner));
   await page.reload();
   await ready(page);
   const input = "  Hello   world  \n\nHello world\nThank you  ";
-  const run = button(page, "Clean Text");
   const copy = button(page, "Copy Output");
   const join = page.getByRole("checkbox", { name: "Remove line breaks" });
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
   await source(page).fill(input);
-  await expect(output(page)).toHaveValue("");
-  await run.press("Enter");
   await expect(output(page)).toHaveValue("Hello world\nThank you");
+  await expect(page.getByText(/Removed: .* characters/)).toBeVisible();
   await join.press("Space");
-  await expect(output(page)).toHaveValue("");
-  await expect(copy).toBeDisabled();
-  await run.click();
   await expect(output(page)).toHaveValue("Hello world Thank you");
+  await expect(copy).toBeEnabled();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) },
@@ -111,8 +107,7 @@ test("clean only on request, discard stale output, handle denied copy and reset"
   await expect(output(page)).toHaveValue("Hello world Thank you");
   await expect(source(page)).toHaveValue(input);
   await source(page).fill("changed");
-  await expect(output(page)).toHaveValue("");
-  await expect(copy).toBeDisabled();
+  await expect(output(page)).toHaveValue("changed");
   await button(page, "Clear").click();
   await expect(join).not.toBeChecked();
   await expect(source(page)).toHaveValue("");
@@ -171,7 +166,6 @@ test("only theme and visits survive text entry, settings navigation and backup",
     if (id === converter) await main(page).getByRole("button", { name: /^snake_case\b/ }).click();
     if (id === cleaner) {
       await page.getByRole("checkbox", { name: "Remove line breaks" }).check();
-      await button(page, "Clean Text").click();
     }
     await expect(main(page).locator("b")).toHaveCount(0);
     await expect(page).toHaveURL(route(id));
@@ -194,7 +188,7 @@ test("only theme and visits survive text entry, settings navigation and backup",
   await page.goto(route(converter));
   await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "light");
   await expect(source(page)).toHaveValue("");
-  await expect(main(page).getByRole("button", { name: /^UPPERCASE\b/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(main(page).getByRole("button", { name: /^Sentence case\b/ })).toHaveAttribute("aria-pressed", "true");
 });
 
 for (const id of ["caption-formatter", "hashtag-organizer"]) {

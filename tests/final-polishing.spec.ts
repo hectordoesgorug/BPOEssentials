@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { tools } from "../src/lib/tools";
 import { PDFDocument, PDFName } from "pdf-lib";
 
-test("Home and Favorites keep their caps while tools fill wide workspaces",async({page})=>{
+test("Home, Favorites and Notes retain their content caps",async({page})=>{
   await page.setViewportSize({width:1920,height:900});await page.goto("/");
   const main=page.locator("main#content");
   await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1440);
@@ -18,7 +18,7 @@ test("Home and Favorites keep their caps while tools fill wide workspaces",async
     return {width:box.width,available:document.documentElement.clientWidth-sidebar.right,
       left:box.left===sidebar.right,right:box.right===document.documentElement.clientWidth,
       padding:[style.paddingLeft,style.paddingRight]};
-  })).toEqual({width:1680,available:1680,left:true,right:true,padding:["32px","32px"]});
+  })).toEqual({width:1024,available:1680,left:false,right:false,padding:["56px","56px"]});
 });
 
 test("directory uses available content width for its columns",async({page})=>{

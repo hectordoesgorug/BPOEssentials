@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Refine tool widths, text statistics, time-zone controls, notes, timers and work-hours summaries.
+- Add a replaceable invoice sample and a locally saved invoice draft with responsive PDF preview.
+- Expand keyboard shortcut references and rename Text Comparison to Text Diff. Preserve its route and saved tool ID.
+- Upgrade IndexedDB to version 5 for the separate invoice draft. Preference and backup formats remain at version 4.
+
 ## 0.4.1
 
 - Refresh the site wordmark and favicon, and add a matching repository banner.

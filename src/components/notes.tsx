@@ -110,6 +110,7 @@ export function Notes() {
   const { selected, select, draft, edit, status, flush, close, report } = useContext(Context)!;
   const [q, search] = useState(""), [sort, order] = useState("updatedAt");
   const [copyMessage, setCopyMessage] = useState("");
+  const [editing, setEditing] = useState(false);
   const rows = snapshot?.records?.notes ?? [];
   const note = draft?.note ?? rows.find(n => n.id === selected);
   const visible = rows.filter(n => (n.title + " " + n.body).toLowerCase().includes(q.toLowerCase())).sort((a, b) =>
@@ -128,7 +129,7 @@ export function Notes() {
           <button
             className="primary"
             disabled={!durable || !!draft}
-            onClick={() => edit({ ...fresh(), title: "", body: "", pinned: false, accent: "neutral" }, true)}>New note</button>
+            onClick={() => { setEditing(true); edit({ ...fresh(), title: "", body: "", pinned: false, accent: "neutral" }, true); }}>New note</button>
           <label>Search notes<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
           <Segmented label="Sort by" options={["Last modified","Created","Title"]}
             value={sort==="updatedAt"?"Last modified":sort==="createdAt"?"Created":"Title"}
@@ -141,6 +142,7 @@ export function Notes() {
             className={`record-accent-border ${accentClass(n.accent)} text-left ${n.id === selected ? "bg-selected" : "bg-surface"}`}
             onClick={() => {
               select(n.id);
+              setEditing(false);
               report("");
             }}>
             <span className="record-accent-heading font-semibold">{n.pinned ? "Pinned · " : ""}{n.title || "Untitled"}</span><br />
@@ -153,7 +155,7 @@ export function Notes() {
       </EmptyState> : <Panel><p role="status">{!snapshot ? "Loading notes..." : "Storage unavailable."}</p></Panel>)}
       {note && <Panel className={`record-accent-border ${accentClass(note.accent)}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button disabled={!!pending} onClick={close}>Back to notes</button>
+          <button disabled={!!pending} onClick={() => { close(); setEditing(false); }}>Back to notes</button>
           <div className="flex shrink-0 items-center gap-1" role="toolbar" aria-label="Note actions">
             <button className="icon-button" title={note.pinned ? "Unpin note" : "Pin note"} aria-label={note.pinned ? "Unpin note" : "Pin note"} aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
               <Pin size={20} fill={note.pinned ? "currentColor" : "none"} aria-hidden />
@@ -168,12 +170,19 @@ export function Notes() {
             <button className="icon-button text-error" title="Delete note" aria-label="Delete note" disabled={!!draft || !durable || !!pending} onClick={() => remove(note)}><Trash2 size={20} aria-hidden /></button>
           </div>
         </div>
+        {!editing && !draft ? <>
+          <h2 className="text-lg font-semibold">{note.title || "Untitled"}</h2>
+          <div className="whitespace-pre-wrap break-words">{note.body}</div>
+          <button type="button" onClick={() => setEditing(true)}>Edit note</button>
+        </> : <>
         <AccentSelector name="note-accent" value={note.accent ?? "neutral"}
           onChange={accent => edit({ ...note, accent })} />
         <label>Note title
           <input maxLength={200} value={note.title} onChange={e => edit({ ...note, title: e.target.value })} />
         </label>
         <NoteBody key={note.id} value={note.body} onChange={body => edit({ ...note, body })} />
+        {!draft && <button type="button" onClick={() => setEditing(false)}>Preview</button>}
+        </>}
         <small>{counts.words} words · {counts.characters} characters<br />Created
           {new Date(note.createdAt).toLocaleString()}<br />Modified
           {new Date(note.updatedAt).toLocaleString()}

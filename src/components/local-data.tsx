@@ -1,6 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { openPreferences } from "@/lib/preference-store";
+import { readInvoice } from "@/lib/invoice-draft";
 import { controlledButton } from "@/lib/utils";
 import { Download, History, Trash2, Upload } from "lucide-react";
 import { backup, backupLimit, importData, type Snapshot } from "../lib/preferences";
@@ -9,7 +11,7 @@ import { usePreferences } from "./preferences";
 const confirmations = {
   restore: {
     title: "Replace local data?",
-    detail: "This replaces all saved records and preferences. Existing data won’t be merged.",
+    detail: "This replaces backed-up records and preferences. The separate invoice draft stays untouched. Existing records won’t be merged.",
     button: "Replace local data",
   },
   recent: {
@@ -19,7 +21,7 @@ const confirmations = {
   },
   reset: {
     title: "Clear all BPO Essentials data?",
-    detail: "This removes templates, notes, checklists, favorites, recent tools and tool settings and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
+    detail: "This removes templates, notes, checklists, the invoice draft, favorites, recent tools and tool settings and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
     button: "Clear All Data",
   },
 };
@@ -56,6 +58,26 @@ export function LocalData() {
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
+  const [invoiceUsage, setInvoiceUsage] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (snapshot?.status !== "ready") return;
+    let active = true;
+    async function refresh() {
+      try {
+        const db = await openPreferences(() => {});
+        try {
+          const { value } = await readInvoice(db);
+          const size = value ? new TextEncoder().encode(JSON.stringify({ ...value, logo: value.logo?.name })).length + (value.logo?.blob.size ?? 0) : null;
+          if (active) setInvoiceUsage(size);
+        } finally { db.close(); }
+      } catch { if (active) setInvoiceUsage(undefined); }
+    }
+    void refresh();
+    let channel: BroadcastChannel | undefined;
+    try { channel = new BroadcastChannel("bpo-essentials:preferences"); channel.onmessage = () => void refresh(); } catch { /* Focus refresh remains available. */ }
+    window.addEventListener("focus", refresh);
+    return () => { active = false; channel?.close(); window.removeEventListener("focus", refresh); };
+  }, [snapshot?.status, snapshot?.revision]);
   const unavailable = !snapshot || snapshot.status === "unavailable" ||
     (snapshot.status === "unsupported" && snapshot.source === "database");
   const busy = !!outstanding || saving || reading;
@@ -151,12 +173,14 @@ export function LocalData() {
         Data stays in this browser profile for this site’s origin. It won’t sync across devices.
         Clearing browser data can remove it. Local storage isn’t encrypted by the app and can be read by scripts or software with access.
       </p>
+      <p className="mt-2 text-sm">Separate invoice draft · {invoiceUsage === undefined ? "Usage unavailable" :
+        invoiceUsage === null ? "No draft saved" : "About " + invoiceUsage.toLocaleString() + " bytes stored"}</p>
       <div className="my-5 border-y py-5">
         <h3 className="font-semibold">Backup and restore</h3>
         <p className="mt-1 mb-4 text-sm leading-6 text-muted-foreground">
           Backups may contain private notes, tasks, templates and preferences. Keep them safe.
           {snapshot && snapshot.status !== "ready" && " Export includes temporary preferences only. "}
-          Restore replaces all saved data with a JSON backup up to 12 MiB. A retired copy from older versions stays until Clear All Data.
+          Restore replaces backed-up records and preferences from a JSON file up to 12 MiB. The separate invoice draft stays untouched. A retired copy from older versions stays until Clear All Data.
         </p>
         <div className="flex flex-wrap gap-3">
           <button {...controlledButton} className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>

@@ -330,10 +330,10 @@ test("appearance follows the OS, supports overrides and persists on reload", asy
   expect(storage.cookies).toEqual([]);
   expect(storage.origins).toHaveLength(1);
   expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual([]);
-  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 4 }]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 5 }]);
   expect(storage.origins[0]).toMatchObject({
     indexedDB: [{ name: "bpo-essentials", stores: [
-      { name: "checklists", records: [] }, { name: "hashtagCollections", records: [] }, { name: "notes", records: [] },
+      { name: "checklists", records: [] }, { name: "hashtagCollections", records: [] }, { name: "invoiceDraft", records: [] }, { name: "notes", records: [] },
       { name: "preferences", records: [{ key: "state" }] }, { name: "templates", records: [] },
     ] }],
   });

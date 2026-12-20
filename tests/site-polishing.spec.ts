@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 async function database(page: Page, seed = false) {
   return page.evaluate(async seed => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("bpo-essentials", 4);
+      const request = indexedDB.open("bpo-essentials", 5);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -56,6 +56,7 @@ test("confirmed resets clear only the current store and synchronize tabs", async
   await other.goto("/tools/notes");
   await expect(other.getByRole("button", { name: /Private note/ })).toBeVisible();
   await other.getByRole("button", { name: /Private note/ }).click();
+  await other.getByRole("button", { name: "Edit note" }).click();
   await other.getByLabel("Note title").fill("Pending edit");
   const reset = page.locator("[data-tool-reset]");
   await reset.click();

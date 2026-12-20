@@ -58,16 +58,16 @@ export function workHoursCsv(rows: ShiftInput[], result: HoursResult, rateRaw: s
   return lines.map((cells, rowIndex) => cells.map((cell, i) => csvCell(String(cell), rowIndex > 0 && i === 1)).join(",")).join("\r\n") + "\r\n";
 }
 
-export function workHoursSummary(rows: ShiftInput[], result: HoursResult, rateRaw: string, currency: Currency, multiplierRaw: string, earnings: Earnings | null) {
+export function workHoursSummary(rows: (ShiftInput & { day?: string })[], result: HoursResult, _rate: string, currency: Currency, _multiplier: string, earnings: Earnings | null) {
+  const duration = (n: number) => Math.floor(n / 60) + "h " + String(n % 60).padStart(2, "0") + "m";
   const entries = rows.map((row, i) => {
-    const minutes = result.rows[i];
-    return [`Shift ${i + 1}${row.task?.trim() ? ` · ${row.task.trim()}` : ""}: ${row.startDate || "Undated"} ${row.start}–${row.endDate || ""} ${row.end} · Paid break ${row.paid} min · Unpaid break ${row.unpaid} min · Additional overtime ${row.extra || "0"} min`,
-      `Gross ${formatDuration(minutes.gross)} · Net ${formatDuration(minutes.net)} · Regular ${formatDuration(minutes.regular)} · Overtime ${formatDuration(minutes.overtime)}`].join("\n");
+    const label = row.startDate || row.day || "Shift " + (i + 1);
+    const end = row.endDate && row.endDate !== row.startDate ? row.endDate + " " + row.end : row.end;
+    const overnight = (!row.endDate || row.endDate === row.startDate) && row.end <= row.start ? " (overnight)" : "";
+    const extra = Number(row.extra || 0) > 0 ? " (additional overtime " + row.extra + " min)" : "";
+    return label + ": " + row.start + "–" + end + overnight + ", " + duration(result.rows[i].net) + extra;
   });
-  const threshold = result.mode === "per-shift" ? `${result.threshold} minutes per shift` : `${result.threshold} minutes for the entered group of shifts`;
-  const summary = [`Mode: ${result.mode === "per-shift" ? "Per shift" : "Total period"} · Threshold: ${threshold}`,
-    ...entries, `TOTAL — entered group of ${rows.length} shifts`,
-    `Gross ${formatDuration(result.total.gross)} · Net ${formatDuration(result.total.net)} · Regular ${formatDuration(result.total.regular)} · Overtime ${formatDuration(result.total.overtime)}`];
-  if (earnings) summary.push(`Estimated earnings (${currency}, rate ${rateRaw}/hour, overtime ×${multiplierRaw}): Regular ${moneyOrCode(earnings.regular, earnings.minor, currency)} · Overtime ${moneyOrCode(earnings.overtime, earnings.minor, currency)} · Total ${moneyOrCode(earnings.total, earnings.minor, currency)}`);
-  return summary.join("\n\n");
+  entries.push("Total: " + duration(result.total.net) + " (" + (result.total.net / 60).toFixed(2) + " hours)");
+  if (earnings) entries.push("Amount: " + moneyOrCode(earnings.total, earnings.minor, currency));
+  return entries.join("\n");
 }

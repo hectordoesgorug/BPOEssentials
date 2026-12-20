@@ -42,6 +42,7 @@ test("note markers preview safely and survive reload", async ({ page }) => {
   expect(exported).toContain("**bold** ++under++");
   await page.reload();
   await page.getByRole("button", { name: /Untitled/ }).click();
+  await page.getByRole("button", { name: "Edit note" }).click();
   await expect(page.getByLabel("Note body")).toHaveValue(/\*\*bold\*\*/);
 });
 

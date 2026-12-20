@@ -1,5 +1,11 @@
 # Project progress
 
+## 2026-12-18 — Version 0.5.0 workspace refinements
+
+The local development build expands eligible tool workspaces, refines existing tool interfaces and adds a separate invoice draft store. No utilities or dependencies were added. Preference and backup formats remain at version 4; IndexedDB advances to version 5. The invoice draft is excluded from backups. See the [storage contract](docs/FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+
+Release publication remains unapproved. Verification results and remaining limits are recorded in the [test plan](docs/TEST_PLAN.md).
+
 ## 2026-12-18 — Version 0.4.1 release preparation
 
 The patch release combines the corrected site and repository branding with documentation and CI maintenance. Full CI remains required; the documentation-only fast path is disabled. The release does not add utilities or alter persisted data formats. Publication is pending preview acceptance, staged production verification, and manual promotion.

@@ -114,7 +114,7 @@ export function TimerTool() {
           {mode === "pomodoro" ? "Pomodoro" : mode === "lunch" ? "Lunch" : phases[mode]}
         </button>)}
     </div>
-    <div className="summary text-center">
+    <div className="summary mx-auto w-full max-w-3xl text-center">
       <h2>{phases[timer.phase]}</h2>
       <div role="timer" className="text-5xl font-semibold">{display}</div>
       <div className="mx-auto mt-4 w-full max-w-2xl">
@@ -127,10 +127,9 @@ export function TimerTool() {
       {timer.mode === "pomodoro" && <p>{timer.completed} of 4 focus sessions complete</p>}
     </div>
     <div className="actions justify-center">
-      <button className="primary" onClick={active ? pause : start}>
+      <button className="primary min-h-12 px-6 text-base" onClick={active ? pause : start}>
         {active ? "Pause" : timer.paused ? "Resume" : "Start"}
       </button>
-      <button onClick={() => reset(timer.mode)}>Reset timer</button>
     </div>
     <h2>Durations in minutes</h2>
     <div className="fields">

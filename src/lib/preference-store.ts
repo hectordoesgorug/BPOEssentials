@@ -1,6 +1,7 @@
 import { bytes, empty, fields, serialized, storageLimit, stores, validRecords, type Collections, type Item, type Store } from "./records";
 import { resetDue } from "./productivity";
 import { resetPreferences, resetStore } from "./tool-reset";
+import { invoiceStore, clearInvoice } from "./invoice-draft";
 import {
   migrate, migrateV2, migrateV3, defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
   type Mutation, type Preferences, type Snapshot,
@@ -11,7 +12,7 @@ const key = "state";
 
 export function openPreferences(disconnected: (message: string) => void): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 4);
+    const request = indexedDB.open("bpo-essentials", 5);
     let blocked = false;
     request.onblocked = () => {
       blocked = true;
@@ -21,10 +22,16 @@ export function openPreferences(disconnected: (message: string) => void): Promis
       const tx = request.transaction!;
       if (blocked) return tx.abort();
       const db = request.result;
+      if (event.oldVersion === 4) {
+        if (db.objectStoreNames.length !== 5 || ![storeName, ...stores].every(name => db.objectStoreNames.contains(name))) return tx.abort();
+        db.createObjectStore(invoiceStore);
+        return;
+      }
       if (event.oldVersion === 2 || event.oldVersion === 3) {
         const oldStores = ["templates", "checklists", "notes"];
         if (db.objectStoreNames.length !== 4 || ![storeName, ...oldStores].every(name => db.objectStoreNames.contains(name))) return tx.abort();
         db.createObjectStore("hashtagCollections", { keyPath: "id" });
+        db.createObjectStore(invoiceStore);
         const records = empty();
         for (const name of oldStores) {
           const all = tx.objectStore(name).getAll();
@@ -58,6 +65,7 @@ export function openPreferences(disconnected: (message: string) => void): Promis
       if (event.oldVersion === 0) db.createObjectStore(storeName);
       if (db.objectStoreNames.length !== 1 || !db.objectStoreNames.contains(storeName)) return tx.abort();
       for (const name of stores) db.createObjectStore(name, { keyPath: "id" });
+      db.createObjectStore(invoiceStore);
       if (!event.oldVersion) return;
       const store = tx.objectStore(storeName);
       const read = store.openCursor(key);
@@ -118,7 +126,7 @@ type Result = { snapshot: Snapshot; written: boolean; error?: string };
 // Keep every dependent write in the request callback while the transaction is active.
 export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutation): Promise<Result> {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([storeName,...stores], action === "read" ? "readonly" : "readwrite");
+    const tx = db.transaction([storeName,...stores,invoiceStore], action === "read" ? "readonly" : "readwrite");
     const store = tx.objectStore(storeName);
     let result: Result;
     let failure: unknown;
@@ -162,6 +170,7 @@ export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutati
         let generation = current.generation ?? 0;
         if (typeof action !== "string") {
           if (action.action === "restore" || action.action === "reset") {
+            if (action.action === "reset") clearInvoice(tx);
             generation++;
             for (const name of stores) {
               const target = tx.objectStore(name);
@@ -172,6 +181,7 @@ export function transact(db: IDBDatabase, action: "initialize" | "read" | Mutati
               for (const row of records[name]) target.add(row);
             }
           } else if (action.action === "tool-reset") {
+            if (action.id === "invoice-generator") clearInvoice(tx);
             next = resetPreferences(current.state, action.id);
             const name = resetStore(action.id);
             if (name) {

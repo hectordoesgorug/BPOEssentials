@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Panel } from "../workbench";
 import { usePreferences } from "../preferences";
 import { batchSettings, withBatchSettings } from "@/lib/preferences";
@@ -11,6 +11,8 @@ import type { PdfHandle } from "@/lib/batch3/pdf-client";
 import { Picker } from "./shared";
 import { HoursImport } from "./hours-import";
 import { SegmentedTabs } from "../segmented";
+import { useInvoiceDraft } from "./use-invoice-draft";
+import { logoLimit, type SavedInvoice } from "@/lib/invoice-draft";
 
 const blankLine = ():InvoiceLine=>({description:"",quantity:"1",unitPrice:"0"});
 const smallPreview={input:0,total:0,pages:100,output:0,pixels:2e6,side:1600};
@@ -28,16 +30,27 @@ export function InvoiceGenerator(){
   const [paper,setPaper]=useState<"A4"|"Letter">(),[currency,setCurrency]=useState<Currency>();
   const [items,setItems]=useState<InvoiceLine[]>([blankLine()]);
   const [discount,setDiscount]=useState<{kind:"fixed"|"percent";value:string}>({kind:"fixed",value:"0"});
-  const [tax,setTax]=useState("0"),[logo,setLogo]=useState<File>();
-  const [rendered,setRendered]=useState<{file:Blob; pdf:PdfHandle; key:string; logo?:File}>();
+  const [tax,setTax]=useState("0"),[logo,setLogo]=useState<SavedInvoice["logo"]>();
+  const [rendered,setRendered]=useState<{file:Blob; pdf:PdfHandle; key:string; logo?:SavedInvoice["logo"]}>();
   const [failure,setFailure]=useState<{key:string;text:string}>();
   const [page,setPage]=useState(1);
   const [renderError,setRenderError]=useState("");
   const contactText=(contact:typeof issuer)=>Object.values(contact).map(value=>value.trim()).filter(Boolean).join("\n");
   const draft:InvoiceDraft={...fields,issuer:contactText(issuer),client:contactText(client),paper:paper??settings.paper,currency:currency??settings.invoiceCurrency,items,discount,tax:tax||"0"};
+  const saved = useMemo<SavedInvoice>(() => ({
+    fields, issuer, client, paper: paper ?? settings.paper, currency: currency ?? settings.invoiceCurrency,
+    items, discount, tax, ...(logo ? { logo } : {}),
+  }), [fields, issuer, client, paper, currency, settings.paper, settings.invoiceCurrency, items, discount, tax, logo]);
+  function restore(value: SavedInvoice) {
+    setFields(value.fields); setIssuer(value.issuer); setClient(value.client);
+    setPaper(value.paper); setCurrency(value.currency); setItems(value.items);
+    setDiscount(value.discount); setTax(value.tax); setLogo(value.logo);
+  }
+  const persistence = useInvoiceDraft(saved, restore, prefs.snapshot?.status === "ready");
   const key=JSON.stringify(draft);
   const work=useRef<Promise<void>>(Promise.resolve());
   const canvas=useRef<HTMLCanvasElement>(null);
+  const [previewWidth,setPreviewWidth]=useState(0);
   const revision=useRef(0);
   const incomplete=!(fields.invoiceNumber.trim()&&issuer.name.trim()&&client.name.trim()&&fields.issueDate&&fields.dueDate&&items.every(item=>item.description.trim()));
   const required = [
@@ -66,10 +79,10 @@ export function InvoiceGenerator(){
           controller.signal.throwIfAborted();
           let logoBytes:Uint8Array|undefined;
           if(logo){
-            if(logo.size>5*1024*1024)throw Error("Choose a logo of up to 5 MiB.");
+            if(logo.blob.size>logoLimit)throw Error("Choose a logo of up to 5 MiB.");
             const {decode,draw,encode,dispose}=await import("@/lib/batch3/images");
             const limits={side:4096,pixels:4e6};
-            const {bitmap}=await decode(logo,limits);
+            const {bitmap}=await decode(logo.blob,limits);
             try{
               const image=draw(bitmap,"image/png","#ffffff",limits,{width:256,height:256,mode:"fit",noUpscale:true});
               try{logoBytes=new Uint8Array(await (await encode(image,"image/png",1)).blob.arrayBuffer());}finally{dispose(image);}
@@ -92,25 +105,55 @@ export function InvoiceGenerator(){
   useEffect(()=>()=>{if(rendered)void rendered.pdf.close();},[rendered]);
   const valid=rendered?.key===key && rendered.logo===logo;
   useEffect(()=>{
+    const element=canvas.current;
+    if(!element)return;
+    const observer=new ResizeObserver(()=>setPreviewWidth(Math.floor(element.getBoundingClientRect().width)));
+    observer.observe(element);
+    setPreviewWidth(Math.floor(element.getBoundingClientRect().width));
+    return ()=>observer.disconnect();
+  },[valid]);
+  useEffect(()=>{
     const preview=canvas.current;
     if(!valid||!preview||!rendered)return;
     const ctrl=new AbortController();
     void import("@/lib/batch3/pdf-client").then(async({renderPage})=>{
       const target=await rendered.pdf.pdf.getPage(page);
-      await renderPage(target,preview,target.getViewport({scale:.78}),smallPreview,ctrl.signal);
+      const base = target.getViewport({scale:1});
+      const width = previewWidth || base.width;
+      const scale = Math.min(width / base.width, Math.sqrt(smallPreview.pixels / (base.width * base.height)), smallPreview.side / Math.max(base.width, base.height));
+      await renderPage(target,preview,target.getViewport({scale}),smallPreview,ctrl.signal);
     }).catch(error=>{if(!ctrl.signal.aborted)setRenderError(error instanceof Error?error.message:"Preview failed.");});
     return ()=>{ctrl.abort();preview.width=0;preview.height=0;};
-  },[rendered,page,valid]);
+  },[rendered,page,valid,previewWidth]);
 
   function setLine(index:number,patch:Partial<InvoiceLine>){
     setItems(before=>before.map((item,i)=>i===index?{...item,...patch}:item));
   }
   const tabs = ["Details", "Items", "Payment & notes"] as const;
+  function loadSample() {
+    const populated = Object.entries(fields).some(([name, value]) => name === "accent" ? value !== emptyFields.accent : !!value) ||
+      [...Object.values(issuer), ...Object.values(client)].some(Boolean) || !!logo ||
+      items.length !== 1 || items.some(item => item.description || item.quantity !== "1" || item.unitPrice !== "0") ||
+      discount.kind !== "fixed" || discount.value !== "0" || tax !== "0" ||
+      (paper !== undefined && paper !== settings.paper) || (currency !== undefined && currency !== settings.invoiceCurrency);
+    if (populated && !confirm("Replace the current invoice draft, including its logo, with the sample?")) return;
+    const today = new Date(), date = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
+    setFields({ ...emptyFields, invoiceNumber:"INV-001", issueDate:date, dueDate:date, note:"Thank you for your business!" });
+    setIssuer({name:"Your Name",company:"Your Company",email:"your@email.com",phone:"800-123-4567",address:"Your Address\nCity, Country\nZip Code"});
+    setClient({name:"Client's Name",company:"Client's Company",email:"client@email.com",phone:"800-123-4567",address:"Client's Address\nCity, Country\nZip Code"});
+    setItems([{description:"Services Rendered",quantity:"10",unitPrice:"10"},{description:"Items Purchased",quantity:"20",unitPrice:"20"}]);
+    setDiscount({kind:"fixed",value:"50.00"}); setTax("12"); setLogo(undefined);
+    setCurrency("USD"); setPaper("A4"); setTab("Details");
+  }
+  if (!prefs.snapshot || (prefs.snapshot.status === "ready" && !persistence.ready && persistence.status === "Loading invoice draft…")) return <p role="status">Loading invoice draft…</p>;
   return <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel className="lg:order-2">
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
       <SegmentedTabs label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
+      <button type="button" onClick={loadSample}>Load Sample</button>
       </div>
+      <p role="status" className="text-sm text-muted-foreground">{prefs.snapshot.status === "ready" ? persistence.status : "Invoice storage unavailable. Changes may be lost when you leave."}</p>
+      <p className="text-sm text-muted-foreground">The draft is saved locally in this browser, is not encrypted by the app, and is excluded from backups. Avoid confidential details on shared devices.</p>
       <div id="invoice-editor" role="tabpanel" aria-labelledby={"invoice-tab-" + tabs.indexOf(tab)} className="grid gap-4">
       {tab === "Details" && <>
         <h2 className="font-semibold">Invoice</h2>
@@ -128,7 +171,12 @@ export function InvoiceGenerator(){
           }}><option>A4</option><option value="Letter">US Letter</option></select></label>
           <label>Accent color<input type="color" value={fields.accent} onChange={e => setFields({...fields,accent:e.target.value})}/></label>
         </div>
-        <Picker label="Optional logo" accept={imageFormats.join(",")} onFiles={files=>setLogo(files[0])}/>
+        <Picker label="Optional logo" accept={imageFormats.join(",")} onFiles={files=>{
+          const file=files[0];
+          if (!file) return;
+          if (file.size > logoLimit || !imageFormats.some(type => type === file.type)) { setRenderError("Choose a PNG, JPEG or WebP logo up to 5 MiB."); return; }
+          setRenderError(""); setLogo({blob:file,name:file.name});
+        }}/>
         {logo && <div className="actions break-all"><span>{logo.name}</span><button onClick={()=>setLogo(undefined)}>Remove logo</button></div>}
         {([{title:"Issuer details",value:issuer,set:setIssuer},{title:"Bill to",value:client,set:setClient}]).map(section =>
           <fieldset key={section.title} className="grid gap-3"><legend className="font-semibold">{section.title}</legend>
@@ -161,8 +209,8 @@ export function InvoiceGenerator(){
         <div className="grid gap-3 sm:grid-cols-2">
           <label>Discount type<select value={discount.kind} onChange={e=>setDiscount({...discount,kind:e.target.value as "fixed"|"percent"})}>
             <option value="fixed">Fixed amount</option><option value="percent">Percentage</option></select></label>
-          <label>Discount<input inputMode="decimal" value={discount.value} onChange={e=>setDiscount({...discount,value:e.target.value})}/></label>
-          <label>Tax percentage<input inputMode="decimal" value={tax} onChange={e=>setTax(e.target.value)}/></label>
+          <label>Discount<input inputMode="decimal" maxLength={20} value={discount.value} onChange={e=>setDiscount({...discount,value:e.target.value})}/></label>
+          <label>Tax percentage<input inputMode="decimal" maxLength={20} value={tax} onChange={e=>setTax(e.target.value)}/></label>
         </div>
         {calculationError&&<p role="alert">{calculationError}</p>}
         {totals&&<dl className="grid grid-cols-2 gap-2">{(["subtotal","discount","taxable","tax","total"] as const).map(name=>
@@ -189,7 +237,7 @@ export function InvoiceGenerator(){
         <span>Page {page} of {rendered.pdf.pdf.numPages}</span>
         <button disabled={page===rendered.pdf.pdf.numPages} onClick={()=>{setRenderError("");setPage(page+1);}}>Next page</button>
         <button className="primary" disabled={!!renderError} onClick={()=>downloadFile({name:"invoice-"+(draft.invoiceNumber.replace(/[^a-z0-9_-]/gi,"-")||"document")+".pdf",file:rendered.file})}>Download invoice</button>
-      </div><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="max-w-full rounded border bg-white"/></>}
+      </div><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="h-auto w-full max-w-full rounded border bg-white"/></>}
     </Panel>
   </div>;
 }
