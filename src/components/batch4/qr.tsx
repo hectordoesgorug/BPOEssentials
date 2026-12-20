@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Type, Link, Wifi, Mail, Phone, MessageSquare, Contact, CalendarDays, Bitcoin } from "lucide-react";
 import { Segmented } from "@/components/segmented";
 import { button, field, Panel, Check, Select, CopyButton, message } from "./shared";
-import { contactFields, qrTypes, emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type EventIdentity, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
+import { contactFields, qrTypes, emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
 import { downloadFile } from "@/lib/batch3/files";
 import { Picker } from "../batch3/shared";
 
@@ -27,10 +27,9 @@ function GenerateQr() {
   const [size, setSize] = useState("512"), [quiet, setQuiet] = useState("4");
   const [encoded, setEncoded] = useState<{ key: string; matrix?: QrMatrix; error?: string }>();
   const [status, setStatus] = useState("");
-  const [event,setEvent]=useState<EventIdentity>();
   const exportGeneration=useRef(0);
   let payload = "", validation = "";
-  try { payload = qrPayload(type, fields,event); } catch (error) { validation = message(error); }
+  try { payload = qrPayload(type, fields); } catch (error) { validation = message(error); }
   const key = JSON.stringify([payload, level]);
   useEffect(()=>{
     const generation=exportGeneration;
@@ -76,7 +75,6 @@ function GenerateQr() {
       <div role="group" aria-label="Content type" className="@container"><div className="grid grid-cols-2 gap-2 @[22rem]:grid-cols-3">
         {qrTypes.map((value,i)=>{const Icon=typeIcons[i];return <button type="button" key={value} aria-pressed={type===value}
           className={"text-action border "+(type===value?"border-accent bg-selected text-accent":"border-control bg-surface hover:bg-hover")} onClick={()=>{
-            if(value==="Event"&&!event)setEvent({uid:crypto.randomUUID()+"@bpo-essentials",stamp:new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")});
             setType(value);setStatus("");
           }}><Icon size={18} aria-hidden/> {value}</button>;})}
       </div></div>
@@ -94,7 +92,7 @@ function GenerateQr() {
         {contactFields.map(([name,label])=><div key={name}>{input(name,label)}</div>)}
       </div></div>}
       {type==="Event"&&<>{input("eventName","Event name")}{input("eventLocation","Location (optional)")}
-        <p className="text-sm text-muted-foreground">Dates and times use this device’s local time zone.</p>
+        <p className="text-sm text-muted-foreground">Dates and times are local to the receiving device.</p>
         {(["eventStart","eventEnd"] as const).map(name=><label key={name}>{name==="eventStart"?"Start date and time":"End date and time"}
           <input type="datetime-local" value={fields[name]} onChange={e=>change(name,e.target.value)}/></label>)}</>}
       {type==="Bitcoin"&&<>{input("bitcoinAddress","Bitcoin address")}{input("bitcoinAmount","Amount (BTC, optional)")}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Use scanner-oriented SMS and floating-time event QR payloads.
+- Rename PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts. List Webcam Tester before Speaker and Headphone Tester in Diagnostics.
+- Remove the legacy hashtag disclosure from Settings while retaining backup compatibility.
+
 - Standardize the renamer drop zone, remove the template cancel prompt and hide idle keyboard capture.
 - Round Work Hours invoice imports to two decimals and align Settings actions at wide widths.
 - Refresh the README banner and theme-aware website wordmark.

@@ -58,7 +58,7 @@ test("QR options support keyboard selection and local PNG and SVG round trips", 
   await page.getByRole("radio", { name: "Scan", exact: true }).check();
   for (const buffer of [png, Buffer.from(raster, "base64")]) {
     await page.getByLabel("QR image", { exact: true }).setInputFiles({ name: "sample.png", mimeType: "image/png", buffer });
-    await expect(page.getByText("sms:+12025550100?body=Hello%20%C3%A9%20%26%20more", { exact: true })).toBeVisible();
+    await expect(page.getByText("SMSTO:+12025550100:Hello é & more", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Open HTTP/HTTPS link" })).toHaveCount(0);
     await page.getByRole("button", { name: "Cancel or clear" }).click();
   }
@@ -102,7 +102,8 @@ test("legacy collections survive startup, export, restore and confirmed clearing
   }, id);
   await page.reload();
   await ready(page);
-  await expect(page.getByText(/Legacy hashtag collections remain/)).toBeVisible();
+  await expect(page.getByText(/Legacy hashtag collections remain/)).toHaveCount(0);
+  await expect(page.getByText(/A retired copy from older versions stays until Clear All Data/)).toBeVisible();
   const exportEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export backup" }).click();
   const contents = await readFile(await (await exportEvent).path());

@@ -254,6 +254,10 @@ PDF Compressor shows the active original first page and, after compression, comp
 
 PDF Compressor places results below its controls and displays actual before and after sizes, including unchanged or larger outputs. PDF-to-Word centers page controls over the source preview.
 
-QR generation also supports SMS, vCard 3.0, UTC iCalendar events from device-local times, and Bitcoin mainnet URI content. Bitcoin checks address syntax only. Checksum, ownership and payment are unverified. Scanners display custom schemes as inert text. Native app handling varies by device. Keyboard Tester hides the capture area until Start focuses it. Communication Templates cancels unsaved edits immediately and retains confirmation for deleting saved templates. Settings aligns data actions and Licenses groups the complete third-party notices in expandable sections.
+QR generation also supports SMSTO SMS content, vCard 3.0, compact VEVENT fragments and Bitcoin mainnet URI content. Bitcoin checks address syntax only. Checksum, ownership and payment are unverified. The in-app scanner displays non-web content as inert text. Native app handling varies by device. Keyboard Tester hides the capture area until Start focuses it. Communication Templates cancels unsaved edits immediately and retains confirmation for deleting saved templates. Settings aligns data actions and Licenses groups the complete third-party notices in expandable sections.
+
+SMS uses `SMSTO:number:message`, preserving the literal optional body. Events use SUMMARY, optional LOCATION, DTSTART and DTEND with LF line endings. Dates and times are floating wall-clock values without a zone or offset. The same clock time may represent different instants in different time zones. The fragment is intended for scanner recognition and is not a complete iCalendar document.
+
+The active display names are Keyboard Shortcuts, Image to Text, PDF to Word and PDF to Image. Existing routes and saved IDs remain unchanged.
 
 At wide panel widths, Settings data actions use the left half of the panel in two equal columns. Narrow panels use the available width.

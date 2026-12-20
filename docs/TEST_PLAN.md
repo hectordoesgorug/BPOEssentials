@@ -867,10 +867,10 @@ Physical devices, native Safari and Firefox, manual screen-reader acceptance, na
 Use a Poco X6 or another physical phone with its native camera or scanner. Generate and display or download each code with a light background and at least four quiet-zone modules.
 
 1. Generate URL with https://example.com/. Scan and record whether the scanner offers a browser action and shows the exact URL.
-2. Generate SMS for +12025550100 with message Hello é. Scan and record the offered action and the recipient and draft message. Do not send.
-3. Generate an Event named Demo meeting in Room 1 with a future local start and end. Scan and record whether an import action is offered and whether the local times and location match. Do not save the event.
+2. Generate SMS for +12025550123 with message Test. Check for Send SMS and the correct recipient and draft. Do not send.
+3. Generate an Event named TEST in Test with a future local start at 01:44 and end at 03:44. Check for Add event and the correct title, location and local times. Do not save the event.
 
-Actions and labels depend on the receiving scanner. The SMS URI follows [RFC 5724](https://www.rfc-editor.org/rfc/rfc5724) and the event contains the required iCalendar fields defined in [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). [ML Kit](https://developers.google.com/ml-kit/vision/barcode-scanning) documents structured barcode recognition. Local decoding alone cannot establish native actions.
+Actions and labels depend on the receiving scanner. SMS uses `SMSTO:number:message` and events use a compact VEVENT fragment with floating times. See [barcode formats](https://github.com/zxing/zxing/wiki/Barcode-Contents) and [floating time semantics](https://www.rfc-editor.org/rfc/rfc5545.html#section-3.3.5). Local decoding alone cannot establish native actions.
 
 ## Final workspace and branding verification
 
@@ -881,3 +881,20 @@ Focused checks cover the shared renamer picker and replacement confirmation, tem
 Chromium recorded 40 layout measurements at 1,916, 1,920, 768 and 390 CSS px in Light and Dark without page overflow. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on six routes. Rendered branding, layout screenshots and measurements are in the ignored test-results/final-polish-visual directory.
 
 Native Poco X6 QR actions remain unverified. Physical devices, native Safari and Firefox, manual screen-reader acceptance, production migration and rollback, and direct invoice sample binary comparison remain unverified. All local workflow checks used isolated synthetic data.
+
+## QR and directory verification
+
+Local lint, type checking and the production build passed. Vitest passed 335 tests across 34 files. The full Chromium suite passed 774 tests across desktop, tablet and mobile with no failures or skips. The focused QR, workspace and display-name specs passed 54 tests.
+
+The browser tests decoded downloaded PNGs and rasterized SVG exports through the local fallback decoder, compared exact content and checked copying. The SMS sample is `SMSTO:+12025550123:Test`. The event reference is shown below with a final LF.
+
+```text
+BEGIN:VEVENT
+SUMMARY:TEST
+LOCATION:Test
+DTSTART:20261221T014400
+DTEND:20261221T034400
+END:VEVENT
+```
+
+Unit checks cover invalid dates, ordering, escaping, Unicode and time-zone-independent wall times. Chromium recorded 42 layout measurements at 390, 768 and 1,916 CSS px in Light and Dark with no page overflow. Screenshots and measurements are in the ignored `test-results/fp2-visual` directory. Native scanner actions remain pending manual verification.

@@ -52,19 +52,18 @@ function foldLines(lines:string[]) {
     return result;
   }).join("\r\n")+"\r\n";
 }
-export function localCalendarTime(value:string) {
+function floatingCalendarTime(value:string) {
   const match=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?$/.exec(value);
   if(!match) throw Error("Enter a valid local date and time.");
-  const [,y,m,d,h,min,s="00"]=match;
-  const date=new Date(value);
-  if(!Number.isFinite(date.getTime()) || date.getFullYear()!==Number(y) || date.getMonth()+1!==Number(m) ||
-    date.getDate()!==Number(d) || date.getHours()!==Number(h) || date.getMinutes()!==Number(min) || date.getSeconds()!==Number(s))
+  const [,y,m,d,h,min,sec="00"]=match;
+  const year=Number(y),month=Number(m),day=Number(d);
+  const leap=year%4===0&&(year%100!==0||year%400===0);
+  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  if(year<1||month<1||month>12||day<1||day>days[month-1]||Number(h)>23||Number(min)>59||Number(sec)>59)
     throw Error("This local date or time does not exist.");
-  return date;
+  return y+m+d+"T"+h+min+sec;
 }
-function calendarStamp(date:Date){return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");}
-export type EventIdentity={uid:string;stamp:string};
-export function qrPayload(type: QrType, f: QrFields, event?:EventIdentity) {
+export function qrPayload(type: QrType, f: QrFields) {
   if (type === "Text") { if (!f.text.trim()) throw Error("Enter text."); return f.text; }
   if (type === "URL") { const url = safeWebUrl(f.url.trim()); if (!url) throw Error("Enter a valid HTTP or HTTPS URL."); return url; }
   if (type === "Wi-Fi") {
@@ -85,7 +84,7 @@ export function qrPayload(type: QrType, f: QrFields, event?:EventIdentity) {
   if(type==="Telephone")return "tel:"+phoneNumber(f.telephone);
   if(type==="SMS"){
     validateText(f.smsMessage);
-    return "sms:"+phoneNumber(f.smsPhone)+(f.smsMessage?"?body="+encodeURIComponent(f.smsMessage):"");
+    return "SMSTO:"+phoneNumber(f.smsPhone)+":"+f.smsMessage;
   }
   if(type==="vCard"){
     if(!f.firstName.trim()&&!f.lastName.trim())throw Error("Enter a first or last name.");
@@ -103,14 +102,12 @@ export function qrPayload(type: QrType, f: QrFields, event?:EventIdentity) {
     return foldLines([...lines,"END:VCARD"]);
   }
   if(type==="Event"){
-    if(!f.eventName.trim()||!event)throw Error("Enter an event name and valid start and end times.");
-    const start=localCalendarTime(f.eventStart),end=localCalendarTime(f.eventEnd);
+    if(!f.eventName.trim())throw Error("Enter an event name and valid start and end times.");
+    const start=floatingCalendarTime(f.eventStart),end=floatingCalendarTime(f.eventEnd);
     if(end<=start)throw Error("End must be later than start.");
-    const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BPO Essentials//QR Event//EN","BEGIN:VEVENT",
-      "UID:"+escapeContent(event.uid),"DTSTAMP:"+event.stamp,"DTSTART:"+calendarStamp(start),"DTEND:"+calendarStamp(end),
-      "SUMMARY:"+escapeContent(f.eventName.trim())];
+    const lines=["BEGIN:VEVENT","SUMMARY:"+escapeContent(f.eventName.trim())];
     if(f.eventLocation.trim())lines.push("LOCATION:"+escapeContent(f.eventLocation.trim()));
-    return foldLines([...lines,"END:VEVENT","END:VCALENDAR"]);
+    return [...lines,"DTSTART:"+start,"DTEND:"+end,"END:VEVENT",""].join("\n");
   }
   if(type==="Bitcoin"){
     const address=f.bitcoinAddress;

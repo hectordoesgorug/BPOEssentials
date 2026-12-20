@@ -1496,3 +1496,9 @@ Retire Caption Formatter and Hashtag Organizer from the active directory. Preser
 ## Work Hours invoice precision
 
 Round imported quantities and rates to two decimal places using integer arithmetic and ties away from zero. Calculate overtime rates from the source rate and multiplier before rounding. Preserve four-decimal manual invoice inputs and show any difference from the Work Hours estimate during review.
+
+## QR scanner compatibility and display names
+
+Use literal SMSTO message bodies and compact VEVENT fragments with floating local dates and times for QR generation. The same wall time can represent different instants across time zones. Scanner actions vary by device. Preserve safe web-only navigation in the scanner and the existing vCard format.
+
+Use PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts as display names while retaining existing IDs and routes. Exchange the positions of Webcam Tester and Speaker and Headphone Tester in Diagnostics.

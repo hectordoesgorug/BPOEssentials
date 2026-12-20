@@ -18,7 +18,7 @@ test("OCR loads one local model on demand and resets its editable output",async(
   test.setTimeout(120000);
   const requests:string[]=[];context.on("request",r=>requests.push(r.url()));
   await page.goto("/tools/image-to-text");
-  await expect(page.getByRole("heading",{name:"Image-to-Text"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Image to Text"})).toBeVisible();
   const image=await page.evaluate(()=>{
     const c=document.createElement("canvas");c.width=900;c.height=200;
     const x=c.getContext("2d")!;x.fillStyle="white";x.fillRect(0,0,900,200);

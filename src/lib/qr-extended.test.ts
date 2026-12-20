@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { contactFields, emptyQrFields, localCalendarTime, qrPayload, qrTypes, encodeQr } from "./qr";
+import { contactFields, emptyQrFields, qrPayload, qrTypes, encodeQr } from "./qr";
 
 test("QR content types and existing payloads stay stable", () => {
   const f = { ...emptyQrFields, text: " hello ", url: "https://example.com", ssid: "a;b", password: "p:q",
@@ -14,8 +14,10 @@ test("QR content types and existing payloads stay stable", () => {
 
 test("SMS encodes one recipient and an optional UTF-8 message", () => {
   const f = { ...emptyQrFields, smsPhone: "+1 (202) 555-0100", smsMessage: "Hi, é\n&body=x" };
-  expect(qrPayload("SMS", f)).toBe("sms:+12025550100?body=Hi%2C%20%C3%A9%0A%26body%3Dx");
-  expect(qrPayload("SMS", { ...f, smsMessage: "" })).toBe("sms:+12025550100");
+  expect(qrPayload("SMS", f)).toBe("SMSTO:+12025550100:Hi, é\n&body=x");
+  expect(qrPayload("SMS", { ...f, smsPhone: "0975 303-5287", smsMessage: "" })).toBe("SMSTO:09753035287:");
+  expect(qrPayload("SMS", { ...f, smsMessage: " A: https://example.com/?x=1&y=2 😀 " }))
+    .toBe("SMSTO:+12025550100: A: https://example.com/?x=1&y=2 😀 ");
   for (const smsPhone of ["123?body=x", "123\r\nX", "123,456"]) {
     expect(() => qrPayload("SMS", { ...f, smsPhone })).toThrow();
   }
@@ -42,23 +44,29 @@ test("vCard 3 preserves typed fields and folds escaped UTF-8 lines", () => {
   expect(() => qrPayload("vCard", { ...f, organization: "bad\0value" })).toThrow();
 });
 
-test("events validate local dates and serialize stable UTC calendar data", () => {
+test("events preserve floating wall time and escape text", () => {
   const previous = process.env.TZ;
   try {
-    process.env.TZ = "America/New_York";
-    const f = { ...emptyQrFields, eventName: "Review, phase\nTwo", eventLocation: "Room; 1",
-      eventStart: "2026-03-08T01:30", eventEnd: "2026-03-08T03:30" };
-    const identity = { uid: "test@example.com", stamp: "20260101T000000Z" };
-    const payload = qrPayload("Event", f, identity);
-    expect(payload).toContain("DTSTART:20260308T063000Z\r\nDTEND:20260308T073000Z");
-    expect(payload).toContain("SUMMARY:Review\\, phase\\nTwo");
-    expect(payload).toContain("LOCATION:Room\\; 1");
-    expect(qrPayload("Event", f, identity)).toBe(payload);
-    expect(() => localCalendarTime("2026-03-08T02:30")).toThrow();
-    expect(() => localCalendarTime("2026-02-30T12:00")).toThrow();
-    expect(() => qrPayload("Event", { ...f, eventEnd: f.eventStart }, identity)).toThrow();
-    process.env.TZ = "Asia/Manila";
-    expect(localCalendarTime("2026-03-08T01:30").toISOString()).toBe("2026-03-07T17:30:00.000Z");
+    const f = { ...emptyQrFields, eventName: "TEST", eventLocation: "Test",
+      eventStart: "2026-12-21T01:44", eventEnd: "2026-12-21T03:44" };
+    const reference = "BEGIN:VEVENT\nSUMMARY:TEST\nLOCATION:Test\nDTSTART:20261221T014400\nDTEND:20261221T034400\nEND:VEVENT\n";
+    for (const zone of ["America/New_York", "Asia/Manila", "UTC"]) {
+      process.env.TZ = zone;
+      expect(qrPayload("Event", f)).toBe(reference);
+      expect(qrPayload("Event", { ...f, eventStart: "2026-03-08T02:30", eventEnd: "2026-03-09T00:01" }))
+        .toContain("DTSTART:20260308T023000\nDTEND:20260309T000100");
+    }
+    const special = qrPayload("Event", { ...f, eventName: "Review, phase\nEND:VEVENT", eventLocation: "Room; 1\\é" });
+    expect(special).toContain("SUMMARY:Review\\, phase\\nEND:VEVENT\nLOCATION:Room\\; 1\\\\é\n");
+    expect(qrPayload("Event", { ...f, eventLocation: "" })).not.toContain("LOCATION:");
+    for (const eventStart of ["2026-02-30T12:00", "2025-02-29T12:00", "2026-13-01T00:00", "2026-01-01T24:00", "bad", "2026-01-01T00:00Z"])
+      expect(() => qrPayload("Event", { ...f, eventStart })).toThrow();
+    for (const eventEnd of [f.eventStart, "2026-12-20T23:59"])
+      expect(() => qrPayload("Event", { ...f, eventEnd })).toThrow();
+    expect(() => qrPayload("Event", { ...f, eventName: " " })).toThrow();
+    expect(() => qrPayload("Event", { ...f, eventLocation: "bad\0value" })).toThrow();
+    expect(qrPayload("Event", { ...f, eventStart: "2028-02-29T23:59:10", eventEnd: "2028-03-01T00:00:01" }))
+      .toContain("DTSTART:20280229T235910\nDTEND:20280301T000001");
   } finally {
     if (previous === undefined) delete process.env.TZ;
     else process.env.TZ = previous;

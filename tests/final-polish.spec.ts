@@ -134,6 +134,11 @@ test("Work Hours imports rounded values into the invoice and PDF", async ({ page
 for (const type of ["URL", "SMS", "Event"] as const) {
   test("QR " + type + " exports decode to standard content", async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(window, "BarcodeDetector", { value: undefined, configurable: true }));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+        writeText: async (value: string) => { document.documentElement.dataset.copied = value; },
+      } });
+    });
     await page.goto("/tools/qr-code-generator-scanner");
     await page.getByRole("button", { name: type, exact: true }).click();
     let expected: string | RegExp;
@@ -143,15 +148,17 @@ for (const type of ["URL", "SMS", "Event"] as const) {
     } else if (type === "SMS") {
       await page.getByLabel("Phone number").fill("+12025550100");
       await page.getByLabel("Message (optional)").fill("Hello é");
-      expected = "sms:+12025550100?body=Hello%20%C3%A9";
+      expected = "SMSTO:+12025550100:Hello é";
     } else {
       await page.getByLabel("Event name").fill("Demo meeting");
       await page.getByLabel("Location (optional)").fill("Room 1");
       await page.getByLabel("Start date and time").fill("2026-12-21T10:00");
       await page.getByLabel("End date and time").fill("2026-12-21T11:00");
-      expected = /BEGIN:VCALENDAR[\s\S]*SUMMARY:Demo meeting[\s\S]*LOCATION:Room 1/;
+      expected = "BEGIN:VEVENT\nSUMMARY:Demo meeting\nLOCATION:Room 1\nDTSTART:20261221T100000\nDTEND:20261221T110000\nEND:VEVENT\n";
     }
     await expect(page.getByRole("img", { name: "QR preview" })).toBeVisible();
+    await page.getByRole("button", { name: "Copy content" }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.copied)).toBe(expected);
     const png = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download PNG" }).click();
     const bytes = await readFile(await (await png).path());
@@ -171,7 +178,7 @@ for (const type of ["URL", "SMS", "Event"] as const) {
     for (const buffer of [bytes, Buffer.from(raster, "base64")]) {
       await page.getByLabel("QR image", { exact: true }).setInputFiles({ name: "qr.png", mimeType: "image/png", buffer });
       await expect(page.getByRole("heading", { name: "Decoded content" })).toBeVisible();
-      await expect(page.getByText(expected, { exact: typeof expected === "string" })).toBeVisible();
+      await expect.poll(() => page.locator("pre").textContent()).toBe(expected);
       if (type !== "URL") await expect(page.getByRole("link", { name: "Open HTTP/HTTPS link" })).toHaveCount(0);
       await page.getByRole("button", { name: "Cancel or clear" }).click();
     }

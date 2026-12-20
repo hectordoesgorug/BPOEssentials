@@ -51,7 +51,7 @@ See [file and data safety](docs/FILE_SAFETY.md) for details.
 The app targets current Chrome, Edge, Firefox and Safari, including mobile browsers. Native Safari and some physical-device and accessibility scenarios remain unverified. Clipboard, media and storage capabilities depend on the browser and its permissions. An internet connection may be needed to load assets; offline use is not guaranteed.
 
 - PDF processing has document and resource limits. Some operations remove or alter text, annotations, links, bookmarks or vectors; retain the original. PDF Editor whiteout is not secure redaction.
-- PDF-to-Word editable mode may change complex layouts. Image-to-Text recognition quality varies.
+- PDF to Word editable mode may change complex layouts. Image to Text recognition quality varies.
 - Holiday Calendar bundles 2026–2027 data where available; [coverage and jurisdiction limits](docs/HOLIDAY_CALENDAR_DATA.md) are documented.
 - Base64 is encoding, not encryption.
 

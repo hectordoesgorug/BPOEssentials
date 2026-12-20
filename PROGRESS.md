@@ -1,5 +1,11 @@
 # Project progress
 
+## Version 0.5.0 QR and directory corrections
+
+Local QR generation uses SMSTO messages and floating-time VEVENT fragments. The directory uses the updated PDF, image and keyboard tool names and places Webcam Tester before Speaker and Headphone Tester. Settings retains backup compatibility while omitting the legacy hashtag disclosure.
+
+Local lint, type checking, build, 335 unit tests and 774 Chromium tests passed. The inventory remains 44 tools across 11 categories and the package remains at 0.4.1. Native scanner actions and release acceptance remain pending. See the [verification record](docs/TEST_PLAN.md#qr-and-directory-verification).
+
 ## Version 0.5.0 workspace polish
 
 The local workspace refinements include the shared renamer picker, immediate template cancellation, two-decimal Work Hours imports, keyboard capture visibility, Settings action widths and revised branding. The inventory remains 44 tools across 11 categories. Verification and remaining device checks are recorded in the [test plan](docs/TEST_PLAN.md).

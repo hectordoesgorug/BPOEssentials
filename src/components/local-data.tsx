@@ -180,7 +180,7 @@ export function LocalData() {
         <p className="mt-1 mb-4 text-sm leading-6 text-muted-foreground">
           Backups may contain private notes, tasks, templates and preferences. Keep them safe.
           {snapshot && snapshot.status !== "ready" && " Export includes temporary preferences only. "}
-          Restore replaces backed-up records and preferences from a JSON file up to 12 MiB. The separate invoice draft stays untouched. Legacy hashtag collections remain in backups and are removed by Clear All Data. A retired copy from older versions stays until Clear All Data.
+          Restore replaces backed-up records and preferences from a JSON file up to 12 MiB. The separate invoice draft stays untouched. A retired copy from older versions stays until Clear All Data.
         </p>
         <div className="grid gap-3 sm:grid-cols-2 @3xl:w-1/2">
           <button {...controlledButton} className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>

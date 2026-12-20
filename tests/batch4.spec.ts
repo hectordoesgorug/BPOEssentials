@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   ["text-comparison", "Text Diff"], ["typing-speed-test", "Typing Speed Test"],
-  ["keyboard-shortcut-directory", "Keyboard Shortcut Directory"], ["random-number-generator", "Random Number Generator"],
+  ["keyboard-shortcut-directory", "Keyboard Shortcuts"], ["random-number-generator", "Random Number Generator"],
   ["password-generator", "Password Generator"], ["keyboard-tester", "Keyboard Tester"],
   ["speaker-headphone-tester", "Speaker and Headphone Tester"],
 ];
