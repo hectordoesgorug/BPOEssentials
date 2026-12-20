@@ -84,15 +84,20 @@ function Brand() {
   return (
     <span className="wordmark">
       <span className="sr-only">BPO Essentials</span>
-      <svg aria-hidden="true" focusable="false" viewBox="47 48 800 97">
+      <svg aria-hidden="true" focusable="false" viewBox="39 39 815 115">
         <g fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="96">
           <text x="50" y="133" className="fill-accent" textLength="128" lengthAdjust="spacingAndGlyphs">BP</text>
-          <text x="215" y="133" className="fill-accent" textAnchor="middle">O</text>
-          <text x="277" y="133" fill="currentColor">Essentials</text>
+          <text x="232" y="133" className="fill-accent" textAnchor="middle">O</text>
+          <text x="298" y="133" fill="currentColor">Essentials</text>
         </g>
         <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M174 102v-6a41 41 0 0 1 82 0v6m0 17c-3 11-11 16-23 17" strokeWidth="4" />
-          <path d="M174 99v14m82-14v14m-23 23h-5" strokeWidth="7" />
+          <path d="M188 98v-3c0-25 19-45 44-45s44 20 44 45v3" strokeWidth="7" />
+          <path d="M276 123c-2 14-11 23-26 24" strokeWidth="6" />
+        </g>
+        <g fill="currentColor">
+          <rect x="181" y="94" width="14" height="30" rx="7" />
+          <rect x="269" y="94" width="14" height="30" rx="7" />
+          <circle cx="248" cy="147" r="6" />
         </g>
       </svg>
     </span>

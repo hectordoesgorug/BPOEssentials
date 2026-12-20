@@ -1492,3 +1492,7 @@ Store one invoice draft separately in IndexedDB 5 so editing can resume after na
 ## Active inventory and legacy data
 
 Retire Caption Formatter and Hashtag Organizer from the active directory. Preserve historical release records and the existing hashtag collection store and backup format. Validate historical preferences before removing the two retired IDs from active navigation. Clear All Data continues to remove all local collections after confirmation.
+
+## Work Hours invoice precision
+
+Round imported quantities and rates to two decimal places using integer arithmetic and ties away from zero. Calculate overtime rates from the source rate and multiplier before rounding. Preserve four-decimal manual invoice inputs and show any difference from the Work Hours estimate during review.

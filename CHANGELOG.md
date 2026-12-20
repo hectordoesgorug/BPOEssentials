@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Standardize the renamer drop zone, remove the template cancel prompt and hide idle keyboard capture.
+- Round Work Hours invoice imports to two decimals and align Settings actions at wide widths.
+- Refresh the README banner and theme-aware website wordmark.
+
 - Retire Caption Formatter and Hashtag Organizer. Preserve legacy hashtag collections in backups.
 - Format read-only notes, refine PDF and image workspaces, restore capped font and renamer layouts, and align Settings actions.
 - Add SMS, vCard, event and Bitcoin QR payloads and group third-party notices into expandable sections.

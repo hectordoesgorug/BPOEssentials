@@ -254,4 +254,6 @@ PDF Compressor shows the active original first page and, after compression, comp
 
 PDF Compressor places results below its controls and displays actual before and after sizes, including unchanged or larger outputs. PDF-to-Word centers page controls over the source preview.
 
-QR generation also supports SMS, vCard 3.0, UTC iCalendar events from device-local times, and Bitcoin mainnet URI content. Bitcoin checks address syntax only. Checksum, ownership and payment are unverified. Scanners display custom schemes as inert text. Native app handling varies by device. Keyboard Tester removes the redundant initial prompt. Settings aligns data actions and Licenses groups the complete third-party notices in expandable sections.
+QR generation also supports SMS, vCard 3.0, UTC iCalendar events from device-local times, and Bitcoin mainnet URI content. Bitcoin checks address syntax only. Checksum, ownership and payment are unverified. Scanners display custom schemes as inert text. Native app handling varies by device. Keyboard Tester hides the capture area until Start focuses it. Communication Templates cancels unsaved edits immediately and retains confirmation for deleting saved templates. Settings aligns data actions and Licenses groups the complete third-party notices in expandable sections.
+
+At wide panel widths, Settings data actions use the left half of the panel in two equal columns. Narrow panels use the available width.

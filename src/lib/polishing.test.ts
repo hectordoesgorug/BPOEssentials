@@ -52,7 +52,7 @@ test("hour imports retain undated shifts and overtime and disclose rounded amoun
   const result = calculateHours(rows, "480", "total-period");
   const snapshot: HoursSnapshot = { rows, result, rate: "12", currency: "USD", multiplier: "1.5" };
   const total = hoursInvoice(snapshot, "total", "12", "USD");
-  expect(total.lines.map(l => [l.quantity, l.unitPrice])).toEqual([["8.0000", "12.0000"], ["6.0000", "18.0000"]]);
+  expect(total.lines.map(l => [l.quantity, l.unitPrice])).toEqual([["8.00", "12.00"], ["6.00", "18.00"]]);
   expect(total.total).toBe(20400n);
   const daily = hoursInvoice(snapshot, "day", "12", "USD");
   expect(daily.lines.map(l => l.description)).toEqual(["Monday · Support · Regular hours", "Tuesday · Review · Regular hours", "Tuesday · Review · Overtime hours"]);
@@ -61,11 +61,11 @@ test("hour imports retain undated shifts and overtime and disclose rounded amoun
   expect(dated.lines[0].description).toContain("Monday");
   expect(dated.lines[0].description).toContain("2026-01-05");
   expect(hoursInvoice({ ...snapshot, multiplier: "1" }, "total", "12", "USD").lines).toEqual([
-    { description: "Services · Hours", quantity: "14.0000", unitPrice: "12.0000" }
+    { description: "Services · Hours", quantity: "14.00", unitPrice: "12.00" }
   ]);
   expect(() => hoursInvoice(snapshot, "day", "", "USD")).toThrow();
   const tiny = { ...snapshot, rows: [{ ...rows[0], unpaid: "479" }],
     result: calculateHours([{ ...rows[0], unpaid: "479" }], "480", "per-shift") };
-  expect(hoursInvoice(tiny, "total", "1000", "USD").total).toBe(1670n);
+  expect(hoursInvoice(tiny, "total", "1000", "USD").total).toBe(2000n);
   expect(earningsEstimate(tiny.result.total, "1000", "USD", "1.5")?.total).toBe(1667n);
 });

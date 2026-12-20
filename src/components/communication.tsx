@@ -82,7 +82,7 @@ export function Templates() {
           className="primary"
           disabled={!durable || !!error || ![draft.title, draft.body, draft.category].every(s => s.trim())}
           onClick={() => commit(draft)}>Save template</button>
-        <button onClick={() => { if (confirm("Discard template edits?")) set(undefined); }}>Cancel</button>
+        <button onClick={() => { set(undefined); }}>Cancel</button>
       </div>
     </fieldset>
     <p role="status">{message}</p>

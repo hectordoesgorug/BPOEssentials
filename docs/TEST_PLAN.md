@@ -861,3 +861,23 @@ Regression coverage includes safe note rendering, PDF result status and placemen
 Local Chromium layout checks recorded 90 measurements at 1,916, 1,920, 768 and 390 CSS px in Light and Dark with no page-level horizontal overflow. Expanded and collapsed sidebar layouts were checked on wide desktop. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on six routes. Screenshots and measurements are in the ignored `test-results/visual-final` directory.
 
 Physical devices, native Safari and Firefox, manual screen-reader acceptance, native QR import interoperability, production migration and rollback, and direct binary comparison with the supplied invoice remain unverified. The checks used isolated local test data.
+
+## Native QR scan acceptance
+
+Use a Poco X6 or another physical phone with its native camera or scanner. Generate and display or download each code with a light background and at least four quiet-zone modules.
+
+1. Generate URL with https://example.com/. Scan and record whether the scanner offers a browser action and shows the exact URL.
+2. Generate SMS for +12025550100 with message Hello é. Scan and record the offered action and the recipient and draft message. Do not send.
+3. Generate an Event named Demo meeting in Room 1 with a future local start and end. Scan and record whether an import action is offered and whether the local times and location match. Do not save the event.
+
+Actions and labels depend on the receiving scanner. The SMS URI follows [RFC 5724](https://www.rfc-editor.org/rfc/rfc5724) and the event contains the required iCalendar fields defined in [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545). [ML Kit](https://developers.google.com/ml-kit/vision/barcode-scanning) documents structured barcode recognition. Local decoding alone cannot establish native actions.
+
+## Final workspace and branding verification
+
+Local lint, TypeScript and the production build passed. Vitest passed 335 tests across 34 files. The full Chromium suite passed 768 tests across desktop, tablet and mobile, with no failures or skips. Git diff validation passed.
+
+Focused checks cover the shared renamer picker and replacement confirmation, template cancellation, keyboard focus, Settings geometry and confirmation, two-decimal invoice imports, and URL, SMS and Event QR exports decoded from PNG and SVG. Additional checks cover keyboard file selection, dropped replacements and invalid input retention. The invoice PDF text contains 35.00 for a 7.00-hour line at 5.00 per hour. Manual invoice input retains higher precision. Initial test runs exposed locator and wordmark bounds issues, which were corrected before the full pass.
+
+Chromium recorded 40 layout measurements at 1,916, 1,920, 768 and 390 CSS px in Light and Dark without page overflow. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on six routes. Rendered branding, layout screenshots and measurements are in the ignored test-results/final-polish-visual directory.
+
+Native Poco X6 QR actions remain unverified. Physical devices, native Safari and Firefox, manual screen-reader acceptance, production migration and rollback, and direct invoice sample binary comparison remain unverified. All local workflow checks used isolated synthetic data.

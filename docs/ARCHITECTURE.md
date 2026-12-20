@@ -55,7 +55,7 @@ Use a shared adaptive application shell with collapsible desktop category naviga
 
 ## Design language (DD006)
 
-Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. The shell wordmark uses a full letter O with a headset accent, styled for light and dark themes. The headset tile in `public/mark.svg` is the favicon. The repository README uses a matching banner.
+Modern productivity styling with a neutral foundation and distinctive accents; Light, Dark and System themes; shared semantic design tokens, consistent typography, spacing, controls and Lucide icons. Prefer compact readable layouts, accessible contrast and keyboard interaction, restrained transitions and reduced-motion support. The shell wordmark uses revised headset geometry and theme-aware colors. The compact header and drawer omit the tagline for legibility. The headset tile in `public/mark.svg` is the favicon. The repository README uses a matching banner.
 
 ## Data and privacy (DD005)
 

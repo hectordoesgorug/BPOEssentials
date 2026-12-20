@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { emptyKeyboard, updateKeyboard, mainPositions, navigationPositions, keypadPositions, keyLabel, type KeyPosition } from "@/lib/keyboard-test";
 import { Segmented } from "@/components/segmented";
 import { primary, Panel } from "./shared";
@@ -39,7 +39,8 @@ export function KeyboardTester() {
   const unsupported=useSyncExternalStore(subscribeDevice,mobileDevice,()=>false);
   const area = useRef<HTMLDivElement>(null);
   function release() { setActive(false); setState(s => ({ ...s, pressed: [], modifiers: [] })); }
-  function start() { if (unsupported) return; setActive(true); area.current?.focus(); }
+  function start() { if (unsupported) return; setActive(true); }
+  useLayoutEffect(() => { if (active && !unsupported) area.current?.focus(); }, [active, unsupported]);
   useEffect(() => {
     if(!active||unsupported)return;
     const handle = () => { if (document.hidden) { setActive(false); setState(s => ({ ...s, pressed: [], modifiers: [] })); } };
@@ -51,8 +52,8 @@ export function KeyboardTester() {
       <Segmented label="Representation" value={layout} options={["Full size", "Compact"]} onChange={setLayout} disabled={unsupported}/>
       {unsupported && <p role="status" className="text-sm text-muted-foreground">Physical keyboard testing is unavailable on detected mobile devices.</p>}
       <p className="text-sm text-muted-foreground">Start the test to record focused keys. System shortcuts may be intercepted. Mobile keyboards may not provide physical key codes.</p>
-      <div ref={area} tabIndex={-1} role="group" aria-label="Keyboard test area" aria-disabled={unsupported}
-        className="rounded-lg border-2 border-control p-4 focus-visible:outline-2 focus-visible:outline-accent"
+      <div ref={area} tabIndex={-1} role="group" aria-hidden={!active} aria-label="Keyboard test area" aria-disabled={unsupported}
+        className={active ? "rounded-lg border-2 border-control p-4 focus-visible:outline-2 focus-visible:outline-accent" : "sr-only"}
         onBlur={release} onKeyDown={e => { if (!unsupported && active && e.target === e.currentTarget) setState(s => updateKeyboard(s, e, true)); }}
         onKeyUp={e => { if (!unsupported && active && e.target === e.currentTarget) setState(s => updateKeyboard(s, e, false)); }}>
         {active&&<span role="status">Testing active. Press keys here.</span>}

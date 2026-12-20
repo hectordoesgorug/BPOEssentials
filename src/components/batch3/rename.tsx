@@ -44,7 +44,7 @@ export function Renamer(){
   return <>
     <Panel>
       <p className="text-sm text-muted-foreground">Up to {cap.count} files · {cap.input/MiB} MiB combined input · {cap.zip/MiB} MiB ZIP. ZIP headers also count toward the output limit.</p>
-      <Picker label="Source files" multiple disabled={job.busy} onFiles={selected=>{
+      <Picker label="Source files" standard accepted={!!files.length} action="Replace files" multiple disabled={job.busy} onFiles={selected=>{
         try{
           checkRenameFiles(selected,mobileLayout());
           if(files.length&&!window.confirm("Replace the current file selection?"))return;

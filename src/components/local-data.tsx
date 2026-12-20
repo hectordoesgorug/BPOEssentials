@@ -162,7 +162,7 @@ export function LocalData() {
   }
 
   return (
-    <section className="panel mb-5 p-5 sm:p-7" aria-labelledby="local-title">
+    <section className="panel mb-5 p-5 sm:p-7 [container-type:inline-size]" aria-labelledby="local-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="local-title" tabIndex={-1} className="text-lg font-semibold">Local data</h2>
         <span className="rounded-lg bg-selected px-3 py-1 text-sm font-medium text-accent">
@@ -182,7 +182,7 @@ export function LocalData() {
           {snapshot && snapshot.status !== "ready" && " Export includes temporary preferences only. "}
           Restore replaces backed-up records and preferences from a JSON file up to 12 MiB. The separate invoice draft stays untouched. Legacy hashtag collections remain in backups and are removed by Clear All Data. A retired copy from older versions stays until Clear All Data.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 @3xl:w-1/2">
           <button {...controlledButton} className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>
             <Download size={18} aria-hidden /> Export backup
           </button>
@@ -198,7 +198,7 @@ export function LocalData() {
           </button>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 @3xl:w-1/2">
         <button {...controlledButton} className="data-action" disabled={busy || snapshot?.status !== "ready" || !state.recents.length}
           onClick={event => { event.currentTarget.focus(); ask({ action: "recent" }); }}>
           <History size={18} aria-hidden /> Clear Recently Used
