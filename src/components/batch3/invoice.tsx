@@ -31,6 +31,23 @@ export function InvoiceGenerator(){
   const [items,setItems]=useState<InvoiceLine[]>([blankLine()]);
   const [discount,setDiscount]=useState<{kind:"fixed"|"percent";value:string}>({kind:"fixed",value:"0"});
   const [tax,setTax]=useState("0"),[logo,setLogo]=useState<SavedInvoice["logo"]>();
+  const logoRequest=useRef(0);
+  useEffect(()=>()=>{logoRequest.current++;},[]);
+  async function loadLogo(files:File[]){
+    const id=++logoRequest.current,file=files[0];
+    if(!file)return;
+    if(files.length!==1||file.size>logoLimit||!imageFormats.some(type=>type===file.type)){
+      setRenderError("Choose a PNG, JPEG or WebP logo up to 5 MiB.");return;
+    }
+    try{
+      const {decode}=await import("@/lib/batch3/images");
+      const {bitmap}=await decode(file,{side:4096,pixels:4e6});
+      bitmap.close();
+      if(id===logoRequest.current){setRenderError("");setLogo({blob:file,name:file.name});}
+    }catch(error){
+      if(id===logoRequest.current)setRenderError(error instanceof Error?error.message:"Could not read the logo.");
+    }
+  }
   const [rendered,setRendered]=useState<{file:Blob; pdf:PdfHandle; key:string; logo?:SavedInvoice["logo"]}>();
   const [failure,setFailure]=useState<{key:string;text:string}>();
   const [page,setPage]=useState(1);
@@ -137,6 +154,7 @@ export function InvoiceGenerator(){
       discount.kind !== "fixed" || discount.value !== "0" || tax !== "0" ||
       (paper !== undefined && paper !== settings.paper) || (currency !== undefined && currency !== settings.invoiceCurrency);
     if (populated && !confirm("Replace the current invoice draft, including its logo, with the sample?")) return;
+    logoRequest.current++;
     const today = new Date(), date = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
     setFields({ ...emptyFields, invoiceNumber:"INV-001", issueDate:date, dueDate:date, note:"Thank you for your business!" });
     setIssuer({name:"Your Name",company:"Your Company",email:"your@email.com",phone:"800-123-4567",address:"Your Address\nCity, Country\nZip Code"});
@@ -171,13 +189,8 @@ export function InvoiceGenerator(){
           }}><option>A4</option><option value="Letter">US Letter</option></select></label>
           <label>Accent color<input type="color" value={fields.accent} onChange={e => setFields({...fields,accent:e.target.value})}/></label>
         </div>
-        <Picker label="Optional logo" accept={imageFormats.join(",")} onFiles={files=>{
-          const file=files[0];
-          if (!file) return;
-          if (file.size > logoLimit || !imageFormats.some(type => type === file.type)) { setRenderError("Choose a PNG, JPEG or WebP logo up to 5 MiB."); return; }
-          setRenderError(""); setLogo({blob:file,name:file.name});
-        }}/>
-        {logo && <div className="actions break-all"><span>{logo.name}</span><button onClick={()=>setLogo(undefined)}>Remove logo</button></div>}
+        <Picker label="Optional logo" accepted={!!logo} action="Replace logo" accept={imageFormats.join(",")} onFiles={files=>void loadLogo(files)}/>
+        {logo && <div className="actions break-all"><span>{logo.name}</span><button onClick={()=>{logoRequest.current++;setLogo(undefined);}}>Remove logo</button></div>}
         {([{title:"Issuer details",value:issuer,set:setIssuer},{title:"Bill to",value:client,set:setClient}]).map(section =>
           <fieldset key={section.title} className="grid gap-3"><legend className="font-semibold">{section.title}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -185,18 +198,18 @@ export function InvoiceGenerator(){
                 <label key={id}>{label}<input id={section.title==="Bill to" ? "client-"+id : "issuer-"+id} maxLength={id === "email" ? 200 : 120} value={section.value[id]}
                   onChange={e => section.set({...section.value,[id]:e.target.value})}/></label>)}
             </div>
-            <label>Address<textarea maxLength={600} value={section.value.address} onChange={e=>section.set({...section.value,address:e.target.value})}/></label>
+            <label>Address<textarea rows={4} maxLength={600} value={section.value.address} onChange={e=>section.set({...section.value,address:e.target.value})}/></label>
           </fieldset>)}
       </>}
       {tab === "Items" && <>
         <h2 className="font-semibold">Line items</h2>
         <HoursImport key={currency??settings.invoiceCurrency} currency={currency??settings.invoiceCurrency} items={items} accept={setItems}/>
-        {items.map((item,i)=><fieldset key={i} className="grid gap-2 rounded border p-3">
+        {items.map((item,i)=><fieldset key={i} className="grid min-w-0 gap-2 rounded border p-3 @container">
           <legend>Item {i+1}</legend>
+          <div className="grid items-end gap-2 @[30rem]:grid-cols-[2fr_1fr_1fr]">
           <label>Description<textarea id={"item-"+i} rows={2} maxLength={2000} value={item.description} onChange={e=>setLine(i,{description:e.target.value})}/></label>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <label>Quantity<input inputMode="decimal" maxLength={11} value={item.quantity} onChange={e=>setLine(i,{quantity:e.target.value})}/></label>
-            <label>Unit price<input inputMode="decimal" maxLength={14} value={item.unitPrice} onChange={e=>setLine(i,{unitPrice:e.target.value})}/></label>
+            <label>Qty<input aria-label="Quantity" inputMode="decimal" maxLength={11} value={item.quantity} onChange={e=>setLine(i,{quantity:e.target.value})}/></label>
+            <label>Price<input aria-label="Unit price" inputMode="decimal" maxLength={14} value={item.unitPrice} onChange={e=>setLine(i,{unitPrice:e.target.value})}/></label>
           </div>
           <div className="actions">{totals&&<strong>{moneyOrCode(totals.lines[i],totals.minor,totals.currency)}</strong>}
             <button disabled={i===0} onClick={()=>setItems(before=>{const next=[...before];[next[i-1],next[i]]=[next[i],next[i-1]];return next;})}>Move up</button>

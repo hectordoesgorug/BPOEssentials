@@ -40,10 +40,10 @@ test("navigation removal requires acknowledgement and preserves output",async({p
   await page.getByLabel("PDF document").setInputFiles(await sample());
   const proceed=page.getByRole("button",{name:"Remove navigation and continue"});
   await expect(proceed).toBeDisabled();
-  await expect(page.getByRole("button",{name:"Split and Download"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Split & Download"})).toBeDisabled();
   await page.getByRole("checkbox",{name:/I acknowledge navigation loss/}).check();
   await proceed.click();
-  await page.getByRole("button",{name:"Split and Download"}).click();
+  await page.getByRole("button",{name:"Split & Download"}).click();
   await expect(page.getByRole("button",{name:"Download sample-split.pdf"})).toBeEnabled();
 });
 
@@ -54,8 +54,7 @@ test("raster credentials notice, navigation alignment and clear",async({page})=>
   await expect(page.getByRole("button",{name:"Select page 2"})).toHaveAttribute("aria-pressed","true");
   await page.getByRole("button",{name:"Select page 2"}).click();
   await expect(page.getByRole("button",{name:"Select page 2"})).toHaveAttribute("aria-pressed","false");
-  await expect(page.getByRole("radio",{name:"Pick pages"})).toBeChecked();
-  page.once("dialog",dialog=>dialog.accept());
+  await expect(page.getByText("1 selected pages")).toBeVisible();
   await page.getByRole("button",{name:"Clear",exact:true}).click();
   await expect(page.getByLabel("Page",{exact:true})).toHaveCount(0);
   await expect(page.getByText(/Content Credentials will not be carried/)).toHaveCount(0);

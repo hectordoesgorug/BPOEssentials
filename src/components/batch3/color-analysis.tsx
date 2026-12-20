@@ -12,6 +12,7 @@ export function ColorAnalysis() {
   const [position,setPosition]=useState({x:0,y:0});
   const [sample,setSample]=useState<number[]>([]);
   const [count,setCount]=useState(6);
+  const [filename,setFilename]=useState("");
   const [sampleData,setSampleData]=useState<Uint8ClampedArray|null>(null);
   useEffect(()=>()=>source.current?.close(),[]);
   const colors=sampleData?palette(sampleData,count):[];
@@ -28,6 +29,7 @@ export function ColorAnalysis() {
       if(signal.aborted){bitmap.close();signal.throwIfAborted();}
       return bitmap;
     },bitmap=>{
+      setFilename(file.name);
       source.current?.close();source.current=bitmap;
       const shown=canvas.current;
       if(!shown){bitmap.close();source.current=null;return;}
@@ -55,9 +57,10 @@ export function ColorAnalysis() {
   }
   const current=sample[3]?color(sample.slice(0,3)):null;
   return <>
-    <Panel><Picker label="Image to analyze" accept={imageFormats.join(",")} disabled={job.busy} onFiles={files=>{
+    <Panel><Picker label="Image to analyze" accepted={!!filename} action="Replace image" accept={imageFormats.join(",")} disabled={job.busy} onFiles={files=>{
       if(files.length!==1){job.setError("Choose one image.");return;}load(files[0]);
     }}/>
+    {filename&&<p className="break-all text-sm">{filename}</p>}
     <canvas ref={canvas} width={0} height={0} role="img" aria-label="Image pixel picker. Use arrow keys to sample adjacent pixels." tabIndex={sampleData?0:undefined}
       className="max-w-full rounded border" onClick={event=>{
         const b=source.current;if(!b)return; const rect=event.currentTarget.getBoundingClientRect();

@@ -299,3 +299,7 @@ Image-to-Text now recognizes uploaded images automatically, with Retry and cance
 ## Utility interface tuning
 
 Word conversion prepares downloads automatically and regenerates edited text after a short pause. PDF Editor uses compact page controls and a single export or download action. Communication Templates opens without a selection and keeps categories collapsed until expanded. The existing storage formats and reset scope remain unchanged.
+
+## Local v0.5.0 workspace polish
+
+The existing tool pages use responsive controls, compact shift entry and revised PDF file selection and previews. The PDF directory follows the approved order. No new utilities or storage formats were added. Verification and outstanding acceptance are recorded in the [test plan](docs/TEST_PLAN.md#local-workspace-polish-verification). Publication remains unapproved.

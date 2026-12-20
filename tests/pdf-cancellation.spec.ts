@@ -17,12 +17,11 @@ test("clearing a pending PDF inspection cannot restore the old source",async({pa
   await page.goto("/tools/pdf-splitter");
   await page.getByLabel("PDF document").setInputFiles(old);
   await expect(page.getByRole("button",{name:"Cancel",exact:true})).toBeVisible();
-  page.once("dialog",dialog=>dialog.accept());
   await page.getByRole("button",{name:"Clear",exact:true}).click();
   await page.getByLabel("PDF document").setInputFiles(next);
   await expect(page.getByText(/new.pdf ·/)).toBeVisible();
   await expect(page.getByText(/old.pdf ·/)).toHaveCount(0);
-  await expect(page.getByRole("button",{name:"Split and Download"})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Split & Download"})).toBeEnabled();
 });
 
 test("page thumbnails support keyboard selection",async({page})=>{
@@ -33,6 +32,6 @@ test("page thumbnails support keyboard selection",async({page})=>{
   await first.focus();await page.keyboard.press("Space");
   await expect(first).toHaveAttribute("aria-pressed","false");
   await second.focus();await page.keyboard.press("Enter");
-  await expect(page.getByRole("button",{name:"Convert and Download"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Convert & Download"})).toBeDisabled();
 });
 

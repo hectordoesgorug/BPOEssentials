@@ -366,6 +366,7 @@ export function groupTools(registry: readonly Tool[], query = "") {
   }
   const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
   const priorities: Record<string, string[]> = {
+    "PDF Utilities": ["pdf-merger", "pdf-splitter", "pdf-compressor", "pdf-editor", "pdf-signature-placement", "pdf-to-word-converter", "pdf-to-image-converter"],
     "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
     Diagnostics: ["microphone-tester", "speaker-headphone-tester", "webcam-tester", "keyboard-tester", "device-information"],
   };

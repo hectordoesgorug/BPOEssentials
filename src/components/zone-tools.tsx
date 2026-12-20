@@ -150,11 +150,11 @@ export function Converter() {
       </select>
     </label>}
     {!destinations.length && <small>Select a reference location and add destinations to compare local times.</small>}
-    <div className="grid gap-3 sm:grid-cols-2">{cards.map(card => <section key={card.id} className={"rounded-xl border p-4 " + (card.id === source ? "border-accent bg-selected" : "bg-background")}>
+    <div className="@container"><div className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">{cards.map(card => <section key={card.id} className={"min-w-0 rounded-xl border p-4 " + (card.id === source ? "border-accent bg-selected" : "bg-background")}>
       <h2 className="font-semibold">{title(card.id)}{card.id === source && " · Reference"}</h2>
       <div className="mt-2 grid gap-1 text-sm"><div>Date · {card.date}</div><div>Time · {card.time}</div><div>UTC{signed(card.offset)}</div>
         <div>{card.day} · difference {signed(card.difference)}</div></div><div className="actions mt-2"><Copy value={card.line} /></div>
-    </section>)}</div>
+    </section>)}</div></div>
     <div className="actions">
       <Copy label="Copy all" value={cards.map(card => card.line).join("\n")} />
       <button onClick={() => {

@@ -57,6 +57,9 @@ test("hour imports retain undated shifts and overtime and disclose rounded amoun
   const daily = hoursInvoice(snapshot, "day", "12", "USD");
   expect(daily.lines.map(l => l.description)).toEqual(["Monday · Support · Regular hours", "Tuesday · Review · Regular hours", "Tuesday · Review · Overtime hours"]);
   expect(daily.total).toBe(earningsEstimate(result.total, "12", "USD", "1.5")?.total);
+  const dated = hoursInvoice({...snapshot, rows:rows.map(row=>({...row,startDate:"2026-01-05",endDate:"2026-01-05"}))}, "day", "12", "USD");
+  expect(dated.lines[0].description).toContain("Monday");
+  expect(dated.lines[0].description).toContain("2026-01-05");
   expect(hoursInvoice({ ...snapshot, multiplier: "1" }, "total", "12", "USD").lines).toEqual([
     { description: "Services · Hours", quantity: "14.0000", unitPrice: "12.0000" }
   ]);

@@ -120,13 +120,13 @@ Read-only raster inspection permits one structurally recognized catalog-associat
 
 Select multiple PDFs, reorder documents and select individual pages or ranges from each. Show page counts, thumbnails and the selected output order. Let users configure the combined export within the supported policy. Copy selected pages without rasterizing supported content.
 
-Compact rows include a lazy first-page thumbnail, sequence, file size, drag handle, remove and accessible move controls. Append files or sort them A–Z within the existing limits. The editable basename defaults to merged. Merge and Download starts the PDF download and retains a recovery action. Clear cancels processing, closes handles and removes selections and downloads after confirmation when work is present. Splitter, Sign PDF and PDF-to-Image Converter use the same clear behavior.
+Compact rows include a lazy first-page thumbnail, sequence, file size, drag handle, remove and accessible move controls. Append files or sort them A–Z within the existing limits. The editable basename defaults to merged. Merge & Download starts the PDF download and retains a recovery action. Clear cancels processing, closes handles and removes selections and downloads immediately on explicit Clear. Splitter, Sign PDF and PDF-to-Image Converter use the same clear behavior.
 
 **Acceptance** — Reopen a mixed-size, rotated, scanned and text/vector result. Verify page count and order, geometry, selectable text and unsupported input handling.
 
 ### PDF Splitter (DD067)
 
-Extract selected pages and custom ranges, split by fixed interval or create one PDF per page. Show thumbnails and the output groups. The editable basename defaults to the source name followed by -split. Split and Download saves a single PDF directly or a ZIP with uniquely numbered PDFs. Retain the generated download for recovery.
+Extract selected pages and custom ranges, split by fixed interval or create one PDF per page. Show thumbnails and the output groups. The editable basename defaults to the source name followed by -split. Split & Download saves a single PDF directly or a ZIP with uniquely numbered PDFs. Retain the generated download for recovery.
 
 **Acceptance** — Reopen each output and verify group boundaries, order, text/vector preservation, independent page rendering and archive integrity.
 
@@ -140,7 +140,7 @@ Create a drawn or typed signature or upload a supported image. Add editable visu
 
 ### PDF-to-Image Converter (DD069)
 
-Select pages from a progressively rendered thumbnail grid. All pages is the default; toggling a thumbnail switches to Pick pages as needed. Render selected pages in original order with bounded concurrency and cancellation. Screen, Standard and Print select 72, 150 and 300 DPI, with Standard as the default and an editable 72–300 DPI field. Offer PNG, JPG and WebP and show quality only for lossy formats. Convert and Download saves one image directly or a ZIP named from the editable basename. Image names include the original page number, padded to at least two digits. Report failed pages and require an explicit action to download partial results. Embedded print-DPI metadata is outside the output contract.
+Select pages from a progressively rendered thumbnail grid. All pages are selected by default. Toggle thumbnails or use Select all / Deselect all. Render selected pages in original order with bounded concurrency and cancellation. Screen, Standard and Print select 72, 150 and 300 DPI, with Standard as the default and an editable 72–300 DPI field. Offer PNG, JPG and WebP and show quality only for lossy formats. Convert & Download saves one image directly or a ZIP named from the editable basename. Image names include the original page number, padded to at least two digits. Report failed pages and require an explicit action to download partial results. Embedded print-DPI metadata is outside the output contract.
 
 **Acceptance** — Verify selected-page order, output signatures, dimensions and representative fidelity at 72, 150 and 300 DPI. Check that excessive page dimensions and PDF resources cannot produce seemingly successful incomplete output.
 
@@ -173,3 +173,9 @@ Use the [Batch 3 architecture](ARCHITECTURE.md#batch-3-integration) and [Batch 3
 ## Invoice draft and sample
 
 Load Sample fills a complete example invoice and asks before replacing populated fields or a logo. The preview scales to its panel within the existing rendering bounds. The editor saves a single local draft, including an optional logo up to 5 MiB, in the separate IndexedDB 5 store. Drafts are excluded from backups and are not encrypted by the app. Restore leaves the draft untouched. Confirmed invoice reset and Clear All Data remove it. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+
+## Workspace layout and file selection
+
+PDF and image inputs use a keyboard-accessible dashed drop zone. Accepted sources show their names and metadata. Invalid selections leave existing work intact. Merger keeps its add-more picker, and Editor offers Add PDF after the initial source. PDF workspaces show an empty preview before acceptance. Clear cancels temporary work immediately; universal Reset and feature-loss acknowledgments retain their confirmations.
+
+Merger, Splitter and PDF-to-Image place controls beside the preview when space permits. Sign PDF uses a bounded thumbnail group beside the main page at wide internal widths and above it on narrow layouts. Placement coordinates remain relative to the PDF page. PDF-to-Image retains document-specific credential notices and bounded page rendering.

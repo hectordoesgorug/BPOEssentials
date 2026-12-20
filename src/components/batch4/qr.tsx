@@ -4,6 +4,7 @@ import { Segmented } from "@/components/segmented";
 import { button, field, Panel, Check, Select, CopyButton, message } from "./shared";
 import { emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
 import { downloadFile } from "@/lib/batch3/files";
+import { Picker } from "../batch3/shared";
 
 type ScanResult = { text: string; multiple: boolean };
 
@@ -113,24 +114,24 @@ async function scanFile(file: Blob) {
 
 function ScanQr() {
   const [result, setResult] = useState<ScanResult | null>(null), [status, setStatus] = useState("");
+  const [filename,setFilename]=useState("");
   const request = useRef(0);
   useEffect(() => () => { request.current++; }, []);
   async function scan(file?: Blob) {
     if (!file) return;
-    const id = ++request.current; setResult(null); setStatus("Scanning…");
+    const id = ++request.current; setStatus("Scanning…");
     try {
       const found = await scanFile(file);
-      if (id === request.current) { setResult(found); setStatus(found ? "Code found." : "No QR code found. Try a clearer image."); }
+      if (id === request.current) { setFilename(file instanceof File?file.name:"QR image");setResult(found); setStatus(found ? "Code found." : "No QR code found. Try a clearer image."); }
     } catch (error) { if (id === request.current) setStatus(message(error)); }
   }
   return <>
     <Panel title="Scan an image">
       <p>A scan may return only one code from an image.</p>
-      <div className="rounded-lg border border-dashed p-4" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); void scan(e.dataTransfer.files[0]); }}>
-        <label className="grid gap-2">Upload or drop a QR image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { void scan(e.target.files?.[0]); e.target.value = ""; }} /></label>
-      </div>
+      <Picker label="QR image" accepted={!!filename} action="Replace image" accept="image/png,image/jpeg,image/webp" onFiles={files=>void scan(files[0])}/>
+      {filename&&<p className="break-all">{filename}</p>}
       <div className="flex flex-wrap gap-2">
-        <button className={button} onClick={() => { request.current++; setResult(null); setStatus("Scan cancelled or cleared."); }}>Cancel or clear</button></div>
+        <button className={button} onClick={() => { request.current++; setResult(null);setFilename(""); setStatus("Scan cancelled or cleared."); }}>Cancel or clear</button></div>
       <p role="status">{status}</p>
     </Panel>
     {result && <QrResult result={result} />}

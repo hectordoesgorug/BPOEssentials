@@ -14,8 +14,8 @@ export function DateCalculator() {
   const [start, from] = useState(""), [end, to] = useState(""), [amount, count] = useState("1");
   const [inclusive, include] = useState(false), [holidays, exclude] = useState("");
   return <Panel>
-    <Segmented label="Mode" value={mode} options={["Date Difference", "Calendar Days", "Working Days"]}
-      labels={{"Calendar Days":"Add/Subtract Calendar Days","Working Days":"Add/Subtract Working Days"}} onChange={choose} />
+    <Segmented separate label="Mode" value={mode} options={["Date Difference", "Calendar Days", "Working Days"]}
+      labels={{"Calendar Days":"Add/Subtract Calendar Days","Working Days":"Add/Subtract Working Days"}} onChange={choose}/>
     <div className="fields">
       <label>Start date<input type="date" value={start} onChange={e => from(e.target.value)} /></label>
       {mode === "Date Difference" ? <label>End date<input type="date" value={end} onChange={e => to(e.target.value)} /></label> :

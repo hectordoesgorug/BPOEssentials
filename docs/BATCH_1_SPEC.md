@@ -164,3 +164,7 @@ All nine first-release utilities are implemented. Integration, accessibility, br
 Word Counter counts whitespace-delimited tokens containing a Unicode letter or number. Character counts use Unicode code points. Words in scripts without spaces may count as one token. Sentence counts are approximate and can split abbreviations and decimals. The editor groups live statistics below the input, with platform limits and repeated keywords alongside when space permits.
 
 Text Cleaner updates its output as options or input change and reports reductions in characters, spaces and logical lines. Case Converter includes dot.case and starts in Sentence case. Clearing or changing input does not persist tool content.
+
+## Responsive statistics
+
+Word Counter uses four statistics per row when the editor has room and two on narrow layouts. Platform limits use two columns where the panel permits. Limit labels, progress, custom input and counting caveats remain available.

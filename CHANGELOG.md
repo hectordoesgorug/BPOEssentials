@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Refine responsive statistics, shift entry, invoice items, notes, timer and keyboard controls.
+- Unify media file selection and improve PDF workspace previews, page selection and compression comparison.
+- Keep PDF Clear actions immediate and preserve feature-loss acknowledgments.
+
 - Refine tool widths, text statistics, time-zone controls, notes, timers and work-hours summaries.
 - Add a replaceable invoice sample and a locally saved invoice draft with responsive PDF preview.
 - Expand keyboard shortcut references and rename Text Comparison to Text Diff. Preserve its route and saved tool ID.

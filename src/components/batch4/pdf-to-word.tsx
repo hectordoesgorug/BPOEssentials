@@ -3,38 +3,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "../segmented";
 import { Copy, Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
-import { openPdf, renderPage } from "@/lib/batch3/pdf-client";
+import { PagePreview } from "../batch3/pdf-preview";
 import { pdfLimits } from "@/lib/batch3/pdf-limits";
-import { dispose } from "@/lib/batch3/images";
 import { checkFiles, downloadFile, extensionParts, mobileLayout, numbered } from "@/lib/batch3/files";
 import { pdfWork } from "@/lib/batch3/pdf-client";
 import { formatBytes } from "@/lib/device-information";
 import { appearanceDocx, blockText, editableDocx, extractWord, type TextBlock } from "@/lib/batch4/pdf-word";
 import { useToolReset } from "./use-tool-reset";
+import { EmptyState } from "../empty-state";
+import { FileText } from "lucide-react";
 
 type Source={file:File;pages:number;features:string[]};
 
-function PagePreview({file,page,dpi,limits,label}:{file:Blob;page:number;dpi?:number;limits:ReturnType<typeof pdfLimits>;label:string}) {
-  const canvas=useRef<HTMLCanvasElement>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true);
-  useEffect(()=>{
-    const controller=new AbortController(),c=canvas.current!;
-    void (async()=>{
-      const handle=await openPdf(file,controller.signal);
-      try{
-        const p=await handle.pdf.getPage(page),base=p.getViewport({scale:1});
-        const scale=dpi?dpi/72:Math.min(1.5,650/Math.max(base.width,base.height));
-        await renderPage(p,c,p.getViewport({scale}),limits,controller.signal,1);
-        if(!controller.signal.aborted)setLoading(false);
-      }finally{await handle.close();}
-    })().catch(e=>{if(!controller.signal.aborted){setError(e instanceof Error?e.message:"Preview failed.");setLoading(false);}});
-    return ()=>{controller.abort();dispose(c);};
-  },[file,page,dpi,limits]);
-  return <div className="min-w-0">
-    {loading&&<p role="status">Loading preview…</p>}
-    {error&&<p role="alert">{error}</p>}
-    <canvas ref={canvas} role="img" aria-label={label} className="mx-auto block h-auto max-w-full bg-white shadow-sm" hidden={loading||!!error}/>
-  </div>;
-}
 
 export function PdfToWord() {
   const job=useJob(),jobRef=useRef(job),[mobile,setMobile]=useState(false);
@@ -90,7 +70,7 @@ export function PdfToWord() {
   },[ready,ack,mode,blocks,text,pages,limits,docPaused,docAttempt]);
   function load(files:File[]){
     if(source&&!window.confirm("Replace the current PDF and conversion?"))return;
-    job.reset();docJob.reset();setResult(undefined);setReady(false);setPaused(true);
+    job.reset();
     void job.run(async(signal,report)=>{
       checkFiles(files,1,limits.input,limits.total);
       const {counts,features}=await pdfWork({kind:"inspect",files,limits,readOnly:true,raster:true},signal,report);
@@ -106,8 +86,9 @@ export function PdfToWord() {
   const editedPage=pages?text.split("\f")[page-1]?.trim()??"":text;
   return <>
     <Panel>
-      <Picker label="PDF document" accept=".pdf,application/pdf" onFiles={load}/>
+      <Picker label="PDF document" accepted={!!source} action="Replace PDF" accept=".pdf,application/pdf" onFiles={load}/>
       {source&&<p className="break-all">{source.file.name} · {formatBytes(source.file.size)} · {source.pages} pages</p>}
+      {source&&<>
       <Segmented label="Conversion mode" options={["Editable Text","Preserve Appearance"]} value={mode}
         onChange={v=>{invalidate();setMode(v);setAck(false);setPaused(false);}}/>
       {mode==="Editable Text"?<>
@@ -126,7 +107,9 @@ export function PdfToWord() {
       </section>}
       {job.busy?<button onClick={cancel}>Cancel</button>:<JobStatus job={job}/>}
       {source&&ack&&(paused||job.error)&&<button onClick={retry}>Retry conversion</button>}
+      </>}
     </Panel>
+    {!source?<EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview and convert it to Word.</EmptyState>:
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
       <Panel className="content-start">
         <h2 className="text-lg font-semibold">Original PDF</h2>
@@ -172,6 +155,6 @@ export function PdfToWord() {
         {result&&mode==="Preserve Appearance"&&<><p>Word document ready · {formatBytes(result.size)}</p>
           <button className="primary" onClick={()=>downloadFile({name,file:result})}>Download DOCX</button></>}
       </Panel>
-    </div>
+    </div>}
   </>;
 }

@@ -184,3 +184,7 @@ Word conversion reuses PDF read-only admission and PDF.js rendering. The DOCX ge
 The shared shell selects wide tool pages from the tool registry and uses a container query against the space remaining after the sidebar. At 1,280 CSS px of workspace, eligible tools use the full width with 32 px side padding. The compact tool set, diagnostics, remaining developer tools and non-tool routes retain the existing cap. Home and navigation remain unchanged.
 
 The invoice editor owns a debounced, separately validated draft in the version 5 IndexedDB `invoiceDraft` store. Writes compare a token inside the transaction, and tabs refresh on broadcast or focus. The draft and logo are excluded from backups. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for reset and recovery behavior.
+
+## Local workspace refinements
+
+Container queries adapt tool panels to their available space. The shared media picker retains native file input semantics and supports drop, compact replacement and multi-file append. PDF preview renders use bounded canvases and abort on unmount. Compression comparison opens the source and the exact generated output independently. No additional persistent stores or processing services are used.

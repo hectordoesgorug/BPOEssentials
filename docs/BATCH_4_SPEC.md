@@ -243,3 +243,9 @@ Editable Text prepares DOCX output automatically after conversion and after edit
 Text Comparison is displayed as Text Diff. Its route and stored tool ID remain unchanged. Keyboard Shortcut Directory includes additional platform and application references. Availability can vary by desktop environment, application and system settings. Follow the source links in the directory for the applicable platform.
 
 The development catalog contains 95 entries, up from 45. Windows has 30, macOS has 28 and Linux has 37. Linux entries identify GNOME, KDE Plasma, application-specific or common-app shortcuts where applicable.
+
+## Workspace refinements
+
+Typing Speed Test retains the 1,024 px shell cap and uses larger passage text when space permits. Keyboard Shortcut Directory abbreviates navigation keys while preserving searchable key names and accessible shortcut notes. Keyboard Tester disables capture on detected mobile devices. Browser device identification can be inaccurate.
+
+PDF Compressor shows the original first page and, after compression, the first page of the exact output bytes. Preview failures leave a valid download available. PDF Editor expands the preview within its column while keeping overlay coordinates in PDF space. Add PDF retains the existing staged page selection and loss acknowledgments. PDF-to-Word hides conversion controls until a source is accepted.

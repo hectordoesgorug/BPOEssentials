@@ -30,11 +30,11 @@ export default function Counter() {
   return (
     <TextWorkspace id="word-character-counter">
       <div className="flex flex-wrap items-start gap-4">
-      <div className="min-w-0 flex-[7_1_32rem]">
+      <div className="min-w-0 flex-[7_1_32rem] @container">
         <SourceText value={text} onChange={setText} onClear={() => setText("")}>
-        <dl className="panel grid grid-cols-2 gap-x-4 px-5 py-1" aria-label="Live statistics" aria-live="polite">
+        <dl className="panel grid grid-cols-2 gap-x-4 px-5 py-1 @xl:grid-cols-4" aria-label="Live statistics" aria-live="polite">
           {stats.map(([label, value, rate]) => (
-            <div key={label} className="border-b py-4 last:border-0 nth-last-2:border-0">
+            <div key={label} className="border-b py-3 nth-last-2:border-0 @xl:nth-last-4:border-0">
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="mt-1 text-xl font-semibold text-accent tabular-nums">
                 {value}
@@ -49,13 +49,13 @@ export default function Counter() {
         </SourceText>
       </div>
         <div className="grid min-w-0 flex-[3_1_16rem] grid-cols-[minmax(0,1fr)] gap-4">
-      <section className="panel p-4 sm:p-5" aria-labelledby="platform-limits-title">
+      <section className="panel p-4 sm:p-5 @container" aria-labelledby="platform-limits-title">
         <div className="mb-4">
           <h2 id="platform-limits-title" className="text-lg font-semibold">Platform Limits</h2>
           <p className="mt-1 text-sm text-muted-foreground">Platform counting rules may differ from this Unicode code-point count.</p>
         </div>
-        <div className="limit-grid">
-          {platformLimits.filter((item) => item.id !== "youtube-description").map((item) => <LimitMeter key={item.id} item={item} count={counts.characters} compact />)}
+        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
+          {platformLimits.filter((item) => item.id !== "youtube-description").map((item) => <LimitMeter key={item.id} item={item} count={counts.characters} compact hideKind />)}
         </div>
         <div className="mt-4 grid gap-3 rounded-xl border bg-background p-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
           <label className="grid gap-1 text-sm font-medium" htmlFor="custom-character-limit">

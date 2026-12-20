@@ -79,9 +79,15 @@ test("sample, partial edits, logo, navigation, backup and confirmed reset", asyn
   await expect(page.getByLabel("Invoice number")).toHaveValue("INV-001");
   await expect(page.getByRole("img", { name: "Invoice page preview" })).toBeVisible();
   await expect.poll(async () => (await stored(page))?.value?.fields.invoiceNumber).toBe("INV-001");
+  const logo = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 8; canvas.height = 8;
+    canvas.getContext("2d")!.fillRect(0, 0, 8, 8);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
   await page.getByLabel("Optional logo").setInputFiles({
     name: "logo.png", mimeType: "image/png",
-    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64"),
+    buffer: Buffer.from(logo, "base64"),
   });
   await expect.poll(async () => (await stored(page))?.value?.logo?.name).toBe("logo.png");
   page.once("dialog", dialog => dialog.dismiss());

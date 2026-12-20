@@ -179,3 +179,9 @@ Time-zone selectors order locations by their offset at the reference instant, th
 Opening a saved note shows its text preview. Edit opens the existing editor and its autosave workflow. Creating a note opens the editor directly. Timer controls use a compact central workspace while duration settings remain available below.
 
 The Work Hours Calculator emphasizes total duration, decimal hours and estimated earnings in its summary. Individual shift details remain available. Copy summary and CSV export use the latest valid calculation.
+
+## Workspace layout refinements
+
+Work Hours uses compact desktop rows and labeled narrow rows. Changing a weekday recalculates the sequence relative to that row, cycling through the week. Add, duplicate and delete preserve the first remaining weekday anchor where possible. Calendar dates remain independent. Copy, CSV and session imports use the current row labels and dates. Editing inputs invalidates the calculation.
+
+Date and Working Days uses separate mode options. Time Zone Converter keeps its 1,024 px cap and adapts result cards to the available width. Notes keeps Preview in the editor toolbar and places Edit in the saved note actions. Timer duration fields wrap according to available space.

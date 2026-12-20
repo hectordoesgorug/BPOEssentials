@@ -131,7 +131,7 @@ test("merger orders documents and clears workspace", async ({ page }) => {
   await expect(page.getByRole("button",{name:/scan.pdf/})).toBeVisible();
   await page.getByTitle("Drag to reorder").first().dragTo(page.getByRole("button",{name:/office-a.pdf/}));
   await page.getByRole("button",{name:"Sort A–Z"}).click();
-  const [download]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Merge and Download"}).click()]);
+  const [download]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Merge & Download"}).click()]);
   const merged=await PDFDocument.load(await readFile(await download.path()));
   const source=await PDFDocument.load(await readFile(path.resolve("tests/fixtures/batch3/office-a.pdf")));
   expect(merged.getPageCount()).toBe(5);
@@ -139,7 +139,6 @@ test("merger orders documents and clears workspace", async ({ page }) => {
   await expect(page.getByRole("button",{name:"Download merged.pdf"})).toBeVisible();
   await page.getByRole("button",{name:"Remove document 2"}).click();
   await expect(page.getByText("2 files · 5 pages")).toHaveCount(0);
-  page.once("dialog",dialog=>dialog.accept());
   await page.getByRole("button",{name:"Clear",exact:true}).click();
-  await expect(page.getByRole("button",{name:"Merge and Download"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Merge & Download"})).toHaveCount(0);
 });

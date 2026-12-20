@@ -101,7 +101,7 @@ test("Word conversion marks missing text and produces both document modes",async
   expect((xml.match(/<w:sectPr/g)??[]).length).toBe(3);
   expect(xml).toContain('w:w="7200"');
   await page.getByRole("button",{name:"Reset",exact:true}).click();await page.getByRole("button",{name:"Confirm Reset"}).click();
-  await expect(button).toBeDisabled();
+  await expect(button).toHaveCount(0);
 });
 
 test("OCR protects edits and formats existing text without another model load",async({page,context})=>{
@@ -278,5 +278,6 @@ test("reset discards pending Word preparation after an edit",async({page})=>{
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await page.waitForTimeout(700);
-  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toHaveCount(0);
+  await expect(page.getByText("No PDF loaded")).toBeVisible();
 });

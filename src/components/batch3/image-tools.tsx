@@ -95,13 +95,14 @@ export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
   }
   return <>
     <Panel>
-      <Picker label="Images" multiple accept={accept} disabled={job.busy} onFiles={selection=>{
+      <Picker label="Images" multiple accepted={!!files.length} action="Replace images" accept={accept} disabled={job.busy} onFiles={selection=>{
         try {checkFiles(selection,50,25*MiB,(mobileLayout()?60:125)*MiB);
           if(results.length&&!window.confirm("Replace the current images and discard their results?"))return;
           setFiles(selection);setOverrides({});invalidate();job.setError("");
         }catch(error){job.setError((error as Error).message);}
       }}/>
-      {!!files.length&&<p>{files.length} {files.length===1?"image":"images"} selected</p>}
+      {!!files.length&&<div><p>{files.length} {files.length===1?"image":"images"} selected</p>
+        <ul className="break-all text-sm text-muted-foreground">{files.map((file,i)=><li key={i}>{file.name}</li>)}</ul></div>}
       <fieldset disabled={job.busy} className="grid gap-4">
         {mode==="convert"&&<label className="grid gap-1">Output format<select value={type} onChange={event=>{
           const value=event.target.value as ImageFormat;setFormat(value);invalidate();

@@ -168,3 +168,7 @@ At the M19B checkpoint, Device Information, Microphone Tester, Webcam Tester and
 ### Batch 4 implementation status
 
 All fifteen approved additions are implemented in the development inventory of 46 utilities. Integration and release readiness are complete under DD131-B. Version 0.4.0 is published.
+
+## v0.5.0 workspace refinements
+
+The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The inventory remains 46 tools across 12 categories. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Publication and later feature batches require separate approval.

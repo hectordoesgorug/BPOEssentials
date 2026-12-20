@@ -16,7 +16,7 @@ export function hoursInvoice(snapshot: HoursSnapshot, mode: "total" | "day", rat
   if (mode === "total") groups.push({ label: "Services", ...snapshot.result.total });
   else snapshot.rows.forEach((row, i) => {
     const minutes = snapshot.result.rows[i];
-    const label = [row.startDate || row.day || "Shift " + (i + 1), row.task?.trim()].filter(Boolean).join(" · ");
+    const label = [row.day, row.startDate, row.task?.trim()].filter(Boolean).join(" · ") || "Shift " + (i + 1);
     const existing = row.startDate ? groups.find(group => group.label === label) : undefined;
     if (existing) { existing.regular += minutes.regular; existing.overtime += minutes.overtime; }
     else groups.push({ label, regular: minutes.regular, overtime: minutes.overtime });

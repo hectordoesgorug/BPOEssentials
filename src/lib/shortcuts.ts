@@ -61,7 +61,7 @@ rows.macOS.push(
   ["Files and folders", "Finder", "Show file info", "Command + I"],
   ["System controls", "macOS", "Log out", "Shift + Command + Q"],
   ["Screenshots", "macOS", "Open screenshot controls", "Shift + Command + 5"],
-  ["Accessibility", "macOS", "Open Accessibility Shortcuts", "Option + Command + F5", "Function key settings may apply."],
+  ["Accessibility", "macOS", "Accessibility Shortcuts", "Option + Command + F5", "Function key settings may apply."],
   ["Web browsing", "Chrome", "Find on page", "Command + F"],
   ["Web browsing", "Chrome", "Focus address bar", "Command + L"],
 );

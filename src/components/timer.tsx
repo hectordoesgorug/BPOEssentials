@@ -131,9 +131,9 @@ export function TimerTool() {
         {active ? "Pause" : timer.paused ? "Resume" : "Start"}
       </button>
     </div>
-    <h2>Durations in minutes</h2>
-    <div className="fields">
-      {(Object.keys(phases) as Phase[]).map(k => <label key={k}>{phases[k]}
+    <h2>Duration (mins)</h2>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-3">
+      {(Object.keys(phases) as Phase[]).map(k => <label key={k}>{k==="focus"?"Focus":phases[k]}
         <input
           type="number"
           min="1"

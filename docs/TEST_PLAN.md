@@ -831,3 +831,13 @@ The local production build passed ESLint, TypeScript and 331 Vitest tests across
 Chromium layout measurements covered seven tools at 320, 390, 768, 1,280, 1,520 and 1,920 CSS px in Light and Dark. All 84 measurements showed no page-level horizontal overflow. The desktop and narrow counter and invoice layouts were inspected. Chrome at 200% zoom was also checked on the counter, invoice, holiday calendar and cleaner. Each reported a 950 CSS px viewport and no page-level overflow.
 
 These checks use local synthetic data. Physical devices, native assistive technology, production upgrade and rollback remain unverified. The supplied invoice PDF was unavailable for direct binary comparison. The sample preview and generated PDF were checked by the automated invoice tests.
+
+## Local workspace polish verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 332 tests across 31 files. The full Chromium suite passed 720 tests across the desktop, tablet and mobile projects with no failures or skips.
+
+Focused coverage includes weekday sequences and independent dates, CSV and invoice import, responsive controls, keyboard detection, file selection and cancellation, PDF warnings, page selection, placement and compressed output handling. The browser suite uses synthetic files and isolated storage.
+
+Local Chromium layout checks covered 24 affected routes in Light and Dark at 1,916, 1,280, 768 and 390 CSS px. All 192 checks reported no page-level horizontal overflow. Expanded and collapsed sidebar checks at 1,916 px also reported no overflow. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on the counter, invoice, typing test and Sign PDF. Screenshots and measurements were saved locally in the ignored test output directory.
+
+Physical devices, native browser and screen-reader acceptance, and production migration and rollback remain unverified.

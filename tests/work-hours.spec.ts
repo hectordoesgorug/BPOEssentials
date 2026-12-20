@@ -5,7 +5,7 @@ const open = async (page: import("@playwright/test").Page) => {
   await page.goto("/tools/work-hours-calculator");
   await ready(page);
 };
-const rows = (page: import("@playwright/test").Page) => page.locator('fieldset').filter({ has: page.getByLabel("Task/client (optional)") });
+const rows = (page: import("@playwright/test").Page) => page.getByRole('group', { name: /^Shift \d+$/ });
 async function keepFirst(page: import("@playwright/test").Page) {
   while (await rows(page).count() > 1) await rows(page).last().getByRole("button", { name: /Delete shift/ }).click();
 }
@@ -62,7 +62,7 @@ test("per-shift and total-period thresholds differ, and duplicate dated shifts s
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Reset" }).click();
   const dated = rows(page).nth(0);
-  await dated.getByText("Optional dates").click();
+  await dated.getByLabel("Dates for shift 1").click();
   await dated.getByLabel("Start date").fill("2026-01-05");
   await dated.getByLabel("End date").fill("2026-01-05");
   await dated.getByRole("button", { name: /Duplicate shift/ }).click();

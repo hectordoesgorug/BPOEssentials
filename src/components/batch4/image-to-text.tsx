@@ -114,7 +114,7 @@ export function ImageToText() {
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
       <Panel className="content-start">
         <h2 className="text-lg font-semibold">Source image</h2>
-        <Picker label={source?"Replace image":"Source image"} accept="image/jpeg,image/png,image/webp" onFiles={load}>
+        <Picker label="Source image" accepted={!!source} action="Replace image" accept="image/jpeg,image/png,image/webp" onFiles={load}>
           <p className="text-sm text-muted-foreground">JPEG, PNG or WebP · 25 MiB · {ocrPixels(mobile).pixels/1e6} MP limit</p>
         </Picker>
         {source&&<>

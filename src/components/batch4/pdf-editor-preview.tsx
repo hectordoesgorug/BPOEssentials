@@ -52,8 +52,8 @@ export function EditorPreview({page,limits,objects,selected,onView,onDown,onMove
   }
   return <div className="min-w-0">
     {error&&<p role="alert" className="text-error">{error}</p>}
-    <div className="relative w-fit min-w-0 max-w-full border border-control bg-white">
-      <canvas ref={canvas} role="img" aria-label="PDF page preview" className="block h-auto max-w-full"/>
+    <div className="relative w-full min-w-0 border border-control bg-white">
+      <canvas ref={canvas} role="img" aria-label="PDF page preview" className="block h-auto w-full"/>
       {view&&<svg ref={svg} aria-label="Page overlay workspace" className="absolute inset-0 h-full w-full touch-none"
         viewBox={"0 0 "+view.width+" "+view.height}
         onPointerDown={e=>{

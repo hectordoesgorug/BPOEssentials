@@ -1,6 +1,6 @@
 import type { PlatformLimit } from "@/lib/platform-limits";
 
-export function LimitMeter({ item, count, label = item.name, compact = false }: { item: PlatformLimit; count: number; label?: string; compact?: boolean }) {
+export function LimitMeter({ item, count, label = item.name, compact = false, hideKind = false }: { item: PlatformLimit; count: number; label?: string; compact?: boolean; hideKind?: boolean }) {
   const limit = item.limit;
   const exceeded = limit !== null && count > limit;
   const kind = item.kind === "restriction" ? "Platform limit" : item.kind === "guideline" ? "Guideline" : item.kind === "comparison" ? "Comparison limit" : item.kind === "custom" ? "Custom limit" : "Unverified";
@@ -13,7 +13,7 @@ export function LimitMeter({ item, count, label = item.name, compact = false }: 
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <h3 className="font-medium">{label}</h3>
       <span className="text-sm tabular-nums text-muted-foreground">
-      {limit === null ? `${count.toLocaleString()} characters · ${kind}` : `${count.toLocaleString()} / ${limit.toLocaleString()} · ${kind}`}
+      {limit === null ? `${count.toLocaleString()} characters` : `${count.toLocaleString()} / ${limit.toLocaleString()}`}{(!hideKind || item.kind === "guideline" || item.kind === "unverified" || item.kind === "custom") && " · " + kind}
       </span>
     </div>
     {limit !== null && <progress className="limit-progress mt-2" aria-label={`${label} character limit`} value={Math.min(count, limit)} max={limit} />}

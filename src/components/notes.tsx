@@ -4,7 +4,7 @@ import { fresh, type Note } from "@/lib/records";
 import { countText } from "@/lib/text";
 import { usePreferences } from "./preferences";
 import { AccentSelector, accentClass } from "./accent-selector";
-import { Copy as CopyIcon, Download, Pin, Trash2, NotebookPen } from "lucide-react";
+import { Copy as CopyIcon, Download, Pin, Trash2, NotebookPen, Pencil } from "lucide-react";
 import { Panel, download } from "./workbench";
 import { NoteBody } from "./note-body";
 import { Segmented } from "./segmented";
@@ -157,6 +157,7 @@ export function Notes() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button disabled={!!pending} onClick={() => { close(); setEditing(false); }}>Back to notes</button>
           <div className="flex shrink-0 items-center gap-1" role="toolbar" aria-label="Note actions">
+            {!editing && !draft && <button type="button" className="icon-button" title="Edit note" aria-label="Edit note" onClick={() => setEditing(true)}><Pencil size={20} aria-hidden /></button>}
             <button className="icon-button" title={note.pinned ? "Unpin note" : "Pin note"} aria-label={note.pinned ? "Unpin note" : "Pin note"} aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
               <Pin size={20} fill={note.pinned ? "currentColor" : "none"} aria-hidden />
             </button>
@@ -173,7 +174,6 @@ export function Notes() {
         {!editing && !draft ? <>
           <h2 className="text-lg font-semibold">{note.title || "Untitled"}</h2>
           <div className="whitespace-pre-wrap break-words">{note.body}</div>
-          <button type="button" onClick={() => setEditing(true)}>Edit note</button>
         </> : <>
         <AccentSelector name="note-accent" value={note.accent ?? "neutral"}
           onChange={accent => edit({ ...note, accent })} />
@@ -181,7 +181,6 @@ export function Notes() {
           <input maxLength={200} value={note.title} onChange={e => edit({ ...note, title: e.target.value })} />
         </label>
         <NoteBody key={note.id} value={note.body} onChange={body => edit({ ...note, body })} />
-        {!draft && <button type="button" onClick={() => setEditing(false)}>Preview</button>}
         </>}
         <small>{counts.words} words · {counts.characters} characters<br />Created
           {new Date(note.createdAt).toLocaleString()}<br />Modified

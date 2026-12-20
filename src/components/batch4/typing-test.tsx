@@ -54,9 +54,9 @@ export function TypingTest() {
         <button className={button} onClick={() => { setAlternate(n => n + 1); restart(); }}>Change Text</button></div>
     </Panel>
     <Panel>
-      <div className="flex items-center justify-between"><span className="text-sm font-medium">Time remaining</span>
+      <div className="flex flex-wrap items-center justify-end gap-3"><span className="text-sm font-medium">Time remaining</span>
         <output className="rounded-lg bg-selected px-4 py-2 font-mono text-3xl font-bold tabular-nums text-accent" aria-label="Time remaining">{countdown(duration - session.elapsed)}</output></div>
-      <div className="rounded-lg border bg-background p-4"><div ref={viewport} className="h-[6.75rem] overflow-hidden text-xl leading-[2.25rem] whitespace-pre-wrap" aria-label="Reference passage">
+      <div className="rounded-lg border bg-background p-4 @container"><div ref={viewport} className="h-[6.75rem] overflow-hidden text-xl leading-[2.25rem] whitespace-pre-wrap @xl:h-[11.25rem] @xl:text-[2.5rem] @xl:leading-[3.75rem]" aria-label="Reference passage">
         {chars.map((c, i) => <span key={i} ref={i === typed.length ? cursor : undefined}
           className={i < typed.length ? typed[i] === c ? "text-success" : "bg-error/20 text-error underline" : i === typed.length ? "bg-selected underline" : ""}>{c}</span>)}
         {typed.length === chars.length && <span ref={cursor} aria-hidden="true">{"\u200b"}</span>}

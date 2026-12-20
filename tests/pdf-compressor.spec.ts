@@ -110,18 +110,19 @@ test("navigation and credentials require separate acknowledgment and reset clear
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(compress).toHaveCount(0);
+  await page.getByLabel("PDF document").setInputFiles(await fixture());
   await expect(page.getByRole("radio",{name:"Raster Compression"})).toBeChecked();
   await expect(page.getByRole("radio",{name:"Balanced"})).toBeChecked();
   await expect(page.getByLabel("Grayscale")).not.toBeChecked();
   await expect(compress).toBeDisabled();
-  await page.getByLabel("PDF document").setInputFiles(await fixture());
   await page.getByRole("radio",{name:"Structural Optimization"}).check();
   await compress.click();
   await page.goto("/");
   await page.goto("/tools/pdf-compressor");
   await page.waitForTimeout(1700);
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
-  await expect(compress).toBeDisabled();
+  await expect(compress).toHaveCount(0);
 });
 
 test("invalid input is rejected and cancelled or reset jobs cannot publish stale results",async({page})=>{
@@ -151,7 +152,7 @@ test("invalid input is rejected and cancelled or reset jobs cannot publish stale
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await page.waitForTimeout(1700);
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
-  await expect(compress).toBeDisabled();
+  await expect(compress).toHaveCount(0);
   await page.getByLabel("PDF document").setInputFiles(await fixture());
   await page.getByRole("radio",{name:"Structural Optimization"}).check();
   await compress.click();
@@ -159,7 +160,7 @@ test("invalid input is rejected and cancelled or reset jobs cannot publish stale
   await page.goto("/tools/pdf-compressor");
   await page.waitForTimeout(1700);
   await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
-  await expect(compress).toBeDisabled();
+  await expect(compress).toHaveCount(0);
 });
 
 

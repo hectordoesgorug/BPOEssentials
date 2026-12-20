@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Download } from "lucide-react";
 import { Segmented } from "../segmented";
 import { Panel } from "../workbench";
@@ -10,6 +10,9 @@ import { formatBytes } from "@/lib/device-information";
 import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
 import { pdfWork } from "@/lib/batch3/pdf-client";
 import { compressPdf, compressionPresets, sizeChange, type CompressionMode, type CompressionProgress, type RasterSettings } from "@/lib/batch3/pdf-compress";
+import { PagePreview } from "./pdf-preview";
+import { EmptyState } from "../empty-state";
+import { FileText } from "lucide-react";
 
 const modes:CompressionMode[]=["Structural Optimization","Raster Compression"];
 const presets=[...Object.keys(compressionPresets),"Custom"] as Preset[];
@@ -30,17 +33,16 @@ export function PdfCompressor(){
     update();window.addEventListener("resize",update);
     return ()=>window.removeEventListener("resize",update);
   },[]);
-  const limits=pdfLimits(mobile);
+  const limits=useMemo(()=>pdfLimits(mobile),[mobile]);
   function invalidate(){setResult(undefined);setProgress(undefined);job.reset();}
   function load(files:File[]){
     if(source&&!window.confirm("Replace the current PDF and discard its result?"))return;
-    setResult(undefined);
     void job.run(async(signal,report)=>{
       checkFiles(files,1,limits.input,limits.total);
       const {counts,navigation,credentials}=await pdfWork({kind:"inspect",files,limits,readOnly:false,
         assessNavigation:true,assessCredentials:true},signal,report);
       return {file:files[0],pages:counts[0],navigation:navigation[0],credentials:credentials[0]};
-    },value=>{setSource(value);setAckRaster(false);setAckNav(false);setAckCred(false);});
+    },value=>{setResult(undefined);setSource(value);setAckRaster(false);setAckNav(false);setAckCred(false);});
   }
   function run(){
     if(!source)return;
@@ -59,15 +61,16 @@ export function PdfCompressor(){
   const change=result&&source?sizeChange(source.file.size,result.file.size):undefined;
   const cancelling=job.status==="Cancelling…";
   return <>
-    <Panel>
-      <Picker label="PDF document" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}>
+    <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-2">
+    <div className="grid min-w-0 gap-4"><Panel>
+      <Picker label="PDF document" accepted={!!source} action="Replace PDF" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}>
         <p className="mt-2 text-sm text-muted-foreground">Limit · {limits.input/MiB} MiB, {limits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB.</p>
       </Picker>
       {source&&<div className="grid gap-1 break-all">
         <p><strong>{source.file.name}</strong></p>
         <p>{formatBytes(source.file.size)} · {source.pages} {source.pages===1?"page":"pages"}</p>
       </div>}
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-3 [&_span]:px-2.5">
+      {source&&<><div className="grid gap-3 [&_span]:px-2.5">
         <Segmented label="Compression mode" options={modes} value={mode} disabled={job.busy} onChange={value=>{
           invalidate();setMode(value);setAckRaster(false);setAckNav(false);setAckCred(false);
         }}/>
@@ -86,7 +89,7 @@ export function PdfCompressor(){
           <label className="check"><input type="checkbox" checked={settings.grayscale} onChange={e=>changeSetting({grayscale:e.target.checked})}/> Grayscale</label>
           <section className="grid gap-2 rounded-xl border border-error/50 bg-error/10 p-4">
             <h2 className="text-error">Raster compression removes PDF features</h2>
-            <p>Selectable and searchable text, vector graphics, links, bookmarks and other original features may be lost. JPEG quality may reduce visual detail.</p>
+            <p className="text-sm">Selectable and searchable text, vector graphics, links, bookmarks and other original features may be lost. JPEG quality may reduce visual detail.</p>
             <label className="check"><input type="checkbox" checked={ackRaster} onChange={e=>{invalidate();setAckRaster(e.target.checked);}}/> I acknowledge raster feature loss.</label>
           </section>
         </fieldset>}
@@ -99,6 +102,7 @@ export function PdfCompressor(){
         <label className="check"><input type="checkbox" disabled={job.busy} checked={ackCred} onChange={e=>{invalidate();setAckCred(e.target.checked);}}/> I acknowledge Content Credentials loss.</label>
       </section>}
       <div className="actions"><button type="button" className="primary" disabled={!allowed||job.busy} onClick={run}>Compress PDF</button></div>
+      </>}
       {job.busy&&progress?<div className="grid gap-2">
         <p role="status" className="text-sm text-muted-foreground">{cancelling?"Cancelling…":progress.stage}
           {!cancelling&&progress.total!==undefined&&` · ${progress.completed} of ${progress.total} pages completed`}</p>
@@ -122,5 +126,15 @@ export function PdfCompressor(){
       {change.direction==="larger"&&<p role="alert" className="text-error">The output is larger. Retain the original file.</p>}
       <div className="actions"><button type="button" className="primary inline-flex items-center gap-2" onClick={()=>downloadFile(result)}><Download size={17} aria-hidden/> Download compressed PDF</button></div>
     </Panel>}
+    </div>
+    <Panel><h2 className="text-lg font-semibold">PDF preview</h2>
+      {source?<div className={result?"@container":""}><div className={result?"grid gap-3 @[30rem]:grid-cols-2":"grid gap-3"}>
+        <div className="grid min-w-0 content-start gap-2"><h3 className="font-semibold">Original</h3>
+          <PagePreview file={source.file} page={1} limits={limits} label="Original first page"/></div>
+        {result&&<div className="grid min-w-0 content-start gap-2"><h3 className="font-semibold">Compressed</h3>
+          <PagePreview file={result.file} page={1} limits={limits} label="Compressed first page"/></div>}
+      </div></div>:<EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview its first page.</EmptyState>}
+    </Panel>
+    </div></div>
   </>;
 }

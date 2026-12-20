@@ -107,13 +107,13 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
   await page.getByLabel("PDF documents").setInputFiles(["office-a.pdf","scan.pdf"].map(path));
   await expect(page.getByLabel("Export pages")).toBeVisible();
   await page.getByLabel("Export pages").first().fill("2, 1");
-  const merged=await PDFDocument.load((await generate(page,"Merge and Download","merged.pdf",info)).content);
+  const merged=await PDFDocument.load((await generate(page,"Merge & Download","merged.pdf",info)).content);
   expect(merged.getPageCount()).toBe(3);
   expect(merged.getPage(0).getRotation().angle).toBe(90);
   await page.goto("/tools/pdf-splitter");
   await page.getByLabel("PDF document").setInputFiles(path("office-a.pdf"));
   await page.getByLabel("Page groups (comma separated)").fill("2-3,4");
-  const split=await generate(page,"Split and Download","office-a-split.zip",info);
+  const split=await generate(page,"Split & Download","office-a-split.zip",info);
   const parts=unzipSync(split.content);
   expect((await PDFDocument.load(parts["office-a-split-01.pdf"])).getPageCount()).toBe(2);
   await page.goto("/tools/pdf-signature-placement");
@@ -137,7 +137,7 @@ test("PDF raster export renders scan content and respects requested page dimensi
   await page.getByLabel("PDF document").setInputFiles(path("scan.pdf"));
   await expect(page.getByText("1 selected pages")).toBeVisible();
   await expect(page.getByText("750 × 525 pixels")).toBeVisible();
-  const raster=await generate(page,"Convert and Download","scan-page-01.png",info);
+  const raster=await generate(page,"Convert & Download","scan-page-01.png",info);
   expect(inspect(raster.content)).toMatchObject({mime:"image/png",w:750,h:525});
   const pixel=await page.evaluate(async data=>{
     const bitmap=await createImageBitmap(new Blob([new Uint8Array(data)],{type:"image/png"}));
@@ -149,11 +149,11 @@ test("PDF raster export renders scan content and respects requested page dimensi
     return [...ctx.getImageData(375,250,1,1).data];
   },[...raster.content]);
   expect(pixel[2]).toBeGreaterThan(pixel[0]+30);
-  page.once("dialog",dialog=>dialog.accept());
-  await page.getByLabel("Change").setInputFiles(path("scan-jpx.pdf"));
+  await page.getByRole("button",{name:"Clear",exact:true}).click();
+  await page.getByLabel("PDF document").setInputFiles(path("scan-jpx.pdf"));
   await expect(page.getByText(/^scan-jpx.pdf ·/)).toBeVisible();
   await expect(page.getByText("1 selected pages")).toBeVisible();
-  const jpx=await generate(page,"Convert and Download","scan-jpx-page-01.png",info);
+  const jpx=await generate(page,"Convert & Download","scan-jpx-page-01.png",info);
   expect(inspect(jpx.content).mime).toBe("image/png");
   expect(jpx.content.length).toBeGreaterThan(1000);
   expect(jpx.content.equals(raster.content)).toBe(false);

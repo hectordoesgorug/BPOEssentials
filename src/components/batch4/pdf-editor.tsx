@@ -6,6 +6,8 @@ import { Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
 import { EditorPreview } from "./pdf-editor-preview";
 import { useToolReset } from "./use-tool-reset";
+import { EmptyState } from "../empty-state";
+import { FileText } from "lucide-react";
 import { checkFiles, downloadFile, extensionParts, mobileLayout, numbered } from "@/lib/batch3/files";
 import { decode, dispose, encode } from "@/lib/batch3/images";
 import { openPdf, pageChoices, pdfWork, renderPage } from "@/lib/batch3/pdf-client";
@@ -37,7 +39,7 @@ export function PdfEditor() {
   const [tool,setTool]=useState<Tool>("Select"),[selected,setSelected]=useState<string>();
   const [pending,setPending]=useState<Pending>(),[ack,setAck]=useState(false);
   const [selection,setSelection]=useState("");
-  const [image,setImage]=useState<{blob:Blob;width:number;height:number;sourceBytes:number}>(),[view,setView]=useState<View>();
+  const [image,setImage]=useState<{blob:Blob;width:number;height:number;sourceBytes:number;name:string}>(),[view,setView]=useState<View>();
   const [draft,setDraft]=useState<Overlay>(),[result,setResult]=useState<Blob>();
   const [exporting,setExporting]=useState(false);
   const exportToken=useRef(0),exportActive=useRef(false);
@@ -186,7 +188,7 @@ export function PdfEditor() {
         signal.throwIfAborted();canvas.width=bitmap.width;canvas.height=bitmap.height;
         const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable.");
         ctx.drawImage(bitmap,0,0);
-        return {blob:(await encode(canvas,"image/png",1,limits.output)).blob,width:bitmap.width,height:bitmap.height,sourceBytes:files[0].size};
+        return {blob:(await encode(canvas,"image/png",1,limits.output)).blob,width:bitmap.width,height:bitmap.height,sourceBytes:files[0].size,name:files[0].name};
       }finally{bitmap.close();dispose(canvas);}
     },value=>{setImage(value);setTool("Image");});
   }
@@ -226,7 +228,8 @@ export function PdfEditor() {
   const display=draft?(objects.some(o=>o.id===draft.id)?objects.map(o=>o.id===draft.id?draft:o):[...objects,draft]):objects;
   return <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(15rem,30%)_minmax(0,1fr)]">
     <Panel>
-      <Picker label="PDF document to add" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}/>
+      <Picker label="PDF document to add" accepted={!!page||!!pending} action="Add PDF" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}/>
+      {!page&&<button disabled={job.busy} onClick={addBlank}>Insert blank page</button>}
       {page?.source&&documents.get(page.source)&&<p className="break-words text-sm">
         {documents.get(page.source)!.name} · {documents.get(page.source)!.pages} source pages
       </p>}
@@ -240,12 +243,12 @@ export function PdfEditor() {
         <button disabled={job.busy||((pending.navigation||pending.credentials)&&!ack)} onClick={addDocument}>Add document</button>
         <button disabled={job.busy} onClick={()=>setPending(undefined)}>Dismiss</button>
       </section>}
+      {page&&<>
       <p className="text-sm text-muted-foreground">Whiteout conceals content visually. Underlying content may remain recoverable.</p>
       <div className="actions">
         <button disabled={job.busy||!history.past.length} onClick={()=>step("undo")}>Undo</button>
         <button disabled={job.busy||!history.future.length} onClick={()=>step("redo")}>Redo</button>
       </div>
-      {page&&<>
         <fieldset disabled={job.busy} className="@container">
           <legend className="mb-2 text-sm font-medium">Editing tool</legend>
           <div className="grid grid-cols-3 gap-1 @max-[11rem]:grid-cols-2">
@@ -258,7 +261,8 @@ export function PdfEditor() {
             </label>;})}
           </div>
         </fieldset>
-        {tool==="Image"&&<Picker label="Overlay image" accept="image/jpeg,image/png,image/webp" disabled={job.busy} onFiles={loadImage}/>}
+        {tool==="Image"&&<>{image&&<p className="break-all text-sm">{image.name}</p>}
+          <Picker label="Overlay image" accepted={!!image} accept="image/jpeg,image/png,image/webp" disabled={job.busy} onFiles={loadImage}/></>}
         {tool!=="Select"&&tool!=="Freehand"&&<div className="actions">
           <button disabled={job.busy||!view||(tool==="Image"&&!image)} onClick={()=>{if(view)down({x:view.width/2,y:view.height/2},undefined,false);}}>Add at page center</button>
         </div>}
@@ -284,10 +288,10 @@ export function PdfEditor() {
             <button disabled={job.busy} type="button" onClick={remove}>Delete object</button></div>
         </form>}
       </>}
-      <div className="actions">{result?
+      {page&&<div className="actions">{result?
         <button className="primary" onClick={()=>downloadFile({name:numbered(extensionParts("edited.pdf")[0],"",".pdf"),file:result})}>Download PDF</button>:
         <button className="primary" disabled={!page||job.busy||!!pending} onClick={()=>void exportPdf()}>{exporting?"Exporting…":"Export PDF"}</button>}
-      </div>
+      </div>}
       <JobStatus job={job}/>
       {page&&!view&&<span className="sr-only">Loading page preview</span>}
     </Panel>
@@ -306,9 +310,8 @@ export function PdfEditor() {
           <PageAction label="Delete page" icon={Trash2} disabled={job.busy||state.pages.length===1} onClick={()=>pageAction("delete")}/>
           <PageAction label="Insert blank page" icon={FilePlus2} disabled={job.busy} onClick={addBlank}/>
         </div>
-        <div className="flex min-w-0 justify-center"><EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onDown={down} onMove={move} onUp={up}/></div>
-      </>:<><p className="text-sm text-muted-foreground">Add a PDF or insert a blank page to start editing.</p>
-        <button disabled={job.busy} onClick={addBlank}>Insert blank page</button></>}
+        <div className="min-w-0"><EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onDown={down} onMove={move} onUp={up}/></div>
+      </>:<EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview and edit its pages.</EmptyState>}
     </Panel>
   </div>;
 }

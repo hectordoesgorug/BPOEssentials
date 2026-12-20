@@ -55,7 +55,7 @@ test("uploaded images decode locally without unsafe links", async ({ page }) => 
   const png = await downloadPng(page, "javascript:alert(1)");
   await page.getByRole("radio", { name: "Scan" }).check();
   await page.evaluate(() => Object.defineProperty(window, "BarcodeDetector", { value: undefined, configurable: true }));
-  await page.getByLabel("Upload or drop a QR image").setInputFiles({ name: "code.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel("QR image").setInputFiles({ name: "code.png", mimeType: "image/png", buffer: png });
   await expect(page.getByText("javascript:alert(1)", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open HTTP/HTTPS link" })).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel or clear" }).click();
@@ -72,7 +72,7 @@ test("dropped images offer only validated links", async ({ page }) => {
     transfer.items.add(new File([new Uint8Array(bytes)], "code.png", { type: "image/png" }));
     return transfer;
   }, [...png]);
-  await page.getByText("Upload or drop a QR image").dispatchEvent("drop", { dataTransfer: data });
+  await page.getByLabel("QR image").dispatchEvent("drop", { dataTransfer: data });
   await expect(page.getByRole("link", { name: "Open HTTP/HTTPS link" })).toHaveAttribute("href", "https://example.com/");
   await data.dispose();
 });

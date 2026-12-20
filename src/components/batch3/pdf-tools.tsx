@@ -43,7 +43,7 @@ function PdfCanvas({ handle,index,limits,thumbnail=false,onGeometry,onError }: {
       const page=await handle.pdf.getPage(index+1);
       controller.signal.throwIfAborted();
       const base=page.getViewport({scale:1});
-      const side=thumbnail?100:620;
+      const side=thumbnail?100:Math.min(1200,limits.side,Math.sqrt(limits.pixels/((base.width*base.height)/Math.max(base.width,base.height)**2)));
       const viewport=page.getViewport({scale:Math.min(1,side/Math.max(base.width,base.height))});
       const geometry={viewport,...viewportSize(viewport,limits)};
       await renderPage(page,canvas,viewport,limits,controller.signal);
@@ -198,7 +198,6 @@ export function PdfTools({mode}:{mode:Mode}){
   const [choice,setChoice]=useState(0),[page,setPage]=useState(0);
   const [split,setSplit]=useState<"selection"|"interval"|"individual">("selection"),[interval,setInterval]=useState(2);
   const [dpi,setDpi]=useState(150),[format,setFormat]=useState<ImageFormat>("image/png"),[quality,setQuality]=useState(85);
-  const [selectionMode,setSelectionMode]=useState<"All pages"|"Pick pages">("All pages");
   const [selected,setSelected]=useState<number[]>([]);
   const [filename,setFilename]=useState(mode==="merge"?"merged":"");
   const [typed,setTyped]=useState(""),[signatureKind,setSignatureKind]=useState("draw"),[upload,setUpload]=useState<File>();
@@ -253,7 +252,7 @@ export function PdfTools({mode}:{mode:Mode}){
       if(!append){
         setVisuals([]);setActive(-1);
         setFilename(mode==="merge"?"merged":extensionParts(files[0].name)[0]+(mode==="split"?"-split":""));
-        setSelected(Array.from({length:next[0].pages},(_,i)=>i));setSelectionMode("All pages");
+        setSelected(Array.from({length:next[0].pages},(_,i)=>i));
       }
     });
   }
@@ -263,12 +262,10 @@ export function PdfTools({mode}:{mode:Mode}){
     setChoice(0);selectPage(0);resetConsent();invalidate();
   }
   function clear(){
-    if((docs.length||outputs.length||visuals.length||typed||upload||job.busy)&&
-      !window.confirm("Clear this workspace and discard its current work?"))return;
     job.reset();resetConsent();for(const handle of handles.current)void handle.close();
     handles.current=[];dragged.current=null;setDocs([]);setChoice(0);selectPage(0);setVisuals([]);setActive(-1);
     setTyped("");setText("");setDate(localDate());setUpload(undefined);setSignatureKind("draw");setLimits(null);
-    setFilename(mode==="merge"?"merged":"");setSelected([]);setSelectionMode("All pages");invalidate();
+    setFilename(mode==="merge"?"merged":"");setSelected([]);invalidate();
     const canvas=drawing.current;canvas?.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
   }
   function removeDoc(index:number){
@@ -323,7 +320,7 @@ export function PdfTools({mode}:{mode:Mode}){
   }
   function changeSelection(index:number){
     const next=selected.includes(index)?selected.filter(n=>n!==index):[...selected,index].sort((a,b)=>a-b);
-    setSelected(next);setSelectionMode(next.length===current?.pages?"All pages":"Pick pages");invalidate();
+    setSelected(next);invalidate();
   }
   function runOutput(){
     if(!limits||!current)return;
@@ -419,35 +416,32 @@ export function PdfTools({mode}:{mode:Mode}){
         onChange={event=>selectPage(Math.min(current.pages-1,Math.max(0,Number(event.target.value)-1)))}/></label>
       <button type="button" disabled={page===current.pages-1} onClick={()=>selectPage(page+1)}>Next page</button>
     </div>
-    <div className="flex flex-wrap gap-2">
+    <div className="@container"><div className={"grid gap-2 "+(current.pages>1?"@[38rem]:grid-cols-[auto_minmax(0,1fr)]":"")}>
+    {current.pages>1&&<div className="flex flex-wrap gap-2 @[38rem]:flex-col">
       {Array.from({length:Math.min(4,current.pages)},(_,i)=>Math.min(Math.floor(page/4)*4,Math.max(0,current.pages-4))+i).map(index=>
         <button key={choice+":"+index} type="button" aria-label={"Preview page "+(index+1)} aria-pressed={index===page} onClick={()=>selectPage(index)}>
           <PdfCanvas handle={current.handle!} index={index} limits={limits} thumbnail/>{index+1}</button>)}
-    </div>
-    <div className="relative w-fit max-w-full overflow-hidden rounded border bg-white">
+    </div>}
+    <div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"")}>
       <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
       {mode==="signature"&&box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
         active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
     </div>
+    </div></div>
   </div>;
 
   return <>
-    <div className={mode==="signature"?"grid items-start gap-4 lg:grid-cols-[minmax(320px,1fr)_minmax(0,2fr)]":"grid gap-4"}>
+    <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel>
       {mode==="signature"&&<p>Place visual signatures, text and dates on a copy of the PDF.</p>}
       {mode==="raster"&&<div className="grid gap-1 text-sm text-muted-foreground">
         <p>Limit for this layout · {displayLimits.input/MiB} MiB per PDF, {displayLimits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB per document.</p>
       </div>}
-      {mode==="raster"&&current?<div className="flex flex-wrap items-center gap-2">
-        <label className="relative cursor-pointer rounded-lg border border-control px-3 py-2 focus-within:outline-2 focus-within:outline-accent">
-          Change<input type="file" accept=".pdf,application/pdf" disabled={job.busy} className="absolute inset-0 w-full cursor-pointer opacity-0"
-            onChange={e=>{const files=Array.from(e.target.files??[]);e.target.value="";if(files.length)load(files);}}/>
-        </label>
-      </div>:<Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"} disabled={job.busy} onFiles={load}/>}
-      <div className="actions"><button type="button" className="border border-control" onClick={clear}>Clear</button></div>
-      {mode==="raster"&&current&&<WarningPanel>
-        <p>Images render page content without annotations or interactive actions.</p>
-        {docs.some(doc=>doc.credentials)&&<p>Content Credentials will not be carried into the generated images. Content authenticity has not been verified.</p>}
+      {(!current||mode==="merge")&&<Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"} disabled={job.busy} onFiles={load} keepOpen/>}
+      {!current&&job.busy&&<button type="button" onClick={clear}>Clear</button>}
+      {current&&<>
+      {mode==="raster"&&docs.some(doc=>doc.credentials)&&<WarningPanel>
+        <p>Content Credentials will not be carried into the generated images. Content authenticity has not been verified.</p>
       </WarningPanel>}
       {mode!=="signature"&&compatibility}
       {mode==="merge"&&!!docs.length&&<div className="grid gap-2">
@@ -479,8 +473,9 @@ export function PdfTools({mode}:{mode:Mode}){
         <small>{mode==="raster"?".zip or image extension":mode==="split"?".pdf or .zip":".pdf"}</small>
       </label>}
       {mode==="split"&&<>
-        <label>Split method<select value={split} disabled={job.busy} onChange={e=>{setSplit(e.target.value as typeof split);invalidate();}}>
-          <option value="selection">Pages and ranges</option><option value="interval">Fixed intervals</option><option value="individual">Every page</option></select></label>
+        <Segmented separate label="Split method" options={["Pages and ranges","Fixed intervals","Every page"] as const}
+          value={split==="selection"?"Pages and ranges":split==="interval"?"Fixed intervals":"Every page"}
+          onChange={v=>{setSplit(v==="Pages and ranges"?"selection":v==="Fixed intervals"?"interval":"individual");invalidate();}}/>
         {split==="selection"&&current&&<label>Page groups (comma separated)<input value={current.selection} disabled={job.busy}
           onChange={e=>{setDocs(before=>before.map((doc,i)=>i===choice?{...doc,selection:e.target.value}:doc));invalidate();}}/></label>}
         {split==="interval"&&<label>Pages per output <input type="number" min={1} value={interval} disabled={job.busy}
@@ -495,8 +490,6 @@ export function PdfTools({mode}:{mode:Mode}){
           value={dpi===72?"Screen":dpi===150?"Standard":dpi===300?"Print":"" as "Standard"}
           onChange={v=>{setDpi(v==="Screen"?72:v==="Print"?300:150);invalidate();}}/>
         <label>DPI <input type="number" min={72} max={300} value={dpi} onChange={e=>{setDpi(Number(e.target.value));invalidate();}}/></label>
-        <Segmented label="Pages" options={["All pages","Pick pages"] as const} value={selectionMode}
-          onChange={v=>{setSelectionMode(v);if(v==="All pages"&&current)setSelected(Array.from({length:current.pages},(_,i)=>i));invalidate();}}/>
         <p>{selected.length} selected pages</p>
         {dimensions&&<small>Page {page+1} · {dimensions}</small>}
       </fieldset>}
@@ -505,7 +498,14 @@ export function PdfTools({mode}:{mode:Mode}){
           <option value="draw">Draw</option><option value="typed">Type</option><option value="upload">Upload</option></select></label>
         {signatureKind==="draw"&&<StrokePad canvas={drawing}/>}
         {signatureKind==="typed"&&<label>Signature text <input maxLength={80} value={typed} onChange={e=>setTyped(e.target.value)}/></label>}
-        {signatureKind==="upload"&&<Picker label="Signature image" accept={imageFormats.join(",")} onFiles={files=>{if(files.length===1)setUpload(files[0]);}}/>}
+        {signatureKind==="upload"&&<>{upload&&<div className="actions"><span className="break-all">{upload.name}</span><button type="button" onClick={()=>setUpload(undefined)}>Remove signature image</button></div>}
+          <Picker label="Signature image" accepted={!!upload} accept={imageFormats.join(",")} disabled={job.busy} onFiles={files=>{
+            void job.run(async signal=>{
+              if(files.length!==1)throw Error("Choose one signature image.");
+              const {bitmap}=await decode(files[0],{side:4096,pixels:4e6});
+              bitmap.close();signal.throwIfAborted();return files[0];
+            },setUpload);
+          }}/></>}
         <div className="flex flex-wrap gap-2">
           {signatureKind==="draw"&&<button type="button" onClick={()=>{
             const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</button>}
@@ -540,29 +540,32 @@ export function PdfTools({mode}:{mode:Mode}){
       </fieldset>}
       <div className="actions"><button className="primary" type="button"
         disabled={!docs.length||job.busy||needsNav&&!removeNav||needsCred&&!removeCred||mode==="signature"&&!visuals.length||mode==="raster"&&!selected.length}
-        onClick={runOutput}>{mode==="merge"?"Merge and Download":mode==="split"?"Split and Download":mode==="signature"?"Download signed PDF":"Convert and Download"}</button></div>
+        onClick={runOutput}>{mode==="merge"?"Merge & Download":mode==="split"?"Split & Download":mode==="signature"?"Download signed PDF":"Convert & Download"}</button>
+        <button type="button" onClick={clear}>Clear</button></div>
+      </>}
       <JobStatus job={job}/>
       {!!partial.length&&<WarningPanel><p>Conversion was incomplete. Failed pages are excluded.</p>
         <ul className="list-disc pl-5">{partial.map(message=><li key={message}>{message}</li>)}</ul>
         {pending&&<button type="button" onClick={()=>{downloadFile(pending);setPending(undefined);}}>Download partial results</button>}
       </WarningPanel>}
     </Panel>
-    {mode==="signature"&&<div className="min-w-0">
-      {preview?<Panel>{preview}</Panel>:job.busy?<Panel><p role="status">Loading PDF preview...</p></Panel>:
-        job.error?<Panel><p role="status" className="text-error">PDF preview unavailable. Choose another document.</p></Panel>:
-        <EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview and add signatures, text or dates.</EmptyState>}
-      {compatibility}
-    </div>}
-    {mode!=="signature"&&mode!=="raster"&&preview&&<Panel>{preview}</Panel>}
-    {mode==="raster"&&current?.handle&&limits&&<Panel><h2 className="font-semibold">Select pages</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+    <div className="min-w-0">
+    {mode==="raster"&&current?.handle&&limits?<Panel><h2 className="font-semibold">Select pages</h2>
+      <div className="actions"><button type="button" disabled={job.busy} onClick={()=>{
+        setSelected(selected.length===current.pages?[]:Array.from({length:current.pages},(_,i)=>i));invalidate();
+      }}>{selected.length===current.pages?"Deselect all":"Select all"}</button></div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({length:current.pages},(_,index)=><button key={index} type="button" disabled={job.busy}
           aria-label={"Select page "+(index+1)} aria-pressed={selected.includes(index)}
           className={selected.includes(index)?"border-accent bg-selected":"border-control"} onClick={()=>changeSelection(index)}>
           <LazyThumbnail handle={current.handle!} limits={limits} index={index}/>
-          <span>Page {index+1} {selected.includes(index)?"✓":""}</span>
+          <span>Page {index+1} {selected.includes(index)?"Selected":""}</span>
         </button>)}
-      </div></Panel>}
+      </div></Panel>:preview?<Panel>{preview}</Panel>:
+      <EmptyState icon={FileText} title="No PDF loaded">{job.busy?"Loading PDF preview...":"Select a PDF to preview its pages."}</EmptyState>}
+    {mode==="signature"&&compatibility}
+    </div>
+    </div>
     </div>
     {download&&!partial.length&&<Panel><h2 className="font-semibold">Download recovery</h2>
       <button type="button" onClick={()=>downloadFile(download)}>Download {download.name}</button>
