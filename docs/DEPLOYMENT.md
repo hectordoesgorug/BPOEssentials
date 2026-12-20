@@ -12,7 +12,7 @@
 | [GitHub Release v0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) | ID `487643979`, published December 18, 2026 at 09:17:01 UTC |
 | [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50279661904) | Passed |
 
-The public domain resolved to this READY deployment during release verification. It remains the current production recovery target. The v0.5.0 development tree contains 44 utilities across 11 categories and is undergoing release preparation. Later previews remain unpromoted.
+The public domain resolved to this READY deployment during release verification. It remains the current production recovery target. The local v0.5.0-rc.1 candidate contains 44 utilities across 11 categories. Hosted candidate acceptance and promotion require separate approval. Later previews remain unpromoted.
 
 ## Version 0.4.0 publication
 

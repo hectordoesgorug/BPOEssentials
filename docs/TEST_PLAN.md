@@ -912,3 +912,11 @@ Returning to v0.4.1 on the same origin produced `VersionError`. The database rem
 Local `npm run lint`, `npm run typecheck` and `npm run build` passed. `npm test` passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed 774 Chromium tests with no failures or skips. `git diff --check` passed. Both revisions built successfully. PDF tests reported standard font configuration warnings.
 
 The exercise used local builds and synthetic data. Production-origin migration and rollback remain unverified. Native browser and physical-device acceptance, native QR scanner actions, manual screen-reader checks and direct comparison with the original invoice sample remain outstanding. Playwright results do not establish native Safari acceptance.
+
+## v0.5.0-rc.1 local candidate verification
+
+The local candidate based on `70e0dd2c11a8dd126771c8952853bbca97797b90` changed package version metadata and release documentation. Settings and the sidebar displayed v0.5.0-rc.1. The registry retained 44 utilities across 11 categories, IndexedDB 5, preference schema 4 and backup format 4.
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed all 774 Chromium tests with no failures or skips. PDF tests reported standard font configuration warnings. Markdown link validation and `git diff --check` passed.
+
+These results cover the local candidate. Protected preview acceptance and production promotion remain subject to separate verification and approval.

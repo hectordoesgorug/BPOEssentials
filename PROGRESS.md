@@ -2,7 +2,7 @@
 
 ## Version 0.5.0 release preparation
 
-The development inventory contains 44 utilities across 11 categories. The package remains at 0.4.1 while release preparation continues. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Candidate preparation and publication require separate approval.
+The development inventory contains 44 utilities across 11 categories. The package is prepared locally as 0.5.0-rc.1. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Hosted candidate acceptance and publication remain separate approvals.
 
 ## Version 0.4.1 published
 
@@ -12,7 +12,7 @@ The development inventory contains 44 utilities across 11 categories. The packag
 
 Local QR generation uses SMSTO messages and floating-time VEVENT fragments. The directory uses the updated PDF, image and keyboard tool names and places Webcam Tester before Speaker and Headphone Tester. Settings retains backup compatibility while omitting the legacy hashtag disclosure.
 
-Local lint, type checking, build, 335 unit tests and 774 Chromium tests passed. The inventory remains 44 tools across 11 categories and the package remains at 0.4.1. Native scanner actions and release acceptance remain pending. See the [verification record](docs/TEST_PLAN.md#qr-and-directory-verification).
+Local lint, type checking, build, 335 unit tests and 774 Chromium tests passed. At that checkpoint the inventory was 44 tools across 11 categories and the package was 0.4.1. Native scanner actions and release acceptance remain pending. See the [verification record](docs/TEST_PLAN.md#qr-and-directory-verification).
 
 ## Version 0.5.0 workspace polish
 

@@ -101,7 +101,7 @@ Product stabilization and v1.0.0 readiness remain future work. Corrections can j
 
 ## Version 0.5.0 — Layout Redesign
 
-**Status:** [Version 0.4.1](DEPLOYMENT.md#version-041-publication) is published. Version 0.5.0 is in release preparation with 44 utilities across 11 categories. No new tools are planned for this release.
+**Status:** [Version 0.4.1](DEPLOYMENT.md#version-041-publication) is published. Version 0.5.0-rc.1 is prepared locally with 44 utilities across 11 categories. Hosted acceptance and publication remain pending. No new tools are planned for this release.
 
 Use more of the available workspace on large desktops while retaining comfortable outer margins and preserving mobile and tablet behavior. Removing gutters does not mean applying zero padding across the site.
 
