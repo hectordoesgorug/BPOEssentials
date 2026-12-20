@@ -28,6 +28,8 @@
 
 ## 0.4.1
 
+[Version 0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) was published on December 18, 2026. See the [deployment record](docs/DEPLOYMENT.md#version-041-publication).
+
 - Refresh the site wordmark and favicon, and add a matching repository banner.
 - Improve repository documentation for development, security reporting, and safe file handling.
 - Pin GitHub Actions to exact commits and evaluate documentation-only changes without skipping the full CI suite.

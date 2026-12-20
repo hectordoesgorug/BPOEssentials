@@ -228,6 +228,8 @@ The invoice editor saves one draft and an optional PNG, JPEG or WebP logo of up 
 
 The invoice draft is excluded from backup export and remains untouched when a backup is restored. Clear All Data and the confirmed invoice reset clear it. A tombstone prevents stale tabs from recreating a cleared draft. Currency and paper preferences remain in the preference record. Generated PDFs stay in memory.
 
+Local same-origin Chromium verification migrated v0.4.1 from IndexedDB 4 to 5 and preserved the existing records. Opening v0.4.1 again produced `VersionError` without changing the database. Returning to the v5-compatible build recovered the records and draft. Keep browser data intact during recovery. Production-origin migration and rollback remain unverified. See the [verification record](TEST_PLAN.md#indexeddb-migration-and-recovery-verification).
+
 ## Retired tool compatibility
 
 Caption Formatter and Hashtag Organizer no longer have active routes. Valid historical preferences and backups may contain their IDs. Loading and importing remove those IDs from active favorites and recents while preserving other validated data. Legacy hashtag collections remain in the existing store and backup format. Clear All Data removes them after confirmation. IndexedDB remains at version 5 and preferences and backups at version 4.

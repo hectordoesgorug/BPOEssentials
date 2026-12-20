@@ -49,9 +49,9 @@ Release verification is representative rather than exhaustive. Hosted backup ins
 
 ## Invoice draft in the development build
 
-IndexedDB version 5 adds a separate invoice draft store. Preference schema and backup format remain 4. The local draft can contain contact details and a logo of up to 5 MiB. It is not encrypted by the app and is excluded from backup export. Restoring a backup leaves the draft untouched. Clear All Data and the confirmed invoice reset remove it. Download the invoice PDF separately if it must be retained.
+IndexedDB version 5 adds a separate invoice draft store. Preference schema and backup format remain 4. The local draft can contain contact details and a logo of up to 5 MiB. It is not encrypted by the app. The draft and logo are excluded from JSON backups. Restoring a backup leaves the draft untouched. Clear All Data and the confirmed invoice reset remove it. Download the invoice PDF separately if it must be retained.
 
-Close older tabs and export a backup of the existing saved records before upgrading. The backup does not include the invoice draft. An older build cannot open the version 5 database. Preserve site data and return to a compatible build for recovery. Browser quota and forced closure can prevent the latest draft from saving.
+Close older tabs and export a backup of the existing saved records before upgrading. The backup does not include the invoice draft. In a local same-origin test, v0.4.1 returned `VersionError` after the upgrade. Returning to the v5-compatible build recovered the saved records and draft. Preserve site data during recovery. Production-origin recovery remains unverified. Browser quota and forced closure can prevent the latest draft from saving. See the [verification record](TEST_PLAN.md#indexeddb-migration-and-recovery-verification).
 
 ## Retired hashtag collections
 

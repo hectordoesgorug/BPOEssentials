@@ -1,5 +1,13 @@
 # Project progress
 
+## Version 0.5.0 release preparation
+
+The development inventory contains 44 utilities across 11 categories. The package remains at 0.4.1 while release preparation continues. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Candidate preparation and publication require separate approval.
+
+## Version 0.4.1 published
+
+[GitHub Release v0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) was published on December 18, 2026. The annotated tag resolves to `8f743deafc7fc686f30ec9d6ee1ddeae5a331c10`. Production serves deployment `dpl_6f5dg5e4488RzM8PufQmMm82YsPq`. See the [publication record](docs/DEPLOYMENT.md#version-041-publication).
+
 ## Version 0.5.0 QR and directory corrections
 
 Local QR generation uses SMSTO messages and floating-time VEVENT fragments. The directory uses the updated PDF, image and keyboard tool names and places Webcam Tester before Speaker and Headphone Tester. Settings retains backup compatibility while omitting the legacy hashtag disclosure.

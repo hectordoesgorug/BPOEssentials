@@ -898,3 +898,17 @@ END:VEVENT
 ```
 
 Unit checks cover invalid dates, ordering, escaping, Unicode and time-zone-independent wall times. Chromium recorded 42 layout measurements at 390, 768 and 1,916 CSS px in Light and Dark with no page overflow. Screenshots and measurements are in the ignored `test-results/fp2-visual` directory. Native scanner actions remain pending manual verification.
+
+## IndexedDB migration and recovery verification
+
+Windows verification used Node.js 26.13.0, npm 11.20.0 and Playwright Chromium. The published v0.4.1 build at `8f743deafc7fc686f30ec9d6ee1ddeae5a331c10` and the development build at `42bf48d6d1ca3b547d0714b9b88e1b9be99e5a05` ran consecutively on the same local origin with an isolated synthetic browser profile.
+
+The v0.4.1 app saved preferences, favorites, recents, a note, a template, a checklist and a hashtag collection. Its format 4 backup was exported and inspected. The development build migrated IndexedDB 4 to 5 and preserved the saved records. Active favorites and recents excluded retired tool IDs. An older connection held open during upgrade produced the blocked message; closing it and reloading allowed migration.
+
+The invoice draft and logo survived reload and navigation. JSON export excluded both, and restoring the v4 backup left the draft intact. A separate profile verified confirmed invoice reset and Clear All Data. The full browser suite also passed stale-tab and failed-write regression checks.
+
+Returning to v0.4.1 on the same origin produced `VersionError`. The database remained at version 5 with its records and draft intact. Returning to the v5-compatible build recovered access to them. Browser data was preserved throughout the recovery sequence.
+
+Local `npm run lint`, `npm run typecheck` and `npm run build` passed. `npm test` passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed 774 Chromium tests with no failures or skips. `git diff --check` passed. Both revisions built successfully. PDF tests reported standard font configuration warnings.
+
+The exercise used local builds and synthetic data. Production-origin migration and rollback remain unverified. Native browser and physical-device acceptance, native QR scanner actions, manual screen-reader checks and direct comparison with the original invoice sample remain outstanding. Playwright results do not establish native Safari acceptance.
