@@ -4,7 +4,7 @@
 
 A free, account-free browser toolkit for BPO professionals, virtual assistants, freelancers and remote workers.
 
-**[Open BPO Essentials](https://bpo-essentials.vercel.app/)** — 46 utilities across twelve categories. See the [latest release](https://github.com/hectordoesgorug/BPOEssentials/releases/latest) and [changelog](CHANGELOG.md).
+**[Open BPO Essentials](https://bpo-essentials.vercel.app/)** — 44 utilities across eleven categories in the current development tree. See the [latest release](https://github.com/hectordoesgorug/BPOEssentials/releases/latest) and [changelog](CHANGELOG.md).
 
 ## Get started
 
@@ -19,7 +19,7 @@ Use Favorites and Recently Used for quick access. Settings provides appearance c
 - **Time & scheduling:** world clocks, time zone conversion, meeting planning, working days and holiday calendars.
 - **Productivity & communication:** notes, checklists, timers, typing practice, keyboard shortcuts, reusable communication templates and phonetic alphabet.
 - **Work & billing:** work hours, performance metrics and invoice generation.
-- **Text & social media:** word and character counts, text cleaning, case conversion, comparison, caption formatting and hashtag organization.
+- **Text utilities:** word and character counts, text cleaning, case conversion and comparison.
 - **PDF tools:** merge, split, sign, compress, convert to images or Word, and add visual edits or organize pages.
 - **Image, design & file tools:** image resizing, compression, format conversion, OCR, color analysis, font preview and bulk file renaming.
 - **Developer tools:** JSON formatting and validation, Base64 and URL conversion, random numbers, passwords and QR codes.
@@ -33,7 +33,7 @@ User content is processed in the browser. There is no account or cloud synchroni
 
 Uploaded files, most tool inputs, generated results and editing sessions are temporary. Download results before closing or resetting a workspace.
 
-Preferences, favorites, visit history, saved notes, checklists, custom templates and saved hashtag collections are stored in this browser profile for this site. They share a 10 MiB serialized data budget; browser quotas may be lower. Saved data is not encrypted by the application.
+Preferences, favorites, visit history, saved notes, checklists, custom templates and legacy saved hashtag collections are stored in this browser profile for this site. Legacy collections remain available in backup exports. Clear All Data removes them. They share a 10 MiB serialized data budget; browser quotas may be lower. Saved data is not encrypted by the application.
 
 - **Export backup** downloads a JSON file containing saved application data, not temporary work. Keep it private.
 - **Restore backup** validates a local backup (up to 12 MiB) before confirmed full replacement; there is no merge. Export current data first.

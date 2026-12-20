@@ -161,8 +161,10 @@ export function ImageTools({mode}:{mode:Mode}){
               {formats(imageFormats)}<option value="">Keep original format</option></select></label>
             <label>JPEG/WebP quality ({q}%)<input type="range" min={5} max={95} value={q} disabled={!lossy}
               onChange={e=>{change();setQuality(Number(e.target.value));}} onBlur={()=>{if(quality!==undefined)void prefs.save({action:"settings",change:s=>withBatchSettings(s,{imageQuality:quality})});}}/></label>
-            <label>Target size in KiB (optional)<input type="number" min={1} value={target} onChange={e=>{change();setTarget(e.target.value);}}/></label>
-            {backgroundField}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label>Target size in KiB (optional)<input type="number" min={1} value={target} onChange={e=>{change();setTarget(e.target.value);}}/></label>
+              {backgroundField}
+            </div>
             <p className="text-sm text-muted-foreground">PNG is lossless. Quality adjustments cannot guarantee a smaller PNG.</p>
           </>}
           {mode==="resize"&&<>

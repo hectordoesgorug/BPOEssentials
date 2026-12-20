@@ -107,7 +107,7 @@ export function PdfCompressor(){
   const changeSetting=(patch:Partial<RasterSettings>)=>{change();setSettings(s=>({...s,...patch}));};
   const changePercent=source&&outcome?.output?sizeChange(source.file.size,outcome.output.file.size):undefined;
   return <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-    <Panel>
+    <div className="grid min-w-0 gap-4"><Panel>
       <p className="text-sm text-muted-foreground">Limit · {mobile?3:5} PDFs, {limits.input/MiB} MiB each, {limits.total/MiB} MiB combined, {limits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB per PDF. Output / ZIP · {limits.output/MiB} MiB.</p>
       <Picker label="PDF documents" multiple accepted={!!sources.length} action="Add PDF" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}/>
       {!!admissionError&&<p role="alert" className="whitespace-pre-wrap break-words">{admissionError}</p>}
@@ -152,24 +152,29 @@ export function PdfCompressor(){
         </div>
       </>}
       {job.busy&&progress&&<p role="status" className="text-sm">{progress}</p>}
-      {!!outcomes.length&&outcomes.every(item=>item.error==="Cancelled")&&<p role="status">Cancelled</p>}
       {job.busy&&stage&&<span className="text-sm text-muted-foreground">{stage.stage}</span>}
       {job.busy&&stage&&<progress aria-label="Compression progress" className="limit-progress" max={stage.total} value={stage.completed}/>}
       <JobStatus job={{...job,cancel}}/>
     </Panel>
-    <div className="grid min-w-0 gap-4">
       {!!outcomes.length&&<Panel><h2>Compression results</h2>
         {failed.length>0&&<p role="alert">The batch was incomplete. Only successful files can be downloaded.</p>}
         <ul className="grid gap-2">{sources.map(item=>{
           const result=outcomes.find(o=>o.id===item.id),change=result?.output&&sizeChange(item.file.size,result.output.file.size);
           return <li key={item.id} className="break-all text-sm"><strong>{item.file.name}</strong>
-            {result?.error?<p>Failed: {result.error}</p>:result?.output&&change?<>
-              <p>Before · {formatBytes(item.file.size)}</p><p>After · {formatBytes(result.output.file.size)}</p>
-              <p>{change.direction==="unchanged"?"Unchanged":Math.abs(change.percent).toFixed(2)+"% "+change.direction}</p>
+            {result?.error?<p role={result.error==="Cancelled"?"status":undefined}>{result.error==="Cancelled"?"Cancelled":"Failed: "+result.error}</p>:result?.output&&change?<>
+              <div className="flex flex-wrap items-end gap-3">
+                <div><span className="text-xs text-muted-foreground">Before</span><p className="text-lg font-semibold">{formatBytes(item.file.size)}</p></div>
+                <span aria-hidden>→</span>
+                <div><span className="text-xs text-muted-foreground">After</span><p className={"text-lg font-semibold "+(change.direction==="smaller"?"text-success":"")}>{formatBytes(result.output.file.size)}</p></div>
+                <span className={"rounded-full px-2 py-1 text-xs font-medium "+(change.direction==="smaller"?"bg-success/10 text-success":"bg-hover text-muted-foreground")}>
+                  {change.direction==="unchanged"?"Unchanged":Math.abs(change.percent).toFixed(2)+"% "+change.direction}</span>
+              </div>
               {change.direction==="larger"&&<p className="text-error">The output is larger. Retain the original file.</p>}
             </>:<p>No output</p>}</li>;
         })}</ul>
       </Panel>}
+    </div>
+    <div className="grid min-w-0 gap-4">
       <Panel><h2 className="text-lg font-semibold">PDF preview</h2>
         {source?<><div className="flex flex-wrap items-center justify-center gap-2">
           <button disabled={selected===0} onClick={()=>setSelected(i=>i-1)}>Previous document</button>

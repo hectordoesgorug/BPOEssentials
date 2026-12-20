@@ -116,7 +116,7 @@ export function PdfToWord() {
       <Panel className="content-start">
         <h2 className="text-lg font-semibold">Original PDF</h2>
         {source?<><p className="break-all">{source.file.name} · {source.pages} pages</p>
-          <div className="actions"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button>
+          <div className="actions justify-center"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</button>
             <select className="w-auto min-w-24" aria-label="Preview page" value={page} onChange={e=>setPage(Number(e.target.value))}>
               {Array.from({length:source.pages},(_,i)=><option key={i} value={i+1}>Page {i+1}</option>)}
             </select>

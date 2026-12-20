@@ -52,3 +52,7 @@ Release verification is representative rather than exhaustive. Hosted backup ins
 IndexedDB version 5 adds a separate invoice draft store. Preference schema and backup format remain 4. The local draft can contain contact details and a logo of up to 5 MiB. It is not encrypted by the app and is excluded from backup export. Restoring a backup leaves the draft untouched. Clear All Data and the confirmed invoice reset remove it. Download the invoice PDF separately if it must be retained.
 
 Close older tabs and export a backup of the existing saved records before upgrading. The backup does not include the invoice draft. An older build cannot open the version 5 database. Preserve site data and return to a compatible build for recovery. Browser quota and forced closure can prevent the latest draft from saving.
+
+## Retired hashtag collections
+
+Legacy hashtag collections remain in IndexedDB 5 and in version 4 backup exports and restores. They have no active editor. Clear All Data removes these records after confirmation. Keep a backup before clearing data. Retired navigation IDs are removed during validated preference loading and backup import.

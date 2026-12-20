@@ -62,21 +62,24 @@ for(const [route,action] of [["image-compressor","Compress"],["image-resizer","R
   });
 }
 
-test("renamer uses segmented options and clears after confirmation",async({page})=>{
+test("renamer clears files immediately and retains configuration",async({page})=>{
   await page.goto("/tools/bulk-file-renamer");
-  await page.getByLabel("Source files").setInputFiles({name:"Sample.TXT",mimeType:"text/plain",buffer:Buffer.from("original")});
+  const file={name:"Sample.TXT",mimeType:"text/plain",buffer:Buffer.from("original")};
+  await page.getByLabel("Source files").setInputFiles(file);
   await page.getByRole("radio",{name:"Lowercase"}).check();
   await page.getByLabel("New name pattern").fill("{name}-{n}");
   await expect(page.getByText("sample-01.txt")).toBeVisible();
-  await expect(page.getByRole("button",{name:"sample-01.txt"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Download ZIP"})).toBeEnabled();
-  page.once("dialog",dialog=>dialog.dismiss());
   await page.getByRole("button",{name:"Clear",exact:true}).click();
+  await expect(page.getByText("sample-01.txt")).toHaveCount(0);
+  await expect(page.getByLabel("New name pattern")).toHaveValue("{name}-{n}");
+  await expect(page.getByRole("radio",{name:"Lowercase"})).toBeChecked();
+  await page.getByLabel("Source files").setInputFiles(file);
   await expect(page.getByText("sample-01.txt")).toBeVisible();
   page.once("dialog",dialog=>dialog.accept());
-  await page.getByRole("button",{name:"Clear",exact:true}).click();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(page.getByLabel("New name pattern")).toHaveValue("{name}");
-  await expect(page.getByRole("button",{name:"Download ZIP"})).toHaveCount(0);
 });
 
 test("work hours overtime and resize presets retain their behavior",async({page})=>{

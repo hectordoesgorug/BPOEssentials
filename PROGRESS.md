@@ -307,3 +307,7 @@ The existing tool pages use responsive controls, compact shift entry and revised
 PDF Compressor and the three image workspaces accept bounded sequential batches. Image Converter supports JPEG, PNG, WebP, raster-embedded SVG and a single 256 px ICO output.
 
 See the [workspace verification record](docs/TEST_PLAN.md#pdf-and-image-workspace-verification) for local checks and remaining acceptance limits.
+
+## Local workspace polish and retirement
+
+The development registry contains 44 utilities across 11 categories. Caption Formatter and Hashtag Organizer are retired. Existing hashtag collections remain available in backup exports. IndexedDB remains at version 5 and preferences and backups at version 4. The package version remains 0.4.1. See the [test plan](docs/TEST_PLAN.md) for verification and limits.

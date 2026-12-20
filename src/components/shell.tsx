@@ -104,7 +104,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
   const tool = tools.find(entry => entry.route === path);
-  const capped = !!tool && (cappedTools.has(tool.id) || tool.category === "Diagnostics" ||
+  const capped = !!tool && (cappedTools.has(tool.id) || tool.id === "font-browser-preview" || tool.id === "bulk-file-renamer" || tool.category === "Diagnostics" ||
     (tool.category === "Developer Utilities" && !expandedDeveloperTools.has(tool.id)));
   const isToolPage = path.startsWith("/tools/") && !capped;
   // Keep narrow pages outside the container so their existing queries stay unchanged.

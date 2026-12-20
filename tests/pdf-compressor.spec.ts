@@ -241,7 +241,7 @@ test("result comparison distinguishes smaller and unchanged structural output",a
     await expect(page.getByRole("button",{name:"Download",exact:true})).toBeVisible();
     if(compressed)await expect(page.getByText("Unchanged",{exact:true})).toBeVisible();
     else await expect(page.getByText(/% smaller/)).toBeVisible();
-    await expect(page.getByText(/^Before ·/)).toBeVisible();
-    await expect(page.getByText(/^After ·/)).toBeVisible();
+    await expect(page.getByText("Before", { exact: true })).toBeVisible();
+    await expect(page.getByText("After", { exact: true })).toBeVisible();
   }
 });

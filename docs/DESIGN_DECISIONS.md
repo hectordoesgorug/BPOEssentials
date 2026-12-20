@@ -1488,3 +1488,7 @@ Exclude only README.md, CHANGELOG.md, PROGRESS.md and docs/ROADMAP.md from Tailw
 The shared shell measures workspace width after the sidebar. Eligible tools expand at 1,280 CSS px of workspace with 32 px gutters. Compact tools and non-tool pages keep their existing widths. Existing tool grids determine their own reflow.
 
 Store one invoice draft separately in IndexedDB 5 so editing can resume after navigation or reload. Keep preferences and backup format 4. Exclude the draft and logo from backups, preserve them during restore, and clear them on confirmed invoice reset or Clear All Data. Compare draft tokens inside write transactions to protect newer edits from stale tabs. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+
+## Active inventory and legacy data
+
+Retire Caption Formatter and Hashtag Organizer from the active directory. Preserve historical release records and the existing hashtag collection store and backup format. Validate historical preferences before removing the two retired IDs from active navigation. Clear All Data continues to remove all local collections after confirmation.

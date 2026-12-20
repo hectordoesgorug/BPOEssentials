@@ -39,8 +39,7 @@ export function Renamer(){
     job.reset();setSources(before=>before.filter(source=>source.id!==id));
   }
   function clear(){
-    if((files.length||job.busy||JSON.stringify(options)!==JSON.stringify(defaultRename))&&!window.confirm("Clear this rename workspace?"))return;
-    job.reset();setSources([]);setNow(0);setOptions(defaultRename);
+    job.reset();setSources([]);setNow(0);
   }
   return <>
     <Panel>

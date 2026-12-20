@@ -112,7 +112,7 @@ test("storage failure leaves saved records and the workspace intact", async ({ p
 });
 
 for (const [route, store] of [
-  ["daily-checklist", "checklists"], ["communication-templates", "templates"], ["hashtag-organizer", "hashtagCollections"],
+  ["daily-checklist", "checklists"], ["communication-templates", "templates"],
 ] as const) {
   test("reset clears " + store + " and preserves other stores", async ({ page }) => {
     await page.goto("/tools/" + route);

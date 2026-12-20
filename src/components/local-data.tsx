@@ -21,7 +21,7 @@ const confirmations = {
   },
   reset: {
     title: "Clear all BPO Essentials data?",
-    detail: "This removes templates, notes, checklists, the invoice draft, favorites, recent tools and tool settings and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
+    detail: "This removes templates, notes, checklists, legacy hashtag collections, the invoice draft, favorites, recent tools and tool settings and resets appearance to System. This also removes the older app copy in localStorage after reset. Exported backups and other site data are unaffected.",
     button: "Clear All Data",
   },
 };
@@ -180,9 +180,9 @@ export function LocalData() {
         <p className="mt-1 mb-4 text-sm leading-6 text-muted-foreground">
           Backups may contain private notes, tasks, templates and preferences. Keep them safe.
           {snapshot && snapshot.status !== "ready" && " Export includes temporary preferences only. "}
-          Restore replaces backed-up records and preferences from a JSON file up to 12 MiB. The separate invoice draft stays untouched. A retired copy from older versions stays until Clear All Data.
+          Restore replaces backed-up records and preferences from a JSON file up to 12 MiB. The separate invoice draft stays untouched. Legacy hashtag collections remain in backups and are removed by Clear All Data. A retired copy from older versions stays until Clear All Data.
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <button {...controlledButton} className="data-action" disabled={!snapshot || busy} onClick={exportBackup}>
             <Download size={18} aria-hidden /> Export backup
           </button>
@@ -198,7 +198,7 @@ export function LocalData() {
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <button {...controlledButton} className="data-action" disabled={busy || snapshot?.status !== "ready" || !state.recents.length}
           onClick={event => { event.currentTarget.focus(); ask({ action: "recent" }); }}>
           <History size={18} aria-hidden /> Clear Recently Used

@@ -1,5 +1,5 @@
 import {
-  Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Hash, Braces, Binary, Link2,
+  Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
   Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, type LucideIcon,
 } from "lucide-react";
@@ -8,7 +8,7 @@ export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Social Media" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -164,26 +164,6 @@ export const tools: readonly Tool[] = [
     route: "/tools/performance-metrics-calculator",
     icon: ChartNoAxesCombined,
     keywords: ["AHT","ATT","ACW","CSAT","FCR","NPS","ASA","QA","occupancy","adherence","shrinkage","service level","conversion"],
-    available: true,
-  },
-  {
-    id: "caption-formatter",
-    name: "Caption Formatter",
-    description: "Style captions and check platform limits.",
-    category: "Social Media",
-    route: "/tools/caption-formatter",
-    icon: Captions,
-    keywords: ["posts", "line breaks"],
-    available: true,
-  },
-  {
-    id: "hashtag-organizer",
-    name: "Hashtag Organizer",
-    description: "Sort tags, remove duplicates and save collections.",
-    category: "Social Media",
-    route: "/tools/hashtag-organizer",
-    icon: Hash,
-    keywords: ["social", "deduplicate"],
     available: true,
   },
   {
@@ -343,7 +323,9 @@ export const tools: readonly Tool[] = [
   { id: "pdf-editor", name: "PDF Editor", description: "Add visual overlays and organize PDF pages locally.", category: "PDF Utilities", route: "/tools/pdf-editor", icon: FilePenLine, keywords: ["edit","annotate","pages","draw","pdf"], available: true },
 ];
 
-export const batch3ToolIds = new Set(tools.slice(20, 31).map(tool => tool.id));
+export const batch3ToolIds = new Set(["bulk-file-renamer","image-compressor","image-resizer","image-format-converter",
+  "font-browser-preview","image-color-analysis","pdf-merger","pdf-splitter","pdf-signature-placement",
+  "pdf-to-image-converter","invoice-generator"]);
 
 export function toolMetadata(id: string) {
   const tool = tools.find(entry => entry.id === id);
@@ -364,7 +346,7 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
+  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
   const priorities: Record<string, string[]> = {
     "PDF Utilities": ["pdf-merger", "pdf-splitter", "pdf-compressor", "pdf-editor", "pdf-signature-placement", "pdf-to-word-converter", "pdf-to-image-converter"],
     "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],

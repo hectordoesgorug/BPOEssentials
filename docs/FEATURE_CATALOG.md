@@ -135,3 +135,7 @@ At the PDF Compressor checkpoint, one PDF utility brought the development invent
 ### Release candidate inventory
 
 The v0.4.0 registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The v0.3.0 inventory contained 31 utilities across eleven categories.
+
+## Current development inventory
+
+The active registry contains 44 utilities across eleven categories. Caption Formatter and Hashtag Organizer are retired, removing the Social Media category. The published inventory above remains unchanged. Legacy hashtag collections remain in IndexedDB and backup exports.

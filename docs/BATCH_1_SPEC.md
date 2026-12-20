@@ -2,6 +2,8 @@
 
 **Status:** All nine Batch 1 tool scopes approved (DD019–DD027). Version 0.0.6 implements DD019–DD027. Batch 1 shipped in the first public release, 0.1.0.
 
+The published Batch 1 scope includes Caption Formatter and Hashtag Organizer. Both tools are retired from the current development registry. Legacy hashtag collections remain available through backup export and restore.
+
 ## Shared requirements
 
 Process text locally in the browser; do not persist input or output, transmit content, or include it in URLs or logs. Keep original input unchanged. Provide accessible labeled controls, clear/reset behavior, readable validation feedback and copyable output where applicable. Do not monitor the clipboard; copying must follow an explicit action and report failures accurately. Use plain text rendering, not interpreted HTML. Bound expensive input processing if necessary based on measured performance; document any limits before release.

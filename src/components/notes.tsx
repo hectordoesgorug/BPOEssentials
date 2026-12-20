@@ -6,7 +6,7 @@ import { usePreferences } from "./preferences";
 import { AccentSelector, accentClass } from "./accent-selector";
 import { Copy as CopyIcon, Download, Pin, Trash2, NotebookPen, Pencil } from "lucide-react";
 import { Panel, download } from "./workbench";
-import { NoteBody } from "./note-body";
+import { FormattedNote, NoteBody } from "./note-body";
 import { Segmented } from "./segmented";
 import { EmptyState } from "./empty-state";
 
@@ -173,7 +173,7 @@ export function Notes() {
         </div>
         {!editing && !draft ? <>
           <h2 className="text-lg font-semibold">{note.title || "Untitled"}</h2>
-          <div className="whitespace-pre-wrap break-words">{note.body}</div>
+          <FormattedNote value={note.body}/>
         </> : <>
         <AccentSelector name="note-accent" value={note.accent ?? "neutral"}
           onChange={accent => edit({ ...note, accent })} />

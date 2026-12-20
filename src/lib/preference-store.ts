@@ -3,7 +3,7 @@ import { resetDue } from "./productivity";
 import { resetPreferences, resetStore } from "./tool-reset";
 import { invoiceStore, clearInvoice } from "./invoice-draft";
 import {
-  migrate, migrateV2, migrateV3, defaults, isPreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
+  migrate, migrateV2, migrateV3, defaults, isPreferences, normalizePreferences, legacySnapshot, matchesConfirmation, storageKey, unavailable, update,
   type Mutation, type Preferences, type Snapshot,
 } from "./preferences";
 
@@ -101,9 +101,10 @@ function decode(value: unknown, records: Collections): Snapshot {
   const entry = value as { generation?: number; revision?: number; state?: Preferences } | null;
   const revision = typeof entry?.revision === "number" && Number.isSafeInteger(entry.revision) && entry.revision > 0
     ? entry.revision : 0;
+  const state = normalizePreferences(entry?.state);
   if (revision &&
-      entry && Object.keys(entry).length === 3 && Number.isSafeInteger(entry.generation) && entry.generation! >= 0 && isPreferences(entry.state) && validRecords(records,true)) {
-    return committed(entry.state, revision, records, entry.generation!);
+      entry && Object.keys(entry).length === 3 && Number.isSafeInteger(entry.generation) && entry.generation! >= 0 && state && validRecords(records,true)) {
+    return committed(state, revision, records, entry.generation!);
   }
   const version = entry?.state?.schemaVersion;
   return {

@@ -7,7 +7,7 @@
 - The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version. The development label was removed in 0.1.1. See [registered tool routes](../src/lib/tools.ts). Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version. The development label was removed in 0.1.1. See [registered tool routes](../src/lib/tools.ts). Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
 - Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
 - Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
@@ -162,7 +162,7 @@ The microphone and webcam documents use route-specific Permissions-Policy header
 
 ## Tool-specific reset
 
-A confirmed tool reset preserves theme, favorites, recents and unrelated records. Notes, checklists, custom templates and hashtag collections are cleared in their respective stores. Built-in templates remain available. Exclusively owned preferences are restored to defaults. Shared image quality and unused legacy fields are preserved.
+A confirmed tool reset preserves theme, favorites, recents and unrelated records. Notes, checklists and custom templates are cleared in their respective stores. Legacy hashtag collections are cleared only by Clear All Data. Built-in templates remain available. Exclusively owned preferences are restored to defaults. Shared image quality and unused legacy fields are preserved.
 
 The transaction advances the existing generation when clearing a record store. Stale new-record saves cannot recreate deleted data. Existing records require matching revisions. Other tabs refresh after the committed reset. The database, preference and backup versions remain 4.
 
@@ -173,7 +173,6 @@ The transaction advances the existing generation when clearing a record store. S
 | Notes | All notes |
 | Daily Checklist | All checklists and their tasks |
 | Communication Templates | Custom templates, with built-in templates available |
-| Hashtag Organizer | All saved collections |
 | World Clock | City selection, time format and legacy clock schedules |
 | Time Zone Converter | Reference, destinations and time format |
 | Meeting Planner | Locations, interval and duration |
@@ -194,7 +193,6 @@ The remaining utilities reset their working state. Image quality remains shared 
 - Holiday Calendar
 - Phonetic Alphabet
 - Performance Metrics Calculator
-- Caption Formatter
 - JSON Formatter and Validator
 - Base64 Encoder/Decoder
 - URL Encoder/Decoder
@@ -229,3 +227,7 @@ The development build opens IndexedDB version 5 with the existing five stores an
 The invoice editor saves one draft and an optional PNG, JPEG or WebP logo of up to 5 MiB in the current browser profile. It validates field bounds before writing and uses a token to detect competing writes. Failed or conflicting saves retain the editor contents and display a warning. Reload to review a draft changed in another tab. Browser storage is not encrypted by the app.
 
 The invoice draft is excluded from backup export and remains untouched when a backup is restored. Clear All Data and the confirmed invoice reset clear it. A tombstone prevents stale tabs from recreating a cleared draft. Currency and paper preferences remain in the preference record. Generated PDFs stay in memory.
+
+## Retired tool compatibility
+
+Caption Formatter and Hashtag Organizer no longer have active routes. Valid historical preferences and backups may contain their IDs. Loading and importing remove those IDs from active favorites and recents while preserving other validated data. Legacy hashtag collections remain in the existing store and backup format. Clear All Data removes them after confirmation. IndexedDB remains at version 5 and preferences and backups at version 4.

@@ -55,7 +55,7 @@ export function KeyboardTester() {
         className="rounded-lg border-2 border-control p-4 focus-visible:outline-2 focus-visible:outline-accent"
         onBlur={release} onKeyDown={e => { if (!unsupported && active && e.target === e.currentTarget) setState(s => updateKeyboard(s, e, true)); }}
         onKeyUp={e => { if (!unsupported && active && e.target === e.currentTarget) setState(s => updateKeyboard(s, e, false)); }}>
-        <span role="status">{active ? "Testing active. Press keys here." : "Select Start to test keys."}</span>
+        {active&&<span role="status">Testing active. Press keys here.</span>}
       </div>
       <div className="flex justify-center">
         <button className={primary + " min-w-36"} disabled={unsupported} onClick={start}>Start</button>

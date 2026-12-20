@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Retire Caption Formatter and Hashtag Organizer. Preserve legacy hashtag collections in backups.
+- Format read-only notes, refine PDF and image workspaces, restore capped font and renamer layouts, and align Settings actions.
+- Add SMS, vCard, event and Bitcoin QR payloads and group third-party notices into expandable sections.
+
 - Add bounded sequential PDF compression, shared image/PDF comparison controls and direct single-file downloads.
 - Refine invoice, picker and Notes layouts. Rename Image Format Converter to Image Converter and add controlled SVG and ICO output.
 

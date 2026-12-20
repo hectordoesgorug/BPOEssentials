@@ -183,3 +183,7 @@ PDF and image inputs use a keyboard-accessible dashed drop zone. Accepted source
 PDF Compressor accepts up to five documents on desktop and three on mobile. Individual inputs are limited to 50 / 25 MiB, combined inputs to 100 / 50 MiB, and combined pages to 300 / 150. The decoded inspection budget remains 32 MiB per document. Retained output and ZIP limits are 100 / 50 MiB, including archive overhead. Documents are inspected and compressed sequentially. Each document must satisfy the existing loss acknowledgments. Download one result directly or use a ZIP for a batch. A partial batch requires an explicit download of successful files.
 
 Merger, Splitter and PDF-to-Image place controls beside the preview when space permits. Sign PDF uses a bounded thumbnail group beside the main page at wide internal widths and above it on narrow layouts. Placement coordinates remain relative to the PDF page. PDF-to-Image retains document-specific credential notices and bounded page rendering.
+
+## Workspace refinements
+
+Font Browser and Bulk File Renamer use the centered 64rem shell cap. Font size and spacing share a row, as do the text and background colors when space permits. Image Color Analysis places the source beside the analysis panel and reflows palette cards. Image Compressor aligns target size and background when space permits. Renamer Clear immediately cancels work and clears files and previews while retaining configuration. Universal Reset still requires confirmation.

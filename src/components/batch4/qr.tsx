@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Type, Link, Wifi, Mail, Phone, MessageSquare, Contact, CalendarDays, Bitcoin } from "lucide-react";
 import { Segmented } from "@/components/segmented";
 import { button, field, Panel, Check, Select, CopyButton, message } from "./shared";
-import { emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
+import { contactFields, qrTypes, emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type EventIdentity, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
 import { downloadFile } from "@/lib/batch3/files";
 import { Picker } from "../batch3/shared";
 
 type ScanResult = { text: string; multiple: boolean };
+const typeIcons=[Type,Link,Wifi,Mail,Phone,MessageSquare,Contact,CalendarDays,Bitcoin];
 
 function QrResult({ result }: { result: ScanResult }) {
   const url = safeWebUrl(result.text);
@@ -25,9 +27,16 @@ function GenerateQr() {
   const [size, setSize] = useState("512"), [quiet, setQuiet] = useState("4");
   const [encoded, setEncoded] = useState<{ key: string; matrix?: QrMatrix; error?: string }>();
   const [status, setStatus] = useState("");
+  const [event,setEvent]=useState<EventIdentity>();
+  const exportGeneration=useRef(0);
   let payload = "", validation = "";
-  try { payload = qrPayload(type, fields); } catch (error) { validation = message(error); }
+  try { payload = qrPayload(type, fields,event); } catch (error) { validation = message(error); }
   const key = JSON.stringify([payload, level]);
+  useEffect(()=>{
+    const generation=exportGeneration;
+    generation.current++;
+    return()=>{generation.current++;};
+  },[key]);
   useEffect(() => {
     if (!payload) return;
     let live = true;
@@ -51,9 +60,11 @@ function GenerateQr() {
       if (format === "svg") {
         downloadFile({ name: "qr-code.svg", file: new Blob([qrSvg(matrix, Number(quiet), Number(size), foreground, background)], { type: "image/svg+xml" }) });
       } else {
+        const generation=exportGeneration.current;
         const canvas = document.createElement("canvas");
         drawQr(canvas, matrix, Number(quiet), Number(size), foreground, background);
         canvas.toBlob(blob => {
+          if(generation!==exportGeneration.current)return;
           if (blob) downloadFile({ name: "qr-code.png", file: blob });
           else setStatus("PNG export failed.");
         }, "image/png");
@@ -62,7 +73,13 @@ function GenerateQr() {
   }
   return <>
     <Panel title="QR content">
-      <Segmented label="Content type" value={type} options={["Text", "URL", "Wi-Fi", "Email", "Telephone"]} onChange={v => { setType(v); setStatus(""); }} />
+      <div role="group" aria-label="Content type" className="@container"><div className="grid grid-cols-2 gap-2 @[22rem]:grid-cols-3">
+        {qrTypes.map((value,i)=>{const Icon=typeIcons[i];return <button type="button" key={value} aria-pressed={type===value}
+          className={"text-action border "+(type===value?"border-accent bg-selected text-accent":"border-control bg-surface hover:bg-hover")} onClick={()=>{
+            if(value==="Event"&&!event)setEvent({uid:crypto.randomUUID()+"@bpo-essentials",stamp:new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")});
+            setType(value);setStatus("");
+          }}><Icon size={18} aria-hidden/> {value}</button>;})}
+      </div></div>
       {type === "Text" && input("text", "Plain text", true)}
       {type === "URL" && input("url", "Website URL")}
       {type === "Wi-Fi" && <>
@@ -72,6 +89,16 @@ function GenerateQr() {
       </>}
       {type === "Email" && <>{input("email", "Email address")}{input("subject", "Subject (optional)")}{input("body", "Message (optional)", true)}</>}
       {type === "Telephone" && input("telephone", "Telephone number")}
+      {type==="SMS"&&<>{input("smsPhone","Phone number")}{input("smsMessage","Message (optional)",true)}</>}
+      {type==="vCard"&&<div className="@container"><div className="grid gap-3 @[32rem]:grid-cols-2 @[48rem]:grid-cols-3">
+        {contactFields.map(([name,label])=><div key={name}>{input(name,label)}</div>)}
+      </div></div>}
+      {type==="Event"&&<>{input("eventName","Event name")}{input("eventLocation","Location (optional)")}
+        <p className="text-sm text-muted-foreground">Dates and times use this device’s local time zone.</p>
+        {(["eventStart","eventEnd"] as const).map(name=><label key={name}>{name==="eventStart"?"Start date and time":"End date and time"}
+          <input type="datetime-local" value={fields[name]} onChange={e=>change(name,e.target.value)}/></label>)}</>}
+      {type==="Bitcoin"&&<>{input("bitcoinAddress","Bitcoin address")}{input("bitcoinAmount","Amount (BTC, optional)")}
+        <p className="text-sm text-muted-foreground">Address syntax is checked. Checksum, ownership and recipient identity are unverified.</p></>}
     </Panel>
     <Panel title="Appearance">
       <div className="grid min-w-0 gap-6 md:grid-cols-2">

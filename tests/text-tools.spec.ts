@@ -153,16 +153,11 @@ test("only theme and visits survive text entry, settings navigation and backup",
   await page.goto("/settings");
   await button(page, "Dark").click();
   await committedTheme(page, "dark");
-  for (const id of [counter, converter, cleaner, "caption-formatter", "hashtag-organizer"]) {
+  for (const id of [counter, converter, cleaner]) {
     await page.goto(route(id));
     await ready(page);
     await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", "dark");
     await source(page).fill(`<b>${marker}</b>  Second word`);
-    if (id === "caption-formatter") await page.getByRole("combobox").first().selectOption("Single paragraph");
-    if (id === "hashtag-organizer") {
-      await page.getByRole("checkbox").check();
-      await page.getByRole("combobox").selectOption("Comma");
-    }
     if (id === converter) await main(page).getByRole("button", { name: /^snake_case\b/ }).click();
     if (id === cleaner) {
       await page.getByRole("checkbox", { name: "Remove line breaks" }).check();
@@ -179,7 +174,7 @@ test("only theme and visits survive text entry, settings navigation and backup",
   const data = JSON.parse(await readFile(await (await download).path(), "utf8"));
   expect(data.state).toEqual({
     ...defaults(), theme: "dark",
-    recents: ["hashtag-organizer", "caption-formatter", cleaner, converter, counter].map((toolId) => ({ toolId, lastVisited: expect.any(String) })),
+    recents: [cleaner, converter, counter].map((toolId) => ({ toolId, lastVisited: expect.any(String) })),
   });
   expect(JSON.stringify(data)).not.toMatch(/bpoprivate793456/i);
   expect(await read(page)).toEqual(data.state);
@@ -191,65 +186,8 @@ test("only theme and visits survive text entry, settings navigation and backup",
   await expect(main(page).getByRole("button", { name: /^Sentence case\b/ })).toHaveAttribute("aria-pressed", "true");
 });
 
-for (const id of ["caption-formatter", "hashtag-organizer"]) {
-  test(id + " updates live, preserves input, handles copy and resets", async ({ page, context }) => {
-    if (context.browser()?.browserType().name() === "chromium") await context.grantPermissions(["clipboard-write"]);
-    await page.goto(route(id));
-    await ready(page);
-    const caption = id === "caption-formatter";
-    const input = caption ? "Hello\n\n\nWorld" : "#BPO #RemoteWork #bpo, CustomerService";
-    const select = caption ? page.getByLabel("Paragraph spacing") : page.getByRole("combobox");
-    const copy = button(page, caption ? "Copy Caption" : "Copy Output");
-    const sort = page.getByRole("checkbox");
-    const counts = main(page).locator("dd");
-    await expect(copy).toBeDisabled();
-    await source(page).fill(input);
-    if (caption) {
-      await expect(output(page)).toHaveValue("Hello\n\nWorld");
-      await expect(page.getByText("Output characters 12", { exact: true })).toBeVisible();
-      await select.selectOption("Compact lines");
-      await expect(output(page)).toHaveValue("Hello\nWorld");
-      await select.selectOption("Single paragraph");
-      await expect(page.getByText("Output characters 11", { exact: true })).toBeVisible();
-    } else {
-      await expect(output(page)).toHaveValue("#BPO #RemoteWork #CustomerService");
-      await expect(counts).toHaveText(["4", "3", "1"]);
-      await sort.press("Space");
-      await expect(output(page)).toHaveValue("#BPO #CustomerService #RemoteWork");
-      await select.selectOption("Comma");
-      await expect(output(page)).toHaveValue("#BPO, #CustomerService, #RemoteWork");
-      await select.selectOption("New line");
-      await expect(counts).toHaveText(["4", "3", "1"]);
-    }
-    const expected = caption ? "Hello World" : "#BPO\n#CustomerService\n#RemoteWork";
-    await expect(output(page)).toHaveValue(expected);
-    await copy.press("Enter");
-    await expect(page.getByText(caption ? "Caption copied." : "Output copied.")).toBeVisible();
-    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: () => Promise.reject(new Error("denied")) },
-    }));
-    await copy.click();
-    await expect(page.getByText(/copy it manually/)).toBeVisible();
-    await source(page).fill("x".repeat(200001));
-    await expect(main(page).getByRole("alert")).toContainText("Edit rejected");
-    await expect(source(page)).toHaveValue(input);
-    await expect(output(page)).toHaveValue(expected);
-    await button(page, "Clear").click();
-    await expect(select).toHaveValue(caption ? "Preserve paragraph spacing" : "Space");
-    await expect(source(page)).toHaveValue("");
-    await expect(output(page)).toHaveValue("");
-    await expect(copy).toBeDisabled();
-    if (caption) await expect(page.getByText("Output characters 0")).toBeVisible();
-    else {
-      await expect(sort).not.toBeChecked();
-      await expect(counts).toHaveText(["0", "0", "0"]);
-    }
-  });
-}
-
 test("new workspaces appear in favorites and recent visits", async ({ page }) => {
-  const names = ["World Clock", "Caption Formatter", "Hashtag Organizer",
-    "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"];
+  const names = ["World Clock", "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"];
   for (const name of names) {
     await page.goto("/");
     await main(page).getByRole("link", { name: new RegExp(name) }).click();
@@ -289,43 +227,12 @@ test("counter compares Unicode counts with verified, custom and advisory limits"
   await expect(main(page).getByText("Repeated keywords will appear here.")).toBeVisible();
 });
 
-test("caption formatting, emoji insertion and copied output stay in sync", async ({ page, context }) => {
-  if (context.browser()?.browserType().name() === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto(route("caption-formatter"));
-  await ready(page);
-  const input = source(page);
-  const outputField = output(page);
-  await input.fill("Hello 😀 #tag @client");
-  await input.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(0, 5));
-  await button(page, "Bold").click();
-  await expect(input).toHaveValue("𝐇𝐞𝐥𝐥𝐨 😀 #tag @client");
-  await expect(outputField).toHaveValue("𝐇𝐞𝐥𝐥𝐨 😀 #tag @client");
-  await input.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(0, 10));
-  await button(page, "Remove formatting").click();
-  await expect(input).toHaveValue("Hello 😀 #tag @client");
-  await input.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(5, 5));
-  await button(page, "Insert ✨").click();
-  await expect(input).toHaveValue("Hello✨ 😀 #tag @client");
-  await expect(page.getByText("1 hashtags · 1 mentions")).toBeVisible();
-  await page.getByLabel("Platform", { exact: true }).selectOption("Threads");
-  await input.fill("x".repeat(500));
-  await expect(page.getByText("500 / 500 · Platform limit")).toBeVisible();
-  await expect(page.getByText(/Over the 500 character limit/)).toHaveCount(0);
-  await input.fill("x".repeat(501));
-  await expect(page.getByText(/Over the 500 character limit by 1/)).toBeVisible();
-  await button(page, "Copy Caption").click();
-  await expect(page.getByText("Caption copied.")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("x".repeat(501));
-  await page.goto("/settings");
-  expect(JSON.stringify(await record(page))).not.toContain("Hello");
-});
-
 test("unknown tools return 404 and no visits are recorded for searches or shared routes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("uppercase");
   await page.goto("/settings");
   await expect.poll(() => read(page)).toEqual(defaults());
-  for (const slug of ["missing-tool", "json-formatter", "url-decoder"]) {
+  for (const slug of ["missing-tool", "json-formatter", "url-decoder", "caption-formatter", "hashtag-organizer"]) {
     expect((await page.request.get(route(slug))).status()).toBe(404);
   }
   await page.goto("/recent");

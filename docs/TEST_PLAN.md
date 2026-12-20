@@ -851,3 +851,13 @@ Vitest covers desktop and mobile PDF batch limits and ZIP overhead without alloc
 Local Chromium layout measurements cover 13 routes in Light and Dark at 1,920, 1,916, 1,280, 768 and 390 CSS px. All 130 measurements reported no page-level horizontal overflow. Six routes were checked at Chrome 200% zoom and 12 sidebar state measurements reported no overflow. Screenshots and measurements are retained in the ignored `test-results/visual-batch3` directory.
 
 Physical devices, native Safari and Firefox, manual screen-reader acceptance, production migration and rollback, and direct binary comparison with the supplied invoice sample remain unverified. Maximum-size resource behavior has not been established by the boundary tests.
+
+## Workspace polish and tool retirement verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 331 tests across 33 files. The full Chromium suite passed 741 tests across desktop, tablet and mobile with no failures or skips. An earlier run exposed stale browser selectors and a Notes timing failure. The selectors were updated and the final full run passed without relaxing the Notes assertion.
+
+Regression coverage includes safe note rendering, PDF result status and placement, preview navigation, image controls, shell widths, rename reset behavior, legacy backup and preference compatibility, QR payloads and decoded exports, Settings confirmations, mobile keyboard behavior and complete notice disclosure text.
+
+Local Chromium layout checks recorded 90 measurements at 1,916, 1,920, 768 and 390 CSS px in Light and Dark with no page-level horizontal overflow. Expanded and collapsed sidebar layouts were checked on wide desktop. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on six routes. Screenshots and measurements are in the ignored `test-results/visual-final` directory.
+
+Physical devices, native Safari and Firefox, manual screen-reader acceptance, native QR import interoperability, production migration and rollback, and direct binary comparison with the supplied invoice remain unverified. The checks used isolated local test data.

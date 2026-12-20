@@ -3,7 +3,7 @@ import type { Store } from "./records";
 
 const recordStores: Record<string, Store | undefined> = {
   notes: "notes", "daily-checklist": "checklists",
-  "communication-templates": "templates", "hashtag-organizer": "hashtagCollections",
+  "communication-templates": "templates",
 };
 
 export function resetStore(id: string): Store | undefined { return recordStores[id]; }
