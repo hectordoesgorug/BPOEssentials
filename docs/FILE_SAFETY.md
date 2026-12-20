@@ -15,7 +15,7 @@ See [architecture](ARCHITECTURE.md), [Batch 3 specifications](BATCH_3_SPEC.md) a
 
 Keep original input files and download the intended output before resetting, leaving or closing a tool. Preview and validate generated results when applicable; inspect actual output rather than assuming a successful preview preserves every original feature.
 
-- Image tools apply admission and output limits; if a WebP opens in the browser, use Download ZIP.
+- Image tools apply admission and output limits. A single image downloads directly; multiple outputs use a ZIP. If a browser opens a WebP instead of saving it, use its save action.
 - PDF processing applies document, page, rendering and decoded-content limits. Depending on the operation, navigation, links, annotations, bookmarks, vectors or text may be lost. Acknowledge applicable losses before export.
 - PDF Compressor may produce a larger file. Compare sizes and retain the original when appropriate.
 - PDF Editor whiteout is a visual overlay, not secure redaction; underlying content can remain recoverable.

@@ -248,12 +248,12 @@ export const tools: readonly Tool[] = [
   },
   {
     id: "image-format-converter",
-    name: "Image Format Converter",
-    description: "Convert still images between JPEG, PNG and WebP.",
+    name: "Image Converter",
+    description: "Convert still images to JPEG, PNG, WebP, SVG or ICO.",
     category: "Image Utilities",
     route: "/tools/image-format-converter",
     icon: Copy,
-    keywords: ["convert","jpeg","png","webp"],
+    keywords: ["convert","format","jpeg","png","webp","svg","ico"],
     available: true,
   },
   {

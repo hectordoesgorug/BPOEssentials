@@ -54,13 +54,13 @@ test("platform limit cards show compact comparison values and retain progress", 
   await page.goto("/tools/word-character-counter");
   await ready(page);
   const limits = page.getByRole("main").locator(".limit-meter");
-  const instagram = limits.filter({ has: page.getByRole("heading", { name: "Instagram caption" }) });
+  const instagram = limits.filter({ has: page.getByRole("heading", { name: "Instagram" }) });
   await expect(instagram).toContainText("0 / 2,200");
   await expect(instagram).not.toContainText("Comparison limit");
   await expect(instagram.getByRole("link")).toHaveCount(0);
   await expect(instagram.locator("p")).toHaveCount(0);
-  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook post" }) })).toContainText("0 / 63,206");
-  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok caption" }) })).toContainText("0 / 4,000");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook" }) })).toContainText("0 / 63,206");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok" }) })).toContainText("0 / 4,000");
   await expect(page.getByText("Platform counting rules may differ from this Unicode code-point count.")).toBeVisible();
   await page.getByLabel("Original text").fill("a".repeat(2201));
   await expect(instagram.getByRole("progressbar")).toHaveJSProperty("value", 2200);

@@ -8,10 +8,10 @@ import { EditorPreview } from "./pdf-editor-preview";
 import { useToolReset } from "./use-tool-reset";
 import { EmptyState } from "../empty-state";
 import { FileText } from "lucide-react";
-import { checkFiles, downloadFile, extensionParts, mobileLayout, numbered } from "@/lib/batch3/files";
+import { checkFiles, downloadFile, extensionParts, mobileLayout, numbered, MiB } from "@/lib/batch3/files";
 import { decode, dispose, encode } from "@/lib/batch3/images";
 import { openPdf, pageChoices, pdfWork, renderPage } from "@/lib/batch3/pdf-client";
-import { pdfLimits } from "@/lib/batch3/pdf-limits";
+import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
 import { commit, editorLimits, emptyEditor, exportEditor, overlayAt, redo, uid, undo, validateOverlayText,
   type EditorState, type History, type Overlay, type Point, type View } from "@/lib/batch4/pdf-editor";
 
@@ -228,6 +228,7 @@ export function PdfEditor() {
   const display=draft?(objects.some(o=>o.id===draft.id)?objects.map(o=>o.id===draft.id?draft:o):[...objects,draft]):objects;
   return <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(15rem,30%)_minmax(0,1fr)]">
     <Panel>
+      <p className="text-sm text-muted-foreground">Limit · {pdfCaps.input/MiB} MiB per PDF, {pdfCaps.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB.</p>
       <Picker label="PDF document to add" accepted={!!page||!!pending} action="Add PDF" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}/>
       {!page&&<button disabled={job.busy} onClick={addBlank}>Insert blank page</button>}
       {page?.source&&documents.get(page.source)&&<p className="break-words text-sm">
@@ -291,6 +292,7 @@ export function PdfEditor() {
       {page&&<div className="actions">{result?
         <button className="primary" onClick={()=>downloadFile({name:numbered(extensionParts("edited.pdf")[0],"",".pdf"),file:result})}>Download PDF</button>:
         <button className="primary" disabled={!page||job.busy||!!pending} onClick={()=>void exportPdf()}>{exporting?"Exporting…":"Export PDF"}</button>}
+        <button type="button" onClick={reset}>Clear</button>
       </div>}
       <JobStatus job={job}/>
       {page&&!view&&<span className="sr-only">Loading page preview</span>}

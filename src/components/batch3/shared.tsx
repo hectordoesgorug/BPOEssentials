@@ -15,14 +15,14 @@ export function Picker({ label, accept, multiple, onFiles, disabled, children, a
       onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value="";if(files.length)onFiles(files);}}/>;
     if(compact)return <div><label className="inline-flex cursor-pointer rounded-lg border border-control px-3 py-2 focus-within:outline-2 focus-within:outline-accent">
       {action??"Replace file"}{input}</label>{children}</div>;
-    return <div className="grid gap-2 rounded-xl border border-dashed border-muted-foreground/45 bg-surface p-4"
+    return <div className="grid gap-2">{children}<div className="grid gap-2 rounded-xl border border-dashed border-muted-foreground/45 bg-surface p-4"
       onDragOver={event=>{event.preventDefault();event.dataTransfer.dropEffect=disabled?"none":"copy";}}
       onDrop={event=>{event.preventDefault();if(!disabled&&event.dataTransfer.files.length)onFiles(Array.from(event.dataTransfer.files));}}>
       <label className="flex cursor-pointer flex-col items-center gap-3 rounded-lg px-3 py-4 text-center focus-within:outline-2 focus-within:outline-accent">
         <span>{multiple?"Drop files here or click to add":"Drop file here or click to add"}</span>
         <span className="rounded-lg border border-control px-3 py-2 font-semibold">{multiple?"Choose Files":"Choose File"}</span>{input}
-      </label>{children}
-    </div>;
+      </label>
+    </div></div>;
   }
   return <div className="rounded-xl border border-dashed border-muted-foreground/45 bg-surface p-4"
     onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = disabled ? "none" : "copy"; }}
@@ -37,7 +37,6 @@ export function Picker({ label, accept, multiple, onFiles, disabled, children, a
           event.target.value = "";
         }}/></label>
     <p className="mt-2 text-sm text-muted-foreground">You can also drop {multiple ? "files" : "a file"} here.</p>
-    {children}
   </div>;
 }
 

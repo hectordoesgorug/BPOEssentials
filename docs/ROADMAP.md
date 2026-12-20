@@ -172,3 +172,5 @@ All fifteen approved additions are implemented in the development inventory of 4
 ## v0.5.0 workspace refinements
 
 The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The inventory remains 46 tools across 12 categories. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Publication and later feature batches require separate approval.
+
+Local refinements add sequential PDF compression, image batch workspaces and a shared comparison slider. Image Converter adds output-only SVG and ICO. The inventory and storage contracts remain unchanged.

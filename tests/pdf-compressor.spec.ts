@@ -27,7 +27,7 @@ async function load(page:Page,features=false){
 }
 async function output(page:Page){
   await page.getByRole("button",{name:"Compress PDF"}).click();
-  const button=page.getByRole("button",{name:"Download compressed PDF"});
+  const button=page.getByRole("button",{name:"Download",exact:true});
   await expect(button).toBeVisible({timeout:30000});
   const [download]=await Promise.all([page.waitForEvent("download"),button.click()]);
   expect(download.suggestedFilename()).toBe("sample-compressed.pdf");
@@ -109,7 +109,7 @@ test("navigation and credentials require separate acknowledgment and reset clear
   await output(page);
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
-  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toHaveCount(0);
   await expect(compress).toHaveCount(0);
   await page.getByLabel("PDF document").setInputFiles(await fixture());
   await expect(page.getByRole("radio",{name:"Raster Compression"})).toBeChecked();
@@ -121,7 +121,7 @@ test("navigation and credentials require separate acknowledgment and reset clear
   await page.goto("/");
   await page.goto("/tools/pdf-compressor");
   await page.waitForTimeout(1700);
-  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toHaveCount(0);
   await expect(compress).toHaveCount(0);
 });
 
@@ -151,7 +151,7 @@ test("invalid input is rejected and cancelled or reset jobs cannot publish stale
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await page.waitForTimeout(1700);
-  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toHaveCount(0);
   await expect(compress).toHaveCount(0);
   await page.getByLabel("PDF document").setInputFiles(await fixture());
   await page.getByRole("radio",{name:"Structural Optimization"}).check();
@@ -159,7 +159,7 @@ test("invalid input is rejected and cancelled or reset jobs cannot publish stale
   await page.goto("/");
   await page.goto("/tools/pdf-compressor");
   await page.waitForTimeout(1700);
-  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toHaveCount(0);
   await expect(compress).toHaveCount(0);
 });
 
@@ -174,8 +174,8 @@ test("raster compression rejects visible link borders rather than dropping them"
   await expect(page.getByText(/1 page/)).toBeVisible();
   await page.getByRole("checkbox",{name:/acknowledge raster/}).check();
   await page.getByRole("button",{name:"Compress PDF"}).click();
-  await expect(page.getByText(/visible link border/)).toBeVisible();
-  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(page.getByText(/^Failed: A visible link border/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toHaveCount(0);
 });
 
 
@@ -205,7 +205,7 @@ test("raster progress counts completed pages and remains indeterminate during as
   await page.getByRole("button",{name:"Cancel",exact:true}).click();
   await expect(page.getByText("Cancelled",{exact:true})).toBeVisible();
   await expect(progress).toHaveCount(0);
-  await expect(page.getByRole("button",{name:"Download compressed PDF"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toHaveCount(0);
 });
 
 test("mode changes require fresh loss acknowledgments",async({page})=>{
@@ -238,10 +238,10 @@ test("result comparison distinguishes smaller and unchanged structural output",a
     await page.getByLabel("PDF document").setInputFiles({name:"sample.pdf",mimeType:"application/pdf",buffer:Buffer.from(bytes)});
     await page.getByRole("radio",{name:"Structural Optimization"}).check();
     await page.getByRole("button",{name:"Compress PDF"}).click();
-    await expect(page.getByRole("button",{name:"Download compressed PDF"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Download",exact:true})).toBeVisible();
     if(compressed)await expect(page.getByText("Unchanged",{exact:true})).toBeVisible();
     else await expect(page.getByText(/% smaller/)).toBeVisible();
-    await expect(page.getByText("Before",{exact:true})).toBeVisible();
-    await expect(page.getByText("After",{exact:true})).toBeVisible();
+    await expect(page.getByText(/^Before ·/)).toBeVisible();
+    await expect(page.getByText(/^After ·/)).toBeVisible();
   }
 });

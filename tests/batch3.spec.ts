@@ -9,9 +9,11 @@ import { record, ready } from "./storage";
 const path = (name:string)=>"tests/fixtures/batch3/"+name;
 const button = (page:Page,name:string)=>page.getByRole("button",{name,exact:true});
 async function download(page:Page,name:string,info?:TestInfo) {
-  const control=button(page,name);
+  const direct=name.includes(".");
+  const control=button(page,direct?"Download":name);
   await expect(control).toBeEnabled();
   const [result]=await Promise.all([page.waitForEvent("download",{timeout:10_000}),control.click()]);
+  if(direct)expect(result.suggestedFilename()).toBe(name);
   const target=await result.path();
   const content=await readFile(target);
   if(info)await info.attach(result.suggestedFilename(),{path:target,contentType:"application/octet-stream"});
@@ -44,9 +46,9 @@ test("image converter exercises all nine supported input and output pairs",async
   await page.getByLabel("Images",{exact:true}).setInputFiles(["o6.jpg","alpha.png","alpha.webp","animated.png"].map(path));
   for(const format of ["image/jpeg","image/png","image/webp"]){
     await page.getByLabel("Output format").selectOption(format);
-    await button(page,"Convert images").click();
+    await button(page,"Convert").click();
     await expect(page.getByText(/animated\.png.*Animated/)).toBeVisible();
-    const zip=await download(page,"Download ZIP",info);
+    const zip=await download(page,"Download",info);
     const images=Object.values(unzipSync(zip.content)).map(bytes=>inspect(bytes));
     expect(images).toHaveLength(3);
     expect(images.every(item=>item.mime===format)).toBe(true);
@@ -59,18 +61,16 @@ test("compression requires consent for an unmet target, resize and palettes expo
   await page.goto("/tools/image-compressor");
   await page.getByLabel("Images",{exact:true}).setInputFiles(path("alpha.webp"));
   await page.getByLabel("Target size in KiB (optional)").fill("0.01");
-  await button(page,"Compress images").click();
+  await button(page,"Compress").click();
   await expect(page.getByLabel(/Accept the smallest/)).toBeVisible();
   await expect(button(page,"alpha.webp")).toHaveCount(0);
   await page.getByLabel(/Accept the smallest/).check();
   const compressed=(await download(page,"alpha.webp",info)).content;
   expect(inspect(compressed)).toMatchObject({mime:"image/webp",w:80,h:48});
-  const archive=await download(page,"Download ZIP",info);
-  expect(Buffer.from(unzipSync(archive.content)["alpha.webp"]).equals(compressed)).toBe(true);
   await page.goto("/tools/image-resizer");
   await page.getByLabel("Images",{exact:true}).setInputFiles(path("alpha.png"));
-  await page.getByLabel("Resize units").selectOption("percent");
-  await button(page,"Resize images").click();
+  await page.getByRole("radio",{name:"Percentage"}).check();
+  await button(page,"Resize").click();
   expect(inspect((await download(page,"alpha.png")).content)).toMatchObject({w:40,h:24});
   await page.goto("/tools/image-color-analysis");
   await page.getByLabel("Image to analyze").setInputFiles(path("alpha.png"));

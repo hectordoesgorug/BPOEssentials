@@ -182,7 +182,7 @@ export function Notes() {
         </label>
         <NoteBody key={note.id} value={note.body} onChange={body => edit({ ...note, body })} />
         </>}
-        <small>{counts.words} words · {counts.characters} characters<br />Created
+        <small className="mt-2 text-xs text-muted-foreground">{counts.words} words · {counts.characters} characters<br />Created
           {new Date(note.createdAt).toLocaleString()}<br />Modified
           {new Date(note.updatedAt).toLocaleString()}
         </small>

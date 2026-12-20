@@ -152,7 +152,7 @@ Verify region selection, language accuracy with known transcripts, preprocessing
 
 **Category** — PDF Utilities
 
-Accept one PDF. Raster Compression is the default under DD124-A, with Balanced selected and grayscale off. Structural Optimization remains available for supported text and vector content. The previous structural default is superseded. Offer custom resolution and JPEG quality, optional grayscale, and these presets.
+Accept up to five PDFs on desktop or three on mobile. Inspect and compress them sequentially using shared settings. Combined inputs are limited to 100 / 50 MiB and 300 / 150 pages respectively. Raster Compression is the default under DD124-A, with Balanced selected and grayscale off. Structural Optimization remains available for supported text and vector content. The previous structural default is superseded. Offer custom resolution and JPEG quality, optional grayscale, and these presets.
 
 | Preset | Resolution | JPEG quality |
 | --- | --- | --- |
@@ -248,4 +248,4 @@ The development catalog contains 95 entries, up from 45. Windows has 30, macOS h
 
 Typing Speed Test retains the 1,024 px shell cap and uses larger passage text when space permits. Keyboard Shortcut Directory abbreviates navigation keys while preserving searchable key names and accessible shortcut notes. Keyboard Tester disables capture on detected mobile devices. Browser device identification can be inaccurate.
 
-PDF Compressor shows the original first page and, after compression, the first page of the exact output bytes. Preview failures leave a valid download available. PDF Editor expands the preview within its column while keeping overlay coordinates in PDF space. Add PDF retains the existing staged page selection and loss acknowledgments. PDF-to-Word hides conversion controls until a source is accepted.
+PDF Compressor shows the active original first page and, after compression, compares it with the first page of the exact output bytes. Preview failures leave a valid download available. PDF Editor expands the preview within its column while keeping overlay coordinates in PDF space. Add PDF retains the existing staged page selection and loss acknowledgments. Clear cancels and resets the editor immediately. PDF-to-Word hides conversion controls until a source is accepted and uses workspace Reset to select another document.

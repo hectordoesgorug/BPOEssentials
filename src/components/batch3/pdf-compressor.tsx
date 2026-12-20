@@ -1,140 +1,188 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Download } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FileText } from "lucide-react";
 import { Segmented } from "../segmented";
 import { Panel } from "../workbench";
+import { EmptyState } from "../empty-state";
 import { JobStatus, Picker, useJob } from "./shared";
-import { checkFiles, downloadFile, extensionParts, numbered, type OutputFile, MiB, mobileLayout } from "@/lib/batch3/files";
+import { PagePreview } from "./pdf-preview";
+import { Comparison } from "./comparison";
+import { downloadFile, extensionParts, MiB, mobileLayout, numbered, storeZip, uniqueOutputNames, type OutputFile } from "@/lib/batch3/files";
 import { formatBytes } from "@/lib/device-information";
 import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
+import { checkPdfBatch, checkPdfOutputs } from "@/lib/batch3/pdf-batch";
 import { pdfWork } from "@/lib/batch3/pdf-client";
 import { compressPdf, compressionPresets, sizeChange, type CompressionMode, type CompressionProgress, type RasterSettings } from "@/lib/batch3/pdf-compress";
-import { PagePreview } from "./pdf-preview";
-import { EmptyState } from "../empty-state";
-import { FileText } from "lucide-react";
 
 const modes:CompressionMode[]=["Structural Optimization","Raster Compression"];
+type Preset=keyof typeof compressionPresets|"Custom";
 const presets=[...Object.keys(compressionPresets),"Custom"] as Preset[];
-type Preset=keyof typeof compressionPresets | "Custom";
+type Source={id:number;file:File;pages:number;navigation:boolean;credentials:boolean};
+type Outcome={id:number;output?:OutputFile;error?:string};
 
 export function PdfCompressor(){
-  const [source,setSource]=useState<{file:File;pages:number;navigation:boolean;credentials:boolean}>();
-  const [mode,setMode]=useState<CompressionMode>("Raster Compression");
-  const [preset,setPreset]=useState<Preset>("Balanced");
+  const [sources,setSources]=useState<Source[]>([]),sequence=useRef(0);
+  const [outcomes,setOutcomes]=useState<Outcome[]>([]),[selected,setSelected]=useState(0);
+  const [mode,setMode]=useState<CompressionMode>("Raster Compression"),[preset,setPreset]=useState<Preset>("Balanced");
   const [settings,setSettings]=useState<RasterSettings>({...compressionPresets.Balanced,grayscale:false});
   const [ackRaster,setAckRaster]=useState(false),[ackNav,setAckNav]=useState(false),[ackCred,setAckCred]=useState(false);
-  const [result,setResult]=useState<(OutputFile & {mode:CompressionMode})>();
-  const [progress,setProgress]=useState<CompressionProgress>();
-  const job=useJob();
+  const [progress,setProgress]=useState(""),[admissionError,setAdmissionError]=useState("");
+  const [stage,setStage]=useState<CompressionProgress>();
   const [mobile,setMobile]=useState(false);
-  useEffect(()=>{
-    const update=()=>setMobile(mobileLayout());
-    update();window.addEventListener("resize",update);
-    return ()=>window.removeEventListener("resize",update);
-  },[]);
-  const limits=useMemo(()=>pdfLimits(mobile),[mobile]);
-  function invalidate(){setResult(undefined);setProgress(undefined);job.reset();}
+  const job=useJob(),limits=useMemo(()=>pdfLimits(mobile),[mobile]);
+  useEffect(()=>{const update=()=>setMobile(mobileLayout());update();window.addEventListener("resize",update);return()=>window.removeEventListener("resize",update);},[]);
+  const source=sources[selected],outcome=outcomes.find(item=>item.id===source?.id);
+  const outputs=uniqueOutputNames(outcomes.flatMap(item=>item.output?[item.output]:[]));
+  const failed=outcomes.filter(item=>item.error);
+  const ready=!!outcomes.length&&!!outputs.length;
+  const needsNav=sources.some(s=>s.navigation),needsCred=sources.some(s=>s.credentials);
+  const allowed=!!sources.length&&(!needsNav||ackNav)&&(!needsCred||ackCred)&&(mode!=="Raster Compression"||ackRaster);
+  function invalidate(){job.reset();setOutcomes([]);setProgress("");setStage(undefined);}
+  function resetConsent(){setAckRaster(false);setAckNav(false);setAckCred(false);}
+  function clear(){
+    invalidate();setSources([]);setSelected(0);setAdmissionError("");resetConsent();
+    setMode("Raster Compression");setPreset("Balanced");setSettings({...compressionPresets.Balanced,grayscale:false});
+  }
+  function cancel(){
+    if(!progress){job.cancel();return;}
+    job.reset();setStage(undefined);setProgress("");
+    setOutcomes(sources.map(item=>({id:item.id,error:"Cancelled"})));
+  }
   function load(files:File[]){
-    if(source&&!window.confirm("Replace the current PDF and discard its result?"))return;
     void job.run(async(signal,report)=>{
-      checkFiles(files,1,limits.input,limits.total);
-      const {counts,navigation,credentials}=await pdfWork({kind:"inspect",files,limits,readOnly:false,
-        assessNavigation:true,assessCredentials:true},signal,report);
-      return {file:files[0],pages:counts[0],navigation:navigation[0],credentials:credentials[0]};
-    },value=>{setResult(undefined);setSource(value);setAckRaster(false);setAckNav(false);setAckCred(false);});
+      const accepted=[...sources],errors:string[]=[];
+      for(const file of files){
+        signal.throwIfAborted();
+        try{
+          checkPdfBatch([...accepted.map(s=>s.file),file],accepted.map(s=>s.pages),mobileLayout());
+          report("Inspecting "+file.name);
+          const caps=pdfLimits(mobileLayout());
+          const inspection=await pdfWork({kind:"inspect",files:[file],limits:caps,readOnly:false,assessNavigation:true,assessCredentials:true},signal,report);
+          const entry={id:++sequence.current,file,pages:inspection.counts[0],navigation:inspection.navigation[0],credentials:inspection.credentials[0]};
+          checkPdfBatch([...accepted.map(s=>s.file),file],[...accepted.map(s=>s.pages),entry.pages],mobileLayout());
+          accepted.push(entry);
+        }catch(error){signal.throwIfAborted();errors.push(file.name+" — "+(error instanceof Error?error.message:"Inspection failed."));}
+      }
+      return {accepted,errors};
+    },({accepted,errors})=>{
+      setAdmissionError(errors.join("\n"));
+      if(accepted.length!==sources.length){setSources(accepted);invalidate();resetConsent();}
+    });
   }
-  function run(){
-    if(!source)return;
-    setResult(undefined);setProgress(undefined);
+  function remove(index:number){
+    invalidate();resetConsent();setAdmissionError("");
+    setSources(before=>before.filter((_,i)=>i!==index));setSelected(i=>Math.max(0,Math.min(i-(index<i?1:0),sources.length-2)));
+  }
+  function start(){
+    if(!allowed||job.busy)return;
+    invalidate();
     void job.run(async(signal,report)=>{
-      try{
-        const file=await compressPdf(source.file,mode,settings,limits,
-          {navigation:source.navigation&&ackNav,credentials:source.credentials&&ackCred,raster:ackRaster},signal,report,
-          value=>{if(!signal.aborted)setProgress(value);});
-        return {file,name:numbered(extensionParts(source.file.name)[0],"-compressed",".pdf"),mode};
-      }finally{if(!signal.aborted)setProgress(undefined);}
-    },setResult);
+      const caps=pdfLimits(mobileLayout());
+      checkPdfBatch(sources.map(s=>s.file),sources.map(s=>s.pages),mobileLayout());
+      const results:Outcome[]=[],retained:OutputFile[]=[];
+      for(const [index,item] of sources.entries()){
+        signal.throwIfAborted();
+        const prefix="Document "+(index+1)+" of "+sources.length+" · "+item.file.name;
+        setProgress(prefix);report(prefix);
+        try{
+          const file=await compressPdf(item.file,mode,settings,caps,{
+            navigation:item.navigation&&ackNav,credentials:item.credentials&&ackCred,raster:ackRaster
+          },signal,message=>{if(!signal.aborted){setProgress(prefix);report(prefix+" · "+message);}},
+          value=>{if(!signal.aborted)setStage(value);});
+          const output={file,name:numbered(extensionParts(item.file.name)[0],"-compressed",".pdf")};
+          checkPdfOutputs(uniqueOutputNames([...retained,output]),caps.output,retained.length>0);
+          retained.push(output);results.push({id:item.id,output});
+        }catch(error){signal.throwIfAborted();results.push({id:item.id,error:error instanceof Error?error.message:"Compression failed."});}
+      }
+      return results;
+    },value=>{setOutcomes(value);setProgress("");setStage(undefined);});
   }
-  const allowed=!!source&&(!source.navigation||ackNav)&&(!source.credentials||ackCred)&&(mode!=="Raster Compression"||ackRaster);
-  const changeSetting=(patch:Partial<RasterSettings>)=>{invalidate();setSettings(s=>({...s,...patch}));};
-  const change=result&&source?sizeChange(source.file.size,result.file.size):undefined;
-  const cancelling=job.status==="Cancelling…";
-  return <>
-    <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-2">
-    <div className="grid min-w-0 gap-4"><Panel>
-      <Picker label="PDF document" accepted={!!source} action="Replace PDF" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}>
-        <p className="mt-2 text-sm text-muted-foreground">Limit · {limits.input/MiB} MiB, {limits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB.</p>
-      </Picker>
-      {source&&<div className="grid gap-1 break-all">
-        <p><strong>{source.file.name}</strong></p>
-        <p>{formatBytes(source.file.size)} · {source.pages} {source.pages===1?"page":"pages"}</p>
-      </div>}
-      {source&&<><div className="grid gap-3 [&_span]:px-2.5">
-        <Segmented label="Compression mode" options={modes} value={mode} disabled={job.busy} onChange={value=>{
-          invalidate();setMode(value);setAckRaster(false);setAckNav(false);setAckCred(false);
-        }}/>
-        {mode==="Raster Compression"&&<Segmented label="Raster preset" options={presets} value={preset} disabled={job.busy} onChange={value=>{
-          invalidate();setPreset(value);
-          if(value!=="Custom")setSettings(s=>({...s,...compressionPresets[value]}));
-        }}/>}
-      </div>
-      {mode==="Structural Optimization"?<p className="text-sm text-muted-foreground">Rewrites PDF structures without rasterizing pages. Already optimized PDFs may not become smaller.</p>:
+  function download(){
+    if(!ready||job.busy)return;
+    if(outputs.length===1){downloadFile(outputs[0]);return;}
+    void job.run((signal,report)=>storeZip(outputs,limits.output,signal,report),file=>downloadFile({name:"compressed-pdfs.zip",file}));
+  }
+  function change(){invalidate();}
+  const changeSetting=(patch:Partial<RasterSettings>)=>{change();setSettings(s=>({...s,...patch}));};
+  const changePercent=source&&outcome?.output?sizeChange(source.file.size,outcome.output.file.size):undefined;
+  return <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <Panel>
+      <p className="text-sm text-muted-foreground">Limit · {mobile?3:5} PDFs, {limits.input/MiB} MiB each, {limits.total/MiB} MiB combined, {limits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB per PDF. Output / ZIP · {limits.output/MiB} MiB.</p>
+      <Picker label="PDF documents" multiple accepted={!!sources.length} action="Add PDF" accept=".pdf,application/pdf" disabled={job.busy} onFiles={load}/>
+      {!!admissionError&&<p role="alert" className="whitespace-pre-wrap break-words">{admissionError}</p>}
+      {!!sources.length&&<>
+        <ul className="grid gap-2">{sources.map((item,index)=>{
+          const result=outcomes.find(o=>o.id===item.id);
+          return <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2">
+            <div className="min-w-0 break-all text-sm"><strong>{item.file.name}</strong><p>{formatBytes(item.file.size)} · {item.pages} pages · {result?.error?"Failed: "+result.error:result?.output?"Completed":"Ready"}</p></div>
+            <button type="button" aria-label={"Remove "+item.file.name} onClick={()=>remove(index)}>Remove</button>
+          </li>;
+        })}</ul>
         <fieldset disabled={job.busy} className="grid gap-3">
-          {preset!=="Custom"?<p className="text-sm text-muted-foreground">{settings.dpi} DPI · {settings.quality}% JPEG quality</p>:
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label>Resolution (DPI)<input type="number" min={72} max={300} step={1} value={settings.dpi||""} onChange={e=>changeSetting({dpi:Number(e.target.value)})}/></label>
-              <label>JPEG quality (%)<input type="number" min={1} max={100} step={1} value={settings.quality||""} onChange={e=>changeSetting({quality:Number(e.target.value)})}/></label>
-            </div>}
-          <label className="check"><input type="checkbox" checked={settings.grayscale} onChange={e=>changeSetting({grayscale:e.target.checked})}/> Grayscale</label>
-          <section className="grid gap-2 rounded-xl border border-error/50 bg-error/10 p-4">
-            <h2 className="text-error">Raster compression removes PDF features</h2>
-            <p className="text-sm">Selectable and searchable text, vector graphics, links, bookmarks and other original features may be lost. JPEG quality may reduce visual detail.</p>
-            <label className="check"><input type="checkbox" checked={ackRaster} onChange={e=>{invalidate();setAckRaster(e.target.checked);}}/> I acknowledge raster feature loss.</label>
-          </section>
-        </fieldset>}
-      {source?.navigation&&<section className="grid gap-2 rounded-xl border border-error/50 p-4">
-        <p>Some links or bookmarks cannot be reliably preserved. Continuing removes navigation from the output.</p>
-        <label className="check"><input type="checkbox" disabled={job.busy} checked={ackNav} onChange={e=>{invalidate();setAckNav(e.target.checked);}}/> I acknowledge navigation loss.</label>
-      </section>}
-      {source?.credentials&&<section className="grid gap-2 rounded-xl border border-error/50 p-4">
-        <p>Content Credentials cannot be preserved in the modified PDF. Continuing removes them. Content authenticity has not been verified.</p>
-        <label className="check"><input type="checkbox" disabled={job.busy} checked={ackCred} onChange={e=>{invalidate();setAckCred(e.target.checked);}}/> I acknowledge Content Credentials loss.</label>
-      </section>}
-      <div className="actions"><button type="button" className="primary" disabled={!allowed||job.busy} onClick={run}>Compress PDF</button></div>
-      </>}
-      {job.busy&&progress?<div className="grid gap-2">
-        <p role="status" className="text-sm text-muted-foreground">{cancelling?"Cancelling…":progress.stage}
-          {!cancelling&&progress.total!==undefined&&` · ${progress.completed} of ${progress.total} pages completed`}</p>
-        <progress className="limit-progress" aria-label="Compression progress"
-          max={!cancelling?progress.total:undefined} value={!cancelling?progress.completed:undefined}/>
-        <div className="actions"><button type="button" onClick={job.cancel} disabled={cancelling}>Cancel</button></div>
-      </div>:<JobStatus job={job}/>}
-    </Panel>
-    {result&&source&&change&&<Panel>
-      <h2>Compression result</h2>
-      <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-3 rounded-xl bg-selected/50 p-4">
-        <div><p className="text-sm text-muted-foreground">Before</p><p className="text-2xl font-semibold tabular-nums">{formatBytes(source.file.size)}</p></div>
-        <ArrowRight size={20} className="mt-6 text-muted-foreground" aria-hidden/>
-        <div className="flex min-w-0 flex-wrap items-end gap-2">
-          <div><p className="text-sm text-muted-foreground">After</p><p className={"text-2xl font-semibold tabular-nums "+(change.direction==="smaller"?"text-success":change.direction==="larger"?"text-error":"text-foreground")}>{formatBytes(result.file.size)}</p></div>
-          <span className={"rounded-full px-2 py-1 text-xs font-semibold "+(change.direction==="smaller"?"bg-success/10 text-success":change.direction==="larger"?"bg-error/10 text-error":"bg-hover text-muted-foreground")}>
-            {change.direction==="unchanged"?"Unchanged":(Math.abs(change.percent)<0.01?"<0.01":Math.abs(change.percent).toFixed(2).replace(/\.?0+$/,""))+"% "+(change.direction==="smaller"?"smaller":"larger")}
-          </span>
+          <Segmented label="Compression mode" options={modes} value={mode} onChange={value=>{change();setMode(value);resetConsent();}}/>
+          {mode==="Raster Compression"&&<Segmented label="Raster preset" options={presets} value={preset} onChange={value=>{
+            change();setPreset(value);if(value!=="Custom")setSettings(s=>({...s,...compressionPresets[value]}));
+          }}/>}
+          {mode==="Structural Optimization"?<p className="text-sm text-muted-foreground">Rewrites PDF structures without rasterizing pages. Already optimized PDFs may not become smaller.</p>:<>
+            {preset==="Custom"?<div className="grid gap-3 sm:grid-cols-2">
+              <label>Resolution (DPI)<input type="number" min={72} max={300} value={settings.dpi||""} onChange={e=>changeSetting({dpi:Number(e.target.value)})}/></label>
+              <label>JPEG quality (%)<input type="number" min={1} max={100} value={settings.quality||""} onChange={e=>changeSetting({quality:Number(e.target.value)})}/></label>
+            </div>:<p className="text-sm text-muted-foreground">{settings.dpi} DPI · {settings.quality}% JPEG quality</p>}
+            <label className="check"><input type="checkbox" checked={settings.grayscale} onChange={e=>changeSetting({grayscale:e.target.checked})}/> Grayscale</label>
+            <section className="grid gap-2 rounded-xl border border-error/50 bg-error/10 p-4">
+              <h2 className="text-error">Raster compression removes PDF features</h2>
+              <p className="text-sm">Selectable and searchable text, vector graphics, links, bookmarks and other original features may be lost. JPEG quality may reduce visual detail.</p>
+              <label className="check"><input type="checkbox" checked={ackRaster} onChange={e=>{change();setAckRaster(e.target.checked);}}/> I acknowledge raster feature loss.</label>
+            </section>
+          </>}
+          {needsNav&&<section className="grid gap-2 rounded-xl border border-error/50 p-4">
+            <p className="text-sm">Navigation may be lost in {sources.filter(s=>s.navigation).map(s=>s.file.name).join(", ")}.</p>
+            <label className="check"><input type="checkbox" checked={ackNav} onChange={e=>{change();setAckNav(e.target.checked);}}/> I acknowledge navigation loss.</label>
+          </section>}
+          {needsCred&&<section className="grid gap-2 rounded-xl border border-error/50 p-4">
+            <p className="text-sm">Content Credentials cannot be preserved in {sources.filter(s=>s.credentials).map(s=>s.file.name).join(", ")}. Content authenticity has not been verified.</p>
+            <label className="check"><input type="checkbox" checked={ackCred} onChange={e=>{change();setAckCred(e.target.checked);}}/> I acknowledge Content Credentials loss.</label>
+          </section>}
+        </fieldset>
+        <div className="actions">
+          <button type="button" className="primary" disabled={job.busy||(ready?false:!allowed)} onClick={ready?download:start}>
+            {ready?(failed.length?"Download successful files":"Download"):"Compress PDF"}</button>
+          <button type="button" onClick={clear}>Clear</button>
         </div>
-      </div>
-      {change.direction==="larger"&&<p role="alert" className="text-error">The output is larger. Retain the original file.</p>}
-      <div className="actions"><button type="button" className="primary inline-flex items-center gap-2" onClick={()=>downloadFile(result)}><Download size={17} aria-hidden/> Download compressed PDF</button></div>
-    </Panel>}
-    </div>
-    <Panel><h2 className="text-lg font-semibold">PDF preview</h2>
-      {source?<div className={result?"@container":""}><div className={result?"grid gap-3 @[30rem]:grid-cols-2":"grid gap-3"}>
-        <div className="grid min-w-0 content-start gap-2"><h3 className="font-semibold">Original</h3>
-          <PagePreview file={source.file} page={1} limits={limits} label="Original first page"/></div>
-        {result&&<div className="grid min-w-0 content-start gap-2"><h3 className="font-semibold">Compressed</h3>
-          <PagePreview file={result.file} page={1} limits={limits} label="Compressed first page"/></div>}
-      </div></div>:<EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview its first page.</EmptyState>}
+      </>}
+      {job.busy&&progress&&<p role="status" className="text-sm">{progress}</p>}
+      {!!outcomes.length&&outcomes.every(item=>item.error==="Cancelled")&&<p role="status">Cancelled</p>}
+      {job.busy&&stage&&<span className="text-sm text-muted-foreground">{stage.stage}</span>}
+      {job.busy&&stage&&<progress aria-label="Compression progress" className="limit-progress" max={stage.total} value={stage.completed}/>}
+      <JobStatus job={{...job,cancel}}/>
     </Panel>
-    </div></div>
-  </>;
+    <div className="grid min-w-0 gap-4">
+      {!!outcomes.length&&<Panel><h2>Compression results</h2>
+        {failed.length>0&&<p role="alert">The batch was incomplete. Only successful files can be downloaded.</p>}
+        <ul className="grid gap-2">{sources.map(item=>{
+          const result=outcomes.find(o=>o.id===item.id),change=result?.output&&sizeChange(item.file.size,result.output.file.size);
+          return <li key={item.id} className="break-all text-sm"><strong>{item.file.name}</strong>
+            {result?.error?<p>Failed: {result.error}</p>:result?.output&&change?<>
+              <p>Before · {formatBytes(item.file.size)}</p><p>After · {formatBytes(result.output.file.size)}</p>
+              <p>{change.direction==="unchanged"?"Unchanged":Math.abs(change.percent).toFixed(2)+"% "+change.direction}</p>
+              {change.direction==="larger"&&<p className="text-error">The output is larger. Retain the original file.</p>}
+            </>:<p>No output</p>}</li>;
+        })}</ul>
+      </Panel>}
+      <Panel><h2 className="text-lg font-semibold">PDF preview</h2>
+        {source?<><div className="flex flex-wrap items-center justify-center gap-2">
+          <button disabled={selected===0} onClick={()=>setSelected(i=>i-1)}>Previous document</button>
+          <span className="break-all text-sm">{selected+1} of {sources.length} · {source.file.name}</span>
+          <button disabled={selected===sources.length-1} onClick={()=>setSelected(i=>i+1)}>Next document</button>
+        </div>
+        {outcome?.output?<Comparison key={source.id+":"+outcome.output.name} outputLabel="Compressed"
+          originalDetails={formatBytes(source.file.size)} outputDetails={formatBytes(outcome.output.file.size)+(changePercent?" · "+changePercent.direction:"")}
+          original={<PagePreview file={source.file} page={1} limits={limits} label="Original first page" large/>}
+          output={<PagePreview file={outcome.output.file} page={1} limits={limits} label="Compressed first page" large/>}/>:
+          <PagePreview key={source.id} file={source.file} page={1} limits={limits} label="Original first page" large/>}</>:
+          <EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview its first page.</EmptyState>}
+      </Panel>
+    </div>
+  </div></div>;
 }

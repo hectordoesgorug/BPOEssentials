@@ -303,3 +303,7 @@ Word conversion prepares downloads automatically and regenerates edited text aft
 ## Local v0.5.0 workspace polish
 
 The existing tool pages use responsive controls, compact shift entry and revised PDF file selection and previews. The PDF directory follows the approved order. No new utilities or storage formats were added. Verification and outstanding acceptance are recorded in the [test plan](docs/TEST_PLAN.md#local-workspace-polish-verification). Publication remains unapproved.
+
+PDF Compressor and the three image workspaces accept bounded sequential batches. Image Converter supports JPEG, PNG, WebP, raster-embedded SVG and a single 256 px ICO output.
+
+See the [workspace verification record](docs/TEST_PLAN.md#pdf-and-image-workspace-verification) for local checks and remaining acceptance limits.

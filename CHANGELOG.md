@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add bounded sequential PDF compression, shared image/PDF comparison controls and direct single-file downloads.
+- Refine invoice, picker and Notes layouts. Rename Image Format Converter to Image Converter and add controlled SVG and ICO output.
+
 - Refine responsive statistics, shift entry, invoice items, notes, timer and keyboard controls.
 - Unify media file selection and improve PDF workspace previews, page selection and compression comparison.
 - Keep PDF Clear actions immediate and preserve feature-loss acknowledgments.

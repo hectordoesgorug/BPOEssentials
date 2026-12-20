@@ -25,7 +25,7 @@ test("credential and navigation consent reset on batch changes",async({page})=>{
   const cred=page.getByRole("checkbox",{name:/acknowledge Content Credentials loss/});
   await nav.check();await page.getByRole("button",{name:"Remove navigation and continue"}).click();
   await cred.check();await page.getByRole("button",{name:"Remove credentials and continue"}).click();
-  await expect(page.getByRole("button",{name:"Merge & Download"})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Merge & Download"})).toBeDisabled();
   await page.getByLabel("PDF documents").setInputFiles(await fixture());
   await expect(page.getByText("2 files · 4 pages")).toBeVisible();
   await expect(nav).not.toBeChecked();await expect(cred).not.toBeChecked();

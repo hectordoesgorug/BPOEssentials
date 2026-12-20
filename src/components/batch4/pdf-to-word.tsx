@@ -4,7 +4,8 @@ import { Segmented } from "../segmented";
 import { Copy, Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
 import { PagePreview } from "../batch3/pdf-preview";
-import { pdfLimits } from "@/lib/batch3/pdf-limits";
+import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
+import { MiB } from "@/lib/batch3/files";
 import { checkFiles, downloadFile, extensionParts, mobileLayout, numbered } from "@/lib/batch3/files";
 import { pdfWork } from "@/lib/batch3/pdf-client";
 import { formatBytes } from "@/lib/device-information";
@@ -86,7 +87,8 @@ export function PdfToWord() {
   const editedPage=pages?text.split("\f")[page-1]?.trim()??"":text;
   return <>
     <Panel>
-      <Picker label="PDF document" accepted={!!source} action="Replace PDF" accept=".pdf,application/pdf" onFiles={load}/>
+      {!source&&<><p className="text-sm text-muted-foreground">Limit · {limits.input/MiB} MiB, {limits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB.</p>
+        <Picker label="PDF document" accept=".pdf,application/pdf" onFiles={load}/></>}
       {source&&<p className="break-all">{source.file.name} · {formatBytes(source.file.size)} · {source.pages} pages</p>}
       {source&&<>
       <Segmented label="Conversion mode" options={["Editable Text","Preserve Appearance"]} value={mode}

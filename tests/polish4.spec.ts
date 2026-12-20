@@ -24,24 +24,22 @@ test("template category colors and clock statuses remain distinct",async({page})
   expect(new Set([day,night,work,off,sleep]).size).toBe(5);
 });
 
-test("converter applies target limits to each effective format",async({page})=>{
+test("converter applies each effective format without compression settings",async({page})=>{
   await page.goto("/tools/image-format-converter");
   await page.getByLabel("Images",{exact:true}).setInputFiles(["alpha.png","alpha.webp"].map(n=>"tests/fixtures/batch3/"+n));
   await page.getByLabel("Output format").selectOption("image/jpeg");
   await page.getByLabel("Format for alpha.png").selectOption("image/png");
-  await page.getByLabel("Target size in KiB (optional)").fill("0.01");
-  await page.getByRole("button",{name:"Convert images"}).click();
-  await expect(page.getByText("Target missed")).toBeVisible();
-  await expect(page.getByText(/consider selecting WebP or JPEG/)).toBeVisible();
-  await page.getByLabel(/Accept the smallest/).check();
+  await expect(page.getByLabel("Target size in KiB (optional)")).toHaveCount(0);
+  await page.getByRole("button",{name:"Convert",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toBeEnabled();
   const download=page.waitForEvent("download");
-  await page.getByRole("button",{name:"Download ZIP"}).click();
+  await page.getByRole("button",{name:"Download",exact:true}).click();
   const entries=unzipSync(await readFile(await (await download).path()));
   expect(inspect(entries["alpha.png"]).mime).toBe("image/png");
   expect(inspect(entries["alpha.jpg"]).mime).toBe("image/jpeg");
 });
 
-for(const [route,action] of [["image-compressor","Compress images"],["image-resizer","Resize images"],["image-format-converter","Convert images"]]){
+for(const [route,action] of [["image-compressor","Compress"],["image-resizer","Resize"],["image-format-converter","Convert"]]){
   test("clear cancels "+route+" and prevents stale output",async({page})=>{
     await page.addInitScript(()=>{
       const original=Worker.prototype.postMessage;
@@ -51,13 +49,16 @@ for(const [route,action] of [["image-compressor","Compress images"],["image-resi
     });
     await page.goto("/tools/"+route);
     await page.getByLabel("Images",{exact:true}).setInputFiles("tests/fixtures/batch3/alpha.png");
-    await page.getByRole("button",{name:action}).click();
+    await page.getByRole("button",{name:action,exact:true}).click();
     await page.getByRole("button",{name:"Clear",exact:true}).click();
-    await expect(page.getByText("1 image selected")).toHaveCount(0);
+    await expect(page.getByText("No image loaded")).toBeVisible();
     await page.waitForTimeout(1200);
     await expect(page.getByRole("heading",{name:"Image comparison"})).toHaveCount(0);
     await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
-    if(route==="image-compressor")await expect(page.getByLabel("Output format")).toHaveValue("image/webp");
+    if(route==="image-compressor"){
+      await page.getByLabel("Images",{exact:true}).setInputFiles("tests/fixtures/batch3/alpha.png");
+      await expect(page.getByLabel("Output format")).toHaveValue("image/webp");
+    }
   });
 }
 
@@ -86,12 +87,15 @@ test("work hours overtime and resize presets retain their behavior",async({page}
   await expect(page.getByRole("button",{name:"Delete shift 1"})).toBeVisible();
   await expect(page.getByLabel("Calculation summary").filter({hasText:"37h 00m"})).toBeVisible();
   await page.goto("/tools/image-resizer");
+  await page.getByLabel("Images",{exact:true}).setInputFiles("tests/fixtures/batch3/alpha.png");
   await page.getByRole("button",{name:/Portrait post/}).click();
   await expect(page.getByLabel("Width",{exact:true})).toHaveValue("1080");
   await expect(page.getByLabel("Height",{exact:true})).toHaveValue("1350");
   await page.getByLabel("Width",{exact:true}).fill("800");
   await expect(page.getByRole("button",{name:/Portrait post/})).toHaveAttribute("aria-pressed","false");
   await page.getByRole("button",{name:"Clear",exact:true}).click();
+  await expect(page.getByText("No image loaded")).toBeVisible();
+  await page.getByLabel("Images",{exact:true}).setInputFiles("tests/fixtures/batch3/alpha.png");
   await expect(page.getByLabel("Width",{exact:true})).toHaveValue("1280");
 });
 

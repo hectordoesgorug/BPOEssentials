@@ -323,7 +323,7 @@ export function PdfTools({mode}:{mode:Mode}){
     setSelected(next);invalidate();
   }
   function runOutput(){
-    if(!limits||!current)return;
+    if(!limits||!current||mode==="merge"&&docs.length<2)return;
     invalidate();
     void job.run(async(signal,report)=>{
       const base=extensionParts(current.file.name)[0];
@@ -410,19 +410,19 @@ export function PdfTools({mode}:{mode:Mode}){
   const preview=current?.handle&&limits&&mode!=="raster"&&<div className="grid gap-3">
     {mode==="merge"&&<label>Export pages <input value={current.selection} disabled={job.busy}
       onChange={e=>{const selection=e.target.value;setDocs(before=>before.map((doc,i)=>i===choice?{...doc,selection}:doc));invalidate();}}/></label>}
-    <div className="flex flex-wrap items-end gap-2">
+    <div className="@container"><div className={"grid gap-2 "+(current.pages>1?"@[38rem]:grid-cols-[auto_minmax(0,1fr)]":"")}>
+    <div className={"flex flex-wrap items-end justify-center gap-2 "+(current.pages>1?"@[38rem]:col-start-2":"")}>
       <button type="button" disabled={page===0} onClick={()=>selectPage(page-1)}>Previous page</button>
       <label>Page <input className="w-20" type="number" min={1} max={current.pages} value={page+1}
         onChange={event=>selectPage(Math.min(current.pages-1,Math.max(0,Number(event.target.value)-1)))}/></label>
       <button type="button" disabled={page===current.pages-1} onClick={()=>selectPage(page+1)}>Next page</button>
     </div>
-    <div className="@container"><div className={"grid gap-2 "+(current.pages>1?"@[38rem]:grid-cols-[auto_minmax(0,1fr)]":"")}>
-    {current.pages>1&&<div className="flex flex-wrap gap-2 @[38rem]:flex-col">
+    {current.pages>1&&<div className="flex flex-wrap gap-2 @[38rem]:col-start-1 @[38rem]:row-start-2 @[38rem]:flex-col">
       {Array.from({length:Math.min(4,current.pages)},(_,i)=>Math.min(Math.floor(page/4)*4,Math.max(0,current.pages-4))+i).map(index=>
         <button key={choice+":"+index} type="button" aria-label={"Preview page "+(index+1)} aria-pressed={index===page} onClick={()=>selectPage(index)}>
           <PdfCanvas handle={current.handle!} index={index} limits={limits} thumbnail/>{index+1}</button>)}
     </div>}
-    <div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"")}>
+    <div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"@[38rem]:col-start-2 @[38rem]:row-start-2")}>
       <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
       {mode==="signature"&&box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
         active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
@@ -433,10 +433,10 @@ export function PdfTools({mode}:{mode:Mode}){
   return <>
     <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel>
-      {mode==="signature"&&<p>Place visual signatures, text and dates on a copy of the PDF.</p>}
-      {mode==="raster"&&<div className="grid gap-1 text-sm text-muted-foreground">
+
+      <div className="grid gap-1 text-sm text-muted-foreground">
         <p>Limit for this layout · {displayLimits.input/MiB} MiB per PDF, {displayLimits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB per document.</p>
-      </div>}
+      </div>
       {(!current||mode==="merge")&&<Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"} disabled={job.busy} onFiles={load} keepOpen/>}
       {!current&&job.busy&&<button type="button" onClick={clear}>Clear</button>}
       {current&&<>
@@ -539,7 +539,7 @@ export function PdfTools({mode}:{mode:Mode}){
         </div>}
       </fieldset>}
       <div className="actions"><button className="primary" type="button"
-        disabled={!docs.length||job.busy||needsNav&&!removeNav||needsCred&&!removeCred||mode==="signature"&&!visuals.length||mode==="raster"&&!selected.length}
+        disabled={!docs.length||mode==="merge"&&docs.length<2||job.busy||needsNav&&!removeNav||needsCred&&!removeCred||mode==="signature"&&!visuals.length||mode==="raster"&&!selected.length}
         onClick={runOutput}>{mode==="merge"?"Merge & Download":mode==="split"?"Split & Download":mode==="signature"?"Download signed PDF":"Convert & Download"}</button>
         <button type="button" onClick={clear}>Clear</button></div>
       </>}

@@ -1,181 +1,224 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
 import { Panel } from "../workbench";
+import { EmptyState } from "../empty-state";
+import { Segmented } from "../segmented";
 import { usePreferences } from "../preferences";
 import { batchSettings, withBatchSettings } from "@/lib/preferences";
-import { checkFiles, extensionParts, imageExtension, imageFormats, MiB, mobileLayout, uniqueOutputNames, type ImageFormat } from "@/lib/batch3/files";
-import { decode, desktopPixels, dispose, mobilePixels, type ImageResult } from "@/lib/batch3/images";
-import type { ResizeOptions } from "@/lib/batch3/image-geometry";
-import { processImageFile } from "@/lib/batch3/image-client";
-import { Downloads, JobStatus, Picker, useJob } from "./shared";
+import { checkFiles, downloadFile, extensionParts, imageFormats, MiB, mobileLayout, storeZip, uniqueOutputNames, zipEstimate, type ImageFormat } from "@/lib/batch3/files";
+import { decode, dispose, desktopPixels, mobilePixels } from "@/lib/batch3/images";
+import { conversionExtension, conversionFormats, conversionPreview, type ConversionFormat } from "@/lib/batch3/image-conversion";
+import { convertImageFile, processImageFile } from "@/lib/batch3/image-client";
 import { imagePresets } from "@/lib/batch3/image-presets";
+import type { ResizeOptions } from "@/lib/batch3/image-geometry";
+import { JobStatus, Picker, useJob } from "./shared";
+import { Comparison } from "./comparison";
 
-const accept = imageFormats.join(",");
-const label = (type: ImageFormat) => type==="image/jpeg"?"JPEG":type.slice(6).toUpperCase();
-const sizes = (mobile:boolean) => ({ pixels: mobile?mobilePixels:desktopPixels, output:(mobile?15:25)*MiB, total:(mobile?50:100)*MiB });
-type Result = { original:File; result:ImageResult; name:string };
+type Source={id:number;file:File;width:number;height:number};
+type Result={id:number;file:Blob;name:string;type:ConversionFormat;width:number;height:number;missed:boolean};
+type Mode="compress"|"resize"|"convert";
+const formatLabel=(type:ConversionFormat)=>type==="image/jpeg"?"JPEG":type==="image/svg+xml"?"SVG (embedded raster)":
+  type==="image/x-icon"?"ICO (256 × 256)":type.slice(6).toUpperCase();
+const imageLimits=()=>({pixels:mobileLayout()?mobilePixels:desktopPixels,output:(mobileLayout()?15:25)*MiB,total:(mobileLayout()?50:100)*MiB});
 
-function CanvasPreview({file, description}: {file:Blob;description:string}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let active = true;
-    void decode(file).then(({bitmap})=>{
-      try {
-        if (!active) return;
-        const scale=Math.min(1,360/bitmap.width,270/bitmap.height);
-        canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-        canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-        canvas.getContext("2d")?.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      } finally {bitmap.close();}
-    }).catch(()=>{ if(active) dispose(canvas); });
-    return ()=>{active=false;dispose(canvas);};
-  },[file]);
-  return <canvas role="img" aria-label={description} ref={ref} className="max-w-full rounded border bg-surface" />;
+function ImagePreview({file,description,type}:{file:Blob;description:string;type?:ConversionFormat}){
+  const ref=useRef<HTMLCanvasElement>(null);
+  const [state,setState]=useState<"loading"|"ready"|"error">("loading");
+  useEffect(()=>{
+    const canvas=ref.current;if(!canvas)return;
+    let active=true;
+    void (async()=>{
+      const input=type?await conversionPreview(file,type):file;
+      const {bitmap}=await decode(input);
+      try{
+        if(!active)return;
+        const scale=Math.min(1,1400/bitmap.width,1400/bitmap.height);
+        canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+        const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable.");
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);setState("ready");
+      }finally{bitmap.close();}
+    })().catch(()=>{if(active)setState("error");});
+    return()=>{active=false;dispose(canvas);};
+  },[file,type]);
+  return <div>{state==="loading"&&<p role="status">Loading preview…</p>}
+    {state==="error"&&<p role="alert">This image preview is unavailable.</p>}
+    <canvas ref={ref} role="img" aria-label={description} hidden={state!=="ready"} className="mx-auto block max-h-[44rem] max-w-full object-contain"/></div>;
 }
 
-export function ImageTools({ mode }: {mode:"compress" | "resize" | "convert"}) {
-  const prefs=usePreferences(), settings=batchSettings(prefs.state);
-  const [files,setFiles]=useState<File[]>([]);
-  const [results,setResults]=useState<Result[]>([]);
-  const [failures,setFailures]=useState<string[]>([]);
-  const [selected,setSelected]=useState(0);
-  const [acceptMiss,setAcceptMiss]=useState(false);
-  const [overrides,setOverrides]=useState<Record<number,ImageFormat>>({});
-  const [target,setTarget]=useState("");
-  const [format,setFormat]=useState<ImageFormat>();
+export function ImageTools({mode}:{mode:Mode}){
+  const prefs=usePreferences(),settings=batchSettings(prefs.state),job=useJob(),sequence=useRef(0);
+  const [sources,setSources]=useState<Source[]>([]),[results,setResults]=useState<Result[]>([]);
+  const [mobile,setMobile]=useState(false);
+  useEffect(()=>{const update=()=>setMobile(mobileLayout());update();window.addEventListener("resize",update);return()=>window.removeEventListener("resize",update);},[]);
+  const [errors,setErrors]=useState<string[]>([]),[admission,setAdmission]=useState("");
+  const [selected,setSelected]=useState(0),[acceptMiss,setAcceptMiss]=useState(false);
+  const [overrides,setOverrides]=useState<Record<number,ConversionFormat>>({});
+  const [target,setTarget]=useState(""),[format,setFormat]=useState<ConversionFormat>();
   const [compressionFormat,setCompressionFormat]=useState<ImageFormat|"">("image/webp");
-  const [preset,setPreset]=useState("");
-  const [quality,setQuality]=useState<number>();
-  const [background,setBackground]=useState("#ffffff");
-  const [units,setUnits]=useState("pixels");
-  const [percent,setPercent]=useState(50);
+  const [preset,setPreset]=useState(""),[quality,setQuality]=useState<number>();
+  const [background,setBackground]=useState("#ffffff"),[units,setUnits]=useState("pixels"),[percent,setPercent]=useState(50);
   const [resize,setResize]=useState<ResizeOptions>({width:1280,height:720,mode:"fit",lock:true});
-  const job=useJob();
-  const visible=results[selected], q=quality??settings.imageQuality, type=format??settings.imageFormat;
-  const lossy=mode==="compress"?(compressionFormat?compressionFormat!=="image/png":!files.length||files.some(file=>file.type!=="image/png")):
-    files.length?files.some((_,i)=>(overrides[i]??type)!=="image/png"):type!=="image/png";
-  const zipCap=sizes(typeof window !== "undefined" && mobileLayout()).total;
-  const backgroundField=<label className="grid gap-1">Background<input className="w-full" type="color" value={background}
-    onChange={event=>{setBackground(event.target.value);invalidate();}}/></label>;
-  function invalidate(){setResults([]);setFailures([]);setAcceptMiss(false);setSelected(0);}
+  const q=quality??settings.imageQuality, type=format??settings.imageFormat;
+  const source=sources[selected],result=results.find(r=>r.id===source?.id);
+  const previewSources=mode==="convert"&&results.length?sources.filter(s=>results.some(r=>r.id===s.id)):sources;
+  const previewIndex=previewSources.findIndex(s=>s.id===source?.id);
+  const lossy=compressionFormat?compressionFormat!=="image/png":sources.some(s=>s.file.type!=="image/png");
+  const ready=results.length>0,missed=results.some(r=>r.missed);
+  function invalidate(){job.reset();setResults([]);setErrors([]);setAcceptMiss(false);setSelected(0);}
   function clear(){
-    job.reset();setFiles([]);invalidate();setOverrides({});setTarget("");setFormat(undefined);
-    setCompressionFormat("image/webp");setQuality(undefined);setBackground("#ffffff");setPreset("");
-    setUnits("pixels");setPercent(50);setResize({width:1280,height:720,mode:"fit",lock:true});
+    invalidate();setSources([]);setSelected(0);setAdmission("");setOverrides({});setTarget("");setFormat(undefined);
+    setCompressionFormat("image/webp");setQuality(undefined);setBackground("#ffffff");setPreset("");setUnits("pixels");setPercent(50);
+    setResize({width:1280,height:720,mode:"fit",lock:true});
+  }
+  function load(files:File[]){
+    void job.run(async(signal,report)=>{
+      const accepted=[...sources],rejected:string[]=[],limits=imageLimits();
+      for(const file of files){
+        signal.throwIfAborted();
+        try{
+          checkFiles([...accepted.map(s=>s.file),file],50,25*MiB,(mobileLayout()?60:125)*MiB);
+          report("Checking "+file.name);
+          const {info,bitmap}=await decode(file,limits.pixels);
+          bitmap.close();signal.throwIfAborted();
+          const rotated=info.orientation>=5;
+          accepted.push({id:++sequence.current,file,width:rotated?info.h:info.w,height:rotated?info.w:info.h});
+        }catch(error){signal.throwIfAborted();rejected.push(file.name+" — "+(error instanceof Error?error.message:"Invalid image."));}
+      }
+      return {accepted,rejected};
+    },({accepted,rejected})=>{
+      setAdmission(rejected.join("\n"));
+      if(accepted.length!==sources.length){invalidate();setSources(accepted);}
+    });
+  }
+  function remove(index:number){
+    invalidate();setAdmission("");const id=sources[index].id;
+    setSources(before=>before.filter((_,i)=>i!==index));setSelected(i=>Math.max(0,Math.min(i-(index<i?1:0),sources.length-2)));
+    setOverrides(before=>{const next={...before};delete next[id];return next;});
   }
   function start(){
-    const mobile=mobileLayout(), limits=sizes(mobile);
+    if(!sources.length||job.busy)return;
+    invalidate();
     void job.run(async(signal,report)=>{
-      checkFiles(files,50,25*MiB,(mobile?60:125)*MiB);
-      const retained:Result[]=[], rejected:string[]=[];
-      let bytes=0;
-      for(const [index,file] of files.entries()){
-        signal.throwIfAborted();
-        report("Processing "+(index+1)+" of "+files.length);
-        try {
-          const result=await processImageFile(file,{
-            type:mode==="convert"?overrides[index]??type:mode==="compress"?compressionFormat||undefined:undefined,
-            quality:q/100,background,limits:limits.pixels,outputLimit:limits.output,
-            resize:mode==="resize"?{...resize,percent:units==="percent"?percent:undefined}:undefined,
-            target:mode!=="resize"&&target ? Math.round(Number(target)*1024) : undefined
-          },signal);
-          if(bytes+result.blob.size>limits.total)throw Error("Retained output limit reached.");
-          bytes+=result.blob.size;
-          retained.push({original:file,result,name:extensionParts(file.name)[0]+"."+imageExtension(result.type)});
-        } catch(error) {
+      const limits=imageLimits(),retained:Result[]=[],rejected:string[]=[];
+      checkFiles(sources.map(s=>s.file),50,25*MiB,(mobileLayout()?60:125)*MiB);
+      for(const [index,item] of sources.entries()){
+        signal.throwIfAborted();report("Processing image "+(index+1)+" of "+sources.length+" · "+item.file.name);
+        try{
+          const options={type:mode==="compress"?compressionFormat||undefined:undefined,quality:q/100,background,
+            limits:limits.pixels,outputLimit:limits.output,resize:mode==="resize"?{...resize,percent:units==="percent"?percent:undefined}:undefined,
+            target:mode==="compress"&&target?Math.round(Number(target)*1024):undefined};
+          const output=mode==="convert"?await convertImageFile(item.file,overrides[item.id]??type,options,signal):
+            await processImageFile(item.file,options,signal);
           signal.throwIfAborted();
-          rejected.push(file.name+" — "+(error instanceof Error?error.message:"Processing failed."));
-        }
+          const entry={id:item.id,file:output.blob,type:output.type,width:output.width,height:output.height,missed:output.missed,
+            name:extensionParts(item.file.name)[0]+"."+conversionExtension(output.type)};
+          const next=uniqueOutputNames([...retained,entry]);
+          if((next.length>1?zipEstimate(next):entry.file.size)>limits.total)throw Error("The retained output or ZIP exceeds the limit.");
+          retained.push(entry);
+        }catch(error){signal.throwIfAborted();rejected.push(item.file.name+" — "+(error instanceof Error?error.message:"Processing failed."));}
       }
       return {retained,rejected};
-    },({retained,rejected})=>{setResults(retained);setFailures(rejected);setSelected(0);setAcceptMiss(false);});
+    },({retained,rejected})=>{
+      setResults(retained);setErrors(rejected);setAcceptMiss(false);
+      if(mode==="convert"&&retained.length)setSelected(sources.findIndex(s=>s.id===retained[0].id));
+    });
   }
-  return <>
+  function download(){
+    if(!ready||missed&&!acceptMiss)return;
+    const entries=uniqueOutputNames(results.map(r=>({name:r.name,file:r.file})));
+    if(entries.length===1){downloadFile(entries[0]);return;}
+    void job.run((signal,report)=>storeZip(entries,imageLimits().total,signal,report),file=>downloadFile({name:"images.zip",file}));
+  }
+  const change=()=>invalidate();
+  const backgroundField=<label className="grid gap-1">Background<input type="color" value={background} onChange={e=>{change();setBackground(e.target.value);}}/></label>;
+  const formats=(values:readonly ConversionFormat[])=>values.map(value=><option key={value} value={value}>{formatLabel(value)}</option>);
+  const detail=(w:number,h:number,size:number)=>w+" × "+h+" · "+size.toLocaleString()+" bytes";
+  return <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel>
-      <Picker label="Images" multiple accepted={!!files.length} action="Replace images" accept={accept} disabled={job.busy} onFiles={selection=>{
-        try {checkFiles(selection,50,25*MiB,(mobileLayout()?60:125)*MiB);
-          if(results.length&&!window.confirm("Replace the current images and discard their results?"))return;
-          setFiles(selection);setOverrides({});invalidate();job.setError("");
-        }catch(error){job.setError((error as Error).message);}
-      }}/>
-      {!!files.length&&<div><p>{files.length} {files.length===1?"image":"images"} selected</p>
-        <ul className="break-all text-sm text-muted-foreground">{files.map((file,i)=><li key={i}>{file.name}</li>)}</ul></div>}
-      <fieldset disabled={job.busy} className="grid gap-4">
-        {mode==="convert"&&<label className="grid gap-1">Output format<select value={type} onChange={event=>{
-          const value=event.target.value as ImageFormat;setFormat(value);invalidate();
-          void prefs.save({action:"settings",change:state=>withBatchSettings(state,{imageFormat:value})});
-        }}>{imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}</select></label>}
-        {mode==="compress"&&<label className="grid gap-1">Output format<select value={compressionFormat} onChange={event=>{setCompressionFormat(event.target.value as ImageFormat|"");invalidate();}}>
-          {imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}
-          <option value="">Keep original format</option></select></label>}
-        {mode!=="resize"&&<>
-          <div className="grid items-end gap-3 sm:grid-cols-2 @2xl:grid-cols-3">
-            <label className="grid gap-1">JPEG/WebP quality ({q}%)<input type="range" min={5} max={95} value={q} disabled={!lossy}
-              onChange={event=>{setQuality(Number(event.target.value));invalidate();}}
-              onBlur={()=>{if(quality!==undefined)void prefs.save({action:"settings",change:state=>withBatchSettings(state,{imageQuality:quality})});}}/></label>
-            <label className="grid gap-1">Target size in KiB (optional)<input type="number" min={1} value={target}
-              onChange={event=>{setTarget(event.target.value);invalidate();}}/></label>
+      <p className="text-sm text-muted-foreground">Limit · 50 images, 25 MiB each, {mobile?60:125} MiB combined. {mobile?"12 MP / 4,096 px":"24 MP / 8,192 px"} per image. Output / ZIP · {mobile?50:100} MiB.</p>
+      <Picker label="Images" multiple accepted={!!sources.length} action="Add images" accept={imageFormats.join(",")} disabled={job.busy} onFiles={load}/>
+      {admission&&<p role="alert" className="whitespace-pre-wrap break-words">{admission}</p>}
+      {!!sources.length&&<>
+        <ul className="grid gap-2">{sources.map((item,index)=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2">
+          <div className="min-w-0 break-all text-sm"><strong>{item.file.name}</strong><p>{detail(item.width,item.height,item.file.size)} · {results.some(r=>r.id===item.id)?"Completed":"Selected"}</p></div>
+          <button aria-label={"Remove "+item.file.name} onClick={()=>remove(index)}>Remove</button>
+        </li>)}</ul>
+        <fieldset disabled={job.busy} className="grid gap-3">
+          {mode==="convert"&&<>
+            <label>Output format<select value={type} onChange={e=>{change();const value=e.target.value as ConversionFormat;setFormat(value);
+              if(imageFormats.some(f=>f===value))void prefs.save({action:"settings",change:s=>withBatchSettings(s,{imageFormat:value as ImageFormat})});
+            }}>{formats(conversionFormats)}</select></label>
+            <p className="text-sm text-muted-foreground">JPEG and WebP use 95% quality. SVG embeds a raster image. ICO fits one image into a transparent 256 × 256 icon.</p>
+            {sources.map(item=><label key={item.id} className="break-all">Format for {item.file.name}
+              <select value={overrides[item.id]??""} onChange={e=>{change();const value=e.target.value as ConversionFormat|"";
+                setOverrides(old=>{const next={...old};if(value)next[item.id]=value;else delete next[item.id];return next;});}}>
+                <option value="">Use batch format</option>{formats(conversionFormats)}</select></label>)}
+          </>}
+          {mode==="compress"&&<>
+            <label>Output format<select value={compressionFormat} onChange={e=>{change();setCompressionFormat(e.target.value as ImageFormat|"");}}>
+              {formats(imageFormats)}<option value="">Keep original format</option></select></label>
+            <label>JPEG/WebP quality ({q}%)<input type="range" min={5} max={95} value={q} disabled={!lossy}
+              onChange={e=>{change();setQuality(Number(e.target.value));}} onBlur={()=>{if(quality!==undefined)void prefs.save({action:"settings",change:s=>withBatchSettings(s,{imageQuality:quality})});}}/></label>
+            <label>Target size in KiB (optional)<input type="number" min={1} value={target} onChange={e=>{change();setTarget(e.target.value);}}/></label>
             {backgroundField}
-          </div>
-          <p className="text-sm text-muted-foreground">PNG is lossless. Quality adjustments cannot guarantee a smaller PNG. Choose WebP or JPEG for lossy compression. Dimensions are preserved.</p>
-        </>}
-        {mode==="resize"&&<>
-          <label className="grid gap-1">Resize units<select value={units} onChange={event=>{setPreset("");setUnits(event.target.value);invalidate();}}>
-            <option value="pixels">Pixels</option><option value="percent">Percentage</option></select></label>
-          {units==="pixels"&&<div className="grid gap-2"><h3 className="font-semibold">Presets</h3>
-            <small>Convenient dimensions for drafting. Platform requirements may change.</small>
-            {Object.entries(imagePresets).map(([category,entries])=><div key={category} className="grid gap-1"><p className="text-sm font-semibold">{category}</p>
-              <div className="flex flex-wrap gap-2">{entries.map(([name,width,height])=>{
-                const id=category+":"+name;
-                return <button type="button" key={id} className="flex flex-col items-start justify-center text-left" aria-pressed={preset===id} onClick={()=>{
-                  setPreset(id);setResize({...resize,width,height,lock:false});invalidate();
-                }}><span>{name}</span><span className="text-xs">{width} × {height}</span></button>;
-              })}</div></div>)}</div>}
-          <div className="grid items-end gap-3 sm:grid-cols-2 @3xl:grid-cols-4">
-            {units==="pixels"?<>
-              <label className="grid gap-1">Width<input type="number" min={1} value={resize.width}
-                onChange={event=>{setPreset("");setResize({...resize,width:Number(event.target.value),axis:"width"});invalidate();}}/></label>
-              <label className="grid gap-1">Height<input type="number" min={1} value={resize.height}
-                onChange={event=>{setPreset("");setResize({...resize,height:Number(event.target.value),axis:"height"});invalidate();}}/></label>
-            </>:<label className="grid gap-1">Percentage<input type="number" min={1} value={percent} onChange={event=>{setPercent(Number(event.target.value));invalidate();}}/></label>}
-            <label className="grid gap-1">Sizing mode<select value={resize.pad?"pad":resize.mode} onChange={event=>{
-              const value=event.target.value;setResize({...resize,mode:value==="pad"?"fit":value as ResizeOptions["mode"],pad:value==="pad"});invalidate();
-            }}><option value="fit">Fit</option><option value="pad">Padded fit</option><option value="fill">Center fill</option><option value="stretch">Stretch</option></select></label>
-            {backgroundField}
-          </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-1">
-            <label className="check"><input type="checkbox" checked={resize.lock} onChange={event=>{setPreset("");setResize({...resize,lock:event.target.checked});invalidate();}}/> Lock aspect ratio</label>
-            <label className="check"><input type="checkbox" checked={!!resize.noUpscale} onChange={event=>{setResize({...resize,noUpscale:event.target.checked});invalidate();}}/> Prevent upscaling</label>
-          </div>
-        </>}
-        {mode==="convert"&&files.map((file,index)=><label key={index} className="grid gap-1 break-all">Format for {file.name}
-          <select value={overrides[index]??""} onChange={event=>{
-            const value=event.target.value as ImageFormat|"";
-            setOverrides(previous=>{const next={...previous};if(value)next[index]=value;else delete next[index];return next;});invalidate();
-          }}><option value="">Use batch format</option>{imageFormats.map(value=><option key={value} value={value}>{label(value)}</option>)}</select></label>)}
-      </fieldset>
-      <div className="actions"><button type="button" className="primary" disabled={!files.length||job.busy} onClick={start}>
-        {mode==="compress"?"Compress images":mode==="resize"?"Resize images":"Convert images"}</button>
-        <button type="button" onClick={clear}>Clear</button></div>
+            <p className="text-sm text-muted-foreground">PNG is lossless. Quality adjustments cannot guarantee a smaller PNG.</p>
+          </>}
+          {mode==="resize"&&<>
+            <Segmented label="Resize units" options={["pixels","percent"]} labels={{pixels:"Pixels",percent:"Percentage"}} value={units}
+              onChange={value=>{change();setPreset("");setUnits(value);}}/>
+            {units==="pixels"&&<div className="grid gap-2"><h3 className="font-semibold">Presets</h3>
+              <small>Convenient dimensions for drafting. Platform requirements may change.</small>
+              {Object.entries(imagePresets).map(([category,entries])=><div key={category} className="grid gap-1"><p className="text-sm font-semibold">{category}</p>
+                <div className="flex flex-wrap gap-2">{entries.map(([name,width,height])=>{
+                  const id=category+":"+name;return <button key={id} aria-pressed={preset===id} onClick={()=>{change();setPreset(id);setResize({...resize,width,height,lock:false});}}>
+                    {name} · {width} × {height}</button>;
+                })}</div></div>)}
+            </div>}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {units==="pixels"?<>
+                <label>Width<input type="number" min={1} value={resize.width} onChange={e=>{change();setPreset("");setResize({...resize,width:Number(e.target.value),axis:"width"});}}/></label>
+                <label>Height<input type="number" min={1} value={resize.height} onChange={e=>{change();setPreset("");setResize({...resize,height:Number(e.target.value),axis:"height"});}}/></label>
+              </>:<label>Percentage<input type="number" min={1} value={percent} onChange={e=>{change();setPercent(Number(e.target.value));}}/></label>}
+              <label>Sizing mode<select value={resize.pad?"pad":resize.mode} onChange={e=>{change();const v=e.target.value;setResize({...resize,mode:v==="pad"?"fit":v as ResizeOptions["mode"],pad:v==="pad"});}}>
+                <option value="fit">Fit</option><option value="pad">Padded fit</option><option value="fill">Center fill</option><option value="stretch">Stretch</option></select></label>
+              {backgroundField}
+            </div>
+            <label className="check"><input type="checkbox" checked={resize.lock} onChange={e=>{change();setPreset("");setResize({...resize,lock:e.target.checked});}}/> Lock aspect ratio</label>
+            <label className="check"><input type="checkbox" checked={!!resize.noUpscale} onChange={e=>{change();setResize({...resize,noUpscale:e.target.checked});}}/> Prevent upscaling</label>
+          </>}
+        </fieldset>
+        {errors.length>0&&<div role="alert"><p>Processing was incomplete.</p><ul>{errors.map((error,i)=><li key={i}>{error}</li>)}</ul></div>}
+        {result&&source&&mode!=="convert"&&<div className="grid gap-1 text-sm" aria-label="Image result">
+          <p>{detail(source.width,source.height,source.file.size)} → {detail(result.width,result.height,result.file.size)}</p>
+          {source.file.size>0&&<p>{result.file.size===source.file.size?"Size unchanged":
+            (100*Math.abs(1-result.file.size/source.file.size)).toFixed(1)+(result.file.size<source.file.size?"% smaller":"% larger")}</p>}
+          {mode==="compress"&&target&&<p>{result.missed?"Target missed":"Target achieved"}</p>}
+          {result.missed&&result.type==="image/png"&&<p>For a smaller file, consider selecting WebP or JPEG if the format suits your image.</p>}
+        </div>}
+        {missed&&<label className="check"><input type="checkbox" checked={acceptMiss} onChange={e=>setAcceptMiss(e.target.checked)}/> Accept the smallest available results that missed the target.</label>}
+        <div className="actions"><button className="primary" disabled={job.busy||ready&&missed&&!acceptMiss} onClick={ready?download:start}>
+          {ready?(errors.length?"Download successful files":"Download"):mode==="compress"?"Compress":mode==="resize"?"Resize":"Convert"}</button>
+          <button onClick={clear}>Clear</button></div>
+      </>}
       <JobStatus job={job}/>
-      {!!failures.length&&<ul role="alert" className="break-all text-error">{failures.map((entry,i)=><li key={i}>{entry}</li>)}</ul>}
     </Panel>
-    {visible&&<Panel><h2 className="text-lg font-semibold">Image comparison</h2>
-      {results.length>1&&<label>Result <select value={selected} onChange={event=>setSelected(Number(event.target.value))}>{results.map((item,i)=><option value={i} key={i}>{item.original.name}</option>)}</select></label>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div><p>Original · {visible.original.size.toLocaleString()} bytes</p><CanvasPreview file={visible.original} description="Original image"/></div>
-        <div><p>Output · {visible.result.blob.size.toLocaleString()} bytes · {visible.result.width} × {visible.result.height}</p>
-          <CanvasPreview file={visible.result.blob} description="Processed image"/></div>
-      </div>
-      {mode!=="resize"&&<><p>Format: {label(visible.result.type)}</p>
-        <p>{visible.result.blob.size===visible.original.size?"Size unchanged":visible.result.blob.size<visible.original.size?"Size reduction: "+(100*(1-visible.result.blob.size/visible.original.size)).toFixed(1)+"%":"Size increase: "+(100*(visible.result.blob.size/visible.original.size-1)).toFixed(1)+"%"}</p>
-        {target&&<p>{visible.result.missed?"Target missed":"Target achieved"}</p>}
-        {visible.result.missed&&visible.result.type==="image/png"&&<p>For a smaller file, consider selecting WebP or JPEG if the format suits your image.</p>}</>}
-      {results.some(item=>item.result.missed)&&<label><input type="checkbox" checked={acceptMiss} onChange={event=>setAcceptMiss(event.target.checked)}/> Accept the smallest available result for images that missed the target.</label>}
-    </Panel>}
-    <Downloads entries={uniqueOutputNames(results.filter(item=>!item.result.missed||acceptMiss).map(item=>({name:item.name,file:item.result.blob})))} limit={zipCap} job={job} zipSingle/>
-  </>;
+    <Panel><h2 className="text-lg font-semibold">{mode==="convert"?"Output preview":"Image preview"}</h2>
+      {source&&mode==="convert"&&!results.length?<EmptyState icon={ImageIcon} title="No output yet">Convert the selected images to preview the output.</EmptyState>:
+      source?<>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button disabled={previewIndex<=0} onClick={()=>setSelected(sources.indexOf(previewSources[previewIndex-1]))}>Previous image</button>
+          <span className="break-all text-sm">{previewIndex+1} of {previewSources.length} · {source.file.name}</span>
+          <button disabled={previewIndex>=previewSources.length-1} onClick={()=>setSelected(sources.indexOf(previewSources[previewIndex+1]))}>Next image</button>
+        </div>
+        {mode==="convert"?result?<><p className="text-sm">{formatLabel(result.type)} · {detail(result.width,result.height,result.file.size)}</p>
+          <ImagePreview key={result.id} file={result.file} type={result.type} description="Converted image"/></>:<p>No output for this image.</p>:
+          result?<Comparison key={source.id+":"+result.name} outputLabel={mode==="resize"?"Resized":"Compressed"}
+            originalDetails={detail(source.width,source.height,source.file.size)} outputDetails={detail(result.width,result.height,result.file.size)}
+            original={<ImagePreview file={source.file} description="Original image"/>} output={<ImagePreview file={result.file} description="Processed image"/>}/>:
+            <><p className="text-sm">Original · {detail(source.width,source.height,source.file.size)}</p><ImagePreview key={source.id} file={source.file} description="Original image"/></>}
+      </>:<EmptyState icon={ImageIcon} title="No image loaded">Select images to preview them here.</EmptyState>}
+    </Panel>
+  </div></div>;
 }

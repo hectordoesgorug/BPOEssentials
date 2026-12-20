@@ -165,11 +165,13 @@ The shell remounts the active route after a confirmed reset. Component teardown 
 
 The registry groups tools in presentation order without changing the registry array or the historical Batch 3 ID slice. Navigation uses short labels while the directory keeps the full category names. Segmented selectors share capsule styles and retain native radio or tab keyboard behavior. Timer modes and shortcut command categories use individual pressed-state buttons, while image presets use individual buttons with separate name and dimension lines.
 
-Tool reset transactions clear only the owned store or preference fields. Image quality is shared by the compressor and format converter and remains unchanged. The notes, checklist, template and hashtag stores advance the existing generation when cleared. Stale new-record writes are rejected, and existing records still require matching revisions. Reset notifications carry the tool ID and refresh other tabs. A failed transaction leaves the workspace and stored data intact.
+Tool reset transactions clear only the owned store or preference fields. Image Converter retains the existing format preference; its fixed encoding settings do not use saved image quality. The notes, checklist, template and hashtag stores advance the existing generation when cleared. Stale new-record writes are rejected, and existing records still require matching revisions. Reset notifications carry the tool ID and refresh other tabs. A failed transaction leaves the workspace and stored data intact.
 
 ## PDF compression
 
 The compressor uses the existing PDF admission and worker paths. Structural mode rewrites the admitted document with pdf-lib object streams. Raster mode renders visible pages sequentially with PDF.js, encodes JPEGs in the browser and assembles them in the PDF worker. Both paths reopen the output, check page geometry and render bounded previews before exposing a download. Existing navigation and Content Credentials consent rules apply. All files and results remain in memory.
+
+PDF Compressor admits and processes documents sequentially. A shared setting applies to each document. One successful output downloads directly; multiple outputs use the bounded ZIP writer. Partial batches require an explicit download of successful outputs. Source and setting changes invalidate results. The comparison control renders the active original and actual output only. Image Compressor and Image Resizer use the same control.
 
 PDF Compressor reports completed pages during raster rendering. Inspection, structural rewriting, assembly and output validation use indeterminate progress. Cancellation and Reset use the shared job lifecycle.
 

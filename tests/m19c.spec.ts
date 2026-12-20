@@ -53,7 +53,11 @@ test("OCR recognizes each approved language",async({page})=>{
   ];
   await page.goto("/tools/image-to-text");
   page.on("dialog",d=>d.accept());
-  for(const [language,transcript] of samples){
+  for(const [index,[language,transcript]] of samples.entries()){
+    if(index){
+      await page.getByRole("button",{name:"Reset",exact:true}).click();
+      await page.getByRole("button",{name:"Confirm Reset"}).click();
+    }
     const image=await page.evaluate(text=>{
       const c=document.createElement("canvas");c.width=1000;c.height=200;
       const x=c.getContext("2d")!;x.fillStyle="white";x.fillRect(0,0,1000,200);

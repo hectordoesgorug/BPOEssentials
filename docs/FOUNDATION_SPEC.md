@@ -179,7 +179,7 @@ The transaction advances the existing generation when clearing a record store. S
 | Meeting Planner | Locations, interval and duration |
 | Date and Working Days Calculator | Excluded weekdays |
 | Focus & Break Timer | Duration and sound/transition preferences |
-| Image Format Converter | Output format |
+| Image Converter | Output format |
 | Font Browser and Preview | Preview font size |
 | Invoice Generator | Currency and paper size |
 

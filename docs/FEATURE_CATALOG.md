@@ -69,7 +69,7 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14â
 | Bulk File Renamer | File Utilities | DD060 |
 | Image Compressor | Image Utilities | DD061 |
 | Image Resizer | Image Utilities | DD062 |
-| Image Format Converter | Image Utilities | DD063 |
+| Image Converter | Image Utilities | DD063 |
 | Font Browser and Preview | Design Utilities | DD064 |
 | Image Color Analysis | Design Utilities | DD065 |
 | PDF Merger | PDF Utilities | DD066 |

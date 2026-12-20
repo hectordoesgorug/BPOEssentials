@@ -71,8 +71,12 @@ export function downloadFile({ name, file }: OutputFile) {
   }
 }
 
+export function zipEstimate(entries:readonly OutputFile[]){
+  return entries.reduce((sum, entry) => sum + entry.file.size + 128 + 2 * utf8.encode(entry.name).length, 22);
+}
+
 export async function storeZip(entries: OutputFile[], limit: number, signal: AbortSignal, progress?: (message: string) => void) {
-  const estimated = entries.reduce((sum, entry) => sum + entry.file.size + 128 + 2 * utf8.encode(entry.name).length, 22);
+  const estimated = zipEstimate(uniqueOutputNames(entries));
   if (!entries.length || estimated > limit) throw Error("The ZIP exceeds the output limit.");
   const { Zip, ZipPassThrough } = await import("fflate");
   const chunks: Uint8Array<ArrayBuffer>[] = [];

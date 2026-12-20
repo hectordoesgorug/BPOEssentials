@@ -268,11 +268,11 @@ test("counter compares Unicode counts with verified, custom and advisory limits"
   await ready(page);
   await source(page).fill("é".repeat(281));
   const limits = main(page).getByRole("region", { name: "Platform Limits" });
-  await expect(limits.getByRole("heading", { name: "X / Twitter post" })).toBeVisible();
+  await expect(limits.getByRole("heading", { name: "X / Twitter" })).toBeVisible();
   await expect(limits.getByText(/Over the 280 character limit by 1/)).toBeVisible();
   await expect(limits.getByRole("link", { name: /Source/ })).toHaveCount(0);
-  await expect(limits.getByRole("heading", { name: "Instagram caption" }).locator("..")).toContainText("281 / 2,200");
-  await expect(limits.getByRole("heading", { name: "Instagram caption" }).locator("..")).not.toContainText("Comparison limit");
+  await expect(limits.getByRole("heading", { name: "Instagram" }).locator("..")).toContainText("281 / 2,200");
+  await expect(limits.getByRole("heading", { name: "Instagram" }).locator("..")).not.toContainText("Comparison limit");
   await expect(limits.getByRole("heading", { name: "SEO meta description" }).locator(".." )).toContainText("Guideline");
   await expect(main(page).getByRole("heading", { name: "Top Keywords" })).toBeVisible();
   await source(page).fill("client CLIENT café café");

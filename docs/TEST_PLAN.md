@@ -841,3 +841,13 @@ Focused coverage includes weekday sequences and independent dates, CSV and invoi
 Local Chromium layout checks covered 24 affected routes in Light and Dark at 1,916, 1,280, 768 and 390 CSS px. All 192 checks reported no page-level horizontal overflow. Expanded and collapsed sidebar checks at 1,916 px also reported no overflow. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on the counter, invoice, typing test and Sign PDF. Screenshots and measurements were saved locally in the ignored test output directory.
 
 Physical devices, native browser and screen-reader acceptance, and production migration and rollback remain unverified.
+
+## PDF and image workspace verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 334 tests across 32 files. The full Chromium suite passed 741 tests across desktop, tablet and mobile with no failures or skips. An earlier run exposed an invoice field locator error, which was corrected and verified in all three projects before the full rerun. Markdown validation and Git diff checks passed.
+
+Vitest covers desktop and mobile PDF batch limits and ZIP overhead without allocating maximum-size files. Chromium checks cover invoice field alignment, merger cardinality, PDF batch downloads and partial failure, comparison controls, image append and resize, and converter output formats. Downloaded PDFs and ZIP entries are reopened. Converter checks inspect the generated formats, embedded PNG payloads, ICO dimensions and transparency.
+
+Local Chromium layout measurements cover 13 routes in Light and Dark at 1,920, 1,916, 1,280, 768 and 390 CSS px. All 130 measurements reported no page-level horizontal overflow. Six routes were checked at Chrome 200% zoom and 12 sidebar state measurements reported no overflow. Screenshots and measurements are retained in the ignored `test-results/visual-batch3` directory.
+
+Physical devices, native Safari and Firefox, manual screen-reader acceptance, production migration and rollback, and direct binary comparison with the supplied invoice sample remain unverified. Maximum-size resource behavior has not been established by the boundary tests.

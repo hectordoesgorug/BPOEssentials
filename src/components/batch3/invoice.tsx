@@ -183,13 +183,16 @@ export function InvoiceGenerator(){
             const value=e.target.value as Currency; setCurrency(value);
             void prefs.save({action:"settings",change:state=>withBatchSettings(state,{invoiceCurrency:value})});
           }}>{Object.keys(minorUnits).map(code=><option key={code}>{code}</option>)}</select></label>
-          <label>Paper<select value={draft.paper} onChange={e => {
+        </div>
+        <div className="@container"><div className="grid gap-3 @[28rem]:grid-cols-2">
+          <div className="grid content-start gap-3"><label>Paper<select value={draft.paper} onChange={e => {
             const value=e.target.value as "A4"|"Letter"; setPaper(value);
             void prefs.save({action:"settings",change:state=>withBatchSettings(state,{paper:value})});
           }}><option>A4</option><option value="Letter">US Letter</option></select></label>
-          <label>Accent color<input type="color" value={fields.accent} onChange={e => setFields({...fields,accent:e.target.value})}/></label>
-        </div>
-        <Picker label="Optional logo" accepted={!!logo} action="Replace logo" accept={imageFormats.join(",")} onFiles={files=>void loadLogo(files)}/>
+          <label>Accent color<input type="color" value={fields.accent} onChange={e => setFields({...fields,accent:e.target.value})}/></label></div>
+          <div className="grid min-w-0 content-start gap-2"><span className="text-sm font-semibold">Logo (optional)</span>
+          <Picker label="Optional logo" accepted={!!logo} action="Replace logo" accept={imageFormats.join(",")} onFiles={files=>void loadLogo(files)}/></div>
+        </div></div>
         {logo && <div className="actions break-all"><span>{logo.name}</span><button onClick={()=>{logoRequest.current++;setLogo(undefined);}}>Remove logo</button></div>}
         {([{title:"Issuer details",value:issuer,set:setIssuer},{title:"Bill to",value:client,set:setClient}]).map(section =>
           <fieldset key={section.title} className="grid gap-3"><legend className="font-semibold">{section.title}</legend>
@@ -206,8 +209,8 @@ export function InvoiceGenerator(){
         <HoursImport key={currency??settings.invoiceCurrency} currency={currency??settings.invoiceCurrency} items={items} accept={setItems}/>
         {items.map((item,i)=><fieldset key={i} className="grid min-w-0 gap-2 rounded border p-3 @container">
           <legend>Item {i+1}</legend>
-          <div className="grid items-end gap-2 @[30rem]:grid-cols-[2fr_1fr_1fr]">
-          <label>Description<textarea id={"item-"+i} rows={2} maxLength={2000} value={item.description} onChange={e=>setLine(i,{description:e.target.value})}/></label>
+          <div className="grid items-start gap-2 @[30rem]:grid-cols-[2fr_1fr_1fr]">
+          <label>Description<textarea style={{minHeight:44}} id={"item-"+i} rows={1} maxLength={2000} value={item.description} onChange={e=>setLine(i,{description:e.target.value})}/></label>
             <label>Qty<input aria-label="Quantity" inputMode="decimal" maxLength={11} value={item.quantity} onChange={e=>setLine(i,{quantity:e.target.value})}/></label>
             <label>Price<input aria-label="Unit price" inputMode="decimal" maxLength={14} value={item.unitPrice} onChange={e=>setLine(i,{unitPrice:e.target.value})}/></label>
           </div>
