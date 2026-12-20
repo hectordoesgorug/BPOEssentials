@@ -12,7 +12,13 @@
 | [GitHub Release v0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) | ID `487643979`, published December 18, 2026 at 09:17:01 UTC |
 | [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50279661904) | Passed |
 
-The public domain resolved to this READY deployment during release verification. It remains the current production recovery target. The local v0.5.0-rc.1 candidate contains 44 utilities across 11 categories. Hosted candidate acceptance and promotion require separate approval. Later previews remain unpromoted.
+The public domain resolved to this READY deployment during release verification. It remains the current production recovery target. The v0.5.0 release is prepared locally. Later previews remain unpromoted.
+
+## Version 0.5.0 preparation
+
+The accepted 0.5.0-rc.1 revision is [`3fa426fcc808b44ad2a3e8c0f87f51d341472a36`](https://github.com/hectordoesgorug/BPOEssentials/commit/3fa426fcc808b44ad2a3e8c0f87f51d341472a36). [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50675383944) passed and the matching protected preview was READY as `dpl_2XmGTVoD5CVaeamYuNgwyFVhaDux`.
+
+The local final version changes metadata and documentation only. Main integration, staged production verification and manual promotion require separate approval. Production continues to serve v0.4.1. Confirm deployment protection and disabled automatic domain assignment before promotion.
 
 ## Version 0.4.0 publication
 
@@ -156,7 +162,7 @@ Do not enable application analytics, usage telemetry or external error reporting
 
 ## IndexedDB 5 compatibility
 
-The development build adds a separate invoice draft store. Preference schema and backup format remain 4. Close older tabs and export existing saved records before an in-place upgrade. Invoice drafts and logos are excluded from JSON backups, so download any required invoice PDFs separately.
+Version 0.5.0 adds a separate invoice draft store in IndexedDB 5. Preference schema and backup format remain 4. Close older tabs and export existing saved records before an in-place upgrade. Invoice drafts and logos are excluded from JSON backups, so download any required invoice PDFs separately.
 
 A local same-origin Chromium exercise upgraded the published v0.4.1 database from version 4 to 5. Returning to v0.4.1 produced `VersionError` and left the database unchanged. Returning to the v5-compatible build recovered the saved records and invoice draft. See the [verification record](TEST_PLAN.md#indexeddb-migration-and-recovery-verification).
 

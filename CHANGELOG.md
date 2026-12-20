@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Use scanner-oriented SMS and floating-time event QR payloads.
 - Rename PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts. List Webcam Tester before Speaker and Headphone Tester in Diagnostics.

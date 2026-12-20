@@ -2,7 +2,7 @@
 
 ## Version 0.5.0 release preparation
 
-The development inventory contains 44 utilities across 11 categories. The package is prepared locally as 0.5.0-rc.1. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Hosted candidate acceptance and publication remain separate approvals.
+The final 0.5.0 version is prepared locally with 44 utilities across 11 categories. The accepted 0.5.0-rc.1 revision is `3fa426fcc808b44ad2a3e8c0f87f51d341472a36`. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Main integration and publication remain pending.
 
 ## Version 0.4.1 published
 

@@ -920,3 +920,11 @@ The local candidate based on `70e0dd2c11a8dd126771c8952853bbca97797b90` changed 
 On Windows with Node.js 26.13.0 and npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed all 774 Chromium tests with no failures or skips. PDF tests reported standard font configuration warnings. Markdown link validation and `git diff --check` passed.
 
 These results cover the local candidate. Protected preview acceptance and production promotion remain subject to separate verification and approval.
+
+## v0.5.0 final version verification
+
+The local final version was prepared from accepted candidate `3fa426fcc808b44ad2a3e8c0f87f51d341472a36`. Only version metadata and documentation changed. Settings and the sidebar displayed v0.5.0. The registry contains 44 utilities across 11 categories. IndexedDB remains at 5, with preference schema and backup format 4.
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed 774 Chromium tests with no failures or skips. PDF tests reported standard font configuration warnings. Markdown link validation and `git diff --check` passed.
+
+The [same-origin migration exercise](#indexeddb-migration-and-recovery-verification) verified local recovery using synthetic data. Production-origin migration and rollback remain unverified. Final-version hosted CI and staged production verification remain pending.
