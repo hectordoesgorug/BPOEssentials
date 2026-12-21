@@ -927,4 +927,12 @@ The local final version was prepared from accepted candidate `3fa426fcc808b44ad2
 
 On Windows with Node.js 26.13.0 and npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed 774 Chromium tests with no failures or skips. PDF tests reported standard font configuration warnings. Markdown link validation and `git diff --check` passed.
 
-The [same-origin migration exercise](#indexeddb-migration-and-recovery-verification) verified local recovery using synthetic data. Production-origin migration and rollback remain unverified. Final-version hosted CI and staged production verification remain pending.
+The [same-origin migration exercise](#indexeddb-migration-and-recovery-verification) verified local recovery using synthetic data. Production-origin migration and rollback remain unverified. Final-version hosted CI and staged production verification are recorded in the [publication verification](#v050-publication-verification).
+
+## v0.5.0 publication verification
+
+[Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50709225931) passed at `39075a425a0753c1d6f7f8930176b2d1784579ff`. The matching staged production deployment `dpl_EfjpiTHPpnnMbeWPqdzA4jLGNgXr` displayed v0.5.0 and 44 utilities across 11 categories. Synthetic JSON formatting and text counting worked.
+
+After manual promotion on December 21, 2026 at 02:07:10 UTC, the public domain returned HTTP 200 and resolved to the same deployment. The version, inventory and representative workflows were verified again. Sampled browser console and Vercel error logs showed no errors. Automatic domain assignment remained disabled and deployment protection remained enabled.
+
+The [release](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published at 02:12:42 UTC. Native browsers, physical devices, manual screen-reader acceptance, native QR actions and direct invoice sample comparison remain limited as recorded above. Production-origin migration and rollback remain unverified.

@@ -1,8 +1,10 @@
 # Project progress
 
-## Version 0.5.0 release preparation
+## Version 0.5.0 published
 
-The final 0.5.0 version is prepared locally with 44 utilities across 11 categories. The accepted 0.5.0-rc.1 revision is `3fa426fcc808b44ad2a3e8c0f87f51d341472a36`. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Main integration and publication remain pending.
+[GitHub Release v0.5.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published on December 21, 2026 at 02:12:42 UTC, release ID `490610328`. The annotated tag resolves to `39075a425a0753c1d6f7f8930176b2d1784579ff`. [Production](https://bpo-essentials.vercel.app/) was manually promoted to `dpl_EfjpiTHPpnnMbeWPqdzA4jLGNgXr` at 02:07:10 UTC. [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50709225931) passed.
+
+Release preparation and publication are complete. The directory contains 44 utilities across 11 categories. IndexedDB is version 5, with preference schema and backup format 4. See the [deployment record](docs/DEPLOYMENT.md#version-050-publication) and [verification results](docs/TEST_PLAN.md#v050-publication-verification).
 
 ## Version 0.4.1 published
 
@@ -266,13 +268,13 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Release strategy | Incremental, difficulty-based batches (DD002) |
 | Technology stack | [Versions selected](docs/ARCHITECTURE.md) under DD003 |
 | Layout and navigation | Responsive shell with separate Favorites and Recently Used routes |
-| Data storage and privacy | IndexedDB v4 with one preference record and separate template, checklist, note and hashtag collection stores. Backups use format 4 and accept formats 1–4 |
+| Data storage and privacy | IndexedDB v5 with separate invoice drafts. Preference schema and backup format remain 4; backups accept formats 1–4 and exclude drafts and logos |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
-| Versioning | SemVer (DD010). Version 0.4.0 published December 18, 2026 PHT |
+| Versioning | SemVer (DD010). Version 0.5.0 published December 21, 2026 UTC |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 46 public utilities across twelve categories in 0.4.0 |
+| Tool registry | 44 public utilities across eleven categories in 0.5.0 |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
@@ -280,9 +282,9 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
 | Application implementation | Batches 1–3 and Holiday Calendar released. Batch 4 complete, with M20 accepted under DD131-B and M21 publication complete |
-| Automated tests/builds and CI | [v0.4.0 main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50172833738) passed at 9552afa. See the [release acceptance record](docs/TEST_PLAN.md#v040-release-acceptance) |
-| Vercel setup and deployment | Production serves v0.4.0. The maintainer confirmed Standard Protection, disabled automatic production domain assignment and manual promotion |
-| Releases | Website, annotated tags and GitHub Releases published through 0.4.0. |
+| Automated tests/builds and CI | [v0.5.0 main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50709225931) passed. See the [publication verification](docs/TEST_PLAN.md#v050-publication-verification) |
+| Vercel setup and deployment | Production serves v0.5.0. Standard Protection and manual promotion remain enabled, with automatic domain assignment disabled |
+| Releases | Website, annotated tags and GitHub Releases published through 0.5.0. |
 
 ## Release preparation
 

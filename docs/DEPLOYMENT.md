@@ -1,6 +1,20 @@
 # Deployment
 
-**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.4.1. Standard Protection covers previews and generated production URLs. Production deployments require explicit approval and manual promotion. Confirm automatic domain assignment is disabled before promotion.
+**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.5.0. Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
+
+## Version 0.5.0 publication
+
+| Publication record | Value |
+| --- | --- |
+| Published revision | [`39075a425a0753c1d6f7f8930176b2d1784579ff`](https://github.com/hectordoesgorug/BPOEssentials/commit/39075a425a0753c1d6f7f8930176b2d1784579ff) |
+| Production deployment | [`dpl_EfjpiTHPpnnMbeWPqdzA4jLGNgXr`](https://vercel.com/hectordoesgorug/bpo-essentials/EfjpiTHPpnnMbeWPqdzA4jLGNgXr), manually promoted December 21, 2026 at 02:07:10 UTC |
+| Annotated tag | `v0.5.0` through tag object `943e9263e9ffff318ea3957c311a5dadc3160020` |
+| [GitHub Release v0.5.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) | ID `490610328`, published December 21, 2026 at 02:12:42 UTC |
+| [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50709225931) | Full checks passed |
+
+The public domain resolved to the approved READY deployment and returned HTTP 200. The site displayed v0.5.0 and 44 utilities across 11 categories. Synthetic JSON formatting and text counting passed. Sampled browser console and Vercel error logs showed no errors. See [publication verification](TEST_PLAN.md#v050-publication-verification).
+
+Retain the v5-compatible recovery build. The v0.4.1 deployment `dpl_6f5dg5e4488RzM8PufQmMm82YsPq` cannot open an upgraded database. Keep site data intact and return to a v5-compatible build on the same origin if recovery is needed. See [IndexedDB compatibility](#indexeddb-5-compatibility).
 
 ## Version 0.4.1 publication
 
@@ -12,13 +26,13 @@
 | [GitHub Release v0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) | ID `487643979`, published December 18, 2026 at 09:17:01 UTC |
 | [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50279661904) | Passed |
 
-The public domain resolved to this READY deployment during release verification. It remains the current production recovery target. The v0.5.0 release is prepared locally. Later previews remain unpromoted.
+The public domain resolved to this READY deployment during release verification. It is retained as the v0.4.1 deployment. See the [v0.5.0 publication record](#version-050-publication) for current production and compatibility limits.
 
 ## Version 0.5.0 preparation
 
-The accepted 0.5.0-rc.1 revision is [`3fa426fcc808b44ad2a3e8c0f87f51d341472a36`](https://github.com/hectordoesgorug/BPOEssentials/commit/3fa426fcc808b44ad2a3e8c0f87f51d341472a36). [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50675383944) passed and the matching protected preview was READY as `dpl_2XmGTVoD5CVaeamYuNgwyFVhaDux`.
+The accepted 0.5.0-rc.1 revision was [`3fa426fcc808b44ad2a3e8c0f87f51d341472a36`](https://github.com/hectordoesgorug/BPOEssentials/commit/3fa426fcc808b44ad2a3e8c0f87f51d341472a36). [CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50675383944) passed and the matching protected preview was READY as `dpl_2XmGTVoD5CVaeamYuNgwyFVhaDux`.
 
-The local final version changes metadata and documentation only. Main integration, staged production verification and manual promotion require separate approval. Production continues to serve v0.4.1. Confirm deployment protection and disabled automatic domain assignment before promotion.
+Final version metadata and documentation were integrated through [PR #22](https://github.com/hectordoesgorug/BPOEssentials/pull/22). The staged production build passed acceptance and was manually promoted as recorded above. Subsequent documentation builds remain unpromoted.
 
 ## Version 0.4.0 publication
 
