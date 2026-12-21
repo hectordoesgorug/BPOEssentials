@@ -11,6 +11,8 @@ BPO Essentials processes user content in the browser and selectively persists ap
 
 See [architecture](ARCHITECTURE.md), [Batch 3 specifications](BATCH_3_SPEC.md) and [Batch 4 specifications](BATCH_4_SPEC.md).
 
+Markdown Editor and Stylized Text accept UTF-8 TXT, MD and JSON files up to 200,000 UTF-16 units. Failed imports leave the current text intact. Markdown images are represented by alternative text without network requests. Exports are generated locally. PDF pages are rasterized and depend on browser font coverage. Keep the Markdown source for future editing.
+
 ## File outputs and recovery
 
 Keep original input files and download the intended output before resetting, leaving or closing a tool. Preview and validate generated results when applicable; inspect actual output rather than assuming a successful preview preserves every original feature.

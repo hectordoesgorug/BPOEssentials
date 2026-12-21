@@ -165,7 +165,7 @@ export function InvoiceGenerator(){
   }
   if (!prefs.snapshot || (prefs.snapshot.status === "ready" && !persistence.ready && persistence.status === "Loading invoice draft…")) return <p role="status">Loading invoice draft…</p>;
   return <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-    <Panel className="lg:order-2">
+    <Panel>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
       <SegmentedTabs label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
       <button type="button" onClick={loadSample}>Load Sample</button>
@@ -238,7 +238,7 @@ export function InvoiceGenerator(){
       </>}
       </div>
     </Panel>
-    <Panel className="lg:order-1"><h2 className="text-lg font-semibold">Invoice preview</h2>
+    <Panel><h2 className="text-lg font-semibold">Invoice preview</h2>
       {incomplete&&<div><p>Complete these fields to preview.</p>
         <ul className="grid gap-2">{required.map(field=><li key={field.id}><button onClick={()=>{
           setTab(field.tab);requestAnimationFrame(()=>document.getElementById(field.id)?.focus());

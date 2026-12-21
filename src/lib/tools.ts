@@ -1,7 +1,7 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
-  Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, type LucideIcon,
+  FileCode, Palette, Type, TextSelect, Ruler, ClipboardList, Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
@@ -116,6 +116,7 @@ export const tools: readonly Tool[] = [
     keywords: ["email","chat","call scripts","placeholders"],
     available: true,
   },
+  { id: "shift-handoff-generator", name: "End-of-Day & Shift Handoff Generator", description: "Prepare a structured shift handoff note.", category: "Communication", route: "/tools/shift-handoff-generator", icon: ClipboardList, keywords: ["handover", "shift", "end of day"], available: true },
   {
     id: "phonetic-alphabet",
     name: "Phonetic Alphabet",
@@ -246,6 +247,7 @@ export const tools: readonly Tool[] = [
     keywords: ["font","typography","typeface"],
     available: true,
   },
+  { id: "color-picker", name: "Color Picker", description: "Convert colors and generate palettes and scales.", category: "Design Utilities", route: "/tools/color-picker", icon: Palette, keywords: ["hex", "rgb", "hsl", "palette"], available: true },
   {
     id: "image-color-analysis",
     name: "Image Color Analysis",
@@ -306,9 +308,13 @@ export const tools: readonly Tool[] = [
     keywords: ["invoice","tax","discount","billing"],
     available: true,
   },
+  { id: "markdown-editor", name: "Markdown Editor", description: "Edit Markdown with a live preview and local exports.", category: "Text Utilities", route: "/tools/markdown-editor", icon: FileCode, keywords: ["markdown", "preview", "docx", "pdf"], available: true },
   { id: "text-comparison", name: "Text Diff", description: "Compare original and modified text and export a patch.", category: "Text Utilities", route: "/tools/text-comparison", icon: FileDiff, keywords: ["diff","changes","lines","words"], available: true },
+  { id: "stylized-text", name: "Stylized Text", description: "Transform text using Unicode styles.", category: "Text Utilities", route: "/tools/stylized-text", icon: Type, keywords: ["unicode", "font", "style"], available: true },
+  { id: "lorem-ipsum-generator", name: "Lorem Ipsum Generator", description: "Generate placeholder paragraphs, sentences or words.", category: "Text Utilities", route: "/tools/lorem-ipsum-generator", icon: TextSelect, keywords: ["placeholder", "lorem", "dummy"], available: true },
   { id: "typing-speed-test", name: "Typing Speed Test", description: "Measure typing speed and accuracy with timed passages.", category: "Productivity", route: "/tools/typing-speed-test", icon: Keyboard, keywords: ["wpm","typing","practice"], available: true },
   { id: "keyboard-shortcut-directory", name: "Keyboard Shortcuts", description: "Search keyboard shortcuts for Windows, macOS and Linux.", category: "Productivity", route: "/tools/keyboard-shortcut-directory", icon: Keyboard, keywords: ["hotkeys","commands","keys","keyboard shortcut directory"], available: true },
+  { id: "unit-converter", name: "Unit Converter", description: "Convert units and integer number bases.", category: "Developer Utilities", route: "/tools/unit-converter", icon: Ruler, keywords: ["measurement", "temperature", "base", "css"], available: true },
   { id: "random-number-generator", name: "Random Number Generator", description: "Generate secure random integers or decimals.", category: "Developer Utilities", route: "/tools/random-number-generator", icon: Shuffle, keywords: ["random","numbers","unique","decimal"], available: true },
   { id: "password-generator", name: "Password Generator", description: "Generate secure passwords, passphrases and PINs locally.", category: "Developer Utilities", route: "/tools/password-generator", icon: KeyRound, keywords: ["credentials","passphrase","pin","security"], available: true },
   { id: "keyboard-tester", name: "Keyboard Tester", description: "Test focused keyboard keys and modifier combinations.", category: "Diagnostics", route: "/tools/keyboard-tester", icon: Keyboard, keywords: ["keys","hardware","modifiers"], available: true },
@@ -349,7 +355,7 @@ export function groupTools(registry: readonly Tool[], query = "") {
   const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
   const priorities: Record<string, string[]> = {
     "PDF Utilities": ["pdf-merger", "pdf-splitter", "pdf-compressor", "pdf-editor", "pdf-signature-placement", "pdf-to-word-converter", "pdf-to-image-converter"],
-    "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
+    "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "unit-converter", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
     Diagnostics: ["microphone-tester", "webcam-tester", "speaker-headphone-tester", "keyboard-tester", "device-information"],
   };
   for (const [category, entries] of groups) {

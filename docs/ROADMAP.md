@@ -2,6 +2,10 @@
 
 **Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication and repository synchronization are complete. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 
+## Version 0.6.0 development
+
+The first approved batch adds six utilities, expands Notes formatting and changes invoice layout. Local implementation and verification precede release preparation. Other candidates remain outside this batch. See the [current contracts](FEATURE_CATALOG.md#version-060-development).
+
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |

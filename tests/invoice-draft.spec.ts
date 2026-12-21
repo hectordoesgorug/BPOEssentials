@@ -33,7 +33,7 @@ test("v4 upgrade preserves existing data and adds a separate invoice store", asy
   await page.goto("/tools/notes");
   await ready(page);
   await page.getByRole("button", { name: /Existing/ }).click();
-  await expect(page.locator("div.whitespace-pre-wrap")).toHaveText("Preserved");
+  await expect(page.locator(".markdown-preview")).toHaveText("Preserved");
   expect(await stored(page)).toBeUndefined();
 });
 

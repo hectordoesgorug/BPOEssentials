@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add Markdown Editor, Stylized Text, Lorem Ipsum Generator, Color Picker, Unit Converter and the shift handoff generator.
+- Extend Notes formatting and place the invoice form before its preview.
+
 ## 0.5.0
 
 [Version 0.5.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published on December 21, 2026. See the [deployment record](docs/DEPLOYMENT.md#version-050-publication).

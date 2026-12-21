@@ -13,6 +13,25 @@
 | Career and training | Typing test, interview questions, terminology, call handling exercises |
 | Technical utilities | Connectivity checks, keyboard and microphone testing, file conversion, screen resolution |
 
+## Version 0.6.0 development
+
+The directory contains 50 utilities across 11 categories. The additions are ordered as follows within their categories.
+
+| Category | Position |
+| --- | --- |
+| Text Utilities | Text Cleaner, Markdown Editor, Text Diff, Stylized Text, Lorem Ipsum Generator |
+| Design Utilities | Font Browser and Preview, Color Picker, Image Color Analysis |
+| Developer Utilities | Random Number Generator, Unit Converter, JSON Formatter and Validator |
+| Communication | Communication Templates, End-of-Day & Shift Handoff Generator |
+
+Markdown Editor supports headings, emphasis, underline, lists and tasks, quotes, code, rules, links, image descriptions, tables, strike, highlight, super- and subscripts, common emoji shortcodes, heading IDs, footnotes and definition lists. HTML is displayed as text except for supported underline tags. Images are never fetched. TXT exports rendered text and MD exports the source. PDF exports contain rendered page images, with font coverage dependent on the browser. DOCX exports use editable text and document structures. Complex formatting and typography can differ between applications. PDF export is limited to 40 pages.
+
+Notes uses the shared formatting controls and renderer. Existing stored text remains unchanged. Stylized Text uses Unicode mappings and preserves unsupported characters. Font and assistive-technology support varies. Lorem Ipsum Generator limits paragraphs to 50, sentences to 200 and words to 2,000.
+
+Color Picker converts HSL and RGB values, generates hue relationships and lightness scales, and supports locked palette colors. Screen sampling depends on browser support. Unit Converter uses 96 CSS pixels per inch and configurable font sizes for rem and em. Average years use 365.25 days and months use one twelfth of that year. Data prefixes distinguish decimal and binary sizes. Number bases use exact integer arithmetic with a 1,024-character input limit.
+
+The shift handoff note includes only populated fields. All six new tools keep inputs and results in memory. Invoice draft storage and backup exclusions remain unchanged.
+
 ## Evaluation criteria
 
 For each candidate, record purpose, user need and rationale, priority, inputs and outputs, formulas and assumptions, validation, privacy, persistence, dependencies, accessibility and acceptance tests. Compensation and performance metrics require documented definitions and accuracy checks. Technical diagnostics must account for browser limitations and permissions.

@@ -23,7 +23,7 @@ const pages = [
 const categories = groupTools(tools);
 const cappedTools = new Set(["world-clock", "time-zone-converter", "meeting-planner",
   "date-working-days-calculator", "holiday-calendar", "focus-break-timer", "daily-checklist",
-  "notes", "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet", "typing-speed-test"]);
+  "color-picker", "unit-converter", "lorem-ipsum-generator", "notes", "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet", "typing-speed-test"]);
 const expandedDeveloperTools = new Set(["json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]);
 
 type Category = Tool["category"];

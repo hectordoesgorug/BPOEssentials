@@ -10,6 +10,8 @@ const baseURL = "http://127.0.0.1:3100";
 
 export default defineConfig({
   testDir: "./tests",
+  // Playwright clears its output directory at startup. Keep other evidence outside it.
+  outputDir: "./test-results/playwright",
   use: { baseURL, browserName,
     // Firefox has no Playwright clipboard permission grant. Allow readback in the isolated test profile.
     launchOptions: browserName === "firefox" ? { firefoxUserPrefs: {

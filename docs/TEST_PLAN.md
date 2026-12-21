@@ -1,5 +1,18 @@
 # Test plan
 
+## Version 0.6.0 development verification
+
+Local verification used Node.js 26.13.0 and npm 11.20.0. The package version remains 0.5.0.
+
+- `npm run lint`, `npm run typecheck` and `npm run build` passed.
+- `npm run test -- --reporter=dot` passed 353 tests in 35 files.
+- `npm run test:e2e -- --workers=3 --reporter=dot` passed 792 Chromium tests with no failures or skips. A prior six-worker run passed 789 and failed three timing-sensitive cases. Those cases passed in a single-worker rerun. An earlier run exposed a stale Notes selector, which was updated to target the rendered note.
+- Markdown link validation checked 242 links with no errors. `git diff --check` passed.
+
+The browser checks covered desktop, tablet and mobile layouts. Local Chromium measurements checked both sides of the 1,280 px workspace threshold with expanded and collapsed navigation. No page overflow was observed in the sampled layouts. Downloaded Markdown PDF files opened with pdf-lib, and DOCX archives contained editable text and tables.
+
+Native Safari and Firefox, physical devices, screen readers and document applications remain unverified for these additions. PDF output uses browser-rendered page images and depends on installed font coverage. The run emitted the existing PDF.js standard-font and Node color-environment warnings.
+
 ## v0.4.0 release acceptance
 
 M20 is complete under [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness), which supersedes DD131-A. Version 0.4.0 is published. See the [deployment record](DEPLOYMENT.md#version-040-publication).

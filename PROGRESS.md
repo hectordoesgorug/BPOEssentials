@@ -1,5 +1,9 @@
 # Project progress
 
+## Version 0.6.0 development
+
+The first feature batch adds six temporary browser-local utilities and extends Notes formatting and invoice layout. The development inventory contains 50 utilities across 11 categories. The package remains at 0.5.0. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature contracts](docs/FEATURE_CATALOG.md#version-060-development) for scope and limitations.
+
 ## Version 0.5.0 published
 
 [GitHub Release v0.5.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published on December 21, 2026 at 02:12:42 UTC, release ID `490610328`. The annotated tag resolves to `39075a425a0753c1d6f7f8930176b2d1784579ff`. [Production](https://bpo-essentials.vercel.app/) was manually promoted to `dpl_EfjpiTHPpnnMbeWPqdzA4jLGNgXr` at 02:07:10 UTC. [Main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50709225931) passed.
