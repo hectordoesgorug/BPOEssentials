@@ -167,7 +167,7 @@ export function InvoiceGenerator(){
   return <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-      <SegmentedTabs label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
+      <SegmentedTabs ribbon label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
       <button type="button" onClick={loadSample}>Load Sample</button>
       </div>
       <p role="status" className="text-sm text-muted-foreground">{prefs.snapshot.status === "ready" ? persistence.status : "Invoice storage unavailable. Changes may be lost when you leave."}</p>

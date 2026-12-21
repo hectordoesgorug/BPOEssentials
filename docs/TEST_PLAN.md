@@ -1,5 +1,13 @@
 # Test plan
 
+## Batch 1 layout verification
+
+Chromium layout checks cover Markdown and Stylized Text pane alignment and keyboard navigation and value retention in the handoff and invoice form tabs. The form tabs use the same ribbon styling as the color and unit tools.
+
+Responsive inspection sampled 360, 768, 1,280 and 1,700 px in Light and Dark themes. The side-by-side Markdown boxes had matching top and bottom edges, and the Stylized Text boxes shared their top edge. No horizontal page overflow was measured in the four tools. Narrow layouts stack the panes and wrap the ribbon controls as needed.
+
+Local `npm run lint`, `npm run typecheck`, `npm run test -- --reporter=dot` (353 tests), and `npm run build` passed. The focused layout and form suites passed 48 tests. `npm run test:e2e -- --workers=3 --reporter=dot` passed 810 Chromium tests with no failures or skips. The run emitted PDF.js standard-font and Node color-environment warnings. Native Safari and Firefox and manual screen-reader acceptance remain unverified.
+
 ## Batch 1 polishing verification
 
 Local checks cover the Markdown Editor, Stylized Text, Color Picker, Unit Converter and shift handoff generator. The focused Chromium suite exercises keyboard menu navigation, pane synchronization, all style labels, clipboard feedback and handoff printing. The full Chromium suite also covers Notes, Lorem Ipsum Generator and Invoice Generator.

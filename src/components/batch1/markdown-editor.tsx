@@ -45,15 +45,15 @@ export default function MarkdownEditor(){
     }catch(e){if(id===version.current)setStatus(e instanceof Error?e.message:"Export failed. Try again.");}
     finally{if(id===version.current)setBusy(false);}
   }
-  return <TextWorkspace id="markdown-editor"><div className="grid items-start gap-4 lg:grid-cols-2">
-    <Panel><h2>Text</h2>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+  return <TextWorkspace id="markdown-editor"><div className="grid items-start gap-4 lg:grid-cols-2 lg:items-stretch">
+    <Panel className="lg:row-span-3 lg:grid-rows-subgrid">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
         <FormattingBar apply={editor.apply} insert={editor.insert} compact/>
         <SourceControls onChange={change} clear={()=>change("")}/>
       </div>
       <textarea ref={input} aria-label="Markdown source" className="text-editor batch1-markdown-pane" maxLength={200000} placeholder="Write Markdown here…" value={source} onScroll={e=>sync(e,"source")} onChange={e=>change(e.target.value)}/>
     </Panel>
-    <Panel><div className="flex flex-wrap items-center justify-between gap-2"><h2>Preview</h2>
+    <Panel className="lg:row-span-3 lg:grid-rows-subgrid"><div className="flex min-h-11 flex-wrap items-center justify-between gap-2"><h2>Preview</h2>
       <div className="flex items-center gap-2"><Copy value={plainMarkdown(source)}/>
         <div className="relative" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setMenu(false);}}
           onKeyDown={e=>{
@@ -70,8 +70,8 @@ export default function MarkdownEditor(){
       <div ref={preview} className="batch1-markdown-pane batch1-preview-pane" onScroll={e=>sync(e,"preview")}>
         {source?<MarkdownPreview value={source}/>:<p className="text-muted-foreground">Your preview will appear here.</p>}
       </div>
-      <p role="status">{busy?"Preparing download…":status}</p>
-      <small>PDF exports use rendered page images. DOCX preserves editable text and supported formatting.</small>
+      <div><p role="status">{busy?"Preparing download…":status}</p>
+      <small>PDF exports use rendered page images. DOCX preserves editable text and supported formatting.</small></div>
     </Panel>
   </div></TextWorkspace>;
 }

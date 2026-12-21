@@ -50,7 +50,7 @@ export default function Handoff(){
   }
   const index=pages.indexOf(page);
   return <TextWorkspace id="shift-handoff-generator"><div className="grid items-start gap-4 md:grid-cols-2">
-    <Panel><h2>Form</h2><SegmentedTabs label="Handoff form" options={pages} value={page} onChange={setPage} id="handoff-tab-" panel="handoff-fields"/>
+    <Panel><h2>Form</h2><SegmentedTabs ribbon label="Handoff form" options={pages} value={page} onChange={setPage} id="handoff-tab-" panel="handoff-fields"/>
       <div id="handoff-fields" role="tabpanel" aria-labelledby={"handoff-tab-"+index} className="@container">
         <fieldset className={index===0?"grid gap-3 @[28rem]:grid-cols-2":"grid gap-3"}><legend className="mb-3 font-semibold">{page}</legend>
           {sections[index].fields.map(([name,hint])=><label key={name}>{name}{index===1?<textarea rows={3} placeholder={hint} value={values[name]??""} onChange={e=>setValues(v=>({...v,[name]:e.target.value}))}/>:
