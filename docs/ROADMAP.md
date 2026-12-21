@@ -101,13 +101,13 @@ Product stabilization and v1.0.0 readiness remain future work. Corrections can j
 
 ## Version 0.5.0 — Layout Redesign
 
-**Status:** [Version 0.4.1](DEPLOYMENT.md#version-041-publication) is published. Version 0.5.0 is prepared locally after candidate acceptance, with 44 utilities across 11 categories. Main integration and production publication remain pending. No new tools are planned for this release.
+**Status:** [Version 0.5.0](DEPLOYMENT.md#version-050-publication) is published with 44 utilities across 11 categories. Release preparation and publication are complete. No new tools were added in this release.
 
 Use more of the available workspace on large desktops while retaining comfortable outer margins and preserving mobile and tablet behavior. Removing gutters does not mean applying zero padding across the site.
 
 The Word Counter mockup served as a design reference for the workspace refinements.
 
-The current development changes refine the shared workspace and selected existing tools. Invoice drafts use separate local storage. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for backup and recovery limits. Release readiness and publication remain separate decisions.
+The release refines the shared workspace and selected existing tools. Invoice drafts use separate local storage. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for backup and recovery limits.
 
 ## Version 0.6.0 — Feature batch planning
 
@@ -171,7 +171,7 @@ All fifteen approved additions are implemented in the development inventory of 4
 
 ## v0.5.0 workspace refinements
 
-The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The active inventory contains 44 tools across 11 categories after retirement of the Social Media tools. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Publication and later feature batches require separate approval.
+The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The active inventory contains 44 tools across 11 categories after retirement of the Social Media tools. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Version 0.5.0 is published. The proposed v0.6.0 feature batch requires separate approval.
 
 Local refinements add sequential PDF compression, image batch workspaces and a shared comparison slider. Image Converter adds output-only SVG and ICO. The inventory and storage contracts remain unchanged.
 

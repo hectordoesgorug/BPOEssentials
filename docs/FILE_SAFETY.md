@@ -25,7 +25,7 @@ See [image limits](BATCH_3_SPEC.md#image-admission-and-output-dd075-dd081-dd087d
 
 ## Storage and backups
 
-The v0.4.0 IndexedDB version, preference schema and backup format are all 4. Preferences, custom templates, checklists, notes and hashtag collections share a 10 MiB serialized payload budget; browser quota can be lower. Data is tied to the site's origin and browser profile and is not encrypted by the application. The [development build](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) adds a separate invoice draft in IndexedDB 5.
+Version 0.5.0 uses IndexedDB 5, preference schema 4 and backup format 4. Preferences, custom templates, checklists, notes and hashtag collections share a 10 MiB serialized payload budget; browser quota can be lower. Data is tied to the site's origin and browser profile and is not encrypted by the application. Version 0.5.0 adds a [separate invoice draft](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
 
 - Export backup downloads a dated JSON file containing validated saved application data, excluding temporary inputs, active timers, unsaved drafts and generated results. Keep backups private.
 - Import accepts supported formats 1–4, validates a local file up to 12 MiB, then requires confirmation before full atomic replacement. There is no merge.
@@ -47,7 +47,7 @@ Use isolated synthetic files and browser profiles for testing. Do not use privat
 
 Release verification is representative rather than exhaustive. Hosted backup inspection, physical-device and native media checks, additional native-browser and screen-reader checks, exhaustive Word fidelity, and in-place production upgrade and rollback remain limited or unverified. The [v0.4.0 acceptance record](TEST_PLAN.md#v040-release-acceptance) and [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness) define the scope and provenance.
 
-## Invoice draft in the development build
+## Invoice draft in v0.5.0
 
 IndexedDB version 5 adds a separate invoice draft store. Preference schema and backup format remain 4. The local draft can contain contact details and a logo of up to 5 MiB. It is not encrypted by the app. The draft and logo are excluded from JSON backups. Restoring a backup leaves the draft untouched. Clear All Data and the confirmed invoice reset remove it. Download the invoice PDF separately if it must be retained.
 

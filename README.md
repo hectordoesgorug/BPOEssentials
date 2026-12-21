@@ -4,7 +4,7 @@
 
 A free, account-free browser toolkit for BPO professionals, virtual assistants, freelancers and remote workers.
 
-**[Open BPO Essentials](https://bpo-essentials.vercel.app/)** — 44 utilities across eleven categories in the current development tree. See the [latest release](https://github.com/hectordoesgorug/BPOEssentials/releases/latest) and [changelog](CHANGELOG.md).
+**[Open BPO Essentials](https://bpo-essentials.vercel.app/)** — 44 utilities across eleven categories in v0.5.0. See the [latest release](https://github.com/hectordoesgorug/BPOEssentials/releases/latest) and [changelog](CHANGELOG.md).
 
 ## Get started
 
@@ -42,7 +42,7 @@ Preferences, favorites, visit history, saved notes, checklists, custom templates
 
 Version 0.4.0 uses IndexedDB, preference schema and backup format 4 and reads backup formats 1–4. Export a backup and close older tabs before upgrading. Older versions may not open the upgraded database or restore the newer backup. Preserve site data if rolling back; use a compatible build for recovery.
 
-The current development build adds a separate local invoice draft in IndexedDB 5. The draft is not encrypted by the app or included in backups. Download any invoice PDF you need to keep. Restoring a backup leaves the draft untouched, while Clear All Data removes it. Older builds cannot open the upgraded database.
+Version 0.5.0 adds a separate local invoice draft in IndexedDB 5. The draft is not encrypted by the app or included in backups. Download any invoice PDF you need to keep. Restoring a backup leaves the draft untouched, while Clear All Data removes it. Older builds cannot open the upgraded database.
 
 See [file and data safety](docs/FILE_SAFETY.md) for details.
 

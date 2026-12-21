@@ -2,6 +2,8 @@
 
 ## 0.5.0
 
+[Version 0.5.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published on December 21, 2026. See the [deployment record](docs/DEPLOYMENT.md#version-050-publication).
+
 - Use scanner-oriented SMS and floating-time event QR payloads.
 - Rename PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts. List Webcam Tester before Speaker and Headphone Tester in Diagnostics.
 - Remove the legacy hashtag disclosure from Settings while retaining backup compatibility.
