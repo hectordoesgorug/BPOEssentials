@@ -64,6 +64,80 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
+  .batch1-ribbon { display:flex; flex-wrap:wrap; gap:.3rem; border-bottom:1px solid var(--border); }
+  .batch1-ribbon button, .workbench .batch1-ribbon button {
+    min-height:2.75rem; padding:.45rem .75rem; border:0; border-bottom:3px solid transparent;
+    border-radius:.4rem .4rem 0 0; white-space:nowrap; color:var(--muted-foreground); background:transparent;
+  }
+  .batch1-ribbon button[aria-pressed=true], .workbench .batch1-ribbon button[aria-pressed=true] {
+    color:var(--foreground); border-bottom-color:var(--accent); font-weight:700; background:var(--selected);
+  }
+  .workbench .batch1-format-compact button {
+    min-height:2.25rem; min-width:2.25rem; padding:.25rem .5rem; white-space:nowrap;
+  }
+  .workbench button.text-action { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; white-space:nowrap; }
+  .workbench textarea.batch1-markdown-pane, .batch1-markdown-pane {
+    height:clamp(18rem,48vh,26rem); min-height:0; overflow-y:auto; resize:none;
+  }
+  .batch1-preview-pane { overflow:auto; border:1px solid var(--border); border-radius:.75rem; padding:.75rem; }
+  .batch1-download-menu {
+    position:absolute; right:0; top:calc(100% + .25rem); z-index:30; display:grid;
+    min-width:7rem; padding:.25rem; border:1px solid var(--control); border-radius:.6rem; background:var(--surface);
+  }
+  .workbench .batch1-download-menu button { white-space:nowrap; text-align:left; border:0; }
+  .workbench button.batch1-scale-swatch { width:100%; height:5rem; border:1px solid var(--control); }
+  .batch1-scale-item { position:relative; }
+  .batch1-scale-tooltip {
+    position:absolute; top:.4rem; left:50%; transform:translateX(-50%); z-index:2;
+    visibility:hidden; pointer-events:none; white-space:nowrap; padding:.2rem .4rem;
+    border-radius:.35rem; background:var(--foreground); color:var(--background); font-size:.75rem;
+  }
+  .batch1-scale-item:has(button:hover) .batch1-scale-tooltip,
+  .batch1-scale-item:focus-within .batch1-scale-tooltip { visibility:visible; }
+  .batch1-palette { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:hidden; border-radius:.8rem; }
+  .workbench .batch1-palette button {
+    color:inherit; background:transparent; border:0; min-height:2.25rem; padding:.4rem; border-radius:.4rem;
+  }
+  .workbench .batch1-palette button:hover, .workbench .batch1-palette button:focus-visible { background:rgb(127 127 127 / .25); }
+  .batch1-result-field, .workbench .batch1-result-field {
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:44px;
+    padding:.25rem .5rem; border:1px solid var(--control); border-radius:.5rem; background:var(--background);
+  }
+  .batch1-result-field output { min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  .batch1-result-row {
+    display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(2.5rem,.22fr) 2.5rem;
+    gap:.5rem; align-items:center; padding:.3rem 0; border-bottom:1px solid var(--border);
+  }
+  .batch1-result-number { text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .batch1-unit-symbol { color:var(--muted-foreground); font-size:.85rem; overflow-wrap:anywhere; }
+  .workbench button.batch1-icon-copy { width:2.5rem; height:2.5rem; min-height:2.5rem; display:grid; place-items:center; padding:0; }
+  .batch1-handoff-document { border:1px solid var(--border); border-radius:.75rem; padding:1rem; display:grid; gap:1rem; }
+  .batch1-handoff-document > section { border-top:1px solid var(--border); padding-top:.75rem; display:grid; gap:.65rem; }
+  .batch1-handoff-document h2 { font-size:1.4rem; font-weight:700; }
+  .batch1-handoff-document h3 { font-size:1.05rem; font-weight:650; }
+  .batch1-handoff-document dt, .handoff-detail h4 { font-size:.85rem; font-weight:600; color:var(--muted-foreground); }
+  .batch1-handoff-document dd, .handoff-detail p { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .batch1-handoff-metadata { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.75rem; }
+  .handoff-print { display:none; }
+  @media (max-width:40rem) {
+    .batch1-palette { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .batch1-result-row { gap:.25rem; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2rem 2.5rem; }
+    .workbench .batch1-format-compact button { min-height:2.75rem; min-width:2.75rem; }
+  }
+  @media print {
+    body:has(> .handoff-print) > :not(.handoff-print) { display:none !important; }
+    body:has(> .handoff-print) { margin:0 !important; background:white !important; color:black !important; color-scheme:light; }
+    .handoff-print { display:block !important; color:black; background:white; page:handoff; }
+    .handoff-print .batch1-handoff-document { display:block; padding:0; border:0; color:black; background:white; }
+    .handoff-print .batch1-handoff-document > section { display:block; margin-top:1rem; border-color:#bbb; }
+    .handoff-print .batch1-handoff-document :is(h2,h3,h4,dt,dd,p) { color:black; }
+    .handoff-print :is(h2,h3,h4) { break-after:avoid; }
+    .handoff-print .handoff-print-metadata > div { display:table; width:100%; border-bottom:1px solid #ccc; }
+    .handoff-print .handoff-print-metadata :is(dt,dd) { display:table-cell; padding:.35rem .5rem; }
+    .handoff-print .handoff-print-metadata dt { width:30%; font-weight:700; }
+    .handoff-print .handoff-detail { margin-top:.75rem; }
+    @page handoff { margin:18mm; }
+  }
   .workbench textarea.text-editor.batch1-editor { min-height: 18rem; }
   .markdown-preview { display: grid; gap: .75rem; }
   .markdown-preview h1 { font-size: 1.75rem; font-weight: 700; }

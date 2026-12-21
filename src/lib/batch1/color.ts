@@ -34,4 +34,8 @@ export function representations(c:Color){
     HSL:`hsl(${n(c.h)}, ${n(c.s)}%, ${n(c.l)}%${c.a<1?" / "+n(c.a):""})`,
     HSV:`hsv(${n(c.h)}, ${n(s)}%, ${n(v)}%${c.a<1?" / "+n(c.a):""})`,"CSS var":"--color: "+(c.a<1?hex(c,true):hex(c))+";"};
 }
-export function ink(c:Color){const [r,g,b]=rgb(c);return .2126*r+.7152*g+.0722*b>150?"#111111":"#ffffff";}
+export function ink(c:Color){
+  const [r,g,b]=rgb(c).map(n=>{const v=n/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+  const luminance=.2126*r+.7152*g+.0722*b;
+  return (luminance+.05)/.05 >= 1.05/(luminance+.05)?"#000000":"#ffffff";
+}

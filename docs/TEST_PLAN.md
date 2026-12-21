@@ -1,5 +1,15 @@
 # Test plan
 
+## Batch 1 polishing verification
+
+Local checks cover the Markdown Editor, Stylized Text, Color Picker, Unit Converter and shift handoff generator. The focused Chromium suite exercises keyboard menu navigation, pane synchronization, all style labels, clipboard feedback and handoff printing. The full Chromium suite also covers Notes, Lorem Ipsum Generator and Invoice Generator.
+
+The final local run passed `npm run lint`, `npm run typecheck`, `npm run test -- --reporter=dot` (353 tests in 35 files), and `npm run build`. `npm run test:e2e -- --workers=3 --reporter=dot` passed 804 Chromium tests with no failures or skips. The focused `npm run test:e2e -- tests/batch1.spec.ts tests/batch1-polish.spec.ts --workers=2 --reporter=dot` passed 30 tests before the final foreground contrast adjustment. Earlier focused runs exposed ambiguous test selectors, which were corrected. The full run emitted the existing PDF.js standard-font and Node color-environment warnings.
+
+Responsive inspection sampled 360, 768, 1,280 and 1,800 px in Light and Dark themes. No horizontal page overflow was measured. The Markdown panes stack at narrow widths, ribbons wrap, and the handoff form stacks above its preview. A synthetic five-page Chromium print PDF retained the final line and excluded navigation. Keyboard formatting and undo were checked in Chromium.
+
+Native print dialogs, physical printers, screen readers and native Safari and Firefox remain unverified. Clipboard permission behavior depends on the browser and operating system.
+
 ## Version 0.6.0 development verification
 
 Local verification used Node.js 26.13.0 and npm 11.20.0. The package version remains 0.5.0.

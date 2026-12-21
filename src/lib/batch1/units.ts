@@ -23,6 +23,12 @@ const unitNames:Record<string,string>={
   px:"Pixel",rem:"Root em",em:"Element em",pt:"Point",pc:"Pica"
 };
 export function unitLabel(unit:string){return unitNames[unit]?`${unitNames[unit]} (${unit})`:unit;}
+export function unitName(unit:string){return unitNames[unit]??unit;}
+export function displayNumber(value:string){
+  if(/[eE]/.test(value))return value;
+  const [whole,fraction]=value.split(".");
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(fraction===undefined?"":"."+fraction);
+}
 export function convertUnit(family: Family, value: number, from: string, to: string, root=16, element=16) {
   if (!Number.isFinite(value)) throw Error("Enter a finite number.");
   const units: [string,number][] = families[family];

@@ -13,7 +13,7 @@ test("Markdown previews safely and exports real documents",async({page})=>{
   for(const format of ["PDF","DOCX"]){
     await page.getByRole("button",{name:"Download format"}).click();
     const pending=page.waitForEvent("download");
-    await page.getByRole("button",{name:format,exact:true}).click();
+    await page.getByRole("menuitem",{name:format,exact:true}).click();
     const file=await pending, bytes=await readFile((await file.path())!);
     if(format==="PDF")expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(0);
     else{
@@ -53,11 +53,13 @@ test("unit conversions and shift handoff update live",async({page})=>{
   await page.getByLabel("Source value").fill("255");
   await expect(page.getByText("11111111",{exact:true})).toBeVisible();
   await page.goto("/tools/shift-handoff-generator");
+  await page.getByRole("tab",{name:"Handover Information"}).click();
   await page.getByLabel("Completed Tasks").fill("Closed tickets");
-  await expect(page.getByText(/Completed Tasks: Closed tickets/)).toBeVisible();
-  await expect(page.getByText(/Pending Tasks:/)).toHaveCount(0);
+  await expect(page.getByRole("article").getByText("Closed tickets",{exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Pending Tasks"})).toHaveCount(0);
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
+  await page.getByRole("tab",{name:"Handover Information"}).click();
   await expect(page.getByLabel("Completed Tasks")).toHaveValue("");
 });
 

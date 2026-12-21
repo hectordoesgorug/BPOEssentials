@@ -1,8 +1,9 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { Pipette, Copy as CopyIcon, Lock, Unlock } from "lucide-react";
+import { Pipette, Lock, Unlock } from "lucide-react";
 import { TextWorkspace } from "@/components/text-workspace";
 import { Panel, Copy } from "@/components/workbench";
+import { IconCopy, ModeRibbon } from "./polish-controls";
 import { useToolReset } from "@/components/batch4/use-tool-reset";
 import { type Color, fromHex, hex, representations, hue, harmonies, harmony, scale, steps, cssName, randomColor, ink } from "@/lib/batch1/color";
 const initial:Color={h:225,s:100,l:74,a:1};
@@ -23,8 +24,7 @@ export default function ColorPicker(){
     <div className="h-24 rounded border border-control" style={{backgroundColor:hex(c,c.a<1)}}/>
     <div className="flex flex-wrap items-center justify-between gap-1"><Copy value={hex(c,c.a<1)} label={hex(c,c.a<1)}/><button onClick={()=>select(c)}>Use</button></div>
   </div>;
-  return <TextWorkspace id="color-picker"><div className="actions mb-4" role="group" aria-label="Color modes">
-    {["Convert","Harmonies","Scale","Palette generator"].map(m=><button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m}</button>)}</div>
+  return <TextWorkspace id="color-picker"><div className="mb-4"><ModeRibbon label="Color modes" options={["Convert","Harmonies","Scale","Palette generator"]} value={mode} onChange={setMode}/></div>
     {mode==="Convert"&&<Panel>
       <div className="grid gap-4 md:grid-cols-2"><div className="grid gap-3">
         <div className="h-36 rounded border border-control" style={{backgroundColor:hex(color,color.a<1)}}/>
@@ -44,11 +44,15 @@ export default function ColorPicker(){
       {!cssName(prefix)&&<p role="alert">Use a letter followed by letters, numbers, hyphens or underscores.</p>}
       {cssName(prefix)&&<div className="actions"><Copy label="Copy CSS variables" value={css(shades,prefix)}/>
         <Copy label="Copy Tailwind" value={"@theme {\n"+css(shades,prefix).replaceAll("--"+prefix,"--color-"+prefix)+"\n}"}/></div>}
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{shades.map((c,i)=><div key={i}><div className="h-20 rounded" style={{backgroundColor:hex(c)}}/><span>{steps[i]}</span><Copy value={hex(c)}/></div>)}</div></Panel>}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{shades.map((c,i)=><div key={i} className="batch1-scale-item grid min-w-0 gap-1 text-center">
+        <button type="button" className="batch1-scale-swatch" style={{backgroundColor:hex(c)}}
+          aria-label={"Copy scale step "+steps[i]+" "+hex(c)} onClick={async()=>{try{await navigator.clipboard.writeText(hex(c));setStatus("Copied "+hex(c));}catch{setStatus("Copy blocked.");}}}/>
+        <span className="batch1-scale-tooltip" aria-hidden>{hex(c)}</span>
+        <span>{steps[i]}</span></div>)}</div></Panel>}
     {mode==="Palette generator"&&<Panel><div className="actions"><button onClick={()=>setPalette(p=>p.map((c,i)=>locks[i]?c:randomColor()))}>Generate</button><Copy label="Copy CSS" value={css(palette,"color",true)}/></div>
-      <div className="grid gap-1 sm:grid-cols-5">{palette.map((c,i)=><div key={i} className="grid min-h-32 content-end gap-2 rounded p-3" style={{backgroundColor:hex(c),color:ink(c)}}>
+      <div className="batch1-palette">{palette.map((c,i)=><div key={i} className="grid min-h-40 content-end justify-items-center gap-2 p-2" style={{backgroundColor:hex(c),color:ink(c)}}>
         <button aria-label={(locks[i]?"Unlock":"Lock")+" color "+(i+1)} aria-pressed={locks[i]} onClick={()=>setLocks(l=>l.map((v,j)=>j===i?!v:v))}>{locks[i]?<Lock size={18}/>:<Unlock size={18}/>}</button>
-        <button onClick={()=>void navigator.clipboard.writeText(hex(c)).then(()=>setStatus("Copied"),()=>setStatus("Copy blocked."))}><CopyIcon size={16}/> {hex(c)}</button></div>)}</div></Panel>}
-    <p role="status">{status}</p>
+        <div className="flex items-center justify-center gap-1"><span className="text-xs">{hex(c)}</span><IconCopy value={hex(c)} label={"Copy color "+(i+1)} onError={setStatus}/></div></div>)}</div></Panel>}
+    <p className="min-h-5 text-sm text-muted-foreground" role="status">{status}</p>
   </TextWorkspace>;
 }

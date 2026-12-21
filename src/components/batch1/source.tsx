@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Upload, Trash2 } from "lucide-react";
+import { Upload, RotateCcw } from "lucide-react";
 import { readSource, textLimit } from "@/lib/batch1/source";
 
 export function SourceControls({onChange,clear}:{onChange:(v:string)=>void;clear:()=>void}) {
@@ -14,7 +14,7 @@ export function SourceControls({onChange,clear}:{onChange:(v:string)=>void;clear
         try {const text=await readSource(file);if(id===request.current)onChange(text);}
         catch(err){if(id===request.current)setError(err instanceof Error?err.message:"Import failed.");}
       }}/></label>
-    <button type="button" onClick={()=>{request.current++;setError("");clear();}}><Trash2 size={16} aria-hidden/> Clear</button>
+    <button type="button" className="text-action text-muted-foreground hover:bg-hover" onClick={()=>{request.current++;setError("");clear();}}><RotateCcw size={16} aria-hidden/> Clear</button>
     {error&&<span role="alert" className="text-error">{error}</span>}
   </div>;
 }

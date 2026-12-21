@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { convertUnit, convertBase, families, formatNumber, type Family } from "./units";
 import { styles, stylize } from "./stylize";
 import { generateLorem } from "./lorem";
-import { fromHex, hex, harmony, scale, steps, cssName, representations } from "./color";
+import { fromHex, hex, harmony, scale, steps, cssName, representations, ink } from "./color";
 import { inlineMarkdown, parseMarkdown, plainMarkdown, safeUrl } from "./markdown";
 
 test.each([
@@ -52,6 +52,9 @@ test("lorem counts, opening, wrapping and limits",()=>{
   expect(generateLorem("Words",10,false,1)).not.toBe(generateLorem("Words",10,false,2));
 });
 test("color conversion, alpha and generated scales",()=>{
+  expect(ink(fromHex("#969696")!)).toBe("#000000");
+  expect(ink(fromHex("#555555")!)).toBe("#ffffff");
+  expect(ink(fromHex("#0000ff")!)).toBe("#ffffff");
   const c=fromHex("#7b9cff80")!;
   expect(hex(c,true)).toBe("#7b9cff80");
   expect(fromHex("invalid")).toBeUndefined();

@@ -4,6 +4,7 @@
 
 - Add Markdown Editor, Stylized Text, Lorem Ipsum Generator, Color Picker, Unit Converter and the shift handoff generator.
 - Extend Notes formatting and place the invoice form before its preview.
+- Refine Markdown editing, Unicode style selection, color palettes, unit conversion and the shift handoff preview. Add email-format copying and browser printing for handoff notes.
 
 ## 0.5.0
 

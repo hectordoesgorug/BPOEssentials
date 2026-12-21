@@ -56,11 +56,11 @@ const extras=[
   ["Emoji","😊",Smile],["Heading ID","### Heading {#custom-id}",Hash],["Footnote","[^1]\n\n[^1]: Footnote",Footprints],
   ["Definition list","Term\n: Definition",BookOpen]
 ] as const;
-export function FormattingBar({apply,insert}:{apply:(f:Format)=>void;insert:(text:string)=>void}){
+export function FormattingBar({apply,insert,compact=false}:{apply:(f:Format)=>void;insert:(text:string)=>void;compact?:boolean}){
   const [open,setOpen]=useState(false);
   const menu=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{if(open)menu.current?.querySelector("button")?.focus();},[open]);
-  return <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Text formatting">
+  return <div className={`flex flex-wrap items-center gap-1 ${compact?"batch1-format-compact":""}`} role="toolbar" aria-label="Text formatting">
     {([["h1","H1","Heading 1"],["h2","H2","Heading 2"],["normal","Aa","Normal text"],["bold","B","Bold"],["italic","I","Italic"],["underline","U","Underline"],["bullets",<List size={17} key="list"/>,"Bulleted list"]] as const).map(([f,label,title])=>
       <button key={f} type="button" aria-label={title} title={title} onMouseDown={e=>e.preventDefault()} onClick={()=>apply(f)}>{label}</button>)}
     <div className="relative" ref={menu} onKeyDown={e=>{if(e.key==="Escape"){setOpen(false);menu.current?.querySelector("button")?.focus();}}}>
