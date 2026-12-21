@@ -9,6 +9,15 @@ function Inline({ text }: { text: string }) {
       part.style === "underline" ? <u key={i}>{part.text}</u> : <span key={i}>{part.text}</span>)}</>;
 }
 
+export function FormattedNote({value}:{value:string}) {
+  return <div className="rounded border p-3 whitespace-pre-wrap break-words">
+    {value.split("\n").map((line, i) => line.startsWith("# ") ? <h2 key={i} className="text-2xl font-bold"><Inline text={line.slice(2)}/></h2> :
+      line.startsWith("## ") ? <h3 key={i} className="text-xl font-semibold"><Inline text={line.slice(3)}/></h3> :
+        /^[-*] /.test(line) ? <div key={i} className="pl-4">• <Inline text={line.slice(2)}/></div> :
+          <div key={i}>{line ? <Inline text={line}/> : <br/>}</div>)}
+  </div>;
+}
+
 export function NoteBody({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [preview, setPreview] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -38,12 +47,8 @@ export function NoteBody({ value, onChange }: { value: string; onChange: (value:
       </div>}
       <button type="button" onClick={() => setPreview(!preview)}>{preview ? "Edit note" : "Preview"}</button>
     </div>
-    {preview ? <div aria-label="Formatted note preview" className="min-h-72 rounded border p-3 whitespace-pre-wrap break-words">
-      {value.split("\n").map((line, i) => line.startsWith("# ") ? <h2 key={i} className="text-2xl font-bold"><Inline text={line.slice(2)}/></h2> :
-        line.startsWith("## ") ? <h3 key={i} className="text-xl font-semibold"><Inline text={line.slice(3)}/></h3> :
-          /^[-*] /.test(line) ? <div key={i} className="pl-4">• <Inline text={line.slice(2)}/></div> :
-            <div key={i}>{line ? <Inline text={line}/> : <br/>}</div>)}
-    </div> : <label>Note body<textarea ref={input} className="h-72" maxLength={200000} value={value} onChange={e => onChange(e.target.value)}/></label>}
+    {preview ? <div aria-label="Formatted note preview" className="min-h-72"><FormattedNote value={value}/></div> :
+      <label>Note body<textarea ref={input} className="h-72" maxLength={200000} value={value} onChange={e => onChange(e.target.value)}/></label>}
     <small>Use # or ## for headings, **bold**, *italic*, ++underline++ and - for bullets. Formatting remains in the text.</small>
   </div>;
 }

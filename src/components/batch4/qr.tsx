@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Type, Link, Wifi, Mail, Phone, MessageSquare, Contact, CalendarDays, Bitcoin } from "lucide-react";
 import { Segmented } from "@/components/segmented";
 import { button, field, Panel, Check, Select, CopyButton, message } from "./shared";
-import { emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
+import { contactFields, qrTypes, emptyQrFields, qrPayload, encodeQr, qrGeometry, qrSvg, qrContrast, qrLuminance, drawQr, decodeQr, safeWebUrl, type QrFields, type QrType, type QrLevel, type QrMatrix } from "@/lib/qr";
 import { downloadFile } from "@/lib/batch3/files";
+import { Picker } from "../batch3/shared";
 
 type ScanResult = { text: string; multiple: boolean };
+const typeIcons=[Type,Link,Wifi,Mail,Phone,MessageSquare,Contact,CalendarDays,Bitcoin];
 
 function QrResult({ result }: { result: ScanResult }) {
   const url = safeWebUrl(result.text);
@@ -24,9 +27,15 @@ function GenerateQr() {
   const [size, setSize] = useState("512"), [quiet, setQuiet] = useState("4");
   const [encoded, setEncoded] = useState<{ key: string; matrix?: QrMatrix; error?: string }>();
   const [status, setStatus] = useState("");
+  const exportGeneration=useRef(0);
   let payload = "", validation = "";
   try { payload = qrPayload(type, fields); } catch (error) { validation = message(error); }
   const key = JSON.stringify([payload, level]);
+  useEffect(()=>{
+    const generation=exportGeneration;
+    generation.current++;
+    return()=>{generation.current++;};
+  },[key]);
   useEffect(() => {
     if (!payload) return;
     let live = true;
@@ -50,9 +59,11 @@ function GenerateQr() {
       if (format === "svg") {
         downloadFile({ name: "qr-code.svg", file: new Blob([qrSvg(matrix, Number(quiet), Number(size), foreground, background)], { type: "image/svg+xml" }) });
       } else {
+        const generation=exportGeneration.current;
         const canvas = document.createElement("canvas");
         drawQr(canvas, matrix, Number(quiet), Number(size), foreground, background);
         canvas.toBlob(blob => {
+          if(generation!==exportGeneration.current)return;
           if (blob) downloadFile({ name: "qr-code.png", file: blob });
           else setStatus("PNG export failed.");
         }, "image/png");
@@ -61,7 +72,12 @@ function GenerateQr() {
   }
   return <>
     <Panel title="QR content">
-      <Segmented label="Content type" value={type} options={["Text", "URL", "Wi-Fi", "Email", "Telephone"]} onChange={v => { setType(v); setStatus(""); }} />
+      <div role="group" aria-label="Content type" className="@container"><div className="grid grid-cols-2 gap-2 @[22rem]:grid-cols-3">
+        {qrTypes.map((value,i)=>{const Icon=typeIcons[i];return <button type="button" key={value} aria-pressed={type===value}
+          className={"text-action border "+(type===value?"border-accent bg-selected text-accent":"border-control bg-surface hover:bg-hover")} onClick={()=>{
+            setType(value);setStatus("");
+          }}><Icon size={18} aria-hidden/> {value}</button>;})}
+      </div></div>
       {type === "Text" && input("text", "Plain text", true)}
       {type === "URL" && input("url", "Website URL")}
       {type === "Wi-Fi" && <>
@@ -71,6 +87,16 @@ function GenerateQr() {
       </>}
       {type === "Email" && <>{input("email", "Email address")}{input("subject", "Subject (optional)")}{input("body", "Message (optional)", true)}</>}
       {type === "Telephone" && input("telephone", "Telephone number")}
+      {type==="SMS"&&<>{input("smsPhone","Phone number")}{input("smsMessage","Message (optional)",true)}</>}
+      {type==="vCard"&&<div className="@container"><div className="grid gap-3 @[32rem]:grid-cols-2 @[48rem]:grid-cols-3">
+        {contactFields.map(([name,label])=><div key={name}>{input(name,label)}</div>)}
+      </div></div>}
+      {type==="Event"&&<>{input("eventName","Event name")}{input("eventLocation","Location (optional)")}
+        <p className="text-sm text-muted-foreground">Dates and times are local to the receiving device.</p>
+        {(["eventStart","eventEnd"] as const).map(name=><label key={name}>{name==="eventStart"?"Start date and time":"End date and time"}
+          <input type="datetime-local" value={fields[name]} onChange={e=>change(name,e.target.value)}/></label>)}</>}
+      {type==="Bitcoin"&&<>{input("bitcoinAddress","Bitcoin address")}{input("bitcoinAmount","Amount (BTC, optional)")}
+        <p className="text-sm text-muted-foreground">Address syntax is checked. Checksum, ownership and recipient identity are unverified.</p></>}
     </Panel>
     <Panel title="Appearance">
       <div className="grid min-w-0 gap-6 md:grid-cols-2">
@@ -113,24 +139,24 @@ async function scanFile(file: Blob) {
 
 function ScanQr() {
   const [result, setResult] = useState<ScanResult | null>(null), [status, setStatus] = useState("");
+  const [filename,setFilename]=useState("");
   const request = useRef(0);
   useEffect(() => () => { request.current++; }, []);
   async function scan(file?: Blob) {
     if (!file) return;
-    const id = ++request.current; setResult(null); setStatus("Scanning…");
+    const id = ++request.current; setStatus("Scanning…");
     try {
       const found = await scanFile(file);
-      if (id === request.current) { setResult(found); setStatus(found ? "Code found." : "No QR code found. Try a clearer image."); }
+      if (id === request.current) { setFilename(file instanceof File?file.name:"QR image");setResult(found); setStatus(found ? "Code found." : "No QR code found. Try a clearer image."); }
     } catch (error) { if (id === request.current) setStatus(message(error)); }
   }
   return <>
     <Panel title="Scan an image">
       <p>A scan may return only one code from an image.</p>
-      <div className="rounded-lg border border-dashed p-4" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); void scan(e.dataTransfer.files[0]); }}>
-        <label className="grid gap-2">Upload or drop a QR image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => { void scan(e.target.files?.[0]); e.target.value = ""; }} /></label>
-      </div>
+      <Picker label="QR image" accepted={!!filename} action="Replace image" accept="image/png,image/jpeg,image/webp" onFiles={files=>void scan(files[0])}/>
+      {filename&&<p className="break-all">{filename}</p>}
       <div className="flex flex-wrap gap-2">
-        <button className={button} onClick={() => { request.current++; setResult(null); setStatus("Scan cancelled or cleared."); }}>Cancel or clear</button></div>
+        <button className={button} onClick={() => { request.current++; setResult(null);setFilename(""); setStatus("Scan cancelled or cleared."); }}>Cancel or clear</button></div>
       <p role="status">{status}</p>
     </Panel>
     {result && <QrResult result={result} />}

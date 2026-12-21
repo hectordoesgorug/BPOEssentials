@@ -1,12 +1,67 @@
-export type QrType = "Text" | "URL" | "Wi-Fi" | "Email" | "Telephone";
+export const qrTypes = ["Text","URL","Wi-Fi","Email","Telephone","SMS","vCard","Event","Bitcoin"] as const;
+export type QrType = typeof qrTypes[number];
 export type QrLevel = "L" | "M" | "Q" | "H";
-export type QrFields = { text: string; url: string; ssid: string; password: string; security: string; hidden: boolean; email: string; subject: string; body: string; telephone: string };
-export const emptyQrFields: QrFields = { text: "", url: "", ssid: "", password: "", security: "WPA", hidden: false, email: "", subject: "", body: "", telephone: "" };
+export const contactFields = [
+  ["firstName","First name"],["lastName","Last name"],["organization","Organization"],["position","Position (Work)"],
+  ["workPhone","Phone (Work)"],["homePhone","Phone (Private)"],["mobilePhone","Phone (Mobile)"],
+  ["workFax","Fax (Work)"],["homeFax","Fax (Private)"],["contactEmail","Email"],["website","Website"],
+  ["street","Street"],["zip","ZIP code"],["city","City"],["state","State"],["country","Country"],
+] as const;
+type ContactField = typeof contactFields[number][0];
+export type QrFields = Record<ContactField,string> & { text: string; url: string; ssid: string; password: string; security: string; hidden: boolean; email: string; subject: string; body: string; telephone: string;
+  smsPhone:string; smsMessage:string; eventName:string; eventLocation:string; eventStart:string; eventEnd:string; bitcoinAddress:string; bitcoinAmount:string };
+export const emptyQrFields: QrFields = { text: "", url: "", ssid: "", password: "", security: "WPA", hidden: false, email: "", subject: "", body: "", telephone: "",
+  firstName:"",lastName:"",organization:"",position:"",workPhone:"",homePhone:"",mobilePhone:"",workFax:"",homeFax:"",
+  contactEmail:"",website:"",street:"",zip:"",city:"",state:"",country:"",smsPhone:"",smsMessage:"",
+  eventName:"",eventLocation:"",eventStart:"",eventEnd:"",bitcoinAddress:"",bitcoinAmount:"" };
 export function safeWebUrl(value: string) {
   try {
     const url = new URL(value);
     return (url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password ? url.href : null;
   } catch { return null; }
+}
+function phoneNumber(value:string) {
+  const phone=value.trim();
+  if (!/^\+?[\d ()-]{3,30}$/.test(phone) || !/\d/.test(phone)) throw Error("Enter a valid telephone number.");
+  return phone.replace(/[ ()-]/g,"");
+}
+function emailAddress(value:string) {
+  const address=value.trim();
+  if (!/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(address)) throw Error("Enter a valid email address.");
+  return address;
+}
+function validateText(value:string) {
+  if (Array.from(value).some(char => {
+    const code = char.charCodeAt(0);
+    return (code < 32 && code !== 10 && code !== 13) || code === 127;
+  })) throw Error("Control characters are not supported.");
+}
+function escapeContent(value:string) {
+  validateText(value);
+  return value.replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
+}
+function foldLines(lines:string[]) {
+  const encoder=new TextEncoder();
+  return lines.map(line=>{
+    let result="",length=0;
+    for (const char of line) {
+      const bytes=encoder.encode(char).length;
+      if(length+bytes>75){result+="\r\n ";length=1;}
+      result+=char;length+=bytes;
+    }
+    return result;
+  }).join("\r\n")+"\r\n";
+}
+function floatingCalendarTime(value:string) {
+  const match=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?$/.exec(value);
+  if(!match) throw Error("Enter a valid local date and time.");
+  const [,y,m,d,h,min,sec="00"]=match;
+  const year=Number(y),month=Number(m),day=Number(d);
+  const leap=year%4===0&&(year%100!==0||year%400===0);
+  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  if(year<1||month<1||month>12||day<1||day>days[month-1]||Number(h)>23||Number(min)>59||Number(sec)>59)
+    throw Error("This local date or time does not exist.");
+  return y+m+d+"T"+h+min+sec;
 }
 export function qrPayload(type: QrType, f: QrFields) {
   if (type === "Text") { if (!f.text.trim()) throw Error("Enter text."); return f.text; }
@@ -26,9 +81,45 @@ export function qrPayload(type: QrType, f: QrFields) {
     if (f.body) query.set("body", f.body);
     return "mailto:" + encodeURIComponent(address).replace("%40", "@") + (query.size ? "?" + query.toString().replace(/\+/g, "%20") : "");
   }
-  const phone = f.telephone.trim();
-  if (!/^\+?[\d ()-]{3,30}$/.test(phone) || !/\d/.test(phone)) throw Error("Enter a valid telephone number.");
-  return "tel:" + phone.replace(/[ ()-]/g, "");
+  if(type==="Telephone")return "tel:"+phoneNumber(f.telephone);
+  if(type==="SMS"){
+    validateText(f.smsMessage);
+    return "SMSTO:"+phoneNumber(f.smsPhone)+":"+f.smsMessage;
+  }
+  if(type==="vCard"){
+    if(!f.firstName.trim()&&!f.lastName.trim())throw Error("Enter a first or last name.");
+    const e=(value:string)=>escapeContent(value.trim());
+    const lines=["BEGIN:VCARD","VERSION:3.0","N:"+e(f.lastName)+";"+e(f.firstName)+";;;",
+      "FN:"+e([f.firstName.trim(),f.lastName.trim()].filter(Boolean).join(" "))];
+    if(f.organization.trim())lines.push("ORG:"+e(f.organization));
+    if(f.position.trim())lines.push("TITLE:"+e(f.position));
+    for(const [key,kind] of [["workPhone","WORK,VOICE"],["homePhone","HOME,VOICE"],["mobilePhone","CELL,VOICE"],["workFax","WORK,FAX"],["homeFax","HOME,FAX"]] as const)
+      if(f[key].trim())lines.push("TEL;TYPE="+kind+":"+phoneNumber(f[key]));
+    if(f.contactEmail.trim())lines.push("EMAIL:"+e(emailAddress(f.contactEmail)));
+    if(f.website.trim()){const url=safeWebUrl(f.website.trim());if(!url)throw Error("Enter a valid HTTP or HTTPS website.");lines.push("URL:"+e(url));}
+    if([f.street,f.city,f.state,f.zip,f.country].some(v=>v.trim()))
+      lines.push("ADR:;;"+[f.street,f.city,f.state,f.zip,f.country].map(e).join(";"));
+    return foldLines([...lines,"END:VCARD"]);
+  }
+  if(type==="Event"){
+    if(!f.eventName.trim())throw Error("Enter an event name and valid start and end times.");
+    const start=floatingCalendarTime(f.eventStart),end=floatingCalendarTime(f.eventEnd);
+    if(end<=start)throw Error("End must be later than start.");
+    const lines=["BEGIN:VEVENT","SUMMARY:"+escapeContent(f.eventName.trim())];
+    if(f.eventLocation.trim())lines.push("LOCATION:"+escapeContent(f.eventLocation.trim()));
+    return [...lines,"DTSTART:"+start,"DTEND:"+end,"END:VEVENT",""].join("\n");
+  }
+  if(type==="Bitcoin"){
+    const address=f.bitcoinAddress;
+    const legacy=/^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/.test(address);
+    const lower=address.toLowerCase(),bech=/^bc1[qp][ac-hj-np-z02-9]{9,86}$/.test(lower) &&
+      (address===lower||address===address.toUpperCase());
+    if(!legacy&&!bech)throw Error("Enter a supported Bitcoin mainnet address. Only syntax is checked.");
+    const amount=f.bitcoinAmount;
+    if(amount&&!/^\d{1,16}(?:\.\d{1,8})?$/.test(amount))throw Error("Enter a decimal BTC amount with at most eight decimal places.");
+    return "bitcoin:"+address+(amount?"?amount="+amount:"");
+  }
+  throw Error("Unsupported QR content type.");
 }
 
 export type QrMatrix = boolean[][];

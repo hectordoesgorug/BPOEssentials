@@ -22,9 +22,9 @@ test("tool resets preserve global settings, unrelated preferences and shared ima
 test("only owned stores and preferences are reset", () => {
   expect(tools.filter(t => resetStore(t.id)).map(t => [t.id, resetStore(t.id)])).toEqual([
     ["communication-templates", "templates"], ["daily-checklist", "checklists"],
-    ["notes", "notes"], ["hashtag-organizer", "hashtagCollections"],
+    ["notes", "notes"],
   ]);
-  expect(tools.filter(t => hasToolStorage(t.id))).toHaveLength(12);
+  expect(tools.filter(t => hasToolStorage(t.id))).toHaveLength(11);
   const state = defaults();
   expect(resetPreferences(state, "image-compressor")).toBe(state);
   expect(resetPreferences(state, "unknown")).toBe(state);

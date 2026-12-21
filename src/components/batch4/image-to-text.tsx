@@ -114,9 +114,8 @@ export function ImageToText() {
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
       <Panel className="content-start">
         <h2 className="text-lg font-semibold">Source image</h2>
-        <Picker label={source?"Replace image":"Source image"} accept="image/jpeg,image/png,image/webp" onFiles={load}>
-          <p className="text-sm text-muted-foreground">JPEG, PNG or WebP · 25 MiB · {ocrPixels(mobile).pixels/1e6} MP limit</p>
-        </Picker>
+        <p className="text-sm text-muted-foreground">JPEG, PNG or WebP · 25 MiB · {ocrPixels(mobile).pixels/1e6} MP limit</p>
+        {!source&&<Picker label="Source image" accept="image/jpeg,image/png,image/webp" onFiles={load}/>}
         {source&&<>
           <p className="break-all">{source.file.name} · {source.bitmap.width} × {source.bitmap.height}</p>
           <div className="relative w-fit max-w-full">
@@ -138,7 +137,7 @@ export function ImageToText() {
             </div>
             {!valid&&<p role="alert">Choose a nonempty region inside the image.</p>}
           </>}
-          <button onClick={()=>{job.reset();setSource(undefined);setOutput("");setRaw("");setConfidence(undefined);dirty.current=false;setProgress(undefined);}}>Remove image</button>
+
         </>}
         <p className="text-sm text-muted-foreground">Recognition works best on clear printed text. Handwriting and complex layouts may be inaccurate.</p>
       </Panel>

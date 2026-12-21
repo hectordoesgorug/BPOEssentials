@@ -21,7 +21,7 @@ export async function pdfWork(task:PdfTask,signal:AbortSignal,report?:(message:s
       finish();
       void import("./pdf-core").then(module=>module.processPdf(task,signal,report)).then(resolve,reject);
     };
-    worker.postMessage(task);
+    try{worker.postMessage(task);}catch(error){finish();reject(error);}
   });
 }
 

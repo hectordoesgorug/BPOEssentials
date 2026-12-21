@@ -25,12 +25,12 @@ test("credential and navigation consent reset on batch changes",async({page})=>{
   const cred=page.getByRole("checkbox",{name:/acknowledge Content Credentials loss/});
   await nav.check();await page.getByRole("button",{name:"Remove navigation and continue"}).click();
   await cred.check();await page.getByRole("button",{name:"Remove credentials and continue"}).click();
-  await expect(page.getByRole("button",{name:"Merge and Download"})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Merge & Download"})).toBeDisabled();
   await page.getByLabel("PDF documents").setInputFiles(await fixture());
   await expect(page.getByText("2 files · 4 pages")).toBeVisible();
   await expect(nav).not.toBeChecked();await expect(cred).not.toBeChecked();
-  await expect(page.getByRole("button",{name:"Merge and Download"})).toBeDisabled();
-  page.once("dialog",d=>d.accept());await page.getByRole("button",{name:"Clear",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Merge & Download"})).toBeDisabled();
+  await page.getByRole("button",{name:"Clear",exact:true}).click();
   await expect(cred).toHaveCount(0);
 });
 
@@ -41,9 +41,9 @@ test("converter selects original pages and names ZIP entries",async({page})=>{
   await page.getByLabel("File name").fill("custom.zip");
   const second=page.getByRole("button",{name:"Select page 2"});
   await second.click();await page.getByRole("button",{name:"Select page 1"}).click();
-  await expect(page.getByRole("button",{name:"Convert and Download"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Convert & Download"})).toBeDisabled();
   await second.click();await page.getByRole("button",{name:"Select page 1"}).click();
-  const [d]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Convert and Download"}).click()]);
+  const [d]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Convert & Download"}).click()]);
   expect(d.suggestedFilename()).toBe("custom.zip");
   expect(Object.keys(unzipSync(await readFile(await d.path())))).toEqual(["custom-page-01.png","custom-page-02.png"]);
 });
@@ -72,7 +72,7 @@ test("text and date placements can be edited on a rotated cropped page",async({p
   await page.getByLabel("PDF document").setInputFiles({name:"signed.pdf",mimeType:"application/pdf",buffer:bytes});
   await page.getByRole("radio",{name:"Screen"}).check();
   await page.getByRole("button",{name:"Select page 1"}).click();
-  const [image]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Convert and Download"}).click()]);
+  const [image]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Convert & Download"}).click()]);
   const png=await readFile(await image.path());
   const centers=await page.evaluate(async data=>{
     const bitmap=await createImageBitmap(new Blob([new Uint8Array(data)],{type:"image/png"}));
@@ -104,7 +104,7 @@ test("partial raster failures require explicit recovery",async({page})=>{
   await page.getByLabel("PDF document").setInputFiles(await fixture());
   await page.getByRole("radio",{name:"Screen"}).check();
   let downloads=0;page.on("download",()=>downloads++);
-  await page.getByRole("button",{name:"Convert and Download"}).click();
+  await page.getByRole("button",{name:"Convert & Download"}).click();
   await expect(page.getByText("Conversion was incomplete. Failed pages are excluded.")).toBeVisible();
   expect(downloads).toBe(0);
   const [d]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Download partial results"}).click()]);
@@ -119,6 +119,6 @@ test("blocked automatic download retains a recovery action",async({page})=>{
   await page.goto("/tools/pdf-splitter");
   await page.getByLabel("PDF document").setInputFiles(await fixture());
   await page.getByLabel("File name").fill("custom.pdf.pdf");
-  await page.getByRole("button",{name:"Split and Download"}).click();
+  await page.getByRole("button",{name:"Split & Download"}).click();
   await expect(page.getByRole("button",{name:"Download custom.pdf"})).toBeVisible();
 });

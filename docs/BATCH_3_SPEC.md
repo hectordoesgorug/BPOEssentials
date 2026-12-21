@@ -52,11 +52,13 @@ Offer selection, name, date and size ordering, reversal, a starting number, step
 
 ### Image admission and output (DD075, DD081, DD087–DD089)
 
-Support still JPEG, PNG and WebP as inputs and outputs. Validate signatures, container structure and declared dimensions as appropriate. Confirm actual decoded dimensions and actual encoded MIME and signature. Reject unsupported animation, ambiguous EXIF orientation layouts, malformed inputs and mislabeled encoder fallback. Normalize ordinary EXIF orientation once. Defer BMP, GIF, ICO, AVIF, HEIC/HEIF, TIFF, RAW, SVG and other additional formats. Use native browser color management and document verified limitations. Re-encode generated images from pixels and verify original metadata, including EXIF, GPS, IPTC and XMP, does not carry through. Preserve alpha in supported formats and composite JPEG over an explicitly selected background. Use native encoders and the existing CSP unless testing demonstrates a need for change.
+Support still JPEG, PNG and WebP as inputs. Image Converter also produces SVG and ICO. Validate signatures, container structure and declared dimensions as appropriate. Confirm actual decoded dimensions and actual encoded MIME and signature. Reject unsupported animation, ambiguous EXIF orientation layouts, malformed inputs and mislabeled encoder fallback. Normalize ordinary EXIF orientation once. Other input formats remain unsupported. Use native browser color management and document verified limitations. Re-encode generated images from pixels and verify original metadata, including EXIF, GPS, IPTC and XMP, does not carry through. Preserve alpha in supported formats. The compressor composites JPEG over the selected background; the converter uses white.
+
+Image batches accept up to 50 files, 25 MiB each and 125 MiB combined on desktop or 60 MiB combined on mobile. Resolution and side limits are 24 MP / 8,192 px on desktop and 12 MP / 4,096 px on mobile. Individual outputs are limited to 25 MiB on desktop and 15 MiB on mobile. Retained outputs and ZIPs are limited to 100 MiB and 50 MiB respectively. Process files sequentially and include ZIP overhead in the budget.
 
 ### Image Compressor (DD061)
 
-Compress one file or a batch while preserving the oriented pixel dimensions. Show before-and-after previews, byte sizes and the percentage saved, including output growth. Provide JPEG and WebP quality from 5% to 95% and optional target size. Try at most eight quality settings and select the highest tested quality that meets the target. If none fits, show the smallest observed result and require explicit acceptance for its download. PNG uses lossless re-encoding. Output dimensions remain fixed during target-size trials. Offer individual downloads and ZIP.
+Compress one file or a batch while preserving the oriented pixel dimensions. Show the active original and actual output in a comparison slider, with dimensions and byte sizes. Provide JPEG and WebP quality from 5% to 95% and optional target size. Try at most eight quality settings and select the highest tested quality that meets the target. If none fits, show the smallest observed result and require explicit acceptance for its download. PNG uses lossless re-encoding. Output dimensions remain fixed during target-size trials. Download one output directly or multiple outputs as a ZIP.
 
 Default to WebP and allow explicit JPEG, PNG, WebP or original format. Show the selected format before processing. PNG ignores quality and may grow after re-encoding. Recommend WebP or JPEG when PNG misses the target, without changing the selection. JPEG composites transparency over the selected background. Show target achievement and distinguish reductions, unchanged sizes and increases. The reported identical PNG sizes cannot be reproduced exactly without the source image.
 
@@ -70,11 +72,11 @@ The [configured presets](../src/lib/batch3/image-presets.ts) group 22 labeled di
 
 **Acceptance** — Check exact dimensions and representative pixel positions for each mode, including a narrow aspect ratio, one-pixel output, padding, crop anchor and the upscaling conflict.
 
-### Image Format Converter (DD063)
+### Image Converter (DD063)
 
-Convert individual files or batches with a common output format or a per-file override. Expose lossy quality where supported and allow a configurable background when removing transparency. Reuse bounded target-size trials for JPEG and WebP, including per-file overrides. Report PNG target misses and require explicit acceptance of missed targets before download. Show previews and compare sizes. Offer individual downloads and ZIP.
+Convert individual files or batches with a common output format or a per-file override. JPEG and WebP use fixed 95% quality. JPEG composites transparency over white. PNG preserves transparency. SVG embeds a locally encoded PNG at the oriented source dimensions and does not contain editable vector paths. ICO contains one PNG fitted proportionally to a transparent 256 × 256 canvas. SVG and ICO are output-only. Show the generated output after conversion. Download one file directly or multiple files as a ZIP.
 
-**Acceptance** — Reopen outputs from all nine supported format pairs and verify format, dimensions, alpha or compositing, metadata stripping and output byte counts. Test encoder fallback and a batch with a failed item.
+**Acceptance** — Reopen outputs and verify MIME, dimensions, alpha or compositing, metadata stripping and byte counts. Inspect the SVG wrapper and embedded PNG, and the ICO directory and PNG payload. Test encoder fallback and a batch with a failed item.
 
 ### Font Browser and Preview (DD064, DD074, DD085)
 
@@ -120,13 +122,13 @@ Read-only raster inspection permits one structurally recognized catalog-associat
 
 Select multiple PDFs, reorder documents and select individual pages or ranges from each. Show page counts, thumbnails and the selected output order. Let users configure the combined export within the supported policy. Copy selected pages without rasterizing supported content.
 
-Compact rows include a lazy first-page thumbnail, sequence, file size, drag handle, remove and accessible move controls. Append files or sort them A–Z within the existing limits. The editable basename defaults to merged. Merge and Download starts the PDF download and retains a recovery action. Clear cancels processing, closes handles and removes selections and downloads after confirmation when work is present. Splitter, Sign PDF and PDF-to-Image Converter use the same clear behavior.
+Compact rows include a lazy first-page thumbnail, sequence, file size, drag handle, remove and accessible move controls. Append files or sort them A–Z within the existing limits. The editable basename defaults to merged. Merge & Download starts the PDF download and retains a recovery action. Clear cancels processing, closes handles and removes selections and downloads immediately on explicit Clear. Splitter, Sign PDF and PDF-to-Image Converter use the same clear behavior.
 
 **Acceptance** — Reopen a mixed-size, rotated, scanned and text/vector result. Verify page count and order, geometry, selectable text and unsupported input handling.
 
 ### PDF Splitter (DD067)
 
-Extract selected pages and custom ranges, split by fixed interval or create one PDF per page. Show thumbnails and the output groups. The editable basename defaults to the source name followed by -split. Split and Download saves a single PDF directly or a ZIP with uniquely numbered PDFs. Retain the generated download for recovery.
+Extract selected pages and custom ranges, split by fixed interval or create one PDF per page. Show thumbnails and the output groups. The editable basename defaults to the source name followed by -split. Split & Download saves a single PDF directly or a ZIP with uniquely numbered PDFs. Retain the generated download for recovery.
 
 **Acceptance** — Reopen each output and verify group boundaries, order, text/vector preservation, independent page rendering and archive integrity.
 
@@ -140,7 +142,7 @@ Create a drawn or typed signature or upload a supported image. Add editable visu
 
 ### PDF-to-Image Converter (DD069)
 
-Select pages from a progressively rendered thumbnail grid. All pages is the default; toggling a thumbnail switches to Pick pages as needed. Render selected pages in original order with bounded concurrency and cancellation. Screen, Standard and Print select 72, 150 and 300 DPI, with Standard as the default and an editable 72–300 DPI field. Offer PNG, JPG and WebP and show quality only for lossy formats. Convert and Download saves one image directly or a ZIP named from the editable basename. Image names include the original page number, padded to at least two digits. Report failed pages and require an explicit action to download partial results. Embedded print-DPI metadata is outside the output contract.
+Select pages from a progressively rendered thumbnail grid. All pages are selected by default. Toggle thumbnails or use Select all / Deselect all. Render selected pages in original order with bounded concurrency and cancellation. Screen, Standard and Print select 72, 150 and 300 DPI, with Standard as the default and an editable 72–300 DPI field. Offer PNG, JPG and WebP and show quality only for lossy formats. Convert & Download saves one image directly or a ZIP named from the editable basename. Image names include the original page number, padded to at least two digits. Report failed pages and require an explicit action to download partial results. Embedded print-DPI metadata is outside the output contract.
 
 **Acceptance** — Verify selected-page order, output signatures, dimensions and representative fidelity at 72, 150 and 300 DPI. Check that excessive page dimensions and PDF resources cannot produce seemingly successful incomplete output.
 
@@ -150,7 +152,7 @@ Clear resets the draft, logo, imported items and preview after confirmation when
 
 Provide issuer and client details, optional logo, invoice number and dates, currency, up to 100 line items, fixed or percentage discount, one optional percentage tax, payment instructions and notes. Support A4 and US Letter, an accent color, live preview and multipage PDF export. Render the preview from the same bytes offered for download, with wrapped descriptions, repeated table headers and readable totals. Display ISO currency codes in the PDF.
 
-The editor has Details, Items and Payment & notes tabs. Issuer and Bill To have separate name, company, email, phone and address fields. Empty fields are omitted from the PDF. Work Hours imports use the latest valid in-memory calculation in the current tab. Review and explicitly append or replace items. Total hours and per-day imports separate regular and overtime rates when applicable. Undated shifts remain separate. A missing rate requires entry, and a currency mismatch requires an explicit new rate in the invoice currency. Quantities and rates use four decimal places. The review identifies differences from the source earnings estimate caused by rounding. Imported contents remain temporary.
+The editor has Details, Items and Payment & notes tabs. Issuer and Bill To have separate name, company, email, phone and address fields. Empty fields are omitted from the PDF. Work Hours imports use the latest valid in-memory calculation in the current tab. Review and explicitly append or replace items. Total hours and per-day imports separate regular and overtime rates when applicable. Undated shifts remain separate. A missing rate requires entry, and a currency mismatch requires an explicit new rate in the invoice currency. Imported quantities and rates use two decimal places, rounded from their source values with exact arithmetic and ties away from zero. Manual and previously saved invoice values retain four-decimal input support. The review identifies differences from the source earnings estimate caused by rounding. Imported items become part of the current invoice draft when accepted.
 
 [DD091](DESIGN_DECISIONS.md#dd091--standard-pdf-fonts-for-invoices) uses standard PDF Helvetica and Helvetica Bold with WinAnsi encoding. The approved English, Filipino, Spanish, French, German and Portuguese samples include supported accented characters and ligatures such as œ. Text is normalized to NFC before measurement and output. Characters outside the encoding, such as emoji, Greek characters and the narrow no-break space, produce an error listing their code points. PDF viewers can render the standard font references with substitute glyph outlines. [PDF-LIB font encoding](https://github.com/Hopding/pdf-lib#fonts-and-unicode).
 
@@ -162,10 +164,26 @@ Use the [ISO 4217 minor units](https://www.six-group.com/en/products-services/fi
 | 2 | PHP, USD, EUR, GBP, AUD, CAD, NZD, MYR, THB, IDR, INR, CNY, HKD, SGD, AED |
 | 3 | KWD, BHD |
 
-Default to PHP. Parse quantity and unit price as exact decimals of up to four fractional places and reject negative values. Use scaled BigInt for multiplication, sums and rounding. Round each line amount to the chosen currency's minor units, with ties away from zero, then sum the rounded lines. Round the fixed or percentage discount and enforce the subtotal limit. Subtract the discount, calculate and round tax on the resulting amount and add that tax for the final total. Keep invoice contents temporary. Exchange rates, automatic tax determination, invoice history and client management are outside scope.
+Default to PHP. Parse quantity and unit price as exact decimals of up to four fractional places and reject negative values. Use scaled BigInt for multiplication, sums and rounding. Round each line amount to the chosen currency's minor units, with ties away from zero, then sum the rounded lines. Round the fixed or percentage discount and enforce the subtotal limit. Subtract the discount, calculate and round tax on the resulting amount and add that tax for the final total. Save the current invoice as described in the [draft storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5). Exchange rates, automatic tax determination, invoice history and client management are outside scope.
 
 **Acceptance** — Independently check zero-, two- and three-minor-unit currencies, rounding ties, subtotal from rounded lines, both discount modes, tax after discount and invalid input. Reopen 100-line A4 and Letter PDFs to verify totals, text, logo, wrapping and pagination. Verify preview/export parity, accented text and explicit failure on unsupported glyphs.
 
 ## Integration and release acceptance
 
 Use the [Batch 3 architecture](ARCHITECTURE.md#batch-3-integration) and [Batch 3 acceptance plan](TEST_PLAN.md#batch-3-acceptance-plan). Retain existing tool behavior, record and backup compatibility, local processing, and the applicable release workflow. Prototype results guide implementation. Acceptance requires the integrated application and representative physical-device checks.
+
+## Invoice draft and sample
+
+Load Sample fills a complete example invoice and asks before replacing populated fields or a logo. The preview scales to its panel within the existing rendering bounds. The editor saves a single local draft, including an optional logo up to 5 MiB, in the separate IndexedDB 5 store. Drafts are excluded from backups and are not encrypted by the app. Restore leaves the draft untouched. Confirmed invoice reset and Clear All Data remove it. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+
+## Workspace layout and file selection
+
+PDF and image inputs use a keyboard-accessible dashed drop zone. Accepted sources show their names and metadata. Invalid selections leave existing work intact. Merger keeps its add-more picker, and Editor offers Add PDF after the initial source. PDF workspaces show an empty preview before acceptance. Clear cancels temporary work immediately; universal Reset and feature-loss acknowledgments retain their confirmations.
+
+PDF Compressor accepts up to five documents on desktop and three on mobile. Individual inputs are limited to 50 / 25 MiB, combined inputs to 100 / 50 MiB, and combined pages to 300 / 150. The decoded inspection budget remains 32 MiB per document. Retained output and ZIP limits are 100 / 50 MiB, including archive overhead. Documents are inspected and compressed sequentially. Each document must satisfy the existing loss acknowledgments. Download one result directly or use a ZIP for a batch. A partial batch requires an explicit download of successful files.
+
+Merger, Splitter and PDF-to-Image place controls beside the preview when space permits. Sign PDF uses a bounded thumbnail group beside the main page at wide internal widths and above it on narrow layouts. Placement coordinates remain relative to the PDF page. PDF-to-Image retains document-specific credential notices and bounded page rendering.
+
+## Workspace refinements
+
+Font Browser and Bulk File Renamer use the centered 64rem shell cap. Font size and spacing share a row, as do the text and background colors when space permits. Image Color Analysis places the source beside the analysis panel and reflows palette cards. Image Compressor aligns target size and background when space permits. Renamer uses the shared multi-file drop zone and confirms replacement of an accepted selection. Clear immediately cancels work and clears files and previews while retaining configuration. Universal Reset still requires confirmation.

@@ -53,7 +53,12 @@ test("Settings exposes local license texts without a source link", async ({ page
     await expect(page).toHaveURL("/licenses#" + hash);
     await expect(page).toHaveTitle("Licenses · BPO Essentials");
     await expect(page.locator("#" + hash)).toBeInViewport();
-    await expect(main.locator("pre")).toHaveText([license, notices]);
+    await expect(main.locator("pre").first()).toHaveText(license);
+    const groups = main.locator("details");
+    expect(await groups.count()).toBeGreaterThan(50);
+    await expect(main.locator("details[open]")).toHaveCount(0);
+    const rendered = await groups.locator("pre").allTextContents();
+    expect(rendered.join("")).toBe(notices);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await main.getByRole("link", { name: "Back to Settings" }).press("Enter");
     await expect(page).toHaveURL("/settings");

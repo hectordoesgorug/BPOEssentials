@@ -1,4 +1,4 @@
-import { Type, Clock3, ListChecks, MessagesSquare, BriefcaseBusiness, FileText, Image, Captions, Palette, FolderKanban, Code2, Activity, type LucideIcon } from "lucide-react";
+import { Type, Clock3, ListChecks, MessagesSquare, BriefcaseBusiness, FileText, Image, Palette, FolderKanban, Code2, Activity, type LucideIcon } from "lucide-react";
 import type { Tool } from "./tools";
 
 export const categoryPresentation: Record<Tool["category"], { icon: LucideIcon; description: string; tone: string }> = {
@@ -9,7 +9,6 @@ export const categoryPresentation: Record<Tool["category"], { icon: LucideIcon; 
   "Work & Billing": { icon: BriefcaseBusiness, description: "Calculate hours, metrics and invoices.", tone: "tone-amber" },
   "PDF Utilities": { icon: FileText, description: "Combine, extract, sign and export documents.", tone: "tone-rose" },
   "Image Utilities": { icon: Image, description: "Resize, compress and convert images.", tone: "tone-orange" },
-  "Social Media": { icon: Captions, description: "Prepare captions and organize hashtags.", tone: "tone-pink" },
   "Design Utilities": { icon: Palette, description: "Explore type and build color palettes.", tone: "tone-indigo" },
   "File Utilities": { icon: FolderKanban, description: "Organize files with predictable results.", tone: "tone-cyan" },
   Diagnostics: { icon: Activity, description: "Test keyboard and audio output.", tone: "tone-blue" },

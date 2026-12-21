@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 import { cities } from "./clock";
 import { tools } from "./tools";
+import { empty, fresh } from "./records";
 import {
-  backup, defaults, isPreferences, parseBackup, legacySnapshot, recordVisit,
+  backup, defaults, isPreferences, parseBackup, importData, legacySnapshot, recordVisit,
   setFavorite, matchesConfirmation, unavailable, update,
 } from "./preferences";
 
@@ -12,6 +13,42 @@ const second = tools[1];
 const date = new Date("2026-12-13T09:10:11.123Z");
 const recent = { toolId: first.id, lastVisited: date.toISOString() };
 const populated = recordVisit(setFavorite(defaults(), first, true), second, date);
+
+test("retired references are reconciled in every supported backup without losing records", () => {
+  const state = { ...defaults(), theme: "dark" as const,
+    favorites: ["world-clock", "caption-formatter", "word-character-counter", "hashtag-organizer"],
+    recents: ["hashtag-organizer", "world-clock", "caption-formatter", "word-character-counter"]
+      .map(toolId => ({ toolId, lastVisited: date.toISOString() })) };
+  const expected = { ...state, favorites: ["world-clock", "word-character-counter"],
+    recents: state.recents.filter(item => !["caption-formatter", "hashtag-organizer"].includes(item.toolId)) };
+  const records = empty();
+  records.hashtagCollections = [{ ...fresh(), revision: 1, name: "Synthetic tags", tags: ["#BPO"] }];
+  const base = { format: "bpo-essentials-backup", exportedAt: date.toISOString() };
+  const { clockSchedules: _schedules, ...old } = state;
+  void _schedules;
+  for (const version of [1, 2, 3, 4]) {
+    const historical = version === 1 ? v1(state) : version === 4 ? state : { ...old, schemaVersion: version };
+    const collections = version === 1 ? {} : version === 4 ? JSON.parse(JSON.stringify(records, (key, value) => key === "revision" ? undefined : value)) : { templates: [], checklists: [], notes: [] };
+    const imported = importData(JSON.stringify({ ...base, backupVersion: version, state: historical, ...collections }));
+    expect(imported.next).toEqual(expected);
+    expect(imported.records.hashtagCollections).toEqual(version === 4 ? JSON.parse(JSON.stringify(records.hashtagCollections, (key, value) => key === "revision" ? undefined : value)) : []);
+    const localRecords = { ...imported.records,
+      hashtagCollections: imported.records.hashtagCollections.map(item => ({ ...item, revision: 1 })) };
+    const roundTrip = importData(JSON.stringify(backup(imported.next, localRecords)));
+    expect(roundTrip.next).toEqual(expected);
+    expect(roundTrip.records).toEqual(imported.records);
+  }
+  expect(legacySnapshot(JSON.stringify(v1(state))).state).toEqual(expected);
+  for (const patch of [
+    { favorites: ["caption-formatter", "caption-formatter"] },
+    { favorites: ["hashtag-organizer", "unknown"] },
+    { recents: [{ toolId: "caption-formatter", lastVisited: "invalid" }] },
+    { recents: [state.recents[0], state.recents[0]] },
+    { recents: [{ toolId: "unknown", lastVisited: date.toISOString() }] },
+  ]) {
+    expect(() => parseBackup(JSON.stringify({ ...backup(defaults()), state: { ...state, ...patch } }))).toThrow();
+  }
+});
 
 test("Lunch reuses the saved Workplace break setting without changing backup shape", () => {
   expect(defaults().timer.workplace).toBe(60);
@@ -149,7 +186,7 @@ test("city selection remains idempotent at capacity", () => {
 });
 
 test("all Batch 4 tools round-trip favorites and recent IDs through v4 backups", () => {
-  const additions = tools.slice(31);
+  const additions = tools.slice(-15);
   expect(additions).toHaveLength(15);
   let state = defaults();
   for (const tool of additions) {

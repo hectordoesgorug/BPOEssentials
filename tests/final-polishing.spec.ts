@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { tools } from "../src/lib/tools";
 import { PDFDocument, PDFName } from "pdf-lib";
 
-test("only the homepage uses the wider content limit",async({page})=>{
+test("Home, Favorites and Notes retain their content caps",async({page})=>{
   await page.setViewportSize({width:1920,height:900});await page.goto("/");
   const main=page.locator("main#content");
   await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1440);
@@ -10,8 +10,15 @@ test("only the homepage uses the wider content limit",async({page})=>{
   await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1440);
   await page.getByRole("navigation",{name:"Main"}).getByRole("link",{name:"Favorites"}).click();
   await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1024);
+  await page.getByRole("button",{name:"Expand sidebar"}).click();
   await page.goto("/tools/notes");
-  await expect.poll(()=>main.evaluate(el=>el.getBoundingClientRect().width)).toBe(1024);
+  await expect.poll(()=>main.evaluate(el=>{
+    const box=el.getBoundingClientRect(), sidebar=document.querySelector("#sidebar")!.getBoundingClientRect();
+    const style=getComputedStyle(el);
+    return {width:box.width,available:document.documentElement.clientWidth-sidebar.right,
+      left:box.left===sidebar.right,right:box.right===document.documentElement.clientWidth,
+      padding:[style.paddingLeft,style.paddingRight]};
+  })).toEqual({width:1024,available:1680,left:false,right:false,padding:["56px","56px"]});
 });
 
 test("directory uses available content width for its columns",async({page})=>{

@@ -1,5 +1,29 @@
 # Project progress
 
+## Version 0.5.0 release preparation
+
+The final 0.5.0 version is prepared locally with 44 utilities across 11 categories. The accepted 0.5.0-rc.1 revision is `3fa426fcc808b44ad2a3e8c0f87f51d341472a36`. Local same-origin Chromium verification passed for the IndexedDB upgrade and recovery sequence. See the [verification record](docs/TEST_PLAN.md#indexeddb-migration-and-recovery-verification) for limits. Main integration and publication remain pending.
+
+## Version 0.4.1 published
+
+[GitHub Release v0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) was published on December 18, 2026. The annotated tag resolves to `8f743deafc7fc686f30ec9d6ee1ddeae5a331c10`. Production serves deployment `dpl_6f5dg5e4488RzM8PufQmMm82YsPq`. See the [publication record](docs/DEPLOYMENT.md#version-041-publication).
+
+## Version 0.5.0 QR and directory corrections
+
+Local QR generation uses SMSTO messages and floating-time VEVENT fragments. The directory uses the updated PDF, image and keyboard tool names and places Webcam Tester before Speaker and Headphone Tester. Settings retains backup compatibility while omitting the legacy hashtag disclosure.
+
+Local lint, type checking, build, 335 unit tests and 774 Chromium tests passed. At that checkpoint the inventory was 44 tools across 11 categories and the package was 0.4.1. Native scanner actions and release acceptance remain pending. See the [verification record](docs/TEST_PLAN.md#qr-and-directory-verification).
+
+## Version 0.5.0 workspace polish
+
+The local workspace refinements include the shared renamer picker, immediate template cancellation, two-decimal Work Hours imports, keyboard capture visibility, Settings action widths and revised branding. The inventory remains 44 tools across 11 categories. Verification and remaining device checks are recorded in the [test plan](docs/TEST_PLAN.md).
+
+## 2026-12-18 — Version 0.5.0 workspace refinements
+
+The local development build expands eligible tool workspaces, refines existing tool interfaces and adds a separate invoice draft store. No utilities or dependencies were added. Preference and backup formats remain at version 4; IndexedDB advances to version 5. The invoice draft is excluded from backups. See the [storage contract](docs/FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+
+Release publication remains unapproved. Verification results and remaining limits are recorded in the [test plan](docs/TEST_PLAN.md).
+
 ## 2026-12-18 — Version 0.4.1 release preparation
 
 The patch release combines the corrected site and repository branding with documentation and CI maintenance. Full CI remains required; the documentation-only fast path is disabled. The release does not add utilities or alter persisted data formats. Publication is pending preview acceptance, staged production verification, and manual promotion.
@@ -293,3 +317,15 @@ Image-to-Text now recognizes uploaded images automatically, with Retry and cance
 ## Utility interface tuning
 
 Word conversion prepares downloads automatically and regenerates edited text after a short pause. PDF Editor uses compact page controls and a single export or download action. Communication Templates opens without a selection and keeps categories collapsed until expanded. The existing storage formats and reset scope remain unchanged.
+
+## Local v0.5.0 workspace polish
+
+The existing tool pages use responsive controls, compact shift entry and revised PDF file selection and previews. The PDF directory follows the approved order. No new utilities or storage formats were added. Verification and outstanding acceptance are recorded in the [test plan](docs/TEST_PLAN.md#local-workspace-polish-verification). Publication remains unapproved.
+
+PDF Compressor and the three image workspaces accept bounded sequential batches. Image Converter supports JPEG, PNG, WebP, raster-embedded SVG and a single 256 px ICO output.
+
+See the [workspace verification record](docs/TEST_PLAN.md#pdf-and-image-workspace-verification) for local checks and remaining acceptance limits.
+
+## Local workspace polish and retirement
+
+The development registry contains 44 utilities across 11 categories. Caption Formatter and Hashtag Organizer are retired. Existing hashtag collections remain available in backup exports. IndexedDB remains at version 5 and preferences and backups at version 4. The package version remains 0.4.1. See the [test plan](docs/TEST_PLAN.md) for verification and limits.

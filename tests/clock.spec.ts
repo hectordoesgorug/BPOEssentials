@@ -133,7 +133,7 @@ test("legacy city schedules remain in settings and backups but no longer affect 
   await ready(page);
   const schedule = { days: [1, 2, 3, 4, 5], start: "20:00", end: "22:00" };
   await page.evaluate(schedule => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open("bpo-essentials", 4);
+    const request = indexedDB.open("bpo-essentials", 5);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result, tx = db.transaction("preferences", "readwrite"), store = tx.objectStore("preferences");

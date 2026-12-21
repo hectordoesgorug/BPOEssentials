@@ -1471,14 +1471,34 @@ Alternatives considered: stabilization-only work and reactive maintenance withou
 
 ## DD133-A — Conservative CI optimization
 
-**Status:** Accepted — December 18, 2026. Activation remains conditional on validation.
+**Status:** Accepted — December 18, 2026. The documentation lane is active for eligible develop pushes and pull requests into develop. Main integration and release validation retain full checks.
 
-Recent Actions timing shows Playwright consumes most CI job execution, including documentation-only changes. Introduce an explicit, dependency-free documentation-only classifier and Markdown validation in advisory shadow mode while retaining the existing full `checks` job. Classify complete push or pull-request changes at verified revisions; route missing, uncertain, shared, risky or unrecognized changes to full CI. Require full validation for main integration and releases.
+Actions timing showed Playwright consumed most CI job execution, including documentation-only changes. The initial decision introduced a dependency-free documentation classifier and Markdown validation in advisory shadow mode. Classify complete push or pull-request changes at verified revisions and route missing, uncertain, shared, risky or unrecognized changes to full CI. Require full validation for main integration and releases.
 
-Validate the classifier and document checks before activating the documentation fast path. Introduce a small affected-utility allowlist and shared smoke suite separately, compare selected tests with full regression, and benchmark two-shard execution before adopting it. Preserve full lint, type checking, Vitest and build checks for application changes. No repository settings, dependencies or application version changes are required for the shadow pilot.
+The documentation lane defaults to full validation when eligibility cannot be established. Changes to policy, licenses, workflows, unknown files, additions, renames or deletions require full checks. Evaluate an affected-utility allowlist and shared smoke suite separately, compare selected tests with full regression, and benchmark two-shard execution before adopting it. Preserve full lint, type checking, Vitest and build checks for application changes.
 
 ## DD134-A — Explicit Tailwind documentation isolation
 
 **Status:** Accepted — December 18, 2026. Targeted CI activation remains separate.
 
 Exclude only README.md, CHANGELOG.md, PROGRESS.md and docs/ROADMAP.md from Tailwind source detection. Verify that changes to each file no longer affect generated CSS and that the exclusions preserve existing CSS output. Other documentation and uncertain changes retain full validation. Maintain the existing required CI workflow and release safeguards.
+
+## Tool workspace and invoice draft
+
+The shared shell measures workspace width after the sidebar. Eligible tools expand at 1,280 CSS px of workspace with 32 px gutters. Compact tools and non-tool pages keep their existing widths. Existing tool grids determine their own reflow.
+
+Store one invoice draft separately in IndexedDB 5 so editing can resume after navigation or reload. Keep preferences and backup format 4. Exclude the draft and logo from backups, preserve them during restore, and clear them on confirmed invoice reset or Clear All Data. Compare draft tokens inside write transactions to protect newer edits from stale tabs. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+
+## Active inventory and legacy data
+
+Retire Caption Formatter and Hashtag Organizer from the active directory. Preserve historical release records and the existing hashtag collection store and backup format. Validate historical preferences before removing the two retired IDs from active navigation. Clear All Data continues to remove all local collections after confirmation.
+
+## Work Hours invoice precision
+
+Round imported quantities and rates to two decimal places using integer arithmetic and ties away from zero. Calculate overtime rates from the source rate and multiplier before rounding. Preserve four-decimal manual invoice inputs and show any difference from the Work Hours estimate during review.
+
+## QR scanner compatibility and display names
+
+Use literal SMSTO message bodies and compact VEVENT fragments with floating local dates and times for QR generation. The same wall time can represent different instants across time zones. Scanner actions vary by device. Preserve safe web-only navigation in the scanner and the existing vCard format.
+
+Use PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts as display names while retaining existing IDs and routes. Exchange the positions of Webcam Tester and Speaker and Headphone Tester in Diagnostics.

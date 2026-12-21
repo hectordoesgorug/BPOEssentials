@@ -53,6 +53,7 @@ test("shortcut categories filter with keyboard buttons", async ({ page }) => {
 
 test("image preset buttons apply dimensions and clear selection on manual edits", async ({ page }) => {
   await page.goto("/tools/image-resizer");
+  await page.getByLabel("Images",{exact:true}).setInputFiles("tests/fixtures/batch3/alpha.png");
   const preset = page.getByRole("button", { name: /Square post.*1080/ });
   await preset.focus();
   await preset.press("Enter");

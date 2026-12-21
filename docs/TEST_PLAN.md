@@ -823,3 +823,108 @@ Local ESLint, TypeScript and the production build passed. Vitest passed 320 test
 Word checks cover aligned page navigation, automatic DOCX preparation, edited content, stale-download prevention, cancellation, retry and reset. Editor checks cover page controls, focus tooltips, object settings, validated export and invalidation after edits. Template checks cover the initial empty state, explicit selection, custom definitions and reset.
 
 Light and Dark layouts were inspected at 1440, 1024, 768 and 390 pixels. All 24 layout measurements showed no page-level horizontal overflow. Native browsers, physical devices and manual screen-reader acceptance remain unverified.
+
+## Version 0.5.0 workspace development verification
+
+The local production build passed ESLint, TypeScript and 331 Vitest tests across 31 files. The full Chromium run passed 705 tests across the desktop, tablet and mobile projects, with no failures or skips. Focused checks cover the shared width threshold, compact routes, invoice draft migration, navigation, conflicting writes, failed writes and confirmed reset.
+
+Chromium layout measurements covered seven tools at 320, 390, 768, 1,280, 1,520 and 1,920 CSS px in Light and Dark. All 84 measurements showed no page-level horizontal overflow. The desktop and narrow counter and invoice layouts were inspected. Chrome at 200% zoom was also checked on the counter, invoice, holiday calendar and cleaner. Each reported a 950 CSS px viewport and no page-level overflow.
+
+These checks use local synthetic data. Physical devices, native assistive technology, production upgrade and rollback remain unverified. The supplied invoice PDF was unavailable for direct binary comparison. The sample preview and generated PDF were checked by the automated invoice tests.
+
+## Local workspace polish verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 332 tests across 31 files. The full Chromium suite passed 720 tests across the desktop, tablet and mobile projects with no failures or skips.
+
+Focused coverage includes weekday sequences and independent dates, CSV and invoice import, responsive controls, keyboard detection, file selection and cancellation, PDF warnings, page selection, placement and compressed output handling. The browser suite uses synthetic files and isolated storage.
+
+Local Chromium layout checks covered 24 affected routes in Light and Dark at 1,916, 1,280, 768 and 390 CSS px. All 192 checks reported no page-level horizontal overflow. Expanded and collapsed sidebar checks at 1,916 px also reported no overflow. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on the counter, invoice, typing test and Sign PDF. Screenshots and measurements were saved locally in the ignored test output directory.
+
+Physical devices, native browser and screen-reader acceptance, and production migration and rollback remain unverified.
+
+## PDF and image workspace verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 334 tests across 32 files. The full Chromium suite passed 741 tests across desktop, tablet and mobile with no failures or skips. An earlier run exposed an invoice field locator error, which was corrected and verified in all three projects before the full rerun. Markdown validation and Git diff checks passed.
+
+Vitest covers desktop and mobile PDF batch limits and ZIP overhead without allocating maximum-size files. Chromium checks cover invoice field alignment, merger cardinality, PDF batch downloads and partial failure, comparison controls, image append and resize, and converter output formats. Downloaded PDFs and ZIP entries are reopened. Converter checks inspect the generated formats, embedded PNG payloads, ICO dimensions and transparency.
+
+Local Chromium layout measurements cover 13 routes in Light and Dark at 1,920, 1,916, 1,280, 768 and 390 CSS px. All 130 measurements reported no page-level horizontal overflow. Six routes were checked at Chrome 200% zoom and 12 sidebar state measurements reported no overflow. Screenshots and measurements are retained in the ignored `test-results/visual-batch3` directory.
+
+Physical devices, native Safari and Firefox, manual screen-reader acceptance, production migration and rollback, and direct binary comparison with the supplied invoice sample remain unverified. Maximum-size resource behavior has not been established by the boundary tests.
+
+## Workspace polish and tool retirement verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 331 tests across 33 files. The full Chromium suite passed 741 tests across desktop, tablet and mobile with no failures or skips. An earlier run exposed stale browser selectors and a Notes timing failure. The selectors were updated and the final full run passed without relaxing the Notes assertion.
+
+Regression coverage includes safe note rendering, PDF result status and placement, preview navigation, image controls, shell widths, rename reset behavior, legacy backup and preference compatibility, QR payloads and decoded exports, Settings confirmations, mobile keyboard behavior and complete notice disclosure text.
+
+Local Chromium layout checks recorded 90 measurements at 1,916, 1,920, 768 and 390 CSS px in Light and Dark with no page-level horizontal overflow. Expanded and collapsed sidebar layouts were checked on wide desktop. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on six routes. Screenshots and measurements are in the ignored `test-results/visual-final` directory.
+
+Physical devices, native Safari and Firefox, manual screen-reader acceptance, native QR import interoperability, production migration and rollback, and direct binary comparison with the supplied invoice remain unverified. The checks used isolated local test data.
+
+## Native QR scan acceptance
+
+Use a Poco X6 or another physical phone with its native camera or scanner. Generate and display or download each code with a light background and at least four quiet-zone modules.
+
+1. Generate URL with https://example.com/. Scan and record whether the scanner offers a browser action and shows the exact URL.
+2. Generate SMS for +12025550123 with message Test. Check for Send SMS and the correct recipient and draft. Do not send.
+3. Generate an Event named TEST in Test with a future local start at 01:44 and end at 03:44. Check for Add event and the correct title, location and local times. Do not save the event.
+
+Actions and labels depend on the receiving scanner. SMS uses `SMSTO:number:message` and events use a compact VEVENT fragment with floating times. See [barcode formats](https://github.com/zxing/zxing/wiki/Barcode-Contents) and [floating time semantics](https://www.rfc-editor.org/rfc/rfc5545.html#section-3.3.5). Local decoding alone cannot establish native actions.
+
+## Final workspace and branding verification
+
+Local lint, TypeScript and the production build passed. Vitest passed 335 tests across 34 files. The full Chromium suite passed 768 tests across desktop, tablet and mobile, with no failures or skips. Git diff validation passed.
+
+Focused checks cover the shared renamer picker and replacement confirmation, template cancellation, keyboard focus, Settings geometry and confirmation, two-decimal invoice imports, and URL, SMS and Event QR exports decoded from PNG and SVG. Additional checks cover keyboard file selection, dropped replacements and invalid input retention. The invoice PDF text contains 35.00 for a 7.00-hour line at 5.00 per hour. Manual invoice input retains higher precision. Initial test runs exposed locator and wordmark bounds issues, which were corrected before the full pass.
+
+Chromium recorded 40 layout measurements at 1,916, 1,920, 768 and 390 CSS px in Light and Dark without page overflow. Chrome at 200% zoom reported a 950 CSS px viewport without overflow on six routes. Rendered branding, layout screenshots and measurements are in the ignored test-results/final-polish-visual directory.
+
+Native Poco X6 QR actions remain unverified. Physical devices, native Safari and Firefox, manual screen-reader acceptance, production migration and rollback, and direct invoice sample binary comparison remain unverified. All local workflow checks used isolated synthetic data.
+
+## QR and directory verification
+
+Local lint, type checking and the production build passed. Vitest passed 335 tests across 34 files. The full Chromium suite passed 774 tests across desktop, tablet and mobile with no failures or skips. The focused QR, workspace and display-name specs passed 54 tests.
+
+The browser tests decoded downloaded PNGs and rasterized SVG exports through the local fallback decoder, compared exact content and checked copying. The SMS sample is `SMSTO:+12025550123:Test`. The event reference is shown below with a final LF.
+
+```text
+BEGIN:VEVENT
+SUMMARY:TEST
+LOCATION:Test
+DTSTART:20261221T014400
+DTEND:20261221T034400
+END:VEVENT
+```
+
+Unit checks cover invalid dates, ordering, escaping, Unicode and time-zone-independent wall times. Chromium recorded 42 layout measurements at 390, 768 and 1,916 CSS px in Light and Dark with no page overflow. Screenshots and measurements are in the ignored `test-results/fp2-visual` directory. Native scanner actions remain pending manual verification.
+
+## IndexedDB migration and recovery verification
+
+Windows verification used Node.js 26.13.0, npm 11.20.0 and Playwright Chromium. The published v0.4.1 build at `8f743deafc7fc686f30ec9d6ee1ddeae5a331c10` and the development build at `42bf48d6d1ca3b547d0714b9b88e1b9be99e5a05` ran consecutively on the same local origin with an isolated synthetic browser profile.
+
+The v0.4.1 app saved preferences, favorites, recents, a note, a template, a checklist and a hashtag collection. Its format 4 backup was exported and inspected. The development build migrated IndexedDB 4 to 5 and preserved the saved records. Active favorites and recents excluded retired tool IDs. An older connection held open during upgrade produced the blocked message; closing it and reloading allowed migration.
+
+The invoice draft and logo survived reload and navigation. JSON export excluded both, and restoring the v4 backup left the draft intact. A separate profile verified confirmed invoice reset and Clear All Data. The full browser suite also passed stale-tab and failed-write regression checks.
+
+Returning to v0.4.1 on the same origin produced `VersionError`. The database remained at version 5 with its records and draft intact. Returning to the v5-compatible build recovered access to them. Browser data was preserved throughout the recovery sequence.
+
+Local `npm run lint`, `npm run typecheck` and `npm run build` passed. `npm test` passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed 774 Chromium tests with no failures or skips. `git diff --check` passed. Both revisions built successfully. PDF tests reported standard font configuration warnings.
+
+The exercise used local builds and synthetic data. Production-origin migration and rollback remain unverified. Native browser and physical-device acceptance, native QR scanner actions, manual screen-reader checks and direct comparison with the original invoice sample remain outstanding. Playwright results do not establish native Safari acceptance.
+
+## v0.5.0-rc.1 local candidate verification
+
+The local candidate based on `70e0dd2c11a8dd126771c8952853bbca97797b90` changed package version metadata and release documentation. Settings and the sidebar displayed v0.5.0-rc.1. The registry retained 44 utilities across 11 categories, IndexedDB 5, preference schema 4 and backup format 4.
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed all 774 Chromium tests with no failures or skips. PDF tests reported standard font configuration warnings. Markdown link validation and `git diff --check` passed.
+
+These results cover the local candidate. Protected preview acceptance and production promotion remain subject to separate verification and approval.
+
+## v0.5.0 final version verification
+
+The local final version was prepared from accepted candidate `3fa426fcc808b44ad2a3e8c0f87f51d341472a36`. Only version metadata and documentation changed. Settings and the sidebar displayed v0.5.0. The registry contains 44 utilities across 11 categories. IndexedDB remains at 5, with preference schema and backup format 4.
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 335 tests across 34 files. `npm run test:e2e -- --workers=3 --reporter=dot` passed 774 Chromium tests with no failures or skips. PDF tests reported standard font configuration warnings. Markdown link validation and `git diff --check` passed.
+
+The [same-origin migration exercise](#indexeddb-migration-and-recovery-verification) verified local recovery using synthetic data. Production-origin migration and rollback remain unverified. Final-version hosted CI and staged production verification remain pending.

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const routes = [
-  ["text-comparison", "Text Comparison"], ["typing-speed-test", "Typing Speed Test"],
-  ["keyboard-shortcut-directory", "Keyboard Shortcut Directory"], ["random-number-generator", "Random Number Generator"],
+  ["text-comparison", "Text Diff"], ["typing-speed-test", "Typing Speed Test"],
+  ["keyboard-shortcut-directory", "Keyboard Shortcuts"], ["random-number-generator", "Random Number Generator"],
   ["password-generator", "Password Generator"], ["keyboard-tester", "Keyboard Tester"],
   ["speaker-headphone-tester", "Speaker and Headphone Tester"],
 ];
@@ -39,8 +39,8 @@ test("comparison runs in a worker, invalidates results and downloads the unfilte
 
 test("typing starts, blocks paste, restarts and changes settings", async ({ page }) => {
   await page.goto("/tools/typing-speed-test");
-  await page.getByLabel("Duration (minutes)").selectOption("5");
-  await page.getByLabel("Difficulty").selectOption("Hard");
+  await page.getByRole("radio", { name: "5", exact: true }).check();
+  await page.getByRole("radio", { name: "Hard", exact: true }).check();
   const input = page.getByLabel("Type the passage");
   await input.fill("At");
   await expect(page.getByText("Test in progress.")).toBeVisible();
@@ -48,7 +48,7 @@ test("typing starts, blocks paste, restarts and changes settings", async ({ page
   expect(prevented).toBe(true);
   await page.getByRole("button", { name: "Restart" }).click();
   await expect(input).toHaveValue("");
-  await page.getByRole("button", { name: "Alternate passage" }).click();
+  await page.getByRole("button", { name: "Change Text" }).click();
   await expect(page.getByText("The timer starts when you type.")).toBeVisible();
 });
 

@@ -18,7 +18,7 @@ test("OCR loads one local model on demand and resets its editable output",async(
   test.setTimeout(120000);
   const requests:string[]=[];context.on("request",r=>requests.push(r.url()));
   await page.goto("/tools/image-to-text");
-  await expect(page.getByRole("heading",{name:"Image-to-Text"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Image to Text"})).toBeVisible();
   const image=await page.evaluate(()=>{
     const c=document.createElement("canvas");c.width=900;c.height=200;
     const x=c.getContext("2d")!;x.fillStyle="white";x.fillRect(0,0,900,200);
@@ -53,7 +53,11 @@ test("OCR recognizes each approved language",async({page})=>{
   ];
   await page.goto("/tools/image-to-text");
   page.on("dialog",d=>d.accept());
-  for(const [language,transcript] of samples){
+  for(const [index,[language,transcript]] of samples.entries()){
+    if(index){
+      await page.getByRole("button",{name:"Reset",exact:true}).click();
+      await page.getByRole("button",{name:"Confirm Reset"}).click();
+    }
     const image=await page.evaluate(text=>{
       const c=document.createElement("canvas");c.width=1000;c.height=200;
       const x=c.getContext("2d")!;x.fillStyle="white";x.fillRect(0,0,1000,200);
@@ -101,7 +105,7 @@ test("Word conversion marks missing text and produces both document modes",async
   expect((xml.match(/<w:sectPr/g)??[]).length).toBe(3);
   expect(xml).toContain('w:w="7200"');
   await page.getByRole("button",{name:"Reset",exact:true}).click();await page.getByRole("button",{name:"Confirm Reset"}).click();
-  await expect(button).toBeDisabled();
+  await expect(button).toHaveCount(0);
 });
 
 test("OCR protects edits and formats existing text without another model load",async({page,context})=>{
@@ -278,5 +282,6 @@ test("reset discards pending Word preparation after an edit",async({page})=>{
   await page.getByRole("button",{name:"Reset",exact:true}).click();
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await page.waitForTimeout(700);
-  await expect(page.getByRole("button",{name:"Download DOCX"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Download DOCX"})).toHaveCount(0);
+  await expect(page.getByText("No PDF loaded")).toBeVisible();
 });

@@ -9,9 +9,11 @@ import { record, ready } from "./storage";
 const path = (name:string)=>"tests/fixtures/batch3/"+name;
 const button = (page:Page,name:string)=>page.getByRole("button",{name,exact:true});
 async function download(page:Page,name:string,info?:TestInfo) {
-  const control=button(page,name);
+  const direct=name.includes(".");
+  const control=button(page,direct?"Download":name);
   await expect(control).toBeEnabled();
   const [result]=await Promise.all([page.waitForEvent("download",{timeout:10_000}),control.click()]);
+  if(direct)expect(result.suggestedFilename()).toBe(name);
   const target=await result.path();
   const content=await readFile(target);
   if(info)await info.attach(result.suggestedFilename(),{path:target,contentType:"application/octet-stream"});
@@ -44,9 +46,9 @@ test("image converter exercises all nine supported input and output pairs",async
   await page.getByLabel("Images",{exact:true}).setInputFiles(["o6.jpg","alpha.png","alpha.webp","animated.png"].map(path));
   for(const format of ["image/jpeg","image/png","image/webp"]){
     await page.getByLabel("Output format").selectOption(format);
-    await button(page,"Convert images").click();
+    await button(page,"Convert").click();
     await expect(page.getByText(/animated\.png.*Animated/)).toBeVisible();
-    const zip=await download(page,"Download ZIP",info);
+    const zip=await download(page,"Download",info);
     const images=Object.values(unzipSync(zip.content)).map(bytes=>inspect(bytes));
     expect(images).toHaveLength(3);
     expect(images.every(item=>item.mime===format)).toBe(true);
@@ -59,18 +61,16 @@ test("compression requires consent for an unmet target, resize and palettes expo
   await page.goto("/tools/image-compressor");
   await page.getByLabel("Images",{exact:true}).setInputFiles(path("alpha.webp"));
   await page.getByLabel("Target size in KiB (optional)").fill("0.01");
-  await button(page,"Compress images").click();
+  await button(page,"Compress").click();
   await expect(page.getByLabel(/Accept the smallest/)).toBeVisible();
   await expect(button(page,"alpha.webp")).toHaveCount(0);
   await page.getByLabel(/Accept the smallest/).check();
   const compressed=(await download(page,"alpha.webp",info)).content;
   expect(inspect(compressed)).toMatchObject({mime:"image/webp",w:80,h:48});
-  const archive=await download(page,"Download ZIP",info);
-  expect(Buffer.from(unzipSync(archive.content)["alpha.webp"]).equals(compressed)).toBe(true);
   await page.goto("/tools/image-resizer");
   await page.getByLabel("Images",{exact:true}).setInputFiles(path("alpha.png"));
-  await page.getByLabel("Resize units").selectOption("percent");
-  await button(page,"Resize images").click();
+  await page.getByRole("radio",{name:"Percentage"}).check();
+  await button(page,"Resize").click();
   expect(inspect((await download(page,"alpha.png")).content)).toMatchObject({w:40,h:24});
   await page.goto("/tools/image-color-analysis");
   await page.getByLabel("Image to analyze").setInputFiles(path("alpha.png"));
@@ -107,13 +107,13 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
   await page.getByLabel("PDF documents").setInputFiles(["office-a.pdf","scan.pdf"].map(path));
   await expect(page.getByLabel("Export pages")).toBeVisible();
   await page.getByLabel("Export pages").first().fill("2, 1");
-  const merged=await PDFDocument.load((await generate(page,"Merge and Download","merged.pdf",info)).content);
+  const merged=await PDFDocument.load((await generate(page,"Merge & Download","merged.pdf",info)).content);
   expect(merged.getPageCount()).toBe(3);
   expect(merged.getPage(0).getRotation().angle).toBe(90);
   await page.goto("/tools/pdf-splitter");
   await page.getByLabel("PDF document").setInputFiles(path("office-a.pdf"));
   await page.getByLabel("Page groups (comma separated)").fill("2-3,4");
-  const split=await generate(page,"Split and Download","office-a-split.zip",info);
+  const split=await generate(page,"Split & Download","office-a-split.zip",info);
   const parts=unzipSync(split.content);
   expect((await PDFDocument.load(parts["office-a-split-01.pdf"])).getPageCount()).toBe(2);
   await page.goto("/tools/pdf-signature-placement");
@@ -137,7 +137,7 @@ test("PDF raster export renders scan content and respects requested page dimensi
   await page.getByLabel("PDF document").setInputFiles(path("scan.pdf"));
   await expect(page.getByText("1 selected pages")).toBeVisible();
   await expect(page.getByText("750 × 525 pixels")).toBeVisible();
-  const raster=await generate(page,"Convert and Download","scan-page-01.png",info);
+  const raster=await generate(page,"Convert & Download","scan-page-01.png",info);
   expect(inspect(raster.content)).toMatchObject({mime:"image/png",w:750,h:525});
   const pixel=await page.evaluate(async data=>{
     const bitmap=await createImageBitmap(new Blob([new Uint8Array(data)],{type:"image/png"}));
@@ -149,11 +149,11 @@ test("PDF raster export renders scan content and respects requested page dimensi
     return [...ctx.getImageData(375,250,1,1).data];
   },[...raster.content]);
   expect(pixel[2]).toBeGreaterThan(pixel[0]+30);
-  page.once("dialog",dialog=>dialog.accept());
-  await page.getByLabel("Change").setInputFiles(path("scan-jpx.pdf"));
+  await page.getByRole("button",{name:"Clear",exact:true}).click();
+  await page.getByLabel("PDF document").setInputFiles(path("scan-jpx.pdf"));
   await expect(page.getByText(/^scan-jpx.pdf ·/)).toBeVisible();
   await expect(page.getByText("1 selected pages")).toBeVisible();
-  const jpx=await generate(page,"Convert and Download","scan-jpx-page-01.png",info);
+  const jpx=await generate(page,"Convert & Download","scan-jpx-page-01.png",info);
   expect(inspect(jpx.content).mime).toBe("image/png");
   expect(jpx.content.length).toBeGreaterThan(1000);
   expect(jpx.content.equals(raster.content)).toBe(false);

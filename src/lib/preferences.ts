@@ -10,6 +10,7 @@ const cityIds = cities.map((city) => city.id);
 const defaultCityIds = ["manila", "new-york", "london", "sydney"];
 const maxRecents = 20;
 const toolIds = tools.map((tool) => tool.id);
+const retiredIds = new Set(["caption-formatter", "hashtag-organizer"]);
 
 type BatchPreferences = {
   imageFormat?: "image/jpeg" | "image/png" | "image/webp";
@@ -80,9 +81,28 @@ function uniqueIds(value: unknown, known: string[], limit: number) {
 const originalIds = ["word-character-counter","case-converter","text-cleaner","world-clock","caption-formatter","hashtag-organizer","json-formatter-validator","base64-encoder-decoder","url-encoder-decoder"];
 export function migrate(value: unknown): Preferences | null {
   if (!fields(value, ["schemaVersion","theme","favorites","recents","worldClock"]) || value.schemaVersion !== 1) return null;
+  if (!Array.isArray(value.favorites) || !value.favorites.every(id => originalIds.includes(id)) ||
+      !Array.isArray(value.recents) || !value.recents.every(entry => fields(entry, ["toolId","lastVisited"]) && typeof entry.toolId === "string" && originalIds.includes(entry.toolId))) return null;
   const next = { ...defaults(), ...value, schemaVersion: 4 };
-  return isPreferences(next) && next.favorites.every(id => originalIds.includes(id)) &&
-    next.recents.every(r => originalIds.includes(r.toolId)) ? next : null;
+  return normalizePreferences(next);
+}
+
+// Validate retired references before removing them from active navigation.
+export function normalizePreferences(value: unknown): Preferences | null {
+  if (isPreferences(value)) return value;
+  if (typeof value !== "object" || value === null || !("favorites" in value) || !("recents" in value)) return null;
+  const { favorites, recents } = value;
+  if (!Array.isArray(favorites) || favorites.length > toolIds.length + retiredIds.size ||
+      new Set(favorites).size !== favorites.length || !Array.isArray(recents) || recents.length > maxRecents) return null;
+  const seen = new Set<string>();
+  for (const entry of recents) {
+    if (!fields(entry, ["toolId","lastVisited"]) || typeof entry.toolId !== "string" ||
+        seen.has(entry.toolId) || !isUtc(entry.lastVisited)) return null;
+    seen.add(entry.toolId);
+  }
+  const normalized = { ...value, favorites: favorites.filter(id => !retiredIds.has(id)),
+    recents: recents.filter(entry => !retiredIds.has(entry.toolId)) };
+  return isPreferences(normalized) ? normalized : null;
 }
 export function isPreferences(value: unknown): value is Preferences {
   const optional = typeof value === "object" && value !== null && Object.hasOwn(value, "batch3");
@@ -110,15 +130,16 @@ export function migrateV2(value: unknown): Preferences | null {
   const oldKeys = Object.keys(defaults()).filter(k => k !== "clockSchedules");
   if (!fields(value, oldKeys) || value.schemaVersion !== 2) return null;
   const next = { ...defaults(), ...value, schemaVersion: 4 };
-  return isPreferences(next) && !next.favorites.some(id => batch3ToolIds.has(id)) &&
-    !next.recents.some(entry => batch3ToolIds.has(entry.toolId)) ? next : null;
+  const normalized = normalizePreferences(next);
+  return normalized && !normalized.favorites.some(id => batch3ToolIds.has(id)) &&
+    !normalized.recents.some(entry => batch3ToolIds.has(entry.toolId)) ? normalized : null;
 }
 
 export function migrateV3(value: unknown): Preferences | null {
   const oldKeys = Object.keys(defaults()).filter(k => k !== "clockSchedules");
   if (!fields(value, [...oldKeys, ...(typeof value === "object" && value !== null && Object.hasOwn(value, "batch3") ? ["batch3"] : [])]) || value.schemaVersion !== 3) return null;
   const next = { ...defaults(), ...value, schemaVersion: 4 };
-  return isPreferences(next) ? next : null;
+  return normalizePreferences(next);
 }
 
 export function setFavorite(state: Preferences, tool: Tool, selected: boolean): Preferences {
@@ -169,7 +190,7 @@ export function importData(text: string): { next: Preferences; records: Collecti
   }
   const backupVersion = data.backupVersion;
   if ([2, 3, 4].includes(backupVersion) && fields(data, [...keys, ...(backupVersion === 4 ? Object.keys(empty()) : ["templates", "checklists", "notes"])])) {
-    const next = backupVersion === 2 ? migrateV2(data.state) : backupVersion === 3 ? migrateV3(data.state) : isPreferences(data.state) ? data.state : null;
+    const next = backupVersion === 2 ? migrateV2(data.state) : backupVersion === 3 ? migrateV3(data.state) : normalizePreferences(data.state);
     const records = migrateCollections(Object.fromEntries(Object.keys(empty()).filter(k => Object.hasOwn(data, k)).map(k => [k, data[k]])), false);
     if (next && records && bytes(serialized(next,records)) <= storageLimit) return { next, records, version: Number(backupVersion) };
   }

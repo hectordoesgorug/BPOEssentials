@@ -88,15 +88,18 @@ export function FontBrowser(){
       </div>
       <p role="status">{matches.length} families</p>
       <label className="grid gap-1">Preview text<textarea rows={2} maxLength={1000} value={text} onChange={event=>setText(event.target.value)}/></label>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="@container"><div className="grid gap-3 @[36rem]:grid-cols-2">
+        <div className="grid gap-3 @[36rem]:grid-cols-2">
         <label>Size ({fontSize}px) <input type="range" min={12} max={72} value={fontSize} onChange={event=>setSize(Number(event.target.value))}
           onBlur={()=>{if(size!==undefined)void prefs.save({action:"settings",change:state=>withBatchSettings(state,{fontSize:size})});}}/></label>
         <label>Letter spacing ({spacing}px) <input type="range" min={0} max={8} value={spacing} onChange={event=>setSpacing(Number(event.target.value))}/></label>
+        </div><div className="grid gap-3 @[36rem]:grid-cols-2">
         <label>Text color <input type="color" value={ink} onChange={event=>setInk(event.target.value)}/></label>
         <label>Background <input type="color" value={paper} onChange={event=>setPaper(event.target.value)}/></label>
+        </div>
         <label><input type="checkbox" checked={bold} onChange={event=>setBold(event.target.checked)}/> Bold where available</label>
         <label><input type="checkbox" checked={italic} onChange={event=>setItalic(event.target.checked)}/> Atkinson italic</label>
-      </div>
+      </div></div>
     </Panel>
     <Panel><h2 className="text-lg font-semibold">Font catalog</h2>
       {!matches.length&&<p>No matching families.</p>}

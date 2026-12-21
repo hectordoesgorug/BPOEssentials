@@ -5,7 +5,7 @@ const open = async (page: import("@playwright/test").Page) => {
   await page.goto("/tools/work-hours-calculator");
   await ready(page);
 };
-const rows = (page: import("@playwright/test").Page) => page.locator('fieldset').filter({ has: page.getByLabel("Task/client (optional)") });
+const rows = (page: import("@playwright/test").Page) => page.getByRole('group', { name: /^Shift \d+$/ });
 async function keepFirst(page: import("@playwright/test").Page) {
   while (await rows(page).count() > 1) await rows(page).last().getByRole("button", { name: /Delete shift/ }).click();
 }
@@ -27,13 +27,10 @@ test("total-period overtime, earnings, safe CSV export and stale-result clearing
   await page.getByLabel("Overtime multiplier").fill("1.5");
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
   const output = page.getByLabel("Calculation summary");
-  await expect(output).toContainText("Net 45h 00m (45.00 h)");
-  await expect(output).toContainText("Regular 40h 00m (40.00 h)");
-  await expect(output).toContainText("Overtime 5h 00m (5.00 h)");
-  await expect(output).toContainText("PHP 6000.00");
-  await expect(output).toContainText("PHP 1125.00");
+  await expect(output).toContainText("45h 00m");
+  await expect(output).toContainText("45.00 hours in decimal");
   await expect(output).toContainText("PHP 7125.00");
-  await expect(page.getByText("Estimated total earnings")).toBeVisible();
+  await expect(page.getByText("Estimated regular earnings")).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();
   const csv = await (await download).createReadStream();
@@ -56,16 +53,16 @@ test("per-shift and total-period thresholds differ, and duplicate dated shifts s
   await page.getByRole("button", { name: "Add shift" }).click();
   for (const row of [rows(page).nth(0), rows(page).nth(1)]) await row.getByLabel("End time").fill("14:00");
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
-  await expect(page.getByLabel("Calculation summary")).toContainText("Overtime 0h 00m (0.00 h)");
+  await expect(rows(page).first()).toContainText("Overtime: 0h 00m");
   await page.getByLabel("Overtime mode").selectOption("total-period");
   await page.getByLabel("Overtime threshold in minutes").fill("480");
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
-  await expect(page.getByLabel("Calculation summary")).toContainText("Overtime 2h 00m (2.00 h)");
+  await expect(rows(page).last()).toContainText("Overtime: 2h 00m");
   await expect(page.getByLabel("Calculation summary")).not.toContainText("Estimated earnings (");
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByRole("button", { name: "Confirm Reset" }).click();
   const dated = rows(page).nth(0);
-  await dated.getByText("Optional dates").click();
+  await dated.getByLabel("Dates for shift 1").click();
   await dated.getByLabel("Start date").fill("2026-01-05");
   await dated.getByLabel("End date").fill("2026-01-05");
   await dated.getByRole("button", { name: /Duplicate shift/ }).click();

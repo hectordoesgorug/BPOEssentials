@@ -1,6 +1,34 @@
 # Changelog
 
+## 0.5.0
+
+- Use scanner-oriented SMS and floating-time event QR payloads.
+- Rename PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts. List Webcam Tester before Speaker and Headphone Tester in Diagnostics.
+- Remove the legacy hashtag disclosure from Settings while retaining backup compatibility.
+
+- Standardize the renamer drop zone, remove the template cancel prompt and hide idle keyboard capture.
+- Round Work Hours invoice imports to two decimals and align Settings actions at wide widths.
+- Refresh the README banner and theme-aware website wordmark.
+
+- Retire Caption Formatter and Hashtag Organizer. Preserve legacy hashtag collections in backups.
+- Format read-only notes, refine PDF and image workspaces, restore capped font and renamer layouts, and align Settings actions.
+- Add SMS, vCard, event and Bitcoin QR payloads and group third-party notices into expandable sections.
+
+- Add bounded sequential PDF compression, shared image/PDF comparison controls and direct single-file downloads.
+- Refine invoice, picker and Notes layouts. Rename Image Format Converter to Image Converter and add controlled SVG and ICO output.
+
+- Refine responsive statistics, shift entry, invoice items, notes, timer and keyboard controls.
+- Unify media file selection and improve PDF workspace previews, page selection and compression comparison.
+- Keep PDF Clear actions immediate and preserve feature-loss acknowledgments.
+
+- Refine tool widths, text statistics, time-zone controls, notes, timers and work-hours summaries.
+- Add a replaceable invoice sample and a locally saved invoice draft with responsive PDF preview.
+- Expand keyboard shortcut references and rename Text Comparison to Text Diff. Preserve its route and saved tool ID.
+- Upgrade IndexedDB to version 5 for the separate invoice draft. Preference and backup formats remain at version 4.
+
 ## 0.4.1
+
+[Version 0.4.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.4.1) was published on December 18, 2026. See the [deployment record](docs/DEPLOYMENT.md#version-041-publication).
 
 - Refresh the site wordmark and favicon, and add a matching repository banner.
 - Improve repository documentation for development, security reporting, and safe file handling.

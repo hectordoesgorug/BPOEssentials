@@ -152,7 +152,7 @@ Verify region selection, language accuracy with known transcripts, preprocessing
 
 **Category** — PDF Utilities
 
-Accept one PDF. Raster Compression is the default under DD124-A, with Balanced selected and grayscale off. Structural Optimization remains available for supported text and vector content. The previous structural default is superseded. Offer custom resolution and JPEG quality, optional grayscale, and these presets.
+Accept up to five PDFs on desktop or three on mobile. Inspect and compress them sequentially using shared settings. Combined inputs are limited to 100 / 50 MiB and 300 / 150 pages respectively. Raster Compression is the default under DD124-A, with Balanced selected and grayscale off. Structural Optimization remains available for supported text and vector content. The previous structural default is superseded. Offer custom resolution and JPEG quality, optional grayscale, and these presets.
 
 | Preset | Resolution | JPEG quality |
 | --- | --- | --- |
@@ -237,3 +237,27 @@ PDF-to-Word previews the admitted source immediately and starts conversion after
 PDF Editor places editing controls beside the larger page workspace on wider screens. Page operations sit above the preview. Narrow layouts stack the panels. Preview resizing leaves PDF-space coordinates unchanged.
 
 Editable Text prepares DOCX output automatically after conversion and after edits settle. Changes immediately invalidate the previous download. Preparation can be cancelled or retried, and downloading requires an explicit action. PDF Editor replaces Export PDF with Download PDF after validation. Document changes invalidate that download. Page navigation preserves it.
+
+## Tool reference refinements
+
+Text Comparison is displayed as Text Diff. Its route and stored tool ID remain unchanged. Keyboard Shortcut Directory includes additional platform and application references. Availability can vary by desktop environment, application and system settings. Follow the source links in the directory for the applicable platform.
+
+The development catalog contains 95 entries, up from 45. Windows has 30, macOS has 28 and Linux has 37. Linux entries identify GNOME, KDE Plasma, application-specific or common-app shortcuts where applicable.
+
+## Workspace refinements
+
+Typing Speed Test retains the 1,024 px shell cap and uses larger passage text when space permits. Keyboard Shortcut Directory abbreviates navigation keys while preserving searchable key names and accessible shortcut notes. Keyboard Tester disables capture on detected mobile devices. Browser device identification can be inaccurate.
+
+PDF Compressor shows the active original first page and, after compression, compares it with the first page of the exact output bytes. Preview failures leave a valid download available. PDF Editor expands the preview within its column while keeping overlay coordinates in PDF space. Add PDF retains the existing staged page selection and loss acknowledgments. Clear cancels and resets the editor immediately. PDF-to-Word hides conversion controls until a source is accepted and uses workspace Reset to select another document.
+
+## Workspace refinements
+
+PDF Compressor places results below its controls and displays actual before and after sizes, including unchanged or larger outputs. PDF-to-Word centers page controls over the source preview.
+
+QR generation also supports SMSTO SMS content, vCard 3.0, compact VEVENT fragments and Bitcoin mainnet URI content. Bitcoin checks address syntax only. Checksum, ownership and payment are unverified. The in-app scanner displays non-web content as inert text. Native app handling varies by device. Keyboard Tester hides the capture area until Start focuses it. Communication Templates cancels unsaved edits immediately and retains confirmation for deleting saved templates. Settings aligns data actions and Licenses groups the complete third-party notices in expandable sections.
+
+SMS uses `SMSTO:number:message`, preserving the literal optional body. Events use SUMMARY, optional LOCATION, DTSTART and DTEND with LF line endings. Dates and times are floating wall-clock values without a zone or offset. The same clock time may represent different instants in different time zones. The fragment is intended for scanner recognition and is not a complete iCalendar document.
+
+The active display names are Keyboard Shortcuts, Image to Text, PDF to Word and PDF to Image. Existing routes and saved IDs remain unchanged.
+
+At wide panel widths, Settings data actions use the left half of the panel in two equal columns. Narrow panels use the available width.

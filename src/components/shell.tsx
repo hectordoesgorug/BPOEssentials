@@ -21,6 +21,10 @@ const pages = [
   { name: "Recently Used", route: "/recent", icon: History },
 ];
 const categories = groupTools(tools);
+const cappedTools = new Set(["world-clock", "time-zone-converter", "meeting-planner",
+  "date-working-days-calculator", "holiday-calendar", "focus-break-timer", "daily-checklist",
+  "notes", "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet", "typing-speed-test"]);
+const expandedDeveloperTools = new Set(["json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]);
 
 type Category = Tool["category"];
 const shortCategories: Partial<Record<Category, string>> = {
@@ -80,15 +84,20 @@ function Brand() {
   return (
     <span className="wordmark">
       <span className="sr-only">BPO Essentials</span>
-      <svg aria-hidden="true" focusable="false" viewBox="47 48 800 97">
+      <svg aria-hidden="true" focusable="false" viewBox="39 39 815 115">
         <g fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="96">
           <text x="50" y="133" className="fill-accent" textLength="128" lengthAdjust="spacingAndGlyphs">BP</text>
-          <text x="215" y="133" className="fill-accent" textAnchor="middle">O</text>
-          <text x="277" y="133" fill="currentColor">Essentials</text>
+          <text x="232" y="133" className="fill-accent" textAnchor="middle">O</text>
+          <text x="298" y="133" fill="currentColor">Essentials</text>
         </g>
         <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M174 102v-6a41 41 0 0 1 82 0v6m0 17c-3 11-11 16-23 17" strokeWidth="4" />
-          <path d="M174 99v14m82-14v14m-23 23h-5" strokeWidth="7" />
+          <path d="M188 98v-3c0-25 19-45 44-45s44 20 44 45v3" strokeWidth="7" />
+          <path d="M276 123c-2 14-11 23-26 24" strokeWidth="6" />
+        </g>
+        <g fill="currentColor">
+          <rect x="181" y="94" width="14" height="30" rx="7" />
+          <rect x="269" y="94" width="14" height="30" rx="7" />
+          <circle cx="248" cy="147" r="6" />
         </g>
       </svg>
     </span>
@@ -99,6 +108,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [compact, setCompact] = useState(false);
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
   const path = usePathname();
+  const tool = tools.find(entry => entry.route === path);
+  const capped = !!tool && (cappedTools.has(tool.id) || tool.id === "font-browser-preview" || tool.id === "bulk-file-renamer" || tool.category === "Diagnostics" ||
+    (tool.category === "Developer Utilities" && !expandedDeveloperTools.has(tool.id)));
+  const isToolPage = path.startsWith("/tools/") && !capped;
+  // Keep narrow pages outside the container so their existing queries stay unchanged.
   const preferences = useLocalPreferences(path);
   const [resetVersion, setResetVersion] = useState(0);
   const restoreResetFocus = useRef(false);
@@ -192,13 +206,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}>
             <Navigation compact={compact} expanded={expansion.open} toggle={toggleCategory} openSidebar={()=>setCompact(false)}/>
           </aside>
-          <main id="content" tabIndex={-1} className={cn(
-            "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
-            path === "/" ? "max-w-[90rem]" : "max-w-5xl",
-          )}>
-            <StorageNotice />
-            <div key={path + ":" + resetVersion}>{children}</div>
-          </main>
+          <div className={isToolPage ? "min-w-0 flex-1 min-[1280px]:@container" : "contents"}>
+            <main id="content" tabIndex={-1} className={cn(
+              "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
+              path === "/" ? "max-w-[90rem]" : "max-w-5xl",
+              isToolPage && "@[1280px]:max-w-none @[1280px]:px-8",
+            )}>
+              <StorageNotice />
+              <div key={path + ":" + resetVersion}>{children}</div>
+            </main>
+          </div>
         </div>
 
         <dialog

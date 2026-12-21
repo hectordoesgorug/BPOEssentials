@@ -153,7 +153,9 @@ test("converter Now uses the source zone and preserves the captured repeated-tim
     await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2026-11-01");
     await expect(page.getByLabel("Reference time")).toHaveValue("01:30");
     await expect(page.getByLabel(/Repeated time/)).toHaveValue(String(Date.parse("2026-11-01T06:30:00Z")));
-    await expect(main(page).getByText(/Kathmandu.*12:15/)).toBeVisible();
+    const card = page.getByRole("heading", { name: "Kathmandu" }).locator("..");
+    await expect(card).toContainText("12:15 PM");
+    await expect(card).toContainText("UTC+05:45");
   } finally { await context.close(); }
 });
 
@@ -169,7 +171,10 @@ test("converter Now honors a matching device zone, fractional offset and local d
     await page.getByRole("button", { name: "Now", exact: true }).click();
     await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2027-01-01");
     await expect(page.getByLabel("Reference time")).toHaveValue("00:45");
-    await expect(main(page).getByText(/Kathmandu.*2026-12-31 10:30 PM UTC\+05:45/)).toBeVisible();
+    const card = page.getByRole("heading", { name: "Kathmandu" }).locator("..");
+    await expect(card).toContainText("2026-12-31");
+    await expect(card).toContainText("10:30 PM");
+    await expect(card).toContainText("UTC+05:45");
   } finally { await context.close(); }
 });
 
@@ -182,7 +187,7 @@ test("converter reset clears the date and time while retaining locations and for
   await page.getByLabel("Display").selectOption("24h");
   await ready(page);
   await button(page, "Now").click();
-  await expect(main(page).getByText(/London ·/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "London" })).toBeVisible();
   await button(page, "Clear date and time").click();
   await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Reference time")).toHaveValue("");
@@ -216,9 +221,9 @@ test("shift, holiday and negative NPS calculations", async ({ page }) => {
   await page.getByLabel("End time").first().fill("07:00");
   await page.getByLabel("Unpaid break").first().fill("30");
   await button(page, "Calculate").click();
-  await expect(page.locator("output")).toContainText("Overtime 0h 30m");
+  await expect(page.getByRole("group", { name: /Shift 1/ })).toContainText("Overtime: 0h 30m");
   await open(page, "date-working-days-calculator");
-  await page.getByLabel("Mode").selectOption("Working Days");
+  await page.getByRole("radio", { name: "Add/Subtract Working Days" }).check();
   await page.getByLabel("Start date").fill("2026-01-05");
   await page.getByLabel("Days (negative").fill("-1");
   await page.getByLabel("Holidays").fill("2026-01-02");
@@ -316,6 +321,7 @@ test("notes autosave, export, conflict and failed edit retention", async ({ page
   const other = await context.newPage();
   await open(other, "notes");
   await main(other).getByRole("button", { name: /Meeting/ }).click();
+  await button(other, "Edit note").click();
   await other.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function(...args) {
@@ -390,6 +396,7 @@ for (const action of ["delete", "restore", "reset"]) test("stale note cannot und
   await stale.addInitScript(() => Object.defineProperty(window, "BroadcastChannel", { value: undefined }));
   await open(stale, "notes");
   await main(stale).getByRole("button", { name: /Original/ }).click();
+  await button(stale, "Edit note").click();
   await stale.clock.install();
   await stale.clock.pauseAt(new Date(Date.now() + 10000));
   await stale.getByLabel("Note body").fill("unsaved draft");

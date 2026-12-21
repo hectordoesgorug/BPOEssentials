@@ -7,7 +7,7 @@
 - The Next.js App Router shares the [application shell](ARCHITECTURE.md) across pages. The sidebar switches to a modal drawer below 56rem.
 - Home: a searchable categorized directory of completed, approved tools, without personalized homepage sections.
 - Shared navigation: Home, Favorites, Recently Used, available tool categories and Settings. Favorites and Recently Used have separate views, accessible from the desktop collapsible sidebar and mobile navigation drawer. Hide empty categories and unfinished tools.
-- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version. The development label was removed in 0.1.1. See [registered tool routes](../src/lib/tools.ts). Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Social Media adds `/tools/caption-formatter` and `/tools/hashtag-organizer`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
+- Shared routes are `/`, `/favorites`, `/recent`, `/settings` and `/licenses`. Settings shows the package version. The development label was removed in 0.1.1. See [registered tool routes](../src/lib/tools.ts). Both license sections must work by keyboard without external requests. Only explicit activation of the source link opens GitHub. Text Tools adds `/tools/word-character-counter`, `/tools/case-converter` and `/tools/text-cleaner`. Time & Scheduling adds `/tools/world-clock`. Developer Tools adds `/tools/json-formatter-validator`, `/tools/base64-encoder-decoder` and `/tools/url-encoder-decoder`. The typed registry supplies stable IDs, names, descriptions, categories, icons, keywords, routes and availability. Use standard links and browser navigation. Unknown routes show an appropriate not-found page.
 - Search matches names, descriptions, categories and predefined keywords case-insensitively. Star buttons sit beside tool links on cards and in workspace headers. Favorites and Recently Used preserve registered IDs but hide unavailable entries. Opening an available tool moves it to the top of Recently Used. Searches, prefetches and shared pages do not count.
 - Keep shared controls consistent; use accessible labels, visible focus, keyboard operation, responsive layouts and reduced-motion support. Use a collapsible sidebar on wider screens and a dismissible drawer on narrow screens. Choose breakpoints using actual layout tests instead of device-specific assumptions.
 - Use the product name alone for Home and `Page name · BPO Essentials` elsewhere, including `Page Not Found`. On saved lists, card headings follow the page heading directly. On Home, they sit under category headings.
@@ -142,6 +142,8 @@ Recommend a v0.2.1 backup before upgrading. Rolling back the website leaves Inde
 
 ### Current persistence contract (IndexedDB 4)
 
+This contract describes the v0.4.0 release. The separate invoice draft in the current development build uses the [IndexedDB 5 contract](#invoice-draft-storage-indexeddb-5).
+
 The refinement candidate opens IndexedDB version **4** with five stores: preferences, templates, checklists, notes and hashtag collections. Preference schema and backup format are **4**. The serialized UTF-8 payload remains capped at 10 MiB and backup import at 12 MiB. World Clock uses fixed Monday–Friday, 09:00–17:00 hours; legacy customized clock schedules remain in preferences and backups for compatibility. The timer's existing `workplace` duration stores Lunch minutes: new installations default to 60, while existing values are retained. Notes and recurring checklists default to the neutral accent. Checklists include a separate one-off task list. Hashtag collections are explicit saved records with stable IDs and revisions. These records share the aggregate budget and replacement generation safeguards.
 
 Opening a valid version 2 or 3 database migrates preferences and records in one version-change transaction, creates the hashtag store, adds neutral note/checklist colors and empty one-off/hashtag collections, and advances the preference revision and replacement generation. Invalid rows, unexpected store layouts, blocked upgrades or a migrated payload over budget abort the transaction, leaving the prior database version authoritative. A fresh database uses the version 4 schema. The build imports backup formats 1, 2, 3 and 4; imports of formats 1–3 receive neutral colors, default clock schedule behavior and empty new collections. Format 4 exports all validated collections. Restore remains a full atomic replacement.
@@ -160,7 +162,7 @@ The microphone and webcam documents use route-specific Permissions-Policy header
 
 ## Tool-specific reset
 
-A confirmed tool reset preserves theme, favorites, recents and unrelated records. Notes, checklists, custom templates and hashtag collections are cleared in their respective stores. Built-in templates remain available. Exclusively owned preferences are restored to defaults. Shared image quality and unused legacy fields are preserved.
+A confirmed tool reset preserves theme, favorites, recents and unrelated records. Notes, checklists and custom templates are cleared in their respective stores. Legacy hashtag collections are cleared only by Clear All Data. Built-in templates remain available. Exclusively owned preferences are restored to defaults. Shared image quality and unused legacy fields are preserved.
 
 The transaction advances the existing generation when clearing a record store. Stale new-record saves cannot recreate deleted data. Existing records require matching revisions. Other tabs refresh after the committed reset. The database, preference and backup versions remain 4.
 
@@ -171,13 +173,12 @@ The transaction advances the existing generation when clearing a record store. S
 | Notes | All notes |
 | Daily Checklist | All checklists and their tasks |
 | Communication Templates | Custom templates, with built-in templates available |
-| Hashtag Organizer | All saved collections |
 | World Clock | City selection, time format and legacy clock schedules |
 | Time Zone Converter | Reference, destinations and time format |
 | Meeting Planner | Locations, interval and duration |
 | Date and Working Days Calculator | Excluded weekdays |
 | Focus & Break Timer | Duration and sound/transition preferences |
-| Image Format Converter | Output format |
+| Image Converter | Output format |
 | Font Browser and Preview | Preview font size |
 | Invoice Generator | Currency and paper size |
 
@@ -192,7 +193,6 @@ The remaining utilities reset their working state. Image quality remains shared 
 - Holiday Calendar
 - Phonetic Alphabet
 - Performance Metrics Calculator
-- Caption Formatter
 - JSON Formatter and Validator
 - Base64 Encoder/Decoder
 - URL Encoder/Decoder
@@ -219,3 +219,17 @@ The remaining utilities reset their working state. Image quality remains shared 
 ## OCR and PDF workspace reset
 
 Image-to-Text, PDF-to-Word Converter and PDF Editor use the shared two-activation Reset with a five-second expiry. Reset cancels active work and clears the owning workspace, including previews, results and history. These tools add no IndexedDB stores or backup fields. Global preferences, favorites and recents remain intact.
+
+## Invoice draft storage (IndexedDB 5)
+
+The development build opens IndexedDB version 5 with the existing five stores and a separate `invoiceDraft` store. The version 4 upgrade adds the store in the version-change transaction without changing existing records. Earlier supported upgrades create it alongside the other stores. Preference schema and backup format remain 4, with imports of formats 1–4.
+
+The invoice editor saves one draft and an optional PNG, JPEG or WebP logo of up to 5 MiB in the current browser profile. It validates field bounds before writing and uses a token to detect competing writes. Failed or conflicting saves retain the editor contents and display a warning. Reload to review a draft changed in another tab. Browser storage is not encrypted by the app.
+
+The invoice draft is excluded from backup export and remains untouched when a backup is restored. Clear All Data and the confirmed invoice reset clear it. A tombstone prevents stale tabs from recreating a cleared draft. Currency and paper preferences remain in the preference record. Generated PDFs stay in memory.
+
+Local same-origin Chromium verification migrated v0.4.1 from IndexedDB 4 to 5 and preserved the existing records. Opening v0.4.1 again produced `VersionError` without changing the database. Returning to the v5-compatible build recovered the records and draft. Keep browser data intact during recovery. Production-origin migration and rollback remain unverified. See the [verification record](TEST_PLAN.md#indexeddb-migration-and-recovery-verification).
+
+## Retired tool compatibility
+
+Caption Formatter and Hashtag Organizer no longer have active routes. Valid historical preferences and backups may contain their IDs. Loading and importing remove those IDs from active favorites and recents while preserving other validated data. Legacy hashtag collections remain in the existing store and backup format. Clear All Data removes them after confirmation. IndexedDB remains at version 5 and preferences and backups at version 4.

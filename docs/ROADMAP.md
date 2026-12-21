@@ -10,7 +10,7 @@
 | 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
-| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.4.0 published |
+| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.4.1 published |
 | 7 | Ongoing maintenance and future feature evaluation | In progress |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -99,9 +99,19 @@ M22 focuses on maintenance and development workflow improvements without additio
 
 Product stabilization and v1.0.0 readiness remain future work. Corrections can justify a 0.4.x release; any release candidate or version increment requires separate scope and readiness review.
 
-## Version 0.5.0 planning
+## Version 0.5.0 — Layout Redesign
 
-**Status:** Proposed final feature batch for the pre-1.0 series. Complete the current repository and documentation standards alignment first. Priorities guide specification; they do not commit features to shipping.
+**Status:** [Version 0.4.1](DEPLOYMENT.md#version-041-publication) is published. Version 0.5.0 is prepared locally after candidate acceptance, with 44 utilities across 11 categories. Main integration and production publication remain pending. No new tools are planned for this release.
+
+Use more of the available workspace on large desktops while retaining comfortable outer margins and preserving mobile and tablet behavior. Removing gutters does not mean applying zero padding across the site.
+
+The Word Counter mockup served as a design reference for the workspace refinements.
+
+The current development changes refine the shared workspace and selected existing tools. Invoice drafts use separate local storage. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for backup and recovery limits. Release readiness and publication remain separate decisions.
+
+## Version 0.6.0 — Feature batch planning
+
+**Status:** Proposed final feature batch for the pre-1.0 series. Priorities guide specification; they do not commit features to shipping.
 
 | Priority | Category | Candidate and scope |
 | --- | --- | --- |
@@ -134,9 +144,9 @@ Run the final planned minor-release audit on the exact release candidate. Requir
 
 ## Post-v0.3.0 — CI optimization
 
-**Status:** Historical CI analysis is complete. [DD133-A](DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) records a conservative, incremental approach. The documentation classifier and validator are advisory in shadow mode; all existing required checks remain unchanged. Fast-path activation, affected browser testing and sharding remain conditional on validation.
+**Status:** [DD133-A](DESIGN_DECISIONS.md#dd133-a--conservative-ci-optimization) records the CI approach. Eligible develop pushes and pull requests into develop may use the documentation lane. Main integration and release validation retain full checks. Affected browser testing and sharding remain subject to separate evaluation.
 
-The current workflow runs lint, type checking, the unit test suite, a production build and Chromium Playwright regression tests across desktop, tablet and mobile viewports on each development push. Evaluate ways to reduce feedback time without weakening release validation:
+The full CI lane runs lint, type checking, the unit test suite, a production build and Chromium Playwright regression tests across desktop, tablet and mobile viewports. Evaluate further ways to reduce feedback time without weakening release validation:
 
 1. Inspect and compare step durations from representative slow CI runs before selecting an optimization.
 2. For isolated tool-only changes on `develop`, consider running affected Playwright specifications plus a small shared smoke suite, while retaining lint, type checking, full unit tests and the production build.
@@ -158,3 +168,11 @@ At the M19B checkpoint, Device Information, Microphone Tester, Webcam Tester and
 ### Batch 4 implementation status
 
 All fifteen approved additions are implemented in the development inventory of 46 utilities. Integration and release readiness are complete under DD131-B. Version 0.4.0 is published.
+
+## v0.5.0 workspace refinements
+
+The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The active inventory contains 44 tools across 11 categories after retirement of the Social Media tools. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Publication and later feature batches require separate approval.
+
+Local refinements add sequential PDF compression, image batch workspaces and a shared comparison slider. Image Converter adds output-only SVG and ICO. The inventory and storage contracts remain unchanged.
+
+The current polish also aligns PDF results and navigation, formats read-only notes, restores the Font Browser and Bulk File Renamer width limits, and reorganizes image analysis and Settings. QR generation adds SMS, vCard, events and Bitcoin content. Legacy hashtag collections remain recoverable through backups.

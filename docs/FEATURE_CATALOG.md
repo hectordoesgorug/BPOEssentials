@@ -69,13 +69,13 @@ The [specification](BATCH_3_SPEC.md) covers eleven utilities implemented in M14â
 | Bulk File Renamer | File Utilities | DD060 |
 | Image Compressor | Image Utilities | DD061 |
 | Image Resizer | Image Utilities | DD062 |
-| Image Format Converter | Image Utilities | DD063 |
+| Image Converter | Image Utilities | DD063 |
 | Font Browser and Preview | Design Utilities | DD064 |
 | Image Color Analysis | Design Utilities | DD065 |
 | PDF Merger | PDF Utilities | DD066 |
 | PDF Splitter | PDF Utilities | DD067 |
 | Sign PDF | PDF Utilities | DD068 |
-| PDF-to-Image Converter | PDF Utilities | DD069 |
+| PDF to Image | PDF Utilities | DD069 |
 | Invoice Generator | Work & Billing | DD070 |
 
 ### Batch 4 â€” Additional utilities (15 implemented)
@@ -86,19 +86,19 @@ The [Batch 4 specification](BATCH_4_SPEC.md) defines the approved scope under DD
 | --- | --- | --- |
 | Text Comparison | Text Utilities | DD104-A |
 | Typing Speed Test | Productivity | DD105-A |
-| Keyboard Shortcut Directory | Productivity | DD106-A |
+| Keyboard Shortcuts | Productivity | DD106-A |
 | Random Number Generator | Developer Utilities | DD112-A |
 | Password Generator | Developer Utilities | DD113-A |
 | Keyboard Tester | Diagnostics | DD110-A |
-| Speaker and Headphone Tester | Diagnostics | DD108-A |
+| Webcam Tester | Diagnostics | DD109-A |
 | Device Information | Diagnostics | DD111-A |
 | Microphone Tester | Diagnostics | DD107-A |
-| Webcam Tester | Diagnostics | DD109-A |
+| Speaker and Headphone Tester | Diagnostics | DD108-A |
 | QR Code Generator and Scanner | Developer Utilities | DD114-A |
-| Image-to-Text | Image Utilities | DD100-A |
+| Image to Text | Image Utilities | DD100-A |
 | PDF Compressor | PDF Utilities | DD101-A |
 | PDF Editor | PDF Utilities | DD102-A |
-| PDF-to-Word Converter | PDF Utilities | DD103-A |
+| PDF to Word | PDF Utilities | DD103-A |
 
 | Category | 0.3.0 baseline | Batch 4 additions | Planned total |
 | --- | ---: | ---: | ---: |
@@ -135,3 +135,7 @@ At the PDF Compressor checkpoint, one PDF utility brought the development invent
 ### Release candidate inventory
 
 The v0.4.0 registry contains 46 utilities across twelve categories. Image Utilities includes Image-to-Text. PDF Utilities includes PDF Compressor, PDF-to-Word Converter and PDF Editor. The v0.3.0 inventory contained 31 utilities across eleven categories.
+
+## Current development inventory
+
+The active registry contains 44 utilities across eleven categories. Caption Formatter and Hashtag Organizer are retired, removing the Social Media category. The published inventory above remains unchanged. Legacy hashtag collections remain in IndexedDB and backup exports.

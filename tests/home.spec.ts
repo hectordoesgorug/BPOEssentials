@@ -54,19 +54,20 @@ test("platform limit cards show compact comparison values and retain progress", 
   await page.goto("/tools/word-character-counter");
   await ready(page);
   const limits = page.getByRole("main").locator(".limit-meter");
-  const instagram = limits.filter({ has: page.getByRole("heading", { name: "Instagram caption" }) });
-  await expect(instagram).toContainText("0 / 2,200 · Comparison limit");
+  const instagram = limits.filter({ has: page.getByRole("heading", { name: "Instagram" }) });
+  await expect(instagram).toContainText("0 / 2,200");
+  await expect(instagram).not.toContainText("Comparison limit");
   await expect(instagram.getByRole("link")).toHaveCount(0);
   await expect(instagram.locator("p")).toHaveCount(0);
-  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook post" }) })).toContainText("0 / 63,206 · Comparison limit");
-  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok caption" }) })).toContainText("0 / 4,000 · Comparison limit");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "Facebook" }) })).toContainText("0 / 63,206");
+  await expect(limits.filter({ has: page.getByRole("heading", { name: "TikTok" }) })).toContainText("0 / 4,000");
   await expect(page.getByText("Platform counting rules may differ from this Unicode code-point count.")).toBeVisible();
   await page.getByLabel("Original text").fill("a".repeat(2201));
   await expect(instagram.getByRole("progressbar")).toHaveJSProperty("value", 2200);
   await expect(instagram.getByRole("status")).toContainText("Over the 2,200 character limit");
 });
 
-test("the directory loads with branding and exposes the 46 registered utilities", async ({ page }) => {
+test("the directory loads with branding and exposes the 44 registered utilities", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
@@ -90,8 +91,8 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
   const cards = main.getByRole("link");
   await expect(main.getByRole("heading", { name: "Text Utilities" })).toBeInViewport();
-  await expect(main.locator(".category-card")).toHaveCount(12);
-  await expect(cards).toHaveCount(46);
+  await expect(main.locator(".category-card")).toHaveCount(11);
+  await expect(cards).toHaveCount(44);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
   await search.fill("   UPPERCASE  ");
@@ -101,7 +102,7 @@ test("the directory loads with branding and exposes the 46 registered utilities"
     await search.fill(term);
     await expect(cards).toHaveCount(term === "Text Utilities" ? 4 : 1);
   }
-  for (const name of ["World Clock", "Caption Formatter", "Hashtag Organizer",
+  for (const name of ["World Clock",
     "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"]) {
     await search.fill(name);
     await expect(cards).toHaveCount(1);
@@ -113,7 +114,7 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   await expect(main.getByText("No matching tools")).toBeVisible();
   await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(cards).toHaveCount(46);
+  await expect(cards).toHaveCount(44);
   const nav = await navigation(page);
   const textCategory=nav.getByRole("button",{name:/Text Utilities/});
   const developerCategory=nav.getByRole("button",{name:/Developer Utilities/});
@@ -124,7 +125,7 @@ test("the directory loads with branding and exposes the 46 registered utilities"
   await expect(nav.getByRole("link",{name:"Text Cleaner",exact:true})).toBeVisible();
   await textCategory.click();await developerCategory.click();
   while(await nav.locator('button[aria-expanded="false"]').count())await nav.locator('button[aria-expanded="false"]').first().click();
-  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(46);
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(44);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();
   const routes = await page.locator('a[href^="/tools/"]').evaluateAll(links => [...new Set(links.map(a=>a.getAttribute("href")))].sort());
@@ -330,10 +331,10 @@ test("appearance follows the OS, supports overrides and persists on reload", asy
   expect(storage.cookies).toEqual([]);
   expect(storage.origins).toHaveLength(1);
   expect(storage.origins[0].localStorage.map((item) => item.name)).toEqual([]);
-  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 4 }]);
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([{ name: "bpo-essentials", version: 5 }]);
   expect(storage.origins[0]).toMatchObject({
     indexedDB: [{ name: "bpo-essentials", stores: [
-      { name: "checklists", records: [] }, { name: "hashtagCollections", records: [] }, { name: "notes", records: [] },
+      { name: "checklists", records: [] }, { name: "hashtagCollections", records: [] }, { name: "invoiceDraft", records: [] }, { name: "notes", records: [] },
       { name: "preferences", records: [{ key: "state" }] }, { name: "templates", records: [] },
     ] }],
   });

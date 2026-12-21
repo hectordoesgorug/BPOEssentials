@@ -171,3 +171,17 @@ These are DD052 conventions. Employers can define different populations, timing 
 - **Material differences.** Amazon’s Service level X counts queue removals, which can include abandons. DD052 counts qualifying answers only. Amazon measures adherence against adherent plus non-adherent time, potentially beyond scheduled time. DD052 uses scheduled measured time. Abandonment against queued contacts can differ from all offers. [ICMI’s service level examples](https://www.icmi.com/files/StudentResourcePage/CCMetrics/Service_Level_Calculations_Handout.pdf) illustrate the impact of abandonment policy. Never infer exclusions or substitute vendor totals silently.
 - [Qualtrics on CSAT](https://www.qualtrics.com/articles/customer-experience/what-is-csat/), [Zendesk on FCR](https://www.zendesk.com/blog/ccaas/call-center/call-center-management/) and [Bain on NPS](https://www.netpromotersystem.com/about/measuring-your-net-promoter-score/) support the response and resolution ratios. Satisfaction cutoffs, reopened cases and transfer rules require local definitions.
 - [NiCE on shrinkage](https://www.nice.com/glossary/shrinkage) covers planned and unplanned unavailability. [CXone quality metrics](https://help.nice-incontact.com/content/metrics/qmmetrics.htm) distinguish raw points from averaged scores. DD052 does not implement critical-failure overrides. [RingCentral’s calls per hour](https://www.ringcentral.com/contact-center-metrics.html) excludes idle time. Define productive hours consistently. [Google Ads conversion rate](https://support.google.com/google-ads/answer/2684489) can exceed 100% when multiple actions count per interaction. DD056 counts each eligible opportunity at most once.
+
+## Workspace refinements
+
+Time-zone selectors order locations by their offset at the reference instant, then by name. Converter cards show the local date, time and UTC offset. Meeting Planner labels chronological rows as meeting starts and retains the reference date and duration calculation.
+
+Opening a saved note shows its text preview. Edit opens the existing editor and its autosave workflow. Creating a note opens the editor directly. Timer controls use a compact central workspace while duration settings remain available below.
+
+The Work Hours Calculator emphasizes total duration, decimal hours and estimated earnings in its summary. Individual shift details remain available. Copy summary and CSV export use the latest valid calculation.
+
+## Workspace layout refinements
+
+Work Hours uses compact desktop rows and labeled narrow rows. Changing a weekday recalculates the sequence relative to that row, cycling through the week. Add, duplicate and delete preserve the first remaining weekday anchor where possible. Calendar dates remain independent. Copy, CSV and session imports use the current row labels and dates. Editing inputs invalidates the calculation.
+
+Date and Working Days uses separate mode options. Time Zone Converter keeps its 1,024 px cap and adapts result cards to the available width. Notes keeps Preview in the editor toolbar and places Edit in the saved note actions. Timer duration fields wrap according to available space.

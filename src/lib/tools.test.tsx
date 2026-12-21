@@ -11,9 +11,9 @@ const fixture = tools.map((tool) => ({
 }));
 
 test("the registered tools have unique stable IDs, routes and complete metadata", () => {
-  expect(tools).toHaveLength(46);
-  expect(new Set(tools.map((tool) => tool.id)).size).toBe(46);
-  expect(new Set(tools.map((tool) => tool.route)).size).toBe(46);
+  expect(tools).toHaveLength(44);
+  expect(new Set(tools.map((tool) => tool.id)).size).toBe(44);
+  expect(new Set(tools.map((tool) => tool.route)).size).toBe(44);
   for (const tool of tools) {
     expect(tool.id).toMatch(/^[a-z]+[a-z0-9-]*$/);
     expect(tool.route).toBe(`/tools/${tool.id}`);
@@ -25,17 +25,17 @@ test("the registered tools have unique stable IDs, routes and complete metadata"
   }
 });
 
-test("46 tools are discoverable in twelve categories", () => {
+test("44 tools are discoverable in eleven categories", () => {
   const groups = groupTools(tools);
-  expect([...groups.keys()]).toEqual(["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Social Media", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"]);
-  expect([...groups.values()].map(group=>group.length)).toEqual([4,5,3,5,2,7,4,2,2,1,6,5]);
+  expect([...groups.keys()]).toEqual(["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"]);
+  expect([...groups.values()].map(group=>group.length)).toEqual([4,5,3,5,2,7,4,2,1,6,5]);
   expect(groups.get("Text Utilities")?.map((tool) => tool.id)).toEqual([
     "word-character-counter", "case-converter", "text-cleaner", "text-comparison",
   ]);
   expect(groupTools(tools, "uppercase").get("Text Utilities")?.[0].id).toBe("case-converter");
   expect(groupTools(tools, "reading time").get("Text Utilities")?.[0].id).toBe("word-character-counter");
   expect(groupTools(tools, "world clock").get("Time & Scheduling")?.[0].id).toBe("world-clock");
-  expect(groups.get("Social Media")?.map((tool) => tool.id)).toEqual(["caption-formatter", "hashtag-organizer"]);
+  expect(tools.some(t => ["caption-formatter", "hashtag-organizer"].includes(t.id))).toBe(false);
   expect(groupTools(tools, "Developer Utilities").get("Developer Utilities")?.map((tool) => tool.id)).toEqual([
     "password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder",
   ]);

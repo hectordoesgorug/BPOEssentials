@@ -141,7 +141,7 @@ function ChecklistCard({ list, lists, expanded, toggle, snapshot, save, onDelete
           <button disabled={index === oneOffTasks.length - 1} aria-label={`Move down one-off task ${item.text}`} onClick={() => changeTasks("one-off", index, "down")}>↓</button>
           <button onClick={() => changeTasks("one-off", index, "edit")}>Edit</button><button onClick={() => changeTasks("one-off", index, "delete")}>Delete</button>
         </div>)}
-        <form className="actions" onSubmit={addOneOff}><label className="flex-1">New one-off task<input maxLength={500} value={oneOff} onChange={event => typeOneOff(event.target.value)} /></label><button disabled={!oneOff.trim()}>Add one-off task</button></form>
+        <form className="flex flex-wrap items-end gap-2" onSubmit={addOneOff}><label className="min-w-0 flex-1 basis-48">New one-off task<input maxLength={500} value={oneOff} onChange={event => typeOneOff(event.target.value)} /></label><button disabled={!oneOff.trim()}>Add one-off task</button></form>
         <button disabled={!oneOffTasks.some(item => item.completed)} onClick={() => {
           const completed = oneOffTasks.filter(item => item.completed).length;
           if (!confirm(`Clear ${completed} completed one-off task${completed === 1 ? "" : "s"} from “${list.name}”? Unfinished one-off tasks and all recurring tasks will remain.`)) return;

@@ -17,7 +17,7 @@ async function downloadPng(page: Page, value: string) {
 
 test("QR generation validates content and exports SVG", async ({ page }) => {
   await page.goto("/tools/qr-code-generator-scanner");
-  await page.getByRole("radio", { name: "URL", exact: true }).check();
+  await page.getByRole("button", { name: "URL", exact: true }).click();
   await page.getByLabel("Website URL").fill("javascript:alert(1)");
   await expect(page.getByRole("button", { name: "Download SVG" })).toBeDisabled();
   await page.getByLabel("Website URL").fill("https://example.com/");
@@ -38,15 +38,15 @@ test("QR generation validates content and exports SVG", async ({ page }) => {
   expect(svg).not.toContain("example.com");
   await page.getByLabel("Quiet zone (modules)").fill("3");
   await expect(page.getByRole("button", { name: "Download SVG" })).toBeDisabled();
-  await page.getByRole("radio", { name: "Wi-Fi" }).check();
+  await page.getByRole("button", { name: "Wi-Fi", exact: true }).click();
   await page.getByLabel("Network name").fill("Example;Network");
   await page.getByLabel("Network password").fill("secret");
   await page.getByLabel("Quiet zone (modules)").fill("4");
   await expect(page.getByRole("img", { name: "QR preview" })).toBeVisible();
-  await page.getByRole("radio", { name: "Email" }).check();
+  await page.getByRole("button", { name: "Email", exact: true }).click();
   await page.getByLabel("Email address").fill("a@example.com");
   await expect(page.getByRole("img", { name: "QR preview" })).toBeVisible();
-  await page.getByRole("radio", { name: "Telephone" }).check();
+  await page.getByRole("button", { name: "Telephone", exact: true }).click();
   await page.getByLabel("Telephone number").fill("+1 555 123 4567");
   await expect(page.getByRole("img", { name: "QR preview" })).toBeVisible();
 });
@@ -55,7 +55,7 @@ test("uploaded images decode locally without unsafe links", async ({ page }) => 
   const png = await downloadPng(page, "javascript:alert(1)");
   await page.getByRole("radio", { name: "Scan" }).check();
   await page.evaluate(() => Object.defineProperty(window, "BarcodeDetector", { value: undefined, configurable: true }));
-  await page.getByLabel("Upload or drop a QR image").setInputFiles({ name: "code.png", mimeType: "image/png", buffer: png });
+  await page.getByLabel("QR image").setInputFiles({ name: "code.png", mimeType: "image/png", buffer: png });
   await expect(page.getByText("javascript:alert(1)", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open HTTP/HTTPS link" })).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel or clear" }).click();
@@ -72,7 +72,7 @@ test("dropped images offer only validated links", async ({ page }) => {
     transfer.items.add(new File([new Uint8Array(bytes)], "code.png", { type: "image/png" }));
     return transfer;
   }, [...png]);
-  await page.getByText("Upload or drop a QR image").dispatchEvent("drop", { dataTransfer: data });
+  await page.getByLabel("QR image").dispatchEvent("drop", { dataTransfer: data });
   await expect(page.getByRole("link", { name: "Open HTTP/HTTPS link" })).toHaveAttribute("href", "https://example.com/");
   await data.dispose();
 });

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cities } from "@/lib/clock";
 import { locationZone, type Settings } from "@/lib/records";
 import { zoneDate, instants, isoDay, local, minute, reading, signed, timetable, calendar, wall } from "@/lib/zones";
@@ -30,13 +30,28 @@ function repeatedStarts(rows: { ms: number }[], zones: string[]) {
   }
   return labels;
 }
-function Place({ used, add, label }: { used: string[]; add: (id: string) => void; label: string }) {
+function useCurrentMinute() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () => setNow(Math.floor(Date.now() / minute) * minute);
+    update();
+    const id = window.setInterval(update, 60000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+export function orderedLocations(ids: string[], instant: number) {
+  return ids.map(id => ({ id, offset: local(instant, locationZone(id)).offset, label: title(id) }))
+    .sort((a, b) => a.offset - b.offset || a.label.localeCompare(b.label, "en") || a.id.localeCompare(b.id, "en"));
+}
+function Place({ used, add, label, instant }: { used: string[]; add: (id: string) => void; label: string; instant: number | null }) {
   const [q, search] = useState("");
   const { snapshot } = usePreferences();
   // Zone lists vary by browser and server ICU version. Populate them after hydration.
   const ready = snapshot !== null;
   const options = useMemo(() => [...cities.map(c => "city:" + c.id), ...["UTC", ...(ready && Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : [])].map(z => "zone:" + z)], [ready]);
-  const matches = options.filter(id => !used.includes(id) && (title(id) + " " + locationZone(id)).replaceAll("_", " ").toLowerCase().includes(q.trim().replaceAll("_", " ").toLowerCase()));
+  const ordered = useMemo(() => instant === null ? [] : orderedLocations(options, instant), [options, instant]);
+  const matches = ordered.filter(({id}) => !used.includes(id) && (title(id) + " " + locationZone(id)).replaceAll("_", " ").toLowerCase().includes(q.trim().replaceAll("_", " ").toLowerCase()));
   return <div className="fields">
     <label>Find city or time zone<input type="search" value={q} onChange={e => search(e.target.value)} /></label>
     <label>{label}
@@ -47,7 +62,7 @@ function Place({ used, add, label }: { used: string[]; add: (id: string) => void
         <option value="" disabled>
           {used.length >= 20 ? "20 locations selected" : matches.length ? "Choose location" : "No matches"}
         </option>
-        {matches.map(id => <option key={id} value={id}>{title(id)}{id.startsWith("city:") ? " · " + locationZone(id) : ""}</option>)}
+        {matches.map(({id, offset}) => <option key={id} value={id}>{title(id)}{id.startsWith("city:") ? " · " + locationZone(id) : ""} · UTC{signed(offset)}</option>)}
       </select>
     </label>
   </div>;
@@ -60,6 +75,7 @@ function DateInput({ date, set }: { date: string; set: (value: string) => void }
 export function Converter() {
   const { state, save, snapshot } = usePreferences();
   const { source, destinations, format } = state.converter;
+  const now = useCurrentMinute();
   const [date, setDate] = useState(""), [time, setTime] = useState("12:00"), [choice, choose] = useState("");
   function update(patch: Partial<Settings["converter"]>) {
     void save({ action: "settings", change: s => ({ ...s, converter: { ...s.converter, ...patch } }) });
@@ -67,15 +83,18 @@ export function Converter() {
   const resolved = useMemo(() => attempt(() => source && date && time ? instants(date, time, locationZone(source)) : []), [source, date, time]);
   const choices = resolved.value ?? [];
   const ms = choices.length === 1 ? choices[0] : choices.find(n => String(n) === choice);
-  const lines = ms === undefined || !source ? [] : [source, ...destinations].map(id => {
+  const cards = ms === undefined || !source ? [] : [source, ...destinations].map(id => {
     const zone = locationZone(id), v = local(ms, zone);
     const delta = (wall(v.date) - wall(date)) / 86400000;
     const day = delta === 0 ? "Same day" : delta === 1 ? "Next day" : delta === -1 ? "Previous day" : delta + " days";
-    return title(id) + " · " + reading(ms, zone, format === "12h") + (id === source ? " (reference time)" : " · " + day + " · difference " + signed(v.offset - local(ms, locationZone(source)).offset));
+    const difference = v.offset - local(ms, locationZone(source)).offset;
+    const line = title(id) + " · " + reading(ms, zone, format === "12h") + (id === source ? " (reference time)" : " · " + day + " · difference " + signed(difference));
+    return { id, date: v.date, time: reading(ms, zone, format === "12h").split(" ").slice(1, format === "12h" ? 3 : 2).join(" "), offset: v.offset, day, difference, line };
   });
   return <Panel>
     <fieldset className="grid gap-4" disabled={!snapshot}>
       <Place
+        instant={ms ?? now}
         used={source ? [source, ...destinations] : destinations}
         label={source ? "Add destination" : "Choose reference"}
         add={id => {
@@ -131,9 +150,13 @@ export function Converter() {
       </select>
     </label>}
     {!destinations.length && <small>Select a reference location and add destinations to compare local times.</small>}
-    {lines.map(line => <div key={line} className="actions summary"><span className="flex-1">{line}</span><Copy value={line} /></div>)}
+    <div className="@container"><div className="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-3">{cards.map(card => <section key={card.id} className={"min-w-0 rounded-xl border p-4 " + (card.id === source ? "border-accent bg-selected" : "bg-background")}>
+      <h2 className="font-semibold">{title(card.id)}{card.id === source && " · Reference"}</h2>
+      <div className="mt-2 grid gap-1 text-sm"><div>Date · {card.date}</div><div>Time · {card.time}</div><div>UTC{signed(card.offset)}</div>
+        <div>{card.day} · difference {signed(card.difference)}</div></div><div className="actions mt-2"><Copy value={card.line} /></div>
+    </section>)}</div></div>
     <div className="actions">
-      <Copy label="Copy all" value={lines.join("\n")} />
+      <Copy label="Copy all" value={cards.map(card => card.line).join("\n")} />
       <button onClick={() => {
         choose("");
         setDate("");
@@ -147,6 +170,12 @@ export function Planner() {
   const { state, save, snapshot } = usePreferences();
   const { locations, intervalMinutes: step, durationMinutes: duration } = state.planner;
   const [date, setDate] = useState(""), [slot, select] = useState<number>(), [message, report] = useState("");
+  const now = useCurrentMinute();
+  const reference = locations[0]?.location;
+  const sortingInstant = useMemo(() => {
+    if (!date || !reference) return now;
+    try { return instants(date, "00:00", locationZone(reference))[0] ?? now; } catch { return now; }
+  }, [date, reference, now]);
   const [draft, edit] = useState<string>();
   const length = draft ?? String(duration);
   const valid = /^\d+$/.test(length) && Number(length) >= 1 && Number(length) <= 1440;
@@ -166,6 +195,7 @@ export function Planner() {
     <Panel>
       <fieldset disabled={!snapshot} className="grid gap-4">
         <Place
+          instant={sortingInstant}
           used={locations.map(s => s.location)}
           label={locations.length ? "Add participant" : "Reference location"}
           add={location => update({ locations: [...locations, { location, start: "09:00", end: "17:00", days: [1, 2, 3, 4, 5] }] })} />
@@ -225,7 +255,7 @@ export function Planner() {
     <Panel>
       {message && <p role="status">{message}</p>}
         {!valid ? <p role="alert">Enter 1–1,440 minutes.</p> : table.error ? <p role="alert">{table.error}</p> : !table.value?.length ? <p>Choose a reference location and date. Expand each location to set working days and hours.</p> : <>
-        <h2>{table.value.filter(row => row.fits).length} suitable starts</h2>
+        <h2>{table.value.filter(row => row.fits).length} suitable slots</h2>
         <small>Suitable covers the full {duration}-minute meeting. Select any start for details.</small>
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" aria-label="Timetable legend">
           <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm bg-success/20" />Working hours</span>

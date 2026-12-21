@@ -6,14 +6,16 @@ export function countText(text: string) {
   let nonWhitespace = 0;
   let words = 0;
   let inWord = false;
+  let qualified = false;
   for (const point of text) {
     characters++;
     if (/\s/u.test(point)) {
       inWord = false;
+      qualified = false;
     } else {
       nonWhitespace++;
-      if (!inWord) words++;
-      inWord = true;
+      if (!inWord) { inWord = true; qualified = false; }
+      if (!qualified && /[\p{L}\p{N}]/u.test(point)) { words++; qualified = true; }
     }
   }
 
@@ -62,7 +64,7 @@ export function topKeywords(text: string, skipCommon = true): Keyword[] {
 
 export const formats = [
   "Sentence case", "lowercase", "UPPERCASE", "Title Case", "Capitalize Each Word",
-  "camelCase", "PascalCase", "snake_case", "kebab-case",
+  "camelCase", "PascalCase", "snake_case", "kebab-case", "dot.case",
 ] as const;
 export type CaseFormat = typeof formats[number];
 
@@ -96,7 +98,8 @@ export function convertCase(text: string, format: CaseFormat): string {
     }).join("");
     case "snake_case":
     case "kebab-case":
-      return text.trim().toLowerCase().replace(/\s+/gu, format === "snake_case" ? "_" : "-");
+    case "dot.case":
+      return text.trim().toLowerCase().replace(/\s+/gu, format === "snake_case" ? "_" : format === "kebab-case" ? "-" : ".");
   }
 }
 
@@ -129,4 +132,19 @@ export function cleanText(text: string, options: typeof defaultCleaning): string
     result.push(line);
   }
   return result.join(options.join ? " " : "\n");
+}
+
+ // Net reductions can overlap and are not additive. CRLF counts as one line break.
+export function cleaningReductions(input: string, output: string) {
+  function measure(text: string) {
+    let characters = 0, spaces = 0;
+    for (const point of text) {
+      characters++;
+      if (point === " " || point === "\t") spaces++;
+    }
+    return { characters, spaces, lines: text ? text.split(/\r\n|[\r\n\u2028\u2029]/u).length : 0 };
+  }
+  const before = measure(input), after = measure(output);
+  return { characters: Math.max(0, before.characters - after.characters),
+    spaces: Math.max(0, before.spaces - after.spaces), lines: Math.max(0, before.lines - after.lines) };
 }

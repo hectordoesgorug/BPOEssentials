@@ -76,9 +76,9 @@ test("compressor converts transparent pixels to JPEG background and requires con
   await page.getByLabel("Images",{exact:true}).setInputFiles({name:"transparent.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
   await page.getByLabel("Output format").selectOption("image/jpeg");
   await page.getByLabel("Background").fill("#ff0000");
-  await page.getByRole("button",{name:"Compress images"}).click();
+  await page.getByRole("button",{name:"Compress",exact:true}).click();
   const downloadPromise=page.waitForEvent("download");
-  await page.getByRole("button",{name:"transparent.jpg"}).click();
+  await page.getByRole("button",{name:"Download",exact:true}).click();
   const bytes=await readFile(await (await downloadPromise).path());
   const pixel=await page.evaluate(async data=>{
     const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(data),char=>char.charCodeAt(0))],{type:"image/jpeg"}));
@@ -90,11 +90,11 @@ test("compressor converts transparent pixels to JPEG background and requires con
   expect(pixel[1]).toBeLessThan(15);
   await page.getByLabel("Output format").selectOption("image/png");
   await page.getByLabel("Target size in KiB (optional)").fill("0.01");
-  await page.getByRole("button",{name:"Compress images"}).click();
+  await page.getByRole("button",{name:"Compress",exact:true}).click();
   await expect(page.getByText("Target missed")).toBeVisible();
-  await expect(page.getByRole("button",{name:"transparent.png"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toBeDisabled();
   await page.getByLabel(/Accept the smallest/).check();
-  await expect(page.getByRole("button",{name:"transparent.png"})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Download",exact:true})).toBeEnabled();
 });
 
 test("segmented selectors support arrow keys and retain their values",async({page})=>{
@@ -113,14 +113,14 @@ test("segmented selectors support arrow keys and retain their values",async({pag
 
 test("compressor preserves original formats and dimensions for a reachable target",async({page})=>{
   await page.goto("/tools/image-compressor");
+  await page.getByLabel("Images",{exact:true}).setInputFiles(["alpha.png","o6.jpg","alpha.webp"].map(name=>"tests/fixtures/batch3/"+name));
   await expect(page.getByLabel("Output format")).toHaveValue("image/webp");
   await page.getByLabel("Output format").selectOption("");
-  await page.getByLabel("Images",{exact:true}).setInputFiles(["alpha.png","o6.jpg","alpha.webp"].map(name=>"tests/fixtures/batch3/"+name));
   await page.getByLabel("Target size in KiB (optional)").fill("500");
-  await page.getByRole("button",{name:"Compress images"}).click();
+  await page.getByRole("button",{name:"Compress",exact:true}).click();
   await expect(page.getByText("Target achieved")).toBeVisible();
   const download=page.waitForEvent("download");
-  await page.getByRole("button",{name:"Download ZIP"}).click();
+  await page.getByRole("button",{name:"Download",exact:true}).click();
   const entries=unzipSync(await readFile(await (await download).path()));
   expect(inspect(entries["alpha.png"])).toMatchObject({mime:"image/png",w:80,h:48});
   expect(inspect(entries["o6.jpg"])).toMatchObject({mime:"image/jpeg"});
