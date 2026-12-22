@@ -1,5 +1,9 @@
 # Project progress
 
+## Current local development
+
+Five additional utilities bring the development inventory to 55. Phone Number Formatter uses the approved pinned dependency; geographic area data remains unavailable. Version 0.5.0 and the published 44-utility inventory remain unchanged. IndexedDB remains at 5, with preference and backup schemas at 4. See the [roadmap](docs/ROADMAP.md#current-local-additions) for dependency feasibility and [file safety](docs/FILE_SAFETY.md#local-encryption-format) for encryption limits.
+
 ## Version 0.6.0 development
 
 The first feature batch adds six temporary browser-local utilities and extends Notes formatting and invoice layout. The development inventory contains 50 utilities across 11 categories. The package remains at 0.5.0. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature contracts](docs/FEATURE_CATALOG.md#version-060-development) for scope and limitations.

@@ -1,5 +1,9 @@
 # Third-party distribution inventory
 
+## Phone numbering metadata
+
+Phone Number Formatter uses `libphonenumber-js@1.13.19` under MIT with Google libphonenumber metadata under Apache-2.0. The [public notices](public/third-party-notices.txt) include both license texts from the installed package.
+
 BPO Essentials uses the [MIT license](LICENSE) for original work. The [public notice file](public/third-party-notices.txt) records the relevant copyright lines, conditions and disclaimers. The static `/licenses` page reads the notices during the build. Settings links directly to each section. The original inventory describes version 0.2.1. The published v0.3.0 distribution additions are recorded below.
 
 ## Batch 3 development distribution

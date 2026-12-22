@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add local sales tracking, an editable QA scorecard, image captions and authenticated file and text encryption.
+- Add Phone Number Formatter with full numbering metadata and country calling codes. Geographic area coverage remains unavailable.
+
 - Add Markdown Editor, Stylized Text, Lorem Ipsum Generator, Color Picker, Unit Converter and the shift handoff generator.
 - Extend Notes formatting and place the invoice form before its preview.
 - Refine Markdown editing, Unicode style selection, color palettes, unit conversion and the shift handoff preview. Add email-format copying and browser printing for handoff notes.

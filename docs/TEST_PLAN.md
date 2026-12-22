@@ -1,5 +1,15 @@
 # Test plan
 
+## Local utility verification
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, lint, type checking and the production build passed. Vitest passed 359 tests in 36 files. The focused Chromium suite passed 21 tests across desktop, tablet and mobile. The full Chromium suite passed 831 tests with no failures or skips.
+
+Commands were `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot`. The browser runs used separate output directories under `test-results` to preserve existing evidence. Earlier focused runs exposed ambiguous test locators and an invalid image fixture. These were corrected before the passing runs. Existing PDF standard-font and Node color-environment warnings appeared.
+
+Chromium checks at 360, 768, 1,280 and 1,700 CSS px in Light and Dark found no document horizontal overflow on the five new routes. Caption screenshots are in the local `test-results/b2-visual-20261221-02` directory. Keyboard and accessible-name coverage includes the automated controls. Native Safari, Firefox, physical devices and manual screen-reader acceptance remain unverified.
+
+EVRY v1 tests cross-check Web Crypto output using Node PBKDF2 and AES-GCM, and exercise wrong passwords, altered headers, ciphertext and tags, invalid lengths, versions and Base64. Browser tests cover synthetic file and Unicode text round trips. A single desktop Chromium encryption of 20 MiB took 844 ms from click to download. CDP reported approximately 326 MB of JavaScript heap before and 241 MB after, including test harness input transfer effects. These figures do not measure peak process memory. Mobile memory pressure and independent security review remain unverified.
+
 ## Batch 1 layout verification
 
 Chromium layout checks cover Markdown and Stylized Text pane alignment and keyboard navigation and value retention in the handoff and invoice form tabs. The form tabs use the same ribbon styling as the color and unit tools.

@@ -1,5 +1,17 @@
 # Roadmap
 
+## Current local additions
+
+Sales & Conversion Tracker and QA & Call/Chat Audit Scorecard move from Productivity to Work & Billing. Add Caption, File & Text Encrypt/Decrypt and Phone Number Formatter are implemented locally.
+
+The approved dependency is `libphonenumber-js@1.13.19` using its full metadata entry point. It provides parsing, national and international formatting, validity and possibility checks, country detection where determinable, and number types. Its MIT license and Google's Apache-2.0 metadata attribution require preserving applicable notices. The package has no direct dependencies. The installed max metadata is 156,693 bytes uncompressed, plus parser code. The formatter route imports it directly. The npm installation audit reported zero vulnerabilities.
+
+The library does not supply a geographic area directory. A limited US area-code catalog could use the [NANPA NPA database](https://nanpa.com/reports/npa-reports), with in-service geographic entries only. Confirm redistribution terms and review the data before bundling. Other regions would have unavailable area selection until verified data is approved. Calling codes can be provided for all library-supported countries and territories.
+
+The package is pinned in package.json and package-lock.json and included in third-party notices. No area dataset is included. See the [package documentation](https://www.npmjs.com/package/libphonenumber-js) and [security information](https://security.snyk.io/package/npm/libphonenumber-js).
+
+The local production HTML references 955,597 bytes of JavaScript for the phone route and 766,885 for Unit Converter. These uncompressed script totals include shared application code and route components. Browser caching and transfer compression affect network cost.
+
 **Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication and repository synchronization are complete. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 
 ## Version 0.6.0 development

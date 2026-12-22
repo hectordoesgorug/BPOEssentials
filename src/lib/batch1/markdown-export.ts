@@ -27,7 +27,7 @@ export async function exportDocx(source:string):Promise<Blob>{
 }
 
 // Canvas uses the browser's Unicode fonts. PDF pages contain rendered images.
-export async function exportPdf(source:string):Promise<Blob>{
+export async function exportPdf(source:string, plain=false):Promise<Blob>{
   const {PDFDocument}=await import("pdf-lib");
   const pdf=await PDFDocument.create(), canvas=document.createElement("canvas");
   const ctx=canvas.getContext("2d");
@@ -96,7 +96,8 @@ export async function exportPdf(source:string):Promise<Blob>{
     }
     await advance();
   }
-  for(const b of parseMarkdown(source)){
+  if(plain) await line(source, 26);
+  else for(const b of parseMarkdown(source)){
     if(b.kind==="heading")await inline(b.text,Math.max(25,46-(b.level!-1)*4),true);
     else if(b.kind==="code")await line(b.text,23,false,false,true);
     else if(b.kind==="list"){for(const [i,t] of b.items!.entries())await inline((b.ordered?i+1+". ":b.checked?.[i]===true?"☑ ":b.checked?.[i]===false?"☐ ":"• ")+t,26);}

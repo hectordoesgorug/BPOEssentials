@@ -1502,3 +1502,9 @@ Round imported quantities and rates to two decimal places using integer arithmet
 Use literal SMSTO message bodies and compact VEVENT fragments with floating local dates and times for QR generation. The same wall time can represent different instants across time zones. Scanner actions vary by device. Preserve safe web-only navigation in the scanner and the existing vCard format.
 
 Use PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts as display names while retaining existing IDs and routes. Exchange the positions of Webcam Tester and Speaker and Headphone Tester in Diagnostics.
+
+## DD135-A — Local work and file utilities
+
+Add Sales & Conversion Tracker and QA & Call/Chat Audit Scorecard to Work & Billing. Keep contact and audit data in memory. Use integer cents for sales and normalize audit scores over applicable weights. Critical failures override the effective score while retaining the raw score.
+
+Add Caption uses local canvas rendering and existing image limits. File & Text Encrypt/Decrypt uses native Web Crypto with a fixed authenticated EVRY v1 format. See [file safety](FILE_SAFETY.md#local-encryption-format) for the byte layout and limits. Phone Number Formatter uses full numbering metadata. Geographic area selection remains unavailable pending verified data.
