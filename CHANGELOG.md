@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Refine sales quotas and row editing, scorecard validation and report exports, phone layouts and country search.
+- Add independently positioned custom captions and standardize encryption file selection and password controls.
+
 - Add local sales tracking, an editable QA scorecard, image captions and authenticated file and text encryption.
 - Add Phone Number Formatter with full numbering metadata and country calling codes. Geographic area coverage remains unavailable.
 

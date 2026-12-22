@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import { TextWorkspace } from "../text-workspace";
 import { Panel } from "../workbench";
 import { Segmented } from "../segmented";
@@ -15,10 +15,11 @@ export default function Sales() {
   const [conversion, setConversion] = useState<"Yes" | "No">("Yes");
   const [amount, setAmount] = useState(""), [notes, setNotes] = useState(""), [error, setError] = useState("");
   const [rate, setRate] = useState(""), [count, setCount] = useState(""), [target, setTarget] = useState("");
-  const [currency, setCurrency] = useState<Currency>("USD"), [clear, setClear] = useState(false);
+  const [currency, setCurrency] = useState<Currency>("USD");
+  const [edit, setEdit] = useState<{ id: string; amount: string; notes: string }>();
   useToolReset("sales-conversion-tracker", () => {
     setEntries([]); setConversion("Yes"); setAmount(""); setNotes(""); setError("");
-    setRate(""); setCount(""); setTarget(""); setCurrency("USD"); setClear(false);
+    setRate(""); setCount(""); setTarget(""); setCurrency("USD"); setEdit(undefined);
   });
   const totals = salesTotals(entries);
   const parse = (r: string, c: string, a: string) => { try { return { value: quota(r, c, a), error: "" }; }
@@ -31,8 +32,8 @@ export default function Sales() {
     { label: "Contacts", value: String(totals.contacts) },
     { label: "Conversion Rate", value: percentage(totals.rate), target: r !== undefined, met: r !== undefined && totals.rate >= r },
     { label: "Sales", value: amountText(totals.amount, currency) },
-    { label: "Count to Quota", value: totals.count + " / " + (c ?? "—"), target: c !== undefined, met: c !== undefined && totals.count >= c },
-    { label: "Amount to Quota", value: amountText(totals.amount, currency) + " / " + (a === undefined ? "—" : amountText(a, currency)),
+    { label: "Count to Quota", value: c === undefined ? "—" : totals.count > c ? "+" + (totals.count - c) : String(c - totals.count), target: c !== undefined, met: c !== undefined && totals.count >= c },
+    { label: "Amount to Quota", value: a === undefined ? "—" : totals.amount > a ? "+" + amountText(totals.amount - a, currency) : amountText(a - totals.amount, currency),
       target: a !== undefined, met: a !== undefined && totals.amount >= a }
   ];
   const summary = [...metrics.map(m => m.label + ": " + m.value), "Rate quota: " + (r ?? "None"),
@@ -42,7 +43,15 @@ export default function Sales() {
       const value = conversion === "Yes" ? cents(amount) : 0n;
       const entry = { id: String(++next.current), converted: conversion === "Yes", cents: value, notes, time: Date.now() };
       setEntries(old => [...old, entry]);
-      setAmount(""); setNotes(""); setError(""); setClear(false);
+      setAmount(""); setNotes(""); setError("");
+    } catch (e) { setError((e as Error).message); }
+  }
+  function saveEdit() {
+    if (!edit) return;
+    try {
+      const value = cents(edit.amount);
+      setEntries(old => old.map(e => e.id === edit.id ? { ...e, cents: value, notes: edit.notes } : e));
+      setEdit(undefined); setError("");
     } catch (e) { setError((e as Error).message); }
   }
   function build(format: string) {
@@ -79,14 +88,19 @@ export default function Sales() {
       <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>{["Count", "Timestamp", "Amount", "Notes", ""].map((v, i) => <th key={i} className="p-2">{v}</th>)}</tr></thead>
         <tbody>{entries.filter(e => e.converted).map((e, i) => <tr key={e.id} className="border-t border-control">
           <td className="p-2">{i + 1}</td><td className="p-2">{new Date(e.time).toLocaleString()}</td>
-          <td className="p-2">{amountText(e.cents, currency)}</td><td className="break-words p-2">{e.notes}</td>
-          <td><button aria-label={"Delete conversion " + (i + 1)} onClick={() => setEntries(old => old.filter(v => v.id !== e.id))}><X size={16}/></button></td>
+          <td className="p-2">{edit?.id === e.id ? <input aria-label="Edit amount" inputMode="decimal" value={edit.amount} onChange={v => setEdit({ ...edit, amount: v.target.value })}/> : amountText(e.cents, currency)}</td>
+          <td className="break-words p-2">{edit?.id === e.id ? <input aria-label="Edit notes" value={edit.notes} onChange={v => setEdit({ ...edit, notes: v.target.value })}/> : e.notes}</td>
+          <td className="text-right"><div className="inline-flex gap-1">
+            <button aria-label={(edit?.id === e.id ? "Save" : "Edit") + " conversion " + (i + 1)} disabled={!!edit && edit.id !== e.id}
+              onClick={() => { if (edit?.id === e.id) saveEdit(); else { setError(""); setEdit({ id: e.id, amount: amountText(e.cents, currency).split(" ")[1], notes: e.notes }); } }}>
+              {edit?.id === e.id ? <Check size={16}/> : <Pencil size={16}/>}</button>
+            <button aria-label={"Delete conversion " + (i + 1)} onClick={() => { if (edit?.id === e.id) setEdit(undefined); setEntries(old => old.filter(v => v.id !== e.id)); }}><X size={16}/></button>
+          </div></td>
         </tr>)}</tbody></table></div>
-      <button className="justify-self-start" disabled={!entries.length} onClick={() => setEntries(old => old.slice(0, -1))}>Undo Last Contact</button>
       <div className="flex flex-wrap items-start justify-end gap-2">
+        <button disabled={!entries.length} onClick={() => { setEntries(old => old.slice(0, -1)); setEdit(undefined); setError(""); }}>Undo Last</button>
         <ExportButtons formats={["CSV", "TSV", "TXT", "PDF", "DOCX"]} disabled={!entries.length || !!errors.length} build={build}/>
-        <button disabled={!entries.length} onClick={() => { if (clear) { setEntries([]); setClear(false); } else setClear(true); }}>{clear ? "Confirm Clear" : "Clear"}</button>
-        {clear && <button onClick={() => setClear(false)}>Cancel</button>}
+        <button disabled={!entries.length} onClick={() => { setEntries([]); setEdit(undefined); setError(""); }}>Clear</button>
       </div>
     </Panel>
   </TextWorkspace>;

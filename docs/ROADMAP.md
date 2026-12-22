@@ -2,15 +2,27 @@
 
 ## Current local additions
 
-Sales & Conversion Tracker and QA & Call/Chat Audit Scorecard move from Productivity to Work & Billing. Add Caption, File & Text Encrypt/Decrypt and Phone Number Formatter are implemented locally.
+Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption, Encrypt/Decrypt File and Phone Number Formatter are implemented locally.
 
 The approved dependency is `libphonenumber-js@1.13.19` using its full metadata entry point. It provides parsing, national and international formatting, validity and possibility checks, country detection where determinable, and number types. Its MIT license and Google's Apache-2.0 metadata attribution require preserving applicable notices. The package has no direct dependencies. The installed max metadata is 156,693 bytes uncompressed, plus parser code. The formatter route imports it directly. The npm installation audit reported zero vulnerabilities.
 
-The library does not supply a geographic area directory. A limited US area-code catalog could use the [NANPA NPA database](https://nanpa.com/reports/npa-reports), with in-service geographic entries only. Confirm redistribution terms and review the data before bundling. Other regions would have unavailable area selection until verified data is approved. Calling codes can be provided for all library-supported countries and territories.
+The library does not supply a geographic area directory. Calling codes remain available for library-supported countries and territories. See the feasibility investigation below.
 
 The package is pinned in package.json and package-lock.json and included in third-party notices. No area dataset is included. See the [package documentation](https://www.npmjs.com/package/libphonenumber-js) and [security information](https://security.snyk.io/package/npm/libphonenumber-js).
 
 The local production HTML references 955,597 bytes of JavaScript for the phone route and 766,885 for Unit Converter. These uncompressed script totals include shared application code and route components. Browser caching and transfer compression affect network cost.
+
+## Geographic area data feasibility
+
+The [NANPA reports](https://nanpa.com/reports/npa-reports) link to the [NPA CSV](https://reports.nanpa.com/public/npa_report.csv). This is a live report without a pinned release version. The geographic in-service report dated December 20, 2026 lists 212 as NY and 414 as WI. It identifies NANP regions and separately reports non-geographic and planned codes. It does not provide city-level descriptions. The [NANPA user agreement](https://nanpa.com/sites/default/files/2026-02/NANPA_User_Agreement.pdf) restricts redistribution and commercial use except where permitted by law or expressly authorized. Redistribution permission for the CSV has not been established.
+
+The alternative is Google libphonenumber [v9.0.46](https://github.com/google/libphonenumber/tree/15ae408750dccae67aad8a4ecae13a014da7d3d2/resources/geocoding/en), commit `15ae408750dccae67aad8a4ecae13a014da7d3d2`. The English prefix files carry Apache-2.0 notices. Redistribution requires the license and applicable notices, including notices for any modified files. The 151 English files total 6,544,391 uncompressed bytes. They cover multiple calling codes with uneven geographic detail. Shared calling codes do not uniquely identify a country. Prefix descriptions can describe a city or a broader region and do not establish a subscriber's location.
+
+The proposed scope for separate approval is the pinned English `resources/geocoding/en/1.txt` file only, 701,831 bytes before filtering. It contains `1212|New York, NY` and `1414|Wisconsin`. The latter does not identify Milwaukee. The file has 32,498 prefix records spanning 422 distinct three-digit NPA candidates. An exploratory mapping using the installed numbering metadata and a synthetic suffix associated candidates with the US, Canada, Bahamas, US Virgin Islands, Cayman Islands, Turks and Caicos, Guam, Dominican Republic and Jamaica. This mapping does not validate geographic status or establish complete territory coverage. Other NANP territories may have calling codes without geographic entries in this file.
+
+A reviewed, generated geographic NPA catalog could support both lookup and the Area selector, using the country and number metadata to distinguish shared codes. Prefix descriptions can vary within an NPA, so retain multiple descriptions or use a documented broader label. Exclude non-geographic and unresolved codes from the selector and show Unavailable for unknown areas. Confirm the filtered coverage and size before integration. The full prefix file also supports more specific number lookup with longest-prefix matching if separately needed.
+
+No data is bundled yet. Approval is required before integration. Pin the source commit, retain notices, and review upstream changes and geographic classifications when updating. All lookup would run locally without network requests.
 
 **Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication and repository synchronization are complete. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 

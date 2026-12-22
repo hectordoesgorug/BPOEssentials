@@ -61,7 +61,7 @@ Legacy hashtag collections remain in IndexedDB 5 and in version 4 backup exports
 
 ## Local encryption format
 
-File & Text Encrypt/Decrypt uses native Web Crypto in a secure context. EVRY version 1 is an application-specific format. Other applications' .enc files are unsupported. Files are limited to 20 MiB of plaintext and text to 1 MiB of UTF-8 plaintext. Processing buffers input and output in memory, with additional temporary copies. Mobile memory pressure can still cause failure.
+Encrypt/Decrypt File uses native Web Crypto in a secure context for files and text. EVRY version 1 was defined for this application in `src/lib/batch2/crypto.ts`. Other applications' .enc files are unsupported. Files are limited to 20 MiB of plaintext and text to 1 MiB of UTF-8 plaintext. Processing buffers input and output in memory, with additional temporary copies. Mobile memory pressure can still cause failure. The format is unchanged by the interface refinements. Node crypto tests independently check the byte contract and authentication.
 
 The 38-byte header contains ASCII EVRY at offsets 0–3, version 1 at offset 4, algorithm 1 at offset 5, a random 16-byte salt at 6–21, a random 12-byte nonce at 22–33, and the ciphertext length including the tag as an unsigned big-endian 32-bit integer at 34–37. Algorithm 1 means PBKDF2-SHA-256 with 600,000 iterations deriving an AES-256-GCM key, with a 128-bit authentication tag. The entire header is GCM additional authenticated data. The ciphertext and tag follow the header.
 
@@ -69,4 +69,4 @@ The encrypted payload starts with an unsigned big-endian 16-bit UTF-8 filename b
 
 Passwords use UTF-8 encoding with no trimming or normalization. Use a long passphrase because a recipient can attempt offline guessing. Lost passwords cannot be recovered. Downloads never overwrite the selected input through the application. JavaScript cannot guarantee memory erasure. Functional tests do not constitute an independent security audit.
 
-Add Caption accepts JPEG, PNG and WebP inputs up to 25 MiB, using the existing image admission checks and a 4,096-pixel side and 12-megapixel output limit. Caption bars extend the image within those limits. JPEG flattens transparency onto white. PNG preserves transparency where supported.
+Add Caption accepts JPEG, PNG and WebP inputs up to 25 MiB, using the existing image admission checks and a 4,096-pixel side and 12-megapixel output limit. Caption bars extend the image within those limits. Custom captions must fit within the image. JPEG flattens transparency onto white. PNG preserves transparency where supported.

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { strFromU8, unzipSync } from "fflate";
 
 test("sales records hidden contacts and clears entries independently of quotas", async ({ page }) => {
   await page.goto("/tools/sales-conversion-tracker");
@@ -9,13 +10,13 @@ test("sales records hidden contacts and clears entries independently of quotas",
   await page.getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.locator("tbody tr")).toHaveCount(1);
-  await page.getByRole("button", { name: "Undo Last Contact" }).click();
+  await page.getByRole("button", { name: "Undo Last", exact: true }).click();
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();
   expect((await download).suggestedFilename()).toBe("export.csv");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page.getByRole("button", { name: "Confirm Clear" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(0);
   await expect(page.getByLabel("Count", { exact: true })).toHaveValue("1");
 });
 
@@ -31,7 +32,11 @@ test("audit handles critical failures and editable weights", async ({ page }) =>
   await page.getByRole("tab", { name: "Edit Form" }).click();
   await page.getByLabel("Weight (%)").first().fill("20");
   await expect(page.getByText(/Total weight: 95%/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Download PDF" })).toBeDisabled();
+  await page.getByRole("button", { name: "Save Form" }).click();
+  await expect(page.getByText("Complete all definitions and set weights to 100% before saving.")).toBeVisible();
+  await page.getByLabel("Weight (%)").first().fill("25");
+  await page.getByRole("button", { name: "Save Form" }).click();
+  await expect(page.getByRole("tab", { name: "Form", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
 test("text encryption round trip and invalidation", async ({ page }) => {
@@ -69,10 +74,10 @@ test("caption modes render and download a local image", async ({ page }) => {
 
 test("phone formatter and calling code finder", async ({ page }) => {
   await page.goto("/tools/phone-number-formatter");
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Phone Number", { exact: true }).fill("+44 20 7946 0958");
   await expect(page.getByText("+442079460958", { exact: true })).toBeVisible();
-  await page.getByLabel("Search countries").fill("Philippines");
-  await page.getByRole("combobox", { name: "Country", exact: true }).selectOption("PH");
+  await page.getByPlaceholder("Search countries").fill("Philippines (PH)");
   await expect(page.getByText("+63", { exact: true })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Area", exact: true })).toBeDisabled();
 });
@@ -118,6 +123,16 @@ test("sales and audit export document formats", async ({ page }) => {
     const download = page.waitForEvent("download");
     await (format === "PDF" ? page.getByRole("button", { name: "Download PDF" }) :
       page.getByRole("menuitem", { name: "DOCX" })).click();
-    expect((await download).suggestedFilename()).toBe("export." + format.toLowerCase());
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("QA-Scorecard." + format.toLowerCase());
+    const chunks: Buffer[] = [];
+    for await (const chunk of (await file.createReadStream())!) chunks.push(Buffer.from(chunk));
+    const bytes = Buffer.concat(chunks);
+    if (format === "PDF") expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+    else {
+      const xml = strFromU8(unzipSync(bytes)["word/document.xml"]);
+      for (const heading of ["QA Scorecard", "Audit details", "Assessment", "Critical / Auto-fail", "Weighted scorecard", "Clarity and tone"])
+        expect(xml).toContain(heading);
+    }
   }
 });

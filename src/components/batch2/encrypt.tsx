@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, FileLock } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { TextWorkspace } from "../text-workspace";
 import { Panel } from "../workbench";
 import { Segmented, SegmentedTabs } from "../segmented";
 import { useToolReset } from "../batch4/use-tool-reset";
 import { IconCopy } from "../batch1/polish-controls";
+import { Picker } from "../batch3/shared";
 import { downloadFile, portableName } from "@/lib/batch3/files";
 import { cryptoAvailable, encrypt, decrypt, fileLimit, textLimit, toBase64, fromBase64, decodeText } from "@/lib/batch2/crypto";
 
@@ -17,11 +18,10 @@ export default function EncryptTool() {
   const [input, setInput] = useState(""), [password, setPassword] = useState(""), [confirm, setConfirm] = useState("");
   const [visible, setVisible] = useState(false), [visibleConfirm, setVisibleConfirm] = useState(false);
   const [result, setResult] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
-  const generation = useRef(0), running = useRef(false), picker = useRef<HTMLInputElement>(null);
+  const generation = useRef(0), running = useRef(false);
   function invalidate() { generation.current++; setResult(""); setError(""); }
   function reset() {
     invalidate(); setFile(undefined); setInput(""); setPassword(""); setConfirm(""); setVisible(false); setVisibleConfirm(false);
-    if (picker.current) picker.current.value = "";
   }
   useToolReset("file-text-encrypt-decrypt", () => { reset(); setTab("File"); setMode("Encrypt"); });
   useEffect(() => () => { generation.current++; }, []);
@@ -59,9 +59,9 @@ export default function EncryptTool() {
     finally { running.current = false; setBusy(false); }
   }
   function passwordField(label: string, value: string, show: boolean, update: (v: string) => void, toggle: () => void) {
-    return <div><label>{label}<input type={show ? "text" : "password"} autoComplete="off" value={value}
+    return <div className="relative"><label>{label}<input className="pr-14" type={show ? "text" : "password"} autoComplete="off" value={value}
       onChange={e => { invalidate(); update(e.target.value); }} />
-      </label><button type="button" aria-label={(show ? "Hide " : "Show ") + label} onClick={toggle}>{show ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>;
+      </label><button className="absolute bottom-1 right-1 border-0 p-2" type="button" aria-label={(show ? "Hide " : "Show ") + label} onClick={toggle}>{show ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>;
   }
   return <TextWorkspace id="file-text-encrypt-decrypt">
     <Panel>
@@ -69,12 +69,11 @@ export default function EncryptTool() {
         onChange={v => { reset(); setTab(v); }}/>
       <div id="crypto-panel" role="tabpanel" aria-labelledby={"crypto-tab" + (tab === "File" ? 0 : 1)} className="grid gap-4">
         <Segmented label="Operation" options={["Encrypt", "Decrypt"]} value={mode} onChange={v => { reset(); setMode(v); }}/>
-        {tab === "File" ? <div className="panel grid justify-items-center gap-3 p-8 text-center"
-          onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); select(e.dataTransfer.files); }}
-          onPaste={e => { if (e.clipboardData.files.length) { e.preventDefault(); select(e.clipboardData.files); } }}>
-          <FileLock size={32} aria-hidden/><strong>{file ? file.name : "Drop any file"}</strong>
-          <input ref={picker} type="file" className="sr-only" tabIndex={-1} onChange={e => { if (e.target.files) select(e.target.files); e.target.value = ""; }}/>
-          <button onClick={() => picker.current?.click()}>Choose file</button><small>Your files stay on this device.</small>
+        {tab === "File" ? <div className="grid gap-2" onPaste={e => {
+          if (e.clipboardData.files.length) { e.preventDefault(); select(e.clipboardData.files); }
+        }}>
+          <Picker label="File" standard accepted={!!file} action="Replace file" onFiles={select}/>
+          <small>{file ? file.name + " · " : ""}Your files stay on this device. Maximum plaintext size 20 MiB.</small>
         </div> : <label>{mode === "Encrypt" ? "Text to encrypt" : "Encrypted text (Base64)"}
           <textarea rows={7} value={input} onChange={e => { invalidate(); setInput(e.target.value); }}/></label>}
         <div className="grid gap-3 sm:grid-cols-2">

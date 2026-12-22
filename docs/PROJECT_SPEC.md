@@ -2,7 +2,7 @@
 
 ## Current local utility scope
 
-The development directory includes Sales & Conversion Tracker, QA & Call/Chat Audit Scorecard, Add Caption, File & Text Encrypt/Decrypt and Phone Number Formatter. Work & Billing places the scorecard after Performance Metrics Calculator and the tracker before Invoice Generator. The tools retain temporary state only. Package version 0.5.0 and storage schemas remain unchanged. See the [feature catalog](FEATURE_CATALOG.md#current-local-development-additions) and [file safety](FILE_SAFETY.md#local-encryption-format).
+The development directory includes Sales & Conversion Tracker, QA Scorecard, Add Caption, Encrypt/Decrypt File and Phone Number Formatter. Work & Billing places the scorecard after Performance Metrics Calculator and the tracker before Invoice Generator. The tools retain temporary state only. Package version 0.5.0 and storage schemas remain unchanged. See the [feature catalog](FEATURE_CATALOG.md#current-local-development-additions) and [file safety](FILE_SAFETY.md#local-encryption-format).
 
 Phone Number Formatter provides country calling codes and numbering-pattern validation. Geographic area selection remains unavailable pending verified data.
 

@@ -2,9 +2,13 @@
 
 ## Current local development additions
 
-The development directory contains 55 utilities across eleven categories. The published v0.5.0 inventory remains 44. Sales & Conversion Tracker and QA & Call/Chat Audit Scorecard are under Work & Billing. Add Caption is under Image Utilities, File & Text Encrypt/Decrypt under File Utilities and Phone Number Formatter under Communication. All five keep inputs and results in memory.
+The development directory contains 55 utilities across eleven categories. The published v0.5.0 inventory remains 44. Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption is under Image Utilities, Encrypt/Decrypt File under File Utilities and Phone Number Formatter under Communication. All five keep inputs and results in memory.
 
-Sales tracks converted and non-converted contacts, independent quotas and exports. Currency changes the denomination without conversion. The audit scorecard provides an editable starter form, N/A normalization and critical-fail overrides. Add Caption supports Meme, Caption Bar and Text modes with JPG and PNG downloads. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata. Geographic area selection remains unavailable pending verified data.
+Sales tracks converted and non-converted contacts, independent quotas and exports. Quotas show remaining amounts or surpluses. Edit a conversion's amount and notes with its row action. Clear removes entries while retaining quotas and currency. Currency changes the denomination without conversion.
+
+QA Scorecard provides an editable starter form, N/A normalization and critical-fail overrides. Save Form validates definitions and weights before applying them. The optional passing rate colors the final score. Clear restores audit fields and selections while retaining the definition and passing rate. PDF and DOCX reports use the contact ID in the filename, or QA-Scorecard when it is empty.
+
+Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and provides country calling codes. Geographic area selection remains unavailable pending [data approval](ROADMAP.md#geographic-area-data-feasibility).
 
 **Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Version 0.3.0 adds eleven Batch 3 utilities and Holiday Calendar, for 31 utilities across eleven categories. M16 acceptance is complete within the [recorded limitations](TEST_PLAN.md#release-preparation-and-acceptance). The inventory counts the tools named in each batch.
 

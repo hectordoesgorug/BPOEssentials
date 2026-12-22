@@ -1505,6 +1505,12 @@ Use PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts as display n
 
 ## DD135-A — Local work and file utilities
 
-Add Sales & Conversion Tracker and QA & Call/Chat Audit Scorecard to Work & Billing. Keep contact and audit data in memory. Use integer cents for sales and normalize audit scores over applicable weights. Critical failures override the effective score while retaining the raw score.
+Add Sales & Conversion Tracker and QA Scorecard to Work & Billing. Keep contact and audit data in memory. Use integer cents for sales and normalize audit scores over applicable weights. Critical failures override the effective score while retaining the raw score.
 
-Add Caption uses local canvas rendering and existing image limits. File & Text Encrypt/Decrypt uses native Web Crypto with a fixed authenticated EVRY v1 format. See [file safety](FILE_SAFETY.md#local-encryption-format) for the byte layout and limits. Phone Number Formatter uses full numbering metadata. Geographic area selection remains unavailable pending verified data.
+Add Caption uses local canvas rendering and existing image limits. Encrypt/Decrypt File uses native Web Crypto with a fixed authenticated EVRY v1 format. See [file safety](FILE_SAFETY.md#local-encryption-format) for the byte layout and limits. Phone Number Formatter uses full numbering metadata. Geographic area selection remains unavailable pending verified data.
+
+## DD136-A — Local utility refinement
+
+Show sales quota deficits and surpluses in exact minor units. Save scorecard definitions after validation and retain them when clearing an assessment. Use the passing rate to indicate the effective score's status. Export structured audit reports without branding or certification claims.
+
+Custom captions use image-relative coordinates and shared canvas text layout for preview and export. Support pointer and keyboard movement. Clear preserves the image. Reset clears the workspace. Keep the encryption format and storage versions unchanged. Evaluate geographic data separately before bundling it.

@@ -1,5 +1,13 @@
 # Test plan
 
+## Batch 2 polishing verification
+
+Windows local checks passed ESLint, TypeScript, the production build and 359 Vitest tests across 36 files. The full Chromium suite passed 846 tests with no failures or skips. The focused Batch 2 suite passed 36 cases across desktop, tablet and mobile. Markdown validation checked 319 links without errors.
+
+Browser tests cover quota states and edits, scorecard validation and report downloads, phone search and errors, custom caption selection and movement, PNG preview and export pixel equality, and encryption visibility and file paste. Node crypto tests independently decrypt EVRY v1 output and check authentication failures. The browser suite reported existing PDF standard-font and Node color-environment warnings.
+
+Chromium checks covered all five tools at 360, 768, 1,280 and 1,700 CSS px in Light and Dark. All 40 viewport and theme combinations had no document horizontal overflow. The score placeholder fit at all eight sizes and themes. Local screenshots are in `test-results/b2p-visual-02` and `test-results/b2p-visual-03`. Mobile touch movement was exercised through Chromium input emulation. Native Safari, Firefox, physical touch devices and manual screen-reader acceptance remain unverified.
+
 ## Local utility verification
 
 On Windows with Node.js 26.13.0 and npm 11.20.0, lint, type checking and the production build passed. Vitest passed 359 tests in 36 files. The focused Chromium suite passed 21 tests across desktop, tablet and mobile. The full Chromium suite passed 831 tests with no failures or skips.
