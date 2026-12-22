@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Use category-weighted binary QA scoring with feedback and structured reports.
+- Date sales exports and format PDF and DOCX results as tables.
+- Add local NANP geographic prefix lookup and standardize the caption preview.
+
 - Refine sales quotas and row editing, scorecard validation and report exports, phone layouts and country search.
 - Add independently positioned custom captions and standardize encryption file selection and password controls.
 

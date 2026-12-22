@@ -1,5 +1,15 @@
 # Test plan
 
+## Batch 2 second polishing verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 360 tests in 36 files. Focused Chromium passed 48 tests and the full Chromium suite passed 858, with no failures or skips. Markdown verification checked 255 local links without errors. `git diff --check` passed. The browser run emitted existing Node color-environment and PDF standard-font warnings.
+
+The browser tests cover local-date filenames in all five sales formats, structured PDF and DOCX reports, long notes and feedback, audit fields and overrides, geographic prefixes and territory selection, and the caption empty state. Unit tests cover normalized weights, N/A categories, unscorable assessments and critical overrides. The phone route made no external lookup requests during the tested interactions.
+
+Chromium layout checks covered the four affected tools at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 32 combinations had the requested theme and no page-level horizontal overflow. The QA table scrolls within its workspace on narrow screens.
+
+Synthetic sales and QA reports were rendered and inspected across multiple PDF pages. The DOCX samples also opened in Microsoft Word and were exported to PDF for visual inspection. Repeated headers, row borders and long text were checked. Native Safari, Firefox and screen-reader acceptance remain unverified. Local evidence is retained outside Playwright's automatically cleared output directory.
+
 ## Batch 2 polishing verification
 
 Windows local checks passed ESLint, TypeScript, the production build and 359 Vitest tests across 36 files. The full Chromium suite passed 846 tests with no failures or skips. The focused Batch 2 suite passed 36 cases across desktop, tablet and mobile. Markdown validation checked 319 links without errors.

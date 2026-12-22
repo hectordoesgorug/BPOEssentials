@@ -5,15 +5,17 @@ import { TextWorkspace } from "../text-workspace";
 import { Panel } from "../workbench";
 import { IconCopy } from "../batch1/polish-controls";
 import { useToolReset } from "../batch4/use-tool-reset";
-import { countries, countryName, getCountryCallingCode, phoneResult, type CountryCode } from "@/lib/batch2/phone";
+import { areasForCountry, countries, countryName, getCountryCallingCode, phoneResult, type CountryCode } from "@/lib/batch2/phone";
 
 export default function Phone() {
   const [input, setInput] = useState(""), [context, setContext] = useState<CountryCode | "">("");
   const [search, setSearch] = useState(""), [country, setCountry] = useState<CountryCode | "">("");
-  useToolReset("phone-number-formatter", () => { setInput(""); setContext(""); setSearch(""); setCountry(""); });
+  const [area, setArea] = useState("");
+  useToolReset("phone-number-formatter", () => { setInput(""); setContext(""); setSearch(""); setCountry(""); setArea(""); });
   const result = phoneResult(input, context || undefined);
   const ordered = countries.map(code => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name));
-  const code = country ? "+" + getCountryCallingCode(country) : "";
+  const areas = country ? areasForCountry(country) : [];
+  const code = country ? "+" + getCountryCallingCode(country) + (area ? " " + area : "") : "";
   return <TextWorkspace id="phone-number-formatter">
     <Panel><h2>Phone number</h2>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -25,25 +27,29 @@ export default function Phone() {
       <p role="status" className={/^(Invalid number|Incomplete|Possible length)/.test(result.status) ? "text-error" : ""}>{result.status}</p>
       <div className="grid gap-2 sm:grid-cols-3">
         <div>Country<strong className="block">{result.country ?? "—"}</strong></div>
-        <div>Area<strong className="block">Unavailable</strong></div>
+        <div>Area<strong className="block">{result.area ?? "Unavailable"}</strong></div>
         <div>Type<strong className="block capitalize">{result.type ?? "Unknown"}</strong></div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">{([["Standard", result.standard], ["Hyphenated", result.hyphenated], ["International", result.international], ["E.164", result.e164]] as const).map(([label, value]) =>
         <div key={label} className="flex min-w-0 items-center justify-between gap-2 border-t border-control py-2">
-          <div className="min-w-0"><span className="text-sm">{label}</span><output className="block break-words">{value ?? "—"}</output></div>
+          <div className="min-w-0"><span className="text-sm text-muted-foreground">{label}</span><output className="block break-words font-semibold tabular-nums">{value ?? "—"}</output></div>
           <IconCopy value={value ?? ""} label={"Copy " + label}/>
         </div>)}</div>
     </Panel>
     <Panel><h2>Country/Area Code Finder</h2>
-      <label>Country<input list="phone-countries" value={search} placeholder="Search countries" onChange={e => {
+      <div className="grid gap-3 sm:grid-cols-2"><label>Country<input list="phone-countries" value={search} placeholder="Search countries" onChange={e => {
         const value = e.target.value; setSearch(value);
         setCountry(ordered.find(c => c.name + " (" + c.code + ")" === value)?.code ?? "");
+        setArea("");
       }}/></label>
+      <label>Area<select aria-label="Area" value={area} disabled={!areas.length} onChange={e => setArea(e.target.value)}>
+        <option value="">{areas.length ? "Select area" : "Unavailable"}</option>
+        {areas.map(npa => <option key={npa} value={npa}>{npa}</option>)}
+      </select></label></div>
       <datalist id="phone-countries">{ordered.map(c => <option key={c.code} value={c.name + " (" + c.code + ")"}/>)}</datalist>
-      <label>Area<select disabled><option>Unavailable</option></select></label>
-      <small>Geographic area-code coverage is unavailable. Calling codes come from the numbering metadata.</small>
+      <small>Geographic descriptions cover supported NANP prefixes. Other calling codes remain available worldwide.</small>
       <div className="flex items-center gap-2"><output>{code || "Choose a country"}</output><IconCopy value={code} label="Copy calling code"/></div>
     </Panel>
-    <p className="text-sm text-muted-foreground">Numbering patterns do not establish ownership, location, carrier or reachability.</p>
+    <p className="text-sm text-muted-foreground">Numbering metadata describes assigned prefixes. It does not establish a person’s location, ownership, carrier or reachability.</p>
   </TextWorkspace>;
 }

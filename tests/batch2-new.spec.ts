@@ -14,27 +14,26 @@ test("sales records hidden contacts and clears entries independently of quotas",
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();
-  expect((await download).suggestedFilename()).toBe("export.csv");
+  expect((await download).suggestedFilename()).toMatch(/^Conversion Tracker \d{2}-[A-Z][a-z]{2}-\d{4}\.csv$/);
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(page.locator("tbody tr")).toHaveCount(0);
   await expect(page.getByLabel("Count", { exact: true })).toHaveValue("1");
 });
 
-test("audit handles critical failures and editable weights", async ({ page }) => {
+test("audit handles critical failures and editable category weights", async ({ page }) => {
   await page.goto("/tools/qa-call-chat-audit-scorecard");
-  for (const label of ["Clarity and tone", "Accurate resolution", "Required procedures"])
-    await page.getByLabel("Score for " + label).fill("80");
-  await expect(page.getByText("80.00%", { exact: true })).toBeVisible();
+  await page.getByLabel("Passed: All key information was provided.").check();
+  await expect(page.getByText("17.50%", { exact: true })).toBeVisible();
   await page.getByRole("checkbox", { name: "Sensitive information disclosed" }).check();
   await expect(page.getByText("0.00%", { exact: true })).toBeVisible();
-  await expect(page.getByText("Raw score: 80.00%")).toBeVisible();
+  await expect(page.getByText("Raw score: 17.50%")).toBeVisible();
   await page.getByRole("checkbox", { name: "Sensitive information disclosed" }).uncheck();
   await page.getByRole("tab", { name: "Edit Form" }).click();
-  await page.getByLabel("Weight (%)").first().fill("20");
+  await page.getByLabel("Weight (%)").first().fill("65");
   await expect(page.getByText(/Total weight: 95%/)).toBeVisible();
   await page.getByRole("button", { name: "Save Form" }).click();
-  await expect(page.getByText("Complete all definitions and set weights to 100% before saving.")).toBeVisible();
-  await page.getByLabel("Weight (%)").first().fill("25");
+  await expect(page.getByText("Complete all definitions and set category weights to 100% before saving.")).toBeVisible();
+  await page.getByLabel("Weight (%)").first().fill("70");
   await page.getByRole("button", { name: "Save Form" }).click();
   await expect(page.getByRole("tab", { name: "Form", exact: true })).toHaveAttribute("aria-selected", "true");
 });
@@ -113,11 +112,10 @@ test("sales and audit export document formats", async ({ page }) => {
     await page.getByRole("button", { name: "Download format" }).click();
     const download = page.waitForEvent("download");
     await page.getByRole("menuitem", { name: format, exact: true }).click();
-    expect((await download).suggestedFilename()).toBe("export." + format.toLowerCase());
+    expect((await download).suggestedFilename()).toMatch(new RegExp("^Conversion Tracker \\d{2}-[A-Z][a-z]{2}-\\d{4}\\." + format.toLowerCase() + "$"));
   }
   await page.goto("/tools/qa-call-chat-audit-scorecard");
-  for (const label of ["Clarity and tone", "Accurate resolution", "Required procedures"])
-    await page.getByLabel("Score for " + label).fill("90");
+  await page.getByLabel("Passed: All key information was provided.").check();
   for (const format of ["PDF", "DOCX"]) {
     if (format === "DOCX") await page.getByRole("button", { name: "Download format" }).click();
     const download = page.waitForEvent("download");
@@ -131,7 +129,7 @@ test("sales and audit export document formats", async ({ page }) => {
     if (format === "PDF") expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
     else {
       const xml = strFromU8(unzipSync(bytes)["word/document.xml"]);
-      for (const heading of ["QA Scorecard", "Audit details", "Assessment", "Critical / Auto-fail", "Weighted scorecard", "Clarity and tone"])
+      for (const heading of ["QA Scorecard", "Audit details", "Assessment", "Critical / Auto-fail", "Category results", "Metric outcomes", "All key information was provided."])
         expect(xml).toContain(heading);
     }
   }

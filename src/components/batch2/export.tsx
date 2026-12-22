@@ -4,14 +4,14 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { downloadFile } from "@/lib/batch3/files";
 
 export function ExportButtons({ formats, build, disabled = false, name = "export" }: {
-  formats: readonly string[]; build: (format: string) => Promise<Blob> | Blob; disabled?: boolean; name?: string;
+  formats: readonly string[]; build: (format: string) => Promise<Blob> | Blob; disabled?: boolean; name?: string | (() => string);
 }) {
   const [menu, setMenu] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const trigger = useRef<HTMLButtonElement>(null), items = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (menu) items.current?.querySelector("button")?.focus(); }, [menu]);
   async function save(format: string) {
     setMenu(false); setBusy(true); setError("");
-    try { downloadFile({ name: name + "." + format.toLowerCase(), file: await build(format) }); }
+    try { downloadFile({ name: (typeof name === "function" ? name() : name) + "." + format.toLowerCase(), file: await build(format) }); }
     catch (e) { setError(e instanceof Error ? e.message : "Export failed."); }
     finally { setBusy(false); }
   }
@@ -35,13 +35,4 @@ export function ExportButtons({ formats, build, disabled = false, name = "export
     </div>
     {error && <p role="alert">{error}</p>}
   </div>;
-}
-
-export async function documentExport(format: string, lines: string[]) {
-  if (format === "DOCX") {
-    const { Document, Packer, Paragraph } = await import("docx");
-    return Packer.toBlob(new Document({ sections: [{ children: lines.map(text => new Paragraph({ text })) }] }));
-  }
-  const { exportPdf } = await import("@/lib/batch1/markdown-export");
-  return exportPdf(lines.join("\n"), true);
 }

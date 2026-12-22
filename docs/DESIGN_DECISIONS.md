@@ -1514,3 +1514,9 @@ Add Caption uses local canvas rendering and existing image limits. Encrypt/Decry
 Show sales quota deficits and surpluses in exact minor units. Save scorecard definitions after validation and retain them when clearing an assessment. Use the passing rate to indicate the effective score's status. Export structured audit reports without branding or certification claims.
 
 Custom captions use image-relative coordinates and shared canvas text layout for preview and export. Support pointer and keyboard movement. Clear preserves the image. Reset clears the workspace. Keep the encryption format and storage versions unchanged. Evaluate geographic data separately before bundling it.
+
+## DD137-A — Category scoring and local geographic prefixes
+
+Weight QA categories and calculate their performance from applicable binary outcomes. Exclude all-N/A categories from the denominator and normalize the remaining weights. Retain raw scores during Auto-Fail overrides. Clear assessment values while preserving definitions and the passing rate.
+
+Use the approved pinned Google English NANP prefix file for longest-prefix lookup after number validation. Derive country-specific area choices from numbering metadata. Retain attribution and review updates manually. See the [data contract](ROADMAP.md#geographic-area-data-feasibility).

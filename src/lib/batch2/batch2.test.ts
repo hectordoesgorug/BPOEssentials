@@ -1,11 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { createDecipheriv, pbkdf2Sync } from "node:crypto";
 import { encrypt, decrypt, headerSize, fromBase64, toBase64, fileLimit, textLimit, validateContainer } from "./crypto";
-import { cents, quota, salesTotals, contactExport, scoreAudit, type Category } from "./work";
+import { cents, quota, salesTotals, contactExport, scoreAudit, trackerName, type Category } from "./work";
 import { wrapCaption } from "./caption";
-import { phoneResult } from "./phone";
+import { areasForCountry, nanpArea, phoneResult } from "./phone";
 
 test("sales uses exact cents and retains non-conversions in exports", () => {
+  expect(trackerName(new Date(2026, 11, 22, 23, 59))).toBe("Conversion Tracker 22-Dec-2026");
+  expect(trackerName(new Date(2027, 0, 1))).toBe("Conversion Tracker 01-Jan-2027");
   const entries = [
     { id: "1", converted: true, cents: cents("0.10"), notes: "=SUM(A1)", time: 0 },
     { id: "2", converted: false, cents: 0n, notes: "hidden", time: 1 },
@@ -22,21 +24,35 @@ test("sales uses exact cents and retains non-conversions in exports", () => {
   expect(() => quota("", "1.5", "")).toThrow();
 });
 
-test("audit normalizes N/A and preserves raw score during overrides", () => {
-  const categories: Category[] = [{ id: 1, name: "Quality", metrics: [
-    { id: 2, name: "A", weight: "25", score: "100" },
-    { id: 3, name: "B", weight: "25", score: "0" },
-    { id: 4, name: "C", weight: "50", score: "N/A" }
-  ] }];
-  expect(scoreAudit(categories, [], false)).toMatchObject({ valid: true, complete: true, raw: 50, effective: 50 });
-  expect(scoreAudit(categories, [{ id: 5, name: "Critical", checked: true }], false)).toMatchObject({ raw: 50, effective: 0 });
+test("audit normalizes category weights and preserves raw score during overrides", () => {
+  const metric = (id: number, passed: boolean, na = false) => ({ id, name: String(id), passed, na, feedback: "" });
+  const categories: Category[] = [
+    { id: 1, name: "Resolution", weight: "70", metrics: [metric(2, true), metric(3, false), metric(4, true, true)] },
+    { id: 5, name: "Communication", weight: "10", metrics: [metric(6, true)] },
+    { id: 7, name: "Compliance", weight: "20", metrics: [metric(8, false, true)] }
+  ];
+  expect(scoreAudit(categories, [], false)).toMatchObject({ valid: true, raw: 56.25, effective: 56.25 });
+  expect(scoreAudit(categories, [{ id: 9, name: "Critical", checked: true }], false)).toMatchObject({ raw: 56.25, effective: 0 });
   expect(scoreAudit(categories, [], true).effective).toBe(0);
-  categories[0].metrics.forEach(m => { m.score = "N/A"; });
+  categories.flatMap(c => c.metrics).forEach(m => { m.na = true; });
   expect(scoreAudit(categories, [], false).raw).toBeUndefined();
-  categories[0].metrics[0].score = "";
-  expect(scoreAudit(categories, [], false).complete).toBe(false);
-  categories[0].metrics[0].weight = "24";
+  categories[0].weight = "69";
   expect(scoreAudit(categories, [], false).valid).toBe(false);
+});
+
+test("NANP lookup uses the longest validated geographic prefix", () => {
+  expect(nanpArea("+12125550123")).toBe("New York, NY");
+  expect(nanpArea("+14145550123")).toBe("Wisconsin");
+  expect(nanpArea("+14142661234")).toBe("Wauwatosa, WI");
+  expect(nanpArea("+14142201234")).toBe("Milwaukee, WI");
+  expect(nanpArea("+18005551212")).toBeUndefined();
+  expect(nanpArea("+442079460958")).toBeUndefined();
+  expect(nanpArea("+1414")).toBeUndefined();
+  expect(areasForCountry("US")).toContain("414");
+  expect(areasForCountry("CA")).not.toContain("414");
+  expect(areasForCountry("BS")).toContain("242");
+  expect(areasForCountry("BS")).not.toContain("414");
+  expect(areasForCountry("GB")).toEqual([]);
 });
 
 test("caption wraps long Unicode words and explicit lines", () => {

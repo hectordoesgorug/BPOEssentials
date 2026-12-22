@@ -1,5 +1,9 @@
 # Third-party distribution inventory
 
+## NANP geographic prefixes
+
+The bundled English prefix data is derived from [Google libphonenumber v9.0.46](https://github.com/google/libphonenumber/blob/15ae408750dccae67aad8a4ecae13a014da7d3d2/resources/geocoding/en/1.txt). Copyright (C) 2011 The Libphonenumber Authors. Licensed under Apache-2.0. The generated file retains the source notices and serializes the prefix records. The source checksum and transformation are documented in the [data contract](docs/ROADMAP.md#geographic-area-data-feasibility). The license text is included in the [public notices](public/third-party-notices.txt).
+
 ## Phone numbering metadata
 
 Phone Number Formatter uses `libphonenumber-js@1.13.19` under MIT with Google libphonenumber metadata under Apache-2.0. The [public notices](public/third-party-notices.txt) include both license texts from the installed package.

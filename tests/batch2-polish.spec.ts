@@ -47,30 +47,35 @@ test("quota states and validated tracker edits retain settings", async ({ page }
 test("scorecard saves valid definitions and clears assessment independently", async ({ page }) => {
   await page.goto("/tools/qa-call-chat-audit-scorecard");
   await page.getByLabel("Contact ID").fill("A/123");
+  await page.getByLabel("Channel").selectOption("Email");
+  await expect(page.getByLabel("Evaluator")).toHaveAttribute("placeholder", "Quality Analyst's Name");
   await page.getByLabel("Passing Rate (%)").fill("101");
   await expect(page.getByText("Enter 1–100%.")).toBeVisible();
-  await page.getByLabel("Passing Rate (%)").fill("80");
-  for (const name of ["Clarity and tone", "Accurate resolution", "Required procedures"])
-    await page.getByLabel("Score for " + name).fill("85");
-  await expect(page.getByText("85.00%", { exact: true }).first()).toBeVisible();
+  await page.getByLabel("Passing Rate (%)").fill("10");
+  await page.getByLabel("Passed: All key information was provided.").check();
+  await page.getByLabel("Feedback: All key information was provided.").fill("Helpful response");
+  await expect(page.getByText("17.50%", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Final Score")).toHaveClass(/text-success/);
   await page.getByLabel("Passing Rate (%)").fill("90");
   await expect(page.getByText("Final Score")).toHaveClass(/text-error/);
-  await page.getByLabel("Passing Rate (%)").fill("80");
+  await page.getByLabel("N/A: All key information was provided.").check();
+  await expect(page.getByLabel("Passed: All key information was provided.")).toBeDisabled();
+  await page.getByLabel("N/A: All key information was provided.").uncheck();
+  await expect(page.getByLabel("Passed: All key information was provided.")).not.toBeChecked();
   await page.getByRole("checkbox", { name: "Sensitive information disclosed" }).check();
-  await expect(page.getByText("Raw score: 85.00%")).toBeVisible();
+  await expect(page.getByText("Raw score: 0.00%")).toBeVisible();
   await expect(page.getByText("Final Score")).toHaveClass(/text-error/);
   await page.getByRole("tab", { name: "Edit Form" }).click();
   await expect(page.getByRole("button", { name: "Download PDF" })).toHaveCount(0);
-  await page.getByLabel("Metric", { exact: true }).first().fill("Updated clarity");
+  await page.getByLabel("Metric", { exact: true }).first().fill("Updated information");
   await page.getByRole("button", { name: "Save Form" }).click();
-  await expect(page.getByLabel("Score for Updated clarity")).toHaveValue("85");
+  await expect(page.getByLabel("Feedback: Updated information")).toHaveValue("Helpful response");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).click();
   expect((await download).suggestedFilename()).toBe("QA-A_123.pdf");
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(page.getByLabel("Score for Updated clarity")).toHaveValue("");
-  await expect(page.getByLabel("Passing Rate (%)")).toHaveValue("80");
+  await expect(page.getByLabel("Feedback: Updated information")).toHaveValue("");
+  await expect(page.getByLabel("Passing Rate (%)")).toHaveValue("90");
   await expect(page.getByRole("checkbox", { name: "Sensitive information disclosed" })).not.toBeChecked();
 });
 

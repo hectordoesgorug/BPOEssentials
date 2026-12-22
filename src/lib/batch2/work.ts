@@ -1,6 +1,10 @@
 import { moneyOrCode, minorUnits, type Currency } from "../batch3/invoice-calculation";
 
 export type Contact = { id: string; converted: boolean; cents: bigint; notes: string; time: number };
+export function trackerName(date = new Date()) {
+  const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][date.getMonth()];
+  return "Conversion Tracker " + String(date.getDate()).padStart(2, "0") + "-" + month + "-" + date.getFullYear();
+}
 export function cents(value: string): bigint {
   if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(value)) throw Error("Enter an amount with up to two decimal places.");
   const [whole, fraction = ""] = value.split(".");
@@ -34,18 +38,22 @@ export function contactExport(entries: Contact[], currency: Currency, summary: s
   return rows.map(row => row.map(safeCell).join(delimiter)).join("\r\n");
 }
 
-export type Metric = { id: number; name: string; weight: string; score: string };
-export type Category = { id: number; name: string; metrics: Metric[] };
+export type Metric = { id: number; name: string; passed: boolean; na: boolean; feedback: string };
+export type Category = { id: number; name: string; weight: string; metrics: Metric[] };
 export type Critical = { id: number; name: string; checked: boolean };
 export function scoreAudit(categories: Category[], critical: Critical[], manual: boolean) {
-  const metrics = categories.flatMap(c => c.metrics);
-  const validWeights = metrics.length > 0 && metrics.every(m => /^\d{1,3}(?:\.\d{1,2})?$/.test(m.weight) && Number(m.weight) > 0 && Number(m.weight) <= 100);
-  const weight = validWeights ? metrics.reduce((s, m) => s + Math.round(Number(m.weight) * 100), 0) : 0;
+  const validWeights = categories.length > 0 && categories.every(c => /^\d{1,3}(?:\.\d{1,2})?$/.test(c.weight) && Number(c.weight) > 0 && Number(c.weight) <= 100);
+  const weight = validWeights ? categories.reduce((s, c) => s + Math.round(Number(c.weight) * 100), 0) : 0;
   const valid = validWeights && weight === 10000 && categories.every(c => c.name.trim() && c.metrics.length && c.metrics.every(m => m.name.trim()));
-  const complete = metrics.every(m => m.score === "N/A" || (/^\d{1,3}(?:\.\d{1,2})?$/.test(m.score) && Number(m.score) <= 100));
-  const applicable = metrics.filter(m => m.score !== "N/A");
-  const denominator = applicable.reduce((s, m) => s + Number(m.weight), 0);
-  const raw = valid && complete && denominator > 0 ? applicable.reduce((s, m) => s + Number(m.weight) * Number(m.score), 0) / denominator : undefined;
+  const subscores = categories.map(c => {
+    const applicable = c.metrics.filter(m => !m.na);
+    const passed = applicable.filter(m => m.passed).length;
+    const performance = applicable.length ? passed / applicable.length : undefined;
+    return { id: c.id, applicable: applicable.length, passed, performance,
+      weighted: performance === undefined ? undefined : performance * Number(c.weight) };
+  });
+  const denominator = subscores.reduce((s, c, i) => s + (c.applicable ? Number(categories[i].weight) : 0), 0);
+  const raw = valid && denominator > 0 ? 100 * subscores.reduce((s, c) => s + (c.weighted ?? 0), 0) / denominator : undefined;
   const failed = manual || critical.some(c => c.checked);
-  return { valid, complete, weight: weight / 100, raw, failed, effective: failed ? 0 : raw };
+  return { valid, weight: weight / 100, subscores, raw, failed, effective: failed ? 0 : raw };
 }

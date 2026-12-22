@@ -6,8 +6,9 @@ import { TextWorkspace } from "../text-workspace";
 import { Panel } from "../workbench";
 import { Segmented } from "../segmented";
 import { useToolReset } from "../batch4/use-tool-reset";
-import { ExportButtons, documentExport } from "./export";
-import { amountText, cents, contactExport, currencies, quota, salesTotals, type Contact } from "@/lib/batch2/work";
+import { ExportButtons } from "./export";
+import { reportExport } from "@/lib/batch2/audit-export";
+import { amountText, cents, contactExport, currencies, quota, salesTotals, trackerName, type Contact } from "@/lib/batch2/work";
 import type { Currency } from "@/lib/batch3/invoice-calculation";
 
 export default function Sales() {
@@ -60,7 +61,15 @@ export default function Sales() {
     const lines = [...summary, "", ...entries.map(e => [new Date(e.time).toISOString(), e.converted ? "Yes" : "No",
       amountText(e.cents, currency), e.notes].join(" | "))];
     if (format === "TXT") return new Blob([lines.join("\n")], { type: "text/plain" });
-    return documentExport(format, lines);
+    return reportExport(format, "Conversion Tracker", [
+      { title: "Dashboard summary", headers: ["Measure", "Result"], rows: metrics.map(m => [m.label, m.value]) },
+      { title: "Configured quotas", headers: ["Quota", "Target"], rows: [["Conversion rate", r === undefined ? "Not set" : r + "%"],
+        ["Count", c === undefined ? "Not set" : String(c)], ["Amount", a === undefined ? "Not set" : amountText(a, currency)]] },
+      { title: "Contact records", headers: ["Timestamp", "Conversion", "Amount", "Notes"],
+        widths: [240, 160, 180, 460], numeric: [2], rows: entries.map(e => [
+          new Date(e.time).toISOString(), e.converted ? "Yes" : "No", amountText(e.cents, currency), e.notes
+        ]) }
+    ]);
   }
   return <TextWorkspace id="sales-conversion-tracker">
     <Panel>
@@ -99,7 +108,7 @@ export default function Sales() {
         </tr>)}</tbody></table></div>
       <div className="flex flex-wrap items-start justify-end gap-2">
         <button disabled={!entries.length} onClick={() => { setEntries(old => old.slice(0, -1)); setEdit(undefined); setError(""); }}>Undo Last</button>
-        <ExportButtons formats={["CSV", "TSV", "TXT", "PDF", "DOCX"]} disabled={!entries.length || !!errors.length} build={build}/>
+        <ExportButtons formats={["CSV", "TSV", "TXT", "PDF", "DOCX"]} disabled={!entries.length || !!errors.length} build={build} name={trackerName}/>
         <button disabled={!entries.length} onClick={() => { setEntries([]); setEdit(undefined); setError(""); }}>Clear</button>
       </div>
     </Panel>

@@ -2,7 +2,7 @@
 
 ## Current local development
 
-Five additional utilities bring the development inventory to 55. Sales, QA Scorecard, Add Caption, Encrypt/Decrypt File and Phone Number Formatter have local interface refinements. Geographic area data remains unavailable pending approval. Version 0.5.0 and the published 44-utility inventory remain unchanged. IndexedDB remains at 5, with preference and backup schemas at 4. See the [roadmap](docs/ROADMAP.md#geographic-area-data-feasibility) for data feasibility and [file safety](docs/FILE_SAFETY.md#local-encryption-format) for encryption limits.
+Five additional utilities bring the development inventory to 55. Sales exports, category-based QA scoring, Add Caption preview and phone geography have local refinements. The approved NANP prefix data is bundled with limited coverage. Version 0.5.0 and the published 44-utility inventory remain unchanged. IndexedDB remains at 5, with preference and backup schemas at 4. See the [roadmap](docs/ROADMAP.md#geographic-area-data-feasibility) for data provenance and [file safety](docs/FILE_SAFETY.md#local-encryption-format) for encryption limits.
 
 ## Version 0.6.0 development
 

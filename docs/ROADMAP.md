@@ -6,11 +6,11 @@ Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Captio
 
 The approved dependency is `libphonenumber-js@1.13.19` using its full metadata entry point. It provides parsing, national and international formatting, validity and possibility checks, country detection where determinable, and number types. Its MIT license and Google's Apache-2.0 metadata attribution require preserving applicable notices. The package has no direct dependencies. The installed max metadata is 156,693 bytes uncompressed, plus parser code. The formatter route imports it directly. The npm installation audit reported zero vulnerabilities.
 
-The library does not supply a geographic area directory. Calling codes remain available for library-supported countries and territories. See the feasibility investigation below.
+Calling codes remain available for library-supported countries and territories. The application bundles a separate, pinned NANP prefix dataset.
 
-The package is pinned in package.json and package-lock.json and included in third-party notices. No area dataset is included. See the [package documentation](https://www.npmjs.com/package/libphonenumber-js) and [security information](https://security.snyk.io/package/npm/libphonenumber-js).
+The package is pinned in package.json and package-lock.json and included in third-party notices. See the [package documentation](https://www.npmjs.com/package/libphonenumber-js).
 
-The local production HTML references 955,597 bytes of JavaScript for the phone route and 766,885 for Unit Converter. These uncompressed script totals include shared application code and route components. Browser caching and transfer compression affect network cost.
+Before geographic data integration, the local production HTML referenced 955,597 bytes of JavaScript for the phone route and 766,885 for Unit Converter. These historical uncompressed script totals include shared application code and route components. Browser caching and transfer compression affect network cost.
 
 ## Geographic area data feasibility
 
@@ -20,9 +20,15 @@ The alternative is Google libphonenumber [v9.0.46](https://github.com/google/lib
 
 The proposed scope for separate approval is the pinned English `resources/geocoding/en/1.txt` file only, 701,831 bytes before filtering. It contains `1212|New York, NY` and `1414|Wisconsin`. The latter does not identify Milwaukee. The file has 32,498 prefix records spanning 422 distinct three-digit NPA candidates. An exploratory mapping using the installed numbering metadata and a synthetic suffix associated candidates with the US, Canada, Bahamas, US Virgin Islands, Cayman Islands, Turks and Caicos, Guam, Dominican Republic and Jamaica. This mapping does not validate geographic status or establish complete territory coverage. Other NANP territories may have calling codes without geographic entries in this file.
 
-A reviewed, generated geographic NPA catalog could support both lookup and the Area selector, using the country and number metadata to distinguish shared codes. Prefix descriptions can vary within an NPA, so retain multiple descriptions or use a documented broader label. Exclude non-geographic and unresolved codes from the selector and show Unavailable for unknown areas. Confirm the filtered coverage and size before integration. The full prefix file also supports more specific number lookup with longest-prefix matching if separately needed.
+The source contains 32,498 prefix records. Descriptions can vary within an NPA, so the lookup retains the most specific matching record. The Area selector excludes non-geographic and unresolved associations.
 
-No data is bundled yet. Approval is required before integration. Pin the source commit, retain notices, and review upstream changes and geographic classifications when updating. All lookup would run locally without network requests.
+The approved Google file is bundled at the revision above. Its SHA-256 is `c19641bcd99f823989f35c546afdd9d6d1a203318819260b9d87b37be789db42`. The manual import script verifies the source bytes, serializes the prefix records and retains the source comments as a header. Copyright and license attribution are retained in the generated source and third-party notices.
+
+Lookup validates the number and uses the longest matching prefix. Only fixed-line and mobile NANP numbers are considered. The Area selector associates candidates with a single country using validated numbering metadata. It checks a synthetic suffix and, where needed, numbers formed from source prefixes. Countries and prefixes without a reliable match remain unavailable. Prefix descriptions represent numbering metadata and can be dated or broader than a city. No runtime lookup or automatic updates occur. Review the upstream revision, coverage and notices before a manual update.
+
+The current metadata associates 422 candidates with the US (359), Canada (56), and one each for the Bahamas, US Virgin Islands, Cayman Islands, Turks and Caicos, Guam, Dominican Republic and Jamaica. These counts describe the pinned data and validation method, not complete NANP coverage.
+
+The production phone page references 1,721,529 uncompressed JavaScript bytes across 13 scripts, or 456,667 bytes when each script is gzipped separately. The script containing the geographic data is 964,349 bytes uncompressed and 216,459 bytes gzipped, including other code. The generated source is 766,999 bytes and 165,113 bytes gzipped. The earlier 955,597-byte route measurement above is a historical comparison, not a controlled build comparison.
 
 **Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication and repository synchronization are complete. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
 

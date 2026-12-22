@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
+import { EmptyState } from "../empty-state";
 import { TextWorkspace } from "../text-workspace";
 import { Panel } from "../workbench";
 import { Segmented } from "../segmented";
@@ -128,7 +130,7 @@ export default function AddCaption() {
         </>}
         {!bitmap && error && <p role="alert" className="text-error">{error}</p>}
       </Panel>
-      <Panel><h2>Live preview</h2>{bitmap ? <div className="relative">
+      <Panel><h2>Image preview</h2>{bitmap ? <div className="relative">
         <canvas ref={canvas} aria-label="Caption preview" className="block h-auto w-full" onPointerDown={deselect}/>
         {config.mode === "Custom" && boxes.map(box => <button key={box.id} aria-label={"Caption " + box.text} aria-pressed={selected === box.id}
           className={"absolute min-h-0 min-w-0 touch-none rounded-none border bg-transparent p-0 " + (selected === box.id ? "border-accent" : "border-transparent hover:border-control")}
@@ -152,7 +154,7 @@ export default function AddCaption() {
               y: box.y / bitmap.height + (e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0) });
           }}/>)}
       </div> :
-        <p className="text-muted-foreground">Choose an image to preview your caption.</p>}</Panel>
+        <EmptyState icon={ImageIcon} title="No image loaded">Select images to preview them here.</EmptyState>}</Panel>
     </div>
   </TextWorkspace>;
 }
