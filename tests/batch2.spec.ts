@@ -59,10 +59,10 @@ test("new routes, mobile width, discovery and saved links", async ({ page }) => 
   }
   await page.goto("/");
   await ready(page);
-  await button(page, "Add Performance Metrics Calculator to favorites").click();
+  await button(page, "Add KPI Calculators to favorites").click();
   await ready(page);
   await page.goto("/favorites");
-  await expect(main(page).getByRole("link", { name: /Performance Metrics Calculator/ })).toBeVisible();
+  await expect(main(page).getByRole("link", { name: /KPI Calculators/ })).toBeVisible();
   await page.goto("/recent");
   await expect(main(page).locator("article")).toHaveCount(10);
   await page.goto("/");

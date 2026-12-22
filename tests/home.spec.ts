@@ -106,7 +106,7 @@ test("the directory loads with branding and exposes the 55 registered utilities"
     "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"]) {
     await search.fill(name);
     await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText(name);
+    await expect(cards).toContainText(name === "JSON Formatter and Validator" ? "JSON Formatter" : name);
   }
   await search.fill("Developer Utilities");
   await expect(cards).toHaveCount(7);

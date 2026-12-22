@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stabilize QA columns and feedback fields, compact phone completion controls, and update six utility names and sidebar labels.
+
 - Compact QA rows, require audit details and failed-metric feedback, and color-code report statuses.
 - Add searchable NANP geographic labels and validated international number completion.
 - Describe tool-specific Clear actions on hover and keyboard focus.

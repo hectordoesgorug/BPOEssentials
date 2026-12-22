@@ -50,7 +50,7 @@ function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
         compact&&"justify-center",tone
       )}>
       <Icon size={20} aria-hidden className={tone?"category-ink":undefined}/>
-      <span className={compact?"sr-only":undefined}>{name}</span>
+      <span className={compact?"sr-only":tone?"text-[13.5px]":undefined}>{name}</span>
     </Link>;
   }
   return <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3 py-5">

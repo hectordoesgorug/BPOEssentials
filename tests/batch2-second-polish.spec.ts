@@ -87,7 +87,7 @@ test("NANP selection stays local and distinguishes shared calling codes", async 
   await expect(page.getByText("+1 414", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Copy calling code" }).click();
   await page.getByLabel("Subscriber number").fill("555-0123");
-  await expect(page.getByText("+1 414 555 0123", { exact: true })).toBeVisible();
+  await expect(page.getByText("Recognized numbering pattern", { exact: true }).last()).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy completed E.164 number" })).toBeEnabled();
   await page.getByPlaceholder("Search countries").fill("Canada (CA)");
   await expect(page.getByLabel("Area", { exact: true }).locator("option").filter({ hasText: "(414)" })).toHaveCount(0);

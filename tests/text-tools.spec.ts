@@ -187,7 +187,7 @@ test("only theme and visits survive text entry, settings navigation and backup",
 });
 
 test("new workspaces appear in favorites and recent visits", async ({ page }) => {
-  const names = ["World Clock", "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"];
+  const names = ["World Clock", "JSON Formatter", "Base64 Encoder/Decoder", "URL Encoder/Decoder"];
   for (const name of names) {
     await page.goto("/");
     await main(page).getByRole("link", { name: new RegExp(name) }).click();

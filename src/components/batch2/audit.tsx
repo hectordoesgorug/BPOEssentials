@@ -84,16 +84,16 @@ export default function Audit() {
   }
   function field(key: keyof typeof details, label: string, placeholder?: string, type = "text") {
     const needed = key !== "department", invalid = needed && !details[key].trim() && touched.includes(key);
-    return <label>{label}{needed && <span aria-hidden> *</span>}<input aria-label={label} type={type} placeholder={placeholder} value={details[key]}
+    return <label><span>{label}{needed && <span aria-hidden> *</span>}</span><input aria-label={label} type={type} placeholder={placeholder} value={details[key]}
       required={needed} aria-invalid={invalid} aria-describedby={invalid ? "error-" + key : undefined}
       onBlur={() => touch(key)} onChange={e => setDetails({ ...details, [key]: e.target.value })}/>
       {invalid && <small id={"error-" + key} className="text-error">{label} is required.</small>}</label>;
   }
   const editing = draft ?? form;
   return <TextWorkspace id="qa-call-chat-audit-scorecard"><Panel>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="audit-details grid items-start gap-3 sm:grid-cols-3">
       {field("contact", "Contact ID", "Call/Chat/Email ID")}
-      <label>Channel <span aria-hidden>*</span><select required aria-label="Channel" aria-invalid={touched.includes("channel") && !details.channel}
+      <label><span>Channel <span aria-hidden>*</span></span><select required aria-label="Channel" aria-invalid={touched.includes("channel") && !details.channel}
         onBlur={() => touch("channel")} value={details.channel} onChange={e => setDetails({ ...details, channel: e.target.value })}>
         <option value="">Select channel</option>{["Phone", "Email", "Chat"].map(v => <option key={v}>{v}</option>)}
       </select>{touched.includes("channel") && !details.channel && <small className="text-error">Select a channel.</small>}</label>
@@ -120,7 +120,8 @@ export default function Audit() {
             onChange={e => setForm(f => ({ ...f, critical: f.critical.map(v => v.id === c.id ? { ...v, checked: e.target.checked } : v) }))}/>{c.name}</label>)}
         </fieldset>
         <hr className="border-control"/>
-        <div className="overflow-x-auto"><table className="audit-table w-full min-w-[42rem] border-collapse text-left text-sm [&_td]:border [&_td]:border-control [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-control [&_th]:px-2 [&_th]:py-1">
+        <div className="overflow-x-auto"><table className="audit-table w-full min-w-[48rem] table-fixed border-collapse text-left text-sm [&_td]:border [&_td]:border-control [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-control [&_th]:px-2 [&_th]:py-1">
+          <colgroup>{[15, 9, 35, 9, 8, 24].map((width, i) => <col key={i} style={{ width: width + "%" }}/>)}</colgroup>
           <thead><tr>{["Category", "Weight", "Metric", "Passed", "N/A", "Feedback"].map(v => <th key={v} scope="col">{v}</th>)}</tr></thead>
           {form.categories.map(c => <tbody key={c.id}>{c.metrics.map((m, i) => <tr key={m.id}>
             {i === 0 && <><td rowSpan={c.metrics.length}>{c.name}</td><td rowSpan={c.metrics.length}>{c.weight}%</td></>}
@@ -129,11 +130,11 @@ export default function Audit() {
               onChange={e => metric(c.id, m.id, { passed: e.target.checked })}/></label></td>
             <td className="text-center align-middle"><label className="inline-flex min-h-11 min-w-11 items-center justify-center"><input aria-label={"N/A: " + m.name} type="checkbox" checked={m.na}
               onChange={e => metric(c.id, m.id, { na: e.target.checked, passed: e.target.checked ? false : m.passed })}/></label></td>
-            <td><textarea aria-label={"Feedback: " + m.name} rows={1} className="audit-feedback min-w-32" value={m.feedback}
+            <td><textarea aria-label={"Feedback: " + m.name} rows={1} className="audit-feedback" value={m.feedback}
               required={!m.passed && !m.na} aria-invalid={touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim()}
+              aria-describedby={touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim() ? "audit-export-help" : undefined}
               onBlur={() => touch("feedback-" + m.id)} onChange={e => metric(c.id, m.id, { feedback: e.target.value })}/>
-              {touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim() &&
-                <small className="text-error">Feedback is required for a failed metric.</small>}</td>
+            </td>
           </tr>)}</tbody>)}
         </table></div>
       </> : <>

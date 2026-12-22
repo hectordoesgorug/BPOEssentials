@@ -1007,3 +1007,11 @@ Local PDF and DOCX samples covered passed, failed, N/A and Auto-Fail outcomes. T
 Phone checks cover geographic labels, multiple codes for one region, country and territory distinctions, validated subscriber and national numbers, E.164 clipboard output, invalid input, country changes and Reset. Clear descriptions were checked on hover and keyboard focus, with existing actions retained. The [Clear inventory](FEATURE_CATALOG.md#clear-controls) records each description.
 
 Local Chromium layout measurements covered QA and Phone Finder at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 16 combinations had no page overflow. Checkbox centers were within 0.01 CSS pixels of their cells. Native browser, screen-reader and physical-device acceptance remain unverified.
+
+## QA layout and utility name verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 363 tests across 36 files. Focused Chromium passed 156 tests and the final full run passed 879 with no failures or skips. An earlier full run passed 878 and failed one phone test during hydration. The test now waits for the workspace to become ready and passed on all three viewport projects. Chromium reported Node color-environment and PDF standard-font warnings.
+
+Chromium measured QA columns and feedback height before and after unbroken text, validation and outcome changes. All eight viewport and theme combinations retained their dimensions. Desktop testing also exercised manual vertical resizing. Phone completion and QA were inspected at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 16 layouts had no page overflow.
+
+At 1,280 and 1,700 pixels in both themes, all 55 sidebar utility labels measured 13.5 CSS pixels with no horizontal clipping. Browser tests cover the six renamed tools, their existing routes, previous-name searches and Favorites.

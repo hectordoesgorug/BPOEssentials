@@ -64,11 +64,19 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
+  .workbench .audit-details :is(input, select) { height: 44px; }
+  .workbench .audit-table th[scope="col"] { white-space: nowrap; }
+  .workbench .audit-table textarea[aria-invalid="true"] { border-color: var(--error); }
   .workbench textarea.audit-feedback {
+    width: 100%;
+    max-width: 100%;
+    height: 44px;
     min-height: 44px;
-    max-height: 12rem;
     padding-block: .4rem;
-    field-sizing: content;
+    field-sizing: fixed;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
     resize: vertical;
   }
 
@@ -132,6 +140,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .batch1-result-number { text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
   .batch1-unit-symbol { color:var(--muted-foreground); font-size:.85rem; overflow-wrap:anywhere; }
   .workbench button.batch1-icon-copy { width:2.5rem; height:2.5rem; min-height:2.5rem; display:grid; place-items:center; padding:0; }
+  .workbench button.batch1-copy-text { padding-inline: .4rem; white-space: nowrap; }
   .batch1-handoff-document { border:1px solid var(--border); border-radius:.75rem; padding:1rem; display:grid; gap:1rem; }
   .batch1-handoff-document > section { border-top:1px solid var(--border); padding-top:.75rem; display:grid; gap:.65rem; }
   .batch1-handoff-document h2 { font-size:1.4rem; font-weight:700; }

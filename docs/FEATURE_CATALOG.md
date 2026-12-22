@@ -4,13 +4,15 @@
 
 The development directory contains 55 utilities across eleven categories. The published v0.5.0 inventory remains 44. Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption is under Image Utilities, Encrypt/Decrypt File under File Utilities and Phone Number Formatter under Communication. All five keep inputs and results in memory.
 
+Date Calculator, KPI Calculators, EOD/Handover Generator, Font Browser, QR Generator and Scanner, and JSON Formatter retain their existing routes and IDs. Search also recognizes their previous names.
+
 Sales tracks converted and non-converted contacts, independent quotas and exports. Quotas show remaining amounts or surpluses. Edit a conversion's amount and notes with its row action. Clear removes entries while retaining quotas and currency. Currency changes the denomination without conversion. Downloads use the local calendar date in the filename. PDF and DOCX exports contain tables for the dashboard, quotas and contacts.
 
-QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (20%). Metrics use Passed and N/A selections. An unchecked applicable metric receives zero credit and requires feedback. Passed and N/A metrics have optional feedback. Contact ID, Channel, Contact Date, Evaluator and Agent are required for downloads. Department/Team remains optional. Category performance is passed divided by applicable metrics. Categories with no applicable metrics are excluded from the weight denominator. An all-N/A assessment is unscorable. Critical triggers and manual Auto-Fail set the effective score to zero and retain the raw score when available.
+QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (20%). Metrics use Passed and N/A selections. An unchecked applicable metric receives zero credit and requires feedback. Passed and N/A metrics have optional feedback. Contact ID, Channel, Contact Date, Evaluator and Agent are required for downloads. Department/Team remains optional. The table keeps fixed column widths. Feedback wraps and scrolls vertically, and can be resized vertically by the user. Invalid feedback is indicated in the field and the validation summary below the table. Category performance is passed divided by applicable metrics. Categories with no applicable metrics are excluded from the weight denominator. An all-N/A assessment is unscorable. Critical triggers and manual Auto-Fail set the effective score to zero and retain the raw score when available.
 
 Save Form validates category weights and definitions. Clear removes audit details, outcomes and feedback while retaining the definition and passing rate. Reports include the local audit date at download time, category results and metric feedback. The metric breakdown and assessment use labeled, colored statuses. PDF and DOCX filenames use the contact ID or QA-Scorecard when empty. Reports repeat table headings across pages. PDF export renders pages as images and stops with an error above 40 pages.
 
-Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility). Search geographic labels by city, region or code. A label can describe part of an area code. The finder validates subscriber digits or a national number before offering E.164 copying. Other countries retain calling-code lookup and national-number completion.
+Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility). Search geographic labels by city, region or code. A label can describe part of an area code. The finder shows the calling prefix beside the subscriber or national-number field and copies validated E.164 numbers. A separate copy action beside the prefix copies the calling code.
 
 ## Clear controls
 
@@ -25,8 +27,8 @@ Clear buttons expose the following descriptions on hover and keyboard focus. Sha
 | Add Caption | Clear captions and caption settings. Keep the image. |
 | Phonetic Alphabet | Clear the text to spell. Keep the alphabet search. |
 | Daily Checklist | Clear completed one-off tasks. Keep unfinished and recurring tasks. |
-| Date and Working Days Calculator | Clear dates and holidays. Keep the mode and excluded weekdays. |
-| Performance Metrics Calculator | Clear calculation inputs and results. |
+| Date Calculator | Clear dates and holidays. Keep the mode and excluded weekdays. |
+| KPI Calculators | Clear calculation inputs and results. |
 | Time Zone Converter | Clear the reference location, date and time. Keep destinations and display settings. |
 | Image Compressor, Image Resizer, Image Converter | Clear selected images, results and image settings. |
 | Bulk File Renamer | Clear selected files and rename results. |

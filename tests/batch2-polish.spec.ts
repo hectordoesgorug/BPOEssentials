@@ -138,6 +138,7 @@ test("custom captions can be independently edited, moved and exported", async ({
 
 test("phone errors and independent password visibility", async ({ page }) => {
   await page.goto("/tools/phone-number-formatter");
+  await expect(page.getByRole("button", { name: "Add Phone Number Formatter to favorites" })).toBeEnabled();
   await page.locator("select").filter({ has: page.getByRole("option", { name: "United States (US)", exact: true }) }).selectOption("US");
   await page.getByLabel("Phone Number", { exact: true }).fill("123");
   await expect(page.locator("p[role=status]")).toHaveClass(/text-error/);

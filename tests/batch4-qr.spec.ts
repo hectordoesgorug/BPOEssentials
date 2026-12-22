@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function downloadPng(page: Page, value: string) {
   await page.goto("/tools/qr-code-generator-scanner");
-  await expect(page.getByRole("button", { name: /Add QR Code Generator and Scanner to favorites/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /Add QR Generator and Scanner to favorites/ })).toBeEnabled();
   await page.getByLabel("Plain text").fill(value);
   await expect(page.getByRole("img", { name: "QR preview" })).toBeVisible();
   const event = page.waitForEvent("download");

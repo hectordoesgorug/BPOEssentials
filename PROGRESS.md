@@ -2,6 +2,8 @@
 
 ## Current local development
 
+QA feedback fields keep stable table widths and support vertical resizing. Phone completion uses a compact prefix and copy control. Six utility names have changed while their IDs and routes remain stable.
+
 QA exports now require audit details and failed-metric feedback. Phone Finder supports searchable geographic labels and validated number completion. Tool-specific Clear controls describe what they remove and retain. The development inventory and storage versions remain unchanged.
 
 Five additional utilities bring the development inventory to 55. Sales exports, category-based QA scoring, Add Caption preview and phone geography have local refinements. The approved NANP prefix data is bundled with limited coverage. Version 0.5.0 and the published 44-utility inventory remain unchanged. IndexedDB remains at 5, with preference and backup schemas at 4. See the [roadmap](docs/ROADMAP.md#geographic-area-data-feasibility) for data provenance and [file safety](docs/FILE_SAFETY.md#local-encryption-format) for encryption limits.

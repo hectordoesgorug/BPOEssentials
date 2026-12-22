@@ -23,9 +23,9 @@ export default function Phone() {
   return <TextWorkspace id="phone-number-formatter">
     <Panel><h2>Phone number</h2>
       <div className="grid gap-3 sm:grid-cols-2">
-      <label>Phone Number<input value={input} maxLength={80} placeholder="+1 213 373 4253" onChange={e => setInput(e.target.value)}/></label>
+      <label>Phone Number<input value={input} maxLength={80} placeholder="+1 202 555 0147" onChange={e => setInput(e.target.value)}/></label>
       <label>Country<select value={context} onChange={e => setContext(e.target.value as CountryCode | "")}>
-        <option value="">Choose for national input</option>{ordered.map(c => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
+        <option value="">Select country</option>{ordered.map(c => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
       </select></label>
       </div>
       <p role="status" className={/^(Invalid number|Incomplete|Possible length)/.test(result.status) ? "text-error" : ""}>{result.status}</p>
@@ -56,16 +56,17 @@ export default function Phone() {
       {areas.length > 0 && <small>{filtered.length > 100 ? "Showing the first 100 matches. Search to narrow the list." : filtered.length + " matching area labels."} Geographic labels may cover only part of an area code.</small>}
       <datalist id="phone-countries">{ordered.map(c => <option key={c.code} value={c.name + " (" + c.code + ")"}/>)}</datalist>
       <small>Geographic descriptions cover supported NANP prefixes. Other calling codes remain available worldwide.</small>
-      <div className="flex flex-wrap items-center gap-2"><output>{code || "Choose a country"}</output><IconCopy value={code} label="Copy calling code"/></div>
       {country && <>
-        <div className="grid items-end gap-2 sm:grid-cols-[auto_1fr]">
-          {selectedArea && <strong className="pb-3 tabular-nums">{code} {selectedArea.code}</strong>}
+        <div className="grid max-w-lg grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-2">
+          <div className="flex min-h-11 items-center gap-1">
+            <strong className="whitespace-nowrap tabular-nums">{code}{selectedArea ? " " + selectedArea.code : ""}</strong>
+            <IconCopy value={code} label="Copy calling code" visibleLabel="Copy code"/>
+          </div>
           <label>{selectedArea ? "Subscriber number" : "National number"}<input inputMode="tel" value={subscriber}
             placeholder={selectedArea ? "555-0123" : "Enter national number"} maxLength={80} onChange={e => setSubscriber(e.target.value)}/></label>
+          <IconCopy value={completed?.e164 ?? ""} label="Copy completed E.164 number" visibleLabel="Copy"/>
         </div>
         <p role="status" className="text-sm text-muted-foreground">{completed?.status}</p>
-        <div className="flex flex-wrap items-center gap-2"><output className="font-semibold tabular-nums">{completed?.international ?? "—"}</output>
-          <IconCopy value={completed?.e164 ?? ""} label="Copy completed E.164 number"/></div>
       </>}
     </Panel>
     <p className="text-sm text-muted-foreground">Numbering metadata describes assigned prefixes. It does not establish a person’s location, ownership, carrier or reachability.</p>
