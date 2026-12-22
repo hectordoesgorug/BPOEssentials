@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useEffect, useRef, useState } from "react";
 import { button, primary, Panel } from "./shared";
 import { MediaDeviceSelect, useMediaSession, mediaError } from "./media-session";
@@ -131,7 +133,7 @@ export function MicrophoneTester() {
         <button className={primary} disabled={!session.stream || recording} onClick={record}>Record</button>
         <button className={button} disabled={!recording} onClick={stopRecording}>Stop recording</button>
         <button className={button} disabled={!playback} onClick={saveRecording}>Download audio</button>
-        <button className={button} disabled={!playback && !recording} onClick={clear}>Clear recording</button>
+        <ClearButton description={"Clear the recording and playback. Keep microphone settings."} className={button} disabled={!playback && !recording} onClick={clear}>Clear recording</ClearButton>
       </div>
       {playback && <audio controls src={playback} onLoadedMetadata={e => { e.currentTarget.volume = 0.5; }} />}
       <p role="status">{recordStatus}</p>

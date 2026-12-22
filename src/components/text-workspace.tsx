@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { Copy, RotateCcw } from "lucide-react";
 import { controlledButton } from "@/lib/utils";
@@ -47,12 +49,12 @@ export function SourceText({ value, onChange, onClear, children }: {
     <section className="panel flex flex-col p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="source">Original text</label>
-        <button className="text-action text-muted-foreground hover:bg-hover" onClick={() => {
+        <ClearButton description={"Clear source text and restore encoding options."} className="text-action text-muted-foreground hover:bg-hover" onClick={() => {
           setTooLong(false);
           onClear();
         }}>
           <RotateCcw size={16} aria-hidden /> Clear
-        </button>
+        </ClearButton>
       </div>
       <textarea id="source" className="text-editor" placeholder="Type or paste text here…"
         autoComplete="off" spellCheck={false} autoCapitalize="off" autoCorrect="off"

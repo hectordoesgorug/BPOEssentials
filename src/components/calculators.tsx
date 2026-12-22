@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useState } from "react";
 import { dates } from "@/lib/schedule";
 import { Calculate, Days, Panel } from "./workbench";
@@ -34,13 +36,13 @@ export function DateCalculator() {
     <label>Holidays (YYYY-MM-DD, one per line)
       <textarea value={holidays} onChange={e => exclude(e.target.value)} />
     </label>
-    <button onClick={() => {
+    <ClearButton description={"Clear dates and holidays. Keep the mode and excluded weekdays."} onClick={() => {
       from("");
       to("");
       count("1");
       exclude("");
       include(false);
-    }}>Clear inputs</button>
+    }}>Clear inputs</ClearButton>
     <Calculate
       key={JSON.stringify([mode, start, end, amount, inclusive, excluded, holidays])}
       run={() => {

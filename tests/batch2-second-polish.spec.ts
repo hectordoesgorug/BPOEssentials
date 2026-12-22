@@ -1,6 +1,7 @@
 import { expect, test, type Download } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
 import { PDFDocument } from "pdf-lib";
+import { completeAudit } from "./helpers/audit";
 
 async function bytes(download: Download) {
   const chunks: Buffer[] = [];
@@ -58,6 +59,7 @@ test.describe("local calendar exports", () => {
     await page.getByLabel("Passed: All key information was provided.").check();
     await page.getByLabel("Feedback: All key information was provided.").fill("Long feedback value ".repeat(250));
     await page.getByRole("checkbox", { name: "Sensitive information disclosed" }).check();
+    await completeAudit(page);
     for (const format of ["PDF", "DOCX"]) {
       const file = await downloadFormat(page, format);
       expect(file.suggestedFilename()).toBe("QA-QA123." + format.toLowerCase());
@@ -80,13 +82,18 @@ test("NANP selection stays local and distinguishes shared calling codes", async 
   await page.getByRole("textbox", { name: "Phone Number", exact: true }).fill("+12125550123");
   await expect(page.getByText("New York, NY", { exact: true })).toBeVisible();
   await page.getByPlaceholder("Search countries").fill("United States (US)");
-  await page.getByLabel("Area", { exact: true }).selectOption("414");
+  await page.getByLabel("Search areas").fill("414");
+  await page.getByLabel("Area", { exact: true }).selectOption({ label: "Wisconsin (414)" });
   await expect(page.getByText("+1 414", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Copy calling code" }).click();
+  await page.getByLabel("Subscriber number").fill("555-0123");
+  await expect(page.getByText("+1 414 555 0123", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy completed E.164 number" })).toBeEnabled();
   await page.getByPlaceholder("Search countries").fill("Canada (CA)");
-  await expect(page.getByLabel("Area", { exact: true }).locator('option[value="414"]')).toHaveCount(0);
+  await expect(page.getByLabel("Area", { exact: true }).locator("option").filter({ hasText: "(414)" })).toHaveCount(0);
   await page.getByPlaceholder("Search countries").fill("Bahamas (BS)");
-  await expect(page.getByLabel("Area", { exact: true }).locator('option[value="242"]')).toHaveCount(1);
+  await page.getByLabel("Search areas").fill("242");
+  await expect(page.getByLabel("Area", { exact: true }).locator("option").filter({ hasText: "(242)" })).not.toHaveCount(0);
   await page.getByPlaceholder("Search countries").fill("United Kingdom (GB)");
   await expect(page.getByLabel("Area", { exact: true })).toBeDisabled();
   expect(external).toEqual([]);

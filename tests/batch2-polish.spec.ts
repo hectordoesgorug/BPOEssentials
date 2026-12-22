@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { completeAudit } from "./helpers/audit";
 
 test("quota states and validated tracker edits retain settings", async ({ page }) => {
   await page.goto("/tools/sales-conversion-tracker");
@@ -70,6 +71,7 @@ test("scorecard saves valid definitions and clears assessment independently", as
   await page.getByLabel("Metric", { exact: true }).first().fill("Updated information");
   await page.getByRole("button", { name: "Save Form" }).click();
   await expect(page.getByLabel("Feedback: Updated information")).toHaveValue("Helpful response");
+  await completeAudit(page);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).click();
   expect((await download).suggestedFilename()).toBe("QA-A_123.pdf");

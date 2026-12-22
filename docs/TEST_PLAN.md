@@ -995,3 +995,15 @@ The [same-origin migration exercise](#indexeddb-migration-and-recovery-verificat
 After manual promotion on December 21, 2026 at 02:07:10 UTC, the public domain returned HTTP 200 and resolved to the same deployment. The version, inventory and representative workflows were verified again. Sampled browser console and Vercel error logs showed no errors. Automatic domain assignment remained disabled and deployment protection remained enabled.
 
 The [release](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published at 02:12:42 UTC. Native browsers, physical devices, manual screen-reader acceptance, native QR actions and direct invoice sample comparison remain limited as recorded above. Production-origin migration and rollback remain unverified.
+
+## Batch 2 local verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 363 tests across 36 files. Focused Chromium passed 60 tests across desktop, tablet and mobile. The full Chromium run passed 867 tests with no failures or skips. Three layout tests were added after the full run and passed in the focused run. Chromium emitted Node color-environment and PDF standard-font warnings.
+
+The QA scorecard retains applicable-metric scoring and category-weight normalization. Regression cases cover 24 pp, 30 pp, 30 pp, 0 pp and N/A for a 30% category, along with all-N/A and Auto-Fail handling. Browser checks cover required audit details, failed-metric feedback, export gating, compact rows, centered checkboxes and multiline feedback.
+
+Local PDF and DOCX samples covered passed, failed, N/A and Auto-Fail outcomes. The PDFs and Word-rendered DOCX files were visually inspected for status colors, prominent final scores, triggered rows and long feedback. The long Auto-Fail sample produced a 19-page PDF and a 10-page Word rendering. PDF export retains the 40-page limit.
+
+Phone checks cover geographic labels, multiple codes for one region, country and territory distinctions, validated subscriber and national numbers, E.164 clipboard output, invalid input, country changes and Reset. Clear descriptions were checked on hover and keyboard focus, with existing actions retained. The [Clear inventory](FEATURE_CATALOG.md#clear-controls) records each description.
+
+Local Chromium layout measurements covered QA and Phone Finder at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 16 combinations had no page overflow. Checkbox centers were within 0.01 CSS pixels of their cells. Native browser, screen-reader and physical-device acceptance remain unverified.

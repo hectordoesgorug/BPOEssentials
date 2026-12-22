@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Compact QA rows, require audit details and failed-metric feedback, and color-code report statuses.
+- Add searchable NANP geographic labels and validated international number completion.
+- Describe tool-specific Clear actions on hover and keyboard focus.
+
 - Use category-weighted binary QA scoring with feedback and structured reports.
 - Date sales exports and format PDF and DOCX results as tables.
 - Add local NANP geographic prefix lookup and standardize the caption preview.

@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText } from "lucide-react";
@@ -148,7 +150,7 @@ export function PdfCompressor(){
         <div className="actions">
           <button type="button" className="primary" disabled={job.busy||(ready?false:!allowed)} onClick={ready?download:start}>
             {ready?(failed.length?"Download successful files":"Download"):"Compress PDF"}</button>
-          <button type="button" onClick={clear}>Clear</button>
+          <ClearButton description={"Clear selected PDFs, results and compression settings."} type="button" onClick={clear}>Clear</ClearButton>
         </div>
       </>}
       {job.busy&&progress&&<p role="status" className="text-sm">{progress}</p>}

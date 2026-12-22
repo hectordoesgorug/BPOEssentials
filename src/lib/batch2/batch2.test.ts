@@ -3,7 +3,8 @@ import { createDecipheriv, pbkdf2Sync } from "node:crypto";
 import { encrypt, decrypt, headerSize, fromBase64, toBase64, fileLimit, textLimit, validateContainer } from "./crypto";
 import { cents, quota, salesTotals, contactExport, scoreAudit, trackerName, type Category } from "./work";
 import { wrapCaption } from "./caption";
-import { areasForCountry, nanpArea, phoneResult } from "./phone";
+import { areasForCountry, geographicAreasForCountry, completeNumber, nanpArea, phoneResult } from "./phone";
+import { auditSections } from "./audit-export";
 
 test("sales uses exact cents and retains non-conversions in exports", () => {
   expect(trackerName(new Date(2026, 11, 22, 23, 59))).toBe("Conversion Tracker 22-Dec-2026");
@@ -40,6 +41,31 @@ test("audit normalizes category weights and preserves raw score during overrides
   expect(scoreAudit(categories, [], false).valid).toBe(false);
 });
 
+test("category credit excludes N/A metrics from the denominator", () => {
+  for (const [passed, failed, na, expected] of [[8, 2, 0, 24], [8, 0, 2, 30], [9, 0, 1, 30], [0, 10, 0, 0], [0, 0, 10, undefined]] as const) {
+    const metrics = Array.from({ length: passed + failed + na }, (_, id) => ({
+      id, name: String(id), passed: id < passed, na: id >= passed + failed, feedback: ""
+    }));
+    const category: Category = { id: 20, name: "Category", weight: "30", metrics };
+    const other: Category = { id: 21, name: "Other", weight: "70", metrics: [{ id: 22, name: "Other", passed: false, na: true, feedback: "" }] };
+    expect(scoreAudit([category, other], [], false).subscores[0].weighted).toBe(expected);
+  }
+});
+
+test("QA report styles reflect outcomes, thresholds and critical triggers", () => {
+  const categories: Category[] = [{ id: 1, name: "Test", weight: "100", metrics: [
+    { id: 2, name: "Pass", passed: true, na: false, feedback: "" },
+    { id: 3, name: "Fail", passed: false, na: false, feedback: "Review" },
+    { id: 4, name: "Skip", passed: false, na: true, feedback: "" }
+  ] }];
+  const sections = auditSections({ details: [], disposition: "Auto-Fail", passing: "90%", final: "0.00%", effective: 0, threshold: 90,
+    critical: [{ id: 5, name: "Trigger", checked: true }], categories });
+  expect(sections[1].style?.(2, 1)).toEqual({ tone: "error", prominent: true });
+  expect(sections[2].style?.(0, 0)).toEqual({ tone: "error", highlight: true });
+  expect(sections[3].style?.(0, 2)).toEqual({ tone: "error" });
+  expect([0, 1, 2].map(r => sections[4].style?.(r, 2).tone)).toEqual(["success", "error", "neutral"]);
+});
+
 test("NANP lookup uses the longest validated geographic prefix", () => {
   expect(nanpArea("+12125550123")).toBe("New York, NY");
   expect(nanpArea("+14145550123")).toBe("Wisconsin");
@@ -53,6 +79,20 @@ test("NANP lookup uses the longest validated geographic prefix", () => {
   expect(areasForCountry("BS")).toContain("242");
   expect(areasForCountry("BS")).not.toContain("414");
   expect(areasForCountry("GB")).toEqual([]);
+});
+
+test("geographic choices use verified labels and complete validated numbers", () => {
+  const areas = geographicAreasForCountry("US");
+  expect(areas.some(a => a.label === "New York, NY" && a.code === "212")).toBe(true);
+  expect(areas.some(a => a.label === "New York, NY" && a.code === "646")).toBe(true);
+  expect(areas.some(a => a.label === "Milwaukee, WI" && a.code === "414")).toBe(true);
+  expect(new Set(areas.map(a => a.key)).size).toBe(areas.length);
+  expect(geographicAreasForCountry("CA").some(a => a.code === "414")).toBe(false);
+  expect(completeNumber("US", "212", "555-0123")).toMatchObject({ international: "+1 212 555 0123", e164: "+12125550123" });
+  expect(completeNumber("US", "212", "555").e164).toBeUndefined();
+  expect(completeNumber("US", "212", "000-0000").e164).toBeUndefined();
+  expect(completeNumber("GB", "", "020 7946 0958")).toMatchObject({ e164: "+442079460958" });
+  expect(completeNumber("CA", "212", "5550123").e164).toBeUndefined();
 });
 
 test("caption wraps long Unicode words and explicit lines", () => {

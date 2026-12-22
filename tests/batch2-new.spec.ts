@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { completeAudit } from "./helpers/audit";
 import { strFromU8, unzipSync } from "fflate";
 
 test("sales records hidden contacts and clears entries independently of quotas", async ({ page }) => {
@@ -116,20 +117,21 @@ test("sales and audit export document formats", async ({ page }) => {
   }
   await page.goto("/tools/qa-call-chat-audit-scorecard");
   await page.getByLabel("Passed: All key information was provided.").check();
+  await completeAudit(page);
   for (const format of ["PDF", "DOCX"]) {
     if (format === "DOCX") await page.getByRole("button", { name: "Download format" }).click();
     const download = page.waitForEvent("download");
     await (format === "PDF" ? page.getByRole("button", { name: "Download PDF" }) :
       page.getByRole("menuitem", { name: "DOCX" })).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("QA-Scorecard." + format.toLowerCase());
+    expect(file.suggestedFilename()).toBe("QA-TEST." + format.toLowerCase());
     const chunks: Buffer[] = [];
     for await (const chunk of (await file.createReadStream())!) chunks.push(Buffer.from(chunk));
     const bytes = Buffer.concat(chunks);
     if (format === "PDF") expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
     else {
       const xml = strFromU8(unzipSync(bytes)["word/document.xml"]);
-      for (const heading of ["QA Scorecard", "Audit details", "Assessment", "Critical / Auto-fail", "Category results", "Metric outcomes", "All key information was provided."])
+      for (const heading of ["QA Scorecard", "Audit details", "Assessment", "Critical / Auto-fail", "Category results", "Metric breakdown", "All key information was provided."])
         expect(xml).toContain(heading);
     }
   }

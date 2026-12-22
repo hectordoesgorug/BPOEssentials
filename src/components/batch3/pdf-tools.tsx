@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
@@ -438,7 +440,7 @@ export function PdfTools({mode}:{mode:Mode}){
         <p>Limit for this layout · {displayLimits.input/MiB} MiB per PDF, {displayLimits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB per document.</p>
       </div>
       {(!current||mode==="merge")&&<Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"} disabled={job.busy} onFiles={load} keepOpen/>}
-      {!current&&job.busy&&<button type="button" onClick={clear}>Clear</button>}
+      {!current&&job.busy&&<ClearButton description={"Clear selected PDFs, edits and results."} type="button" onClick={clear}>Clear</ClearButton>}
       {current&&<>
       {mode==="raster"&&docs.some(doc=>doc.credentials)&&<WarningPanel>
         <p>Content Credentials will not be carried into the generated images. Content authenticity has not been verified.</p>
@@ -507,8 +509,8 @@ export function PdfTools({mode}:{mode:Mode}){
             },setUpload);
           }}/></>}
         <div className="flex flex-wrap gap-2">
-          {signatureKind==="draw"&&<button type="button" onClick={()=>{
-            const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</button>}
+          {signatureKind==="draw"&&<ClearButton description={"Clear the drawn signature. Keep the PDF."} type="button" onClick={()=>{
+            const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</ClearButton>}
           <button type="button" onClick={()=>addVisual("signature")}>Add Placement</button>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -541,7 +543,7 @@ export function PdfTools({mode}:{mode:Mode}){
       <div className="actions"><button className="primary" type="button"
         disabled={!docs.length||mode==="merge"&&docs.length<2||job.busy||needsNav&&!removeNav||needsCred&&!removeCred||mode==="signature"&&!visuals.length||mode==="raster"&&!selected.length}
         onClick={runOutput}>{mode==="merge"?"Merge & Download":mode==="split"?"Split & Download":mode==="signature"?"Download signed PDF":"Convert & Download"}</button>
-        <button type="button" onClick={clear}>Clear</button></div>
+        <ClearButton description={"Clear selected PDFs, edits and results."} type="button" onClick={clear}>Clear</ClearButton></div>
       </>}
       <JobStatus job={job}/>
       {!!partial.length&&<WarningPanel><p>Conversion was incomplete. Failed pages are excluded.</p>

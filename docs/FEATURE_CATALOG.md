@@ -6,11 +6,39 @@ The development directory contains 55 utilities across eleven categories. The pu
 
 Sales tracks converted and non-converted contacts, independent quotas and exports. Quotas show remaining amounts or surpluses. Edit a conversion's amount and notes with its row action. Clear removes entries while retaining quotas and currency. Currency changes the denomination without conversion. Downloads use the local calendar date in the filename. PDF and DOCX exports contain tables for the dashboard, quotas and contacts.
 
-QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (20%). Metrics use Passed and N/A selections and optional feedback. An unchecked applicable metric receives zero credit. Category performance is passed divided by applicable metrics. Categories with no applicable metrics are excluded from the weight denominator. An all-N/A assessment is unscorable. Critical triggers and manual Auto-Fail set the effective score to zero and retain the raw score when available.
+QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (20%). Metrics use Passed and N/A selections. An unchecked applicable metric receives zero credit and requires feedback. Passed and N/A metrics have optional feedback. Contact ID, Channel, Contact Date, Evaluator and Agent are required for downloads. Department/Team remains optional. Category performance is passed divided by applicable metrics. Categories with no applicable metrics are excluded from the weight denominator. An all-N/A assessment is unscorable. Critical triggers and manual Auto-Fail set the effective score to zero and retain the raw score when available.
 
-Save Form validates category weights and definitions. Clear removes audit details, outcomes and feedback while retaining the definition and passing rate. Reports include the local audit date at download time, category results and metric feedback. PDF and DOCX filenames use the contact ID or QA-Scorecard when empty. Reports repeat table headings across pages. PDF export renders pages as images and stops with an error above 40 pages.
+Save Form validates category weights and definitions. Clear removes audit details, outcomes and feedback while retaining the definition and passing rate. Reports include the local audit date at download time, category results and metric feedback. The metric breakdown and assessment use labeled, colored statuses. PDF and DOCX filenames use the contact ID or QA-Scorecard when empty. Reports repeat table headings across pages. PDF export renders pages as images and stops with an error above 40 pages.
 
-Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility). Other countries retain calling-code lookup.
+Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility). Search geographic labels by city, region or code. A label can describe part of an area code. The finder validates subscriber digits or a national number before offering E.164 copying. Other countries retain calling-code lookup and national-number completion.
+
+## Clear controls
+
+Clear buttons expose the following descriptions on hover and keyboard focus. Shared controls apply to each named tool. Settings data management and workspace Reset retain their existing behavior.
+
+| Tool or control | Description |
+| --- | --- |
+| Base64 Encoder/Decoder, URL Encoder/Decoder | Clear source text and restore encoding options. |
+| Markdown Editor, Stylized Text | Clear the source text. Keep the workspace settings. |
+| Sales & Conversion Tracker | Clear all contacts. Keep quotas and currency. |
+| QA Scorecard | Clear audit entries, scores and feedback. Keep the current form and passing rate. |
+| Add Caption | Clear captions and caption settings. Keep the image. |
+| Phonetic Alphabet | Clear the text to spell. Keep the alphabet search. |
+| Daily Checklist | Clear completed one-off tasks. Keep unfinished and recurring tasks. |
+| Date and Working Days Calculator | Clear dates and holidays. Keep the mode and excluded weekdays. |
+| Performance Metrics Calculator | Clear calculation inputs and results. |
+| Time Zone Converter | Clear the reference location, date and time. Keep destinations and display settings. |
+| Image Compressor, Image Resizer, Image Converter | Clear selected images, results and image settings. |
+| Bulk File Renamer | Clear selected files and rename results. |
+| PDF Compressor | Clear selected PDFs, results and compression settings. |
+| PDF Merger, PDF Splitter, Sign PDF, PDF to Image | Clear selected PDFs, edits and results. |
+| Sign PDF signature control | Clear the drawn signature. Keep the PDF. |
+| PDF Editor | Clear the PDF and all edits. |
+| Text Diff | Clear both texts and comparison results. |
+| Speaker and Headphone Tester | Clear listening observations. Keep audio settings. |
+| Password Generator | Clear generated passwords and status. Keep generator settings. |
+| Microphone Tester | Clear the recording and playback. Keep microphone settings. |
+| Webcam Tester | Clear the captured image. Keep camera settings. |
 
 **Status:** Nine Batch 1 utilities shipped in 0.1.0. Ten Batch 2 utilities shipped in 0.2.0. Version 0.3.0 adds eleven Batch 3 utilities and Holiday Calendar, for 31 utilities across eleven categories. M16 acceptance is complete within the [recorded limitations](TEST_PLAN.md#release-preparation-and-acceptance). The inventory counts the tools named in each batch.
 

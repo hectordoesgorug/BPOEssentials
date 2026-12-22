@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useRef, useState } from "react";
 import { Check, Pencil, X } from "lucide-react";
@@ -109,7 +111,7 @@ export default function Sales() {
       <div className="flex flex-wrap items-start justify-end gap-2">
         <button disabled={!entries.length} onClick={() => { setEntries(old => old.slice(0, -1)); setEdit(undefined); setError(""); }}>Undo Last</button>
         <ExportButtons formats={["CSV", "TSV", "TXT", "PDF", "DOCX"]} disabled={!entries.length || !!errors.length} build={build} name={trackerName}/>
-        <button disabled={!entries.length} onClick={() => { setEntries([]); setEdit(undefined); setError(""); }}>Clear</button>
+        <ClearButton description={"Clear all contacts. Keep quotas and currency."} disabled={!entries.length} onClick={() => { setEntries([]); setEdit(undefined); setError(""); }}>Clear</ClearButton>
       </div>
     </Panel>
   </TextWorkspace>;

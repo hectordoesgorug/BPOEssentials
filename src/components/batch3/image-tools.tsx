@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
@@ -202,7 +204,7 @@ export function ImageTools({mode}:{mode:Mode}){
         {missed&&<label className="check"><input type="checkbox" checked={acceptMiss} onChange={e=>setAcceptMiss(e.target.checked)}/> Accept the smallest available results that missed the target.</label>}
         <div className="actions"><button className="primary" disabled={job.busy||ready&&missed&&!acceptMiss} onClick={ready?download:start}>
           {ready?(errors.length?"Download successful files":"Download"):mode==="compress"?"Compress":mode==="resize"?"Resize":"Convert"}</button>
-          <button onClick={clear}>Clear</button></div>
+          <ClearButton description={"Clear selected images, results and image settings."} onClick={clear}>Clear</ClearButton></div>
       </>}
       <JobStatus job={job}/>
     </Panel>

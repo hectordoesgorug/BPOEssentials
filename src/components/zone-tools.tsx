@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useEffect, useMemo, useState } from "react";
 import { cities } from "@/lib/clock";
 import { locationZone, type Settings } from "@/lib/records";
@@ -157,11 +159,11 @@ export function Converter() {
     </section>)}</div></div>
     <div className="actions">
       <Copy label="Copy all" value={cards.map(card => card.line).join("\n")} />
-      <button onClick={() => {
+      <ClearButton description={"Clear the reference location, date and time. Keep destinations and display settings."} onClick={() => {
         choose("");
         setDate("");
         setTime("");
-      }}>Clear date and time</button>
+      }}>Clear date and time</ClearButton>
     </div>
   </Panel>;
 }

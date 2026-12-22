@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
@@ -125,7 +127,7 @@ export default function AddCaption() {
         {config.mode !== "Caption Bar" && <label className="flex items-center gap-2"><input type="checkbox" checked={typography.outline} onChange={e => customUpdate({ outline: e.target.checked })}/>Outline</label>}
         <Segmented label="Export format" options={["JPG", "PNG"]} value={format} onChange={v => { revision.current++; setFormat(v); }}/>
         <div className="flex flex-wrap justify-end gap-2"><button className="primary" disabled={!ready || busy} onClick={() => void save()}>Download {format}</button>
-          <button onClick={clearCaptions}>Clear</button></div>
+          <ClearButton description={"Clear captions and caption settings. Keep the image."} onClick={clearCaptions}>Clear</ClearButton></div>
         {error && <p role="alert" className="text-error">{error}</p>}
         </>}
         {!bitmap && error && <p role="alert" className="text-error">{error}</p>}

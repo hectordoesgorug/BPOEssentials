@@ -64,6 +64,27 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 @layer components {
+  .workbench textarea.audit-feedback {
+    min-height: 44px;
+    max-height: 12rem;
+    padding-block: .4rem;
+    field-sizing: content;
+    resize: vertical;
+  }
+
+  .clear-tooltip {
+    position: fixed;
+    z-index: 60;
+    padding: .4rem .6rem;
+    border-radius: .4rem;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: normal;
+    pointer-events: none;
+  }
   .batch1-ribbon { display:flex; flex-wrap:wrap; gap:.3rem; border-bottom:1px solid var(--border); }
   .batch1-ribbon button, .workbench .batch1-ribbon button {
     min-height:2.75rem; padding:.45rem .75rem; border:0; border-bottom:3px solid transparent;

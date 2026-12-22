@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { MousePointer2, Type, Image, Highlighter, Eraser, Square, Slash, Pencil,
   ArrowLeft, ArrowRight, ArrowUpToLine, ArrowDownToLine, RotateCw, Trash2, FilePlus2, type LucideIcon } from "lucide-react";
@@ -292,7 +294,7 @@ export function PdfEditor() {
       {page&&<div className="actions">{result?
         <button className="primary" onClick={()=>downloadFile({name:numbered(extensionParts("edited.pdf")[0],"",".pdf"),file:result})}>Download PDF</button>:
         <button className="primary" disabled={!page||job.busy||!!pending} onClick={()=>void exportPdf()}>{exporting?"Exporting…":"Export PDF"}</button>}
-        <button type="button" onClick={reset}>Clear</button>
+        <ClearButton description={"Clear the PDF and all edits."} type="button" onClick={reset}>Clear</ClearButton>
       </div>}
       <JobStatus job={job}/>
       {page&&!view&&<span className="sr-only">Loading page preview</span>}

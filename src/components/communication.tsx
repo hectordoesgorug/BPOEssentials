@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useState } from "react";
 import { alphabet, renderResponse, spell } from "@/lib/communication";
 import { fresh, templateTokens, type Template } from "@/lib/records";
@@ -155,10 +157,10 @@ export function Phonetic() {
       <output className="summary max-h-72 overflow-auto">{output || "Enter text to see its spelling."}</output>
       <div className="actions">
         <Copy label="Copy conversion" value={output} />
-        <button onClick={() => {
+        <ClearButton description={"Clear the text to spell. Keep the alphabet search."} onClick={() => {
           set("");
           report("");
-        }}>Clear</button>
+        }}>Clear</ClearButton>
       </div>
     </Panel>
     <Panel>

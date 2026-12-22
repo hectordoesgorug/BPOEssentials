@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useEffect, useRef, useState } from "react";
 import type { Comparison, Granularity } from "@/lib/text-comparison";
 import { textLimit } from "@/lib/text-limits";
@@ -90,7 +92,7 @@ export function TextComparison() {
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Text inputs</h2>
         <div className="flex flex-wrap gap-2">
           <button className={button} onClick={() => { if (original === modified) return; invalidate(); setOriginal(modified); setModified(original); }}>Swap</button>
-          <button className={button} onClick={() => { if (!original && !modified) return; invalidate(); setOriginal(""); setModified(""); }}>Clear</button>
+          <ClearButton description={"Clear both texts and comparison results."} className={button} onClick={() => { if (!original && !modified) return; invalidate(); setOriginal(""); setModified(""); }}>Clear</ClearButton>
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">

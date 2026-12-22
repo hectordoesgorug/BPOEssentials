@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
@@ -34,15 +36,20 @@ export default function Audit() {
   const [draft, setDraft] = useState<ReturnType<typeof starter>>();
   const [passing, setPassing] = useState(""), [formError, setFormError] = useState("");
   const [details, setDetails] = useState(emptyDetails);
+  const [touched, setTouched] = useState<string[]>([]);
   const [tab, setTab] = useState<"Form" | "Edit Form">("Form");
   const [disposition, setDisposition] = useState("");
   useToolReset("qa-call-chat-audit-scorecard", () => {
     setForm(starter()); setDetails(emptyDetails); setDisposition("");
-    setTab("Form"); setDraft(undefined); setPassing(""); setFormError("");
+    setTab("Form"); setDraft(undefined); setPassing(""); setFormError(""); setTouched([]);
   });
   const criticalFail = form.critical.some(c => c.checked);
   const score = scoreAudit(form.categories, form.critical, disposition === "Auto-Fail");
   const validPassing = !passing || /^\d{1,3}(?:\.\d{1,2})?$/.test(passing) && Number(passing) >= 1 && Number(passing) <= 100;
+  const required = ["contact", "channel", "date", "evaluator", "agent"] as const;
+  const missing = required.filter(key => !details[key].trim());
+  const missingFeedback = form.categories.flatMap(c => c.metrics).filter(m => !m.passed && !m.na && !m.feedback.trim());
+  function touch(key: string) { setTouched(old => old.includes(key) ? old : [...old, key]); }
   const tone = score.failed ? "text-error" : !validPassing || !passing || score.effective === undefined ? "" :
     score.effective >= Number(passing) ? "text-success" : "text-error";
   const format = (n: number | undefined) => n === undefined ? "N/A" : n.toFixed(2) + "%";
@@ -64,7 +71,7 @@ export default function Audit() {
     setForm(draft); setDraft(undefined); setFormError(""); setTab("Form");
   }
   function clearAudit() {
-    setDetails(emptyDetails); setDisposition("");
+    setDetails(emptyDetails); setDisposition(""); setTouched([]);
     setForm(f => ({ categories: f.categories.map(c => ({ ...c, metrics: c.metrics.map(m => ({ ...m, passed: false, na: false, feedback: "" })) })),
       critical: f.critical.map(c => ({ ...c, checked: false })) }));
   }
@@ -72,30 +79,35 @@ export default function Audit() {
     return auditExport(kind, { details: [["Contact ID", details.contact], ["Channel", details.channel], ["Contact Date", details.date],
       ["Audit Date", localDate()], ["Evaluator", details.evaluator], ["Agent", details.agent], ["Department/Team", details.department]],
       disposition: criticalFail ? "Auto-Fail" : disposition || "Not set", passing: passing ? passing + "%" : "Not set", final: format(score.effective),
+      effective: score.effective, threshold: passing && validPassing ? Number(passing) : undefined,
       raw: score.failed && score.raw !== undefined ? format(score.raw) : undefined, critical: form.critical, categories: form.categories });
   }
   function field(key: keyof typeof details, label: string, placeholder?: string, type = "text") {
-    return <label>{label}<input type={type} placeholder={placeholder} value={details[key]}
-      onChange={e => setDetails({ ...details, [key]: e.target.value })}/></label>;
+    const needed = key !== "department", invalid = needed && !details[key].trim() && touched.includes(key);
+    return <label>{label}{needed && <span aria-hidden> *</span>}<input aria-label={label} type={type} placeholder={placeholder} value={details[key]}
+      required={needed} aria-invalid={invalid} aria-describedby={invalid ? "error-" + key : undefined}
+      onBlur={() => touch(key)} onChange={e => setDetails({ ...details, [key]: e.target.value })}/>
+      {invalid && <small id={"error-" + key} className="text-error">{label} is required.</small>}</label>;
   }
   const editing = draft ?? form;
   return <TextWorkspace id="qa-call-chat-audit-scorecard"><Panel>
     <div className="grid gap-3 sm:grid-cols-3">
       {field("contact", "Contact ID", "Call/Chat/Email ID")}
-      <label>Channel<select value={details.channel} onChange={e => setDetails({ ...details, channel: e.target.value })}>
+      <label>Channel <span aria-hidden>*</span><select required aria-label="Channel" aria-invalid={touched.includes("channel") && !details.channel}
+        onBlur={() => touch("channel")} value={details.channel} onChange={e => setDetails({ ...details, channel: e.target.value })}>
         <option value="">Select channel</option>{["Phone", "Email", "Chat"].map(v => <option key={v}>{v}</option>)}
-      </select></label>
+      </select>{touched.includes("channel") && !details.channel && <small className="text-error">Select a channel.</small>}</label>
       {field("date", "Contact Date", undefined, "date")}
       {field("evaluator", "Evaluator", "Quality Analyst's Name")}
       {field("agent", "Agent", "Agent's Name")}
-      {field("department", "Department/Team", "CS/TS/Sales")}
+      {field("department", "Department/Team", "e.g. CS/TS/Sales")}
     </div>
     <div className="grid gap-3 sm:grid-cols-3">
       <label>Disposition<select disabled={criticalFail} value={criticalFail ? "Auto-Fail" : disposition} onChange={e => setDisposition(e.target.value)}>
         <option value="" disabled>Resolved</option>
         {["Resolved", "Escalated", "Callback", "Auto-Fail"].map(v => <option key={v}>{v}</option>)}
       </select></label>
-      <label>Passing Rate (%)<input inputMode="decimal" placeholder="90%" value={passing} onChange={e => setPassing(e.target.value.replace(/%$/, ""))} aria-invalid={!validPassing}/>
+      <label>Passing Rate (%)<input inputMode="decimal" placeholder="e.g. 90%" value={passing} onChange={e => setPassing(e.target.value.replace(/%$/, ""))} aria-invalid={!validPassing}/>
         {!validPassing && <small className="text-error">Enter 1–100%.</small>}</label>
       <div className={tone}>Final Score<strong className="block text-2xl">{format(score.effective)}</strong>
         {score.failed && score.raw !== undefined && <small>Raw score: {format(score.raw)}</small>}</div>
@@ -108,17 +120,20 @@ export default function Audit() {
             onChange={e => setForm(f => ({ ...f, critical: f.critical.map(v => v.id === c.id ? { ...v, checked: e.target.checked } : v) }))}/>{c.name}</label>)}
         </fieldset>
         <hr className="border-control"/>
-        <div className="overflow-x-auto"><table className="w-full min-w-[42rem] border-collapse text-left text-sm [&_td]:border [&_td]:border-control [&_td]:p-2 [&_th]:border [&_th]:border-control [&_th]:p-2">
+        <div className="overflow-x-auto"><table className="audit-table w-full min-w-[42rem] border-collapse text-left text-sm [&_td]:border [&_td]:border-control [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-control [&_th]:px-2 [&_th]:py-1">
           <thead><tr>{["Category", "Weight", "Metric", "Passed", "N/A", "Feedback"].map(v => <th key={v} scope="col">{v}</th>)}</tr></thead>
           {form.categories.map(c => <tbody key={c.id}>{c.metrics.map((m, i) => <tr key={m.id}>
             {i === 0 && <><td rowSpan={c.metrics.length}>{c.name}</td><td rowSpan={c.metrics.length}>{c.weight}%</td></>}
             <th scope="row" className="border border-control p-2 font-normal">{m.name}</th>
-            <td><input aria-label={"Passed: " + m.name} type="checkbox" checked={m.passed} disabled={m.na}
-              onChange={e => metric(c.id, m.id, { passed: e.target.checked })}/></td>
-            <td><input aria-label={"N/A: " + m.name} type="checkbox" checked={m.na}
-              onChange={e => metric(c.id, m.id, { na: e.target.checked, passed: e.target.checked ? false : m.passed })}/></td>
-            <td><textarea aria-label={"Feedback: " + m.name} rows={2} className="min-h-11 min-w-32" value={m.feedback}
-              onChange={e => metric(c.id, m.id, { feedback: e.target.value })}/></td>
+            <td className="text-center align-middle"><label className="inline-flex min-h-11 min-w-11 items-center justify-center"><input aria-label={"Passed: " + m.name} type="checkbox" checked={m.passed} disabled={m.na}
+              onChange={e => metric(c.id, m.id, { passed: e.target.checked })}/></label></td>
+            <td className="text-center align-middle"><label className="inline-flex min-h-11 min-w-11 items-center justify-center"><input aria-label={"N/A: " + m.name} type="checkbox" checked={m.na}
+              onChange={e => metric(c.id, m.id, { na: e.target.checked, passed: e.target.checked ? false : m.passed })}/></label></td>
+            <td><textarea aria-label={"Feedback: " + m.name} rows={1} className="audit-feedback min-w-32" value={m.feedback}
+              required={!m.passed && !m.na} aria-invalid={touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim()}
+              onBlur={() => touch("feedback-" + m.id)} onChange={e => metric(c.id, m.id, { feedback: e.target.value })}/>
+              {touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim() &&
+                <small className="text-error">Feedback is required for a failed metric.</small>}</td>
           </tr>)}</tbody>)}
         </table></div>
       </> : <>
@@ -148,9 +163,12 @@ export default function Audit() {
     </div>
     <p role="status">Total weight: {scoreAudit(editing.categories, editing.critical, false).weight}%</p>
     {formError && <p role="alert" className="text-error">{formError}</p>}
+    {tab === "Form" && <p id="audit-export-help" className="text-sm text-muted-foreground" role="status">
+      {(missing.length > 0 || missingFeedback.length > 0) && "Complete the required audit details and add feedback for each failed metric to download."}
+    </p>}
     <div className="flex flex-wrap justify-end gap-2">{tab === "Edit Form" ? <button className="primary" onClick={saveForm}>Save Form</button> : <>
       <ExportButtons formats={["PDF", "DOCX"]} build={build} name={details.contact.trim() ? "QA-" + portableName(details.contact.trim()).slice(0, 100) : "QA-Scorecard"}
-        disabled={!validPassing || !score.valid || form.critical.some(c => !c.name.trim())}/>
-      <button onClick={clearAudit}>Clear</button></>}</div>
+        disabled={missing.length > 0 || missingFeedback.length > 0 || !validPassing || !score.valid || form.critical.some(c => !c.name.trim())}/>
+      <ClearButton description={"Clear audit entries, scores and feedback. Keep the current form and passing rate."} onClick={clearAudit}>Clear</ClearButton></>}</div>
   </Panel></TextWorkspace>;
 }

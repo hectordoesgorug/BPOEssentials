@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useEffect, useRef, useState } from "react";
 import { generateNumbers, passwordGroups, passwordSpace, entropyBits, parseEffWords, generatePassphrase, type GroupName, characterGroups } from "@/lib/secure-generation";
 import { download } from "@/components/workbench";
@@ -101,7 +103,7 @@ export function PasswordGenerator() {
       <ul className="grid gap-2">{results.map((value, i) => <li key={i} className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
         <code className="min-w-0 flex-1 break-all text-lg font-semibold sm:text-xl">{mode === "Password" ? Array.from(value).map((c, j) => <span key={j} className={/\p{L}/u.test(c) ? "text-foreground" : /\p{N}/u.test(c) ? "text-accent" : "text-success"}>{c}</span>) : value}</code><CopyButton value={value} />
       </li>)}</ul>
-      <div className="flex flex-wrap gap-2"><button className={button} disabled={busy} onClick={generate}>Regenerate</button><button className={button} onClick={clear}>Clear results</button></div>
+      <div className="flex flex-wrap gap-2"><button className={button} disabled={busy} onClick={generate}>Regenerate</button><ClearButton description={"Clear generated passwords and status. Keep generator settings."} className={button} onClick={clear}>Clear results</ClearButton></div>
     </Panel>}
   </>;
 }

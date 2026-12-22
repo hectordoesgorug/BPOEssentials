@@ -56,6 +56,36 @@ export function areasForCountry(country: CountryCode): string[] {
   }
   return areaCatalog.get(country) ?? [];
 }
+export type GeographicArea = { code: string; label: string; key: string };
+const geographicCatalog = new Map<CountryCode, GeographicArea[]>();
+export function geographicAreasForCountry(country: CountryCode): GeographicArea[] {
+  const cached = geographicCatalog.get(country);
+  if (cached) return cached;
+  const codes = new Set(areasForCountry(country)), pairs = new Map<string, GeographicArea>();
+  for (const row of prefixes) {
+    const split = row.indexOf("|"), code = row.slice(1, 4), label = row.slice(split + 1);
+    if (!codes.has(code)) continue;
+    const key = code + "|" + label;
+    pairs.set(key, { code, label, key });
+  }
+  const result = [...pairs.values()].sort((a, b) => a.label.localeCompare(b.label) || a.code.localeCompare(b.code));
+  geographicCatalog.set(country, result);
+  return result;
+}
+export function completeNumber(country: CountryCode, area: string, input: string) {
+  if (!input.trim()) return { status: "Enter " + (area ? "seven subscriber digits." : "a national number.") };
+  if (input.length > 80 || !/^[\d\s().-]+$/.test(input)) return { status: "Invalid number." };
+  const digits = input.replace(/\D/g, "");
+  if (area && digits.length !== 7) return { status: digits.length < 7 ? "Incomplete number." : "Invalid number." };
+  const parsed = area
+    ? parsePhoneNumberFromString("+1" + area + digits)
+    : parsePhoneNumberFromString(input, { defaultCountry: country, extract: false });
+  if (!parsed?.isValid() || parsed.country !== country ||
+    (area && (getCountryCallingCode(country) !== "1" || !parsed.number.startsWith("+1" + area)))) {
+    return { status: "Incomplete or invalid number." };
+  }
+  return { status: "Recognized numbering pattern", international: parsed.formatInternational(), e164: parsed.number };
+}
 export function phoneResult(input: string, country?: CountryCode) {
   const value = input.trim();
   if (!value) return { status: "Enter a phone number." };

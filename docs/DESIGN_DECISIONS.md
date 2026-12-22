@@ -1520,3 +1520,11 @@ Custom captions use image-relative coordinates and shared canvas text layout for
 Weight QA categories and calculate their performance from applicable binary outcomes. Exclude all-N/A categories from the denominator and normalize the remaining weights. Retain raw scores during Auto-Fail overrides. Clear assessment values while preserving definitions and the passing rate.
 
 Use the approved pinned Google English NANP prefix file for longest-prefix lookup after number validation. Derive country-specific area choices from numbering metadata. Retain attribution and review updates manually. See the [data contract](ROADMAP.md#geographic-area-data-feasibility).
+
+## DD138-A — Audit validation and geographic completion
+
+Require contact ID, channel, contact date, evaluator and agent for audit downloads. Require feedback for each failed applicable metric, including when Auto-Fail is selected. Keep category scoring and N/A normalization unchanged. Use labeled semantic colors in QA reports and retain explicit status text.
+
+Derive searchable geographic labels from the pinned prefix records and associate each with its area code and country. Labels can cover only part of an area code. Validate subscriber or national input with the numbering library before copying E.164 output.
+
+Provide tool-specific Clear descriptions on hover and keyboard focus. Preserve each action's existing behavior and the separate Reset and Settings contracts.
