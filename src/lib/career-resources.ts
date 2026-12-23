@@ -3,7 +3,7 @@ export const boardGroups = ["General employment", "Philippine employment", "Remo
 export const softwareGroups = ["CRM", "Help desk and ticketing", "Communication and collaboration", "Project and task management", "Time tracking", "Office productivity", "Scheduling", "Design and content creation", "Password management", "Remote desktop and technical support"] as const;
 export const courseGroups = ["Customer Service", "Communication", "Sales & Marketing", "Office Productivity", "Virtual Assistance", "IT & Technical Support", "Data & Analytics", "AI & Automation", "Professional Development"] as const;
 export const readingGroups = ["Customer experience", "Communication", "Sales and negotiation", "Psychology", "Productivity", "Leadership", "Career development", "Technology"] as const;
-export type Resource = { id:string; title:string; category:string; description:string; url:string; verifiedOn:string; detail?:string; author?:string };
+export type Resource = { id:string; title:string; category:string; description:string; url:string; verifiedOn:string; detail?:string; author?:string; sourceNote?:string };
 export function safeResourceUrl(value:string) {
   try { const url=new URL(value);return url.protocol==="https:" && !!url.hostname && !url.username && !url.password; }
   catch { return false; }
@@ -24,6 +24,10 @@ export const boards = resources([
   ["Simply Hired","General employment","Search aggregated vacancies by keyword and location.","https://www.simplyhired.com/","United States · General employment"],
   ["Careerjet","General employment","Search jobs across country-specific sites.","https://www.careerjet.com/","Multiple countries · General employment"],
   ["Jobstreet Philippines","Philippine employment","Browse Philippine vacancies and employer information.","https://ph.jobstreet.com/","Philippines · Local employment"],
+  ["GrabJobs","Philippine employment","Browse Philippine vacancies, including virtual assistant roles.","https://grabjobs.co/philippines","Philippines · Local and remote roles"],
+  ["BossJob","Philippine employment","Search Philippine job openings and contact employers.","https://bossjob.ph/en-us","Philippines · Local employment"],
+  ["OnlineJobs.ph","Philippine employment","Explore remote roles for Filipino workers.","https://www.onlinejobs.ph/","Philippines · Remote and virtual assistance"],
+  ["Kalibrr","Philippine employment","Explore employer vacancies on the recruitment platform.","https://www.kalibrr.com/home","Philippines · Employment"],
   ["We Work Remotely","Remote employment","Browse remote roles by discipline and employment type.","https://weworkremotely.com/","International · Remote roles"],
   ["Remote OK","Remote employment","Find remote vacancies across technical and business roles.","https://remoteok.com/","International · Remote roles"],
   ["Working Nomads","Remote employment","Browse remote opportunities by professional category.","https://www.workingnomads.com/jobs","International · Remote roles"],
@@ -36,6 +40,13 @@ export const boards = resources([
   ["PeoplePerHour","Virtual assistance and freelance","Explore freelance projects and packaged services.","https://www.peopleperhour.com/","International · Freelance projects"]
 ]);
 export const software = resources([
+  ["ArtCraft","Design and content creation","Create images and video with ArtCraft Studio.","https://getartcraft.com/","Open-source tools · Hosted generation may use paid credits or external services."],
+  ["Proton Mail","Communication and collaboration","Manage email with encrypted mail features.","https://proton.me/mail","Free base plan and paid plans · Custom domains require a paid plan."],
+  ["Inkicity","Design and content creation","Edit layered images in a browser.","https://inkicity.com/","Free · Browser-based editor; check current availability for advanced features."],
+  ["WhatsApp","Communication and collaboration","Exchange messages and calls with contacts.","https://www.whatsapp.com/","Free personal messaging and calls · Data charges may apply; business services vary."],
+  ["Viber","Communication and collaboration","Send messages and make app-to-app calls.","https://www.viber.com/","Free base messaging and calls · Viber Out calls to phone numbers cost extra."],
+  ["Discord","Communication and collaboration","Coordinate text and voice conversations in servers.","https://discord.com/","Free base service · Nitro adds paid features."],
+  ["Iriun","Remote desktop and technical support","Use a phone as a computer webcam.","https://iriun.com/","Free basic version and paid options · Requires mobile and desktop software."],
   ["HubSpot CRM","CRM","Track contacts and sales activity.","https://www.hubspot.com/pricing/crm","Free tools and paid plans · Advanced features cost extra"],
   ["Salesforce","CRM","Manage sales pipelines and customer records.","https://www.salesforce.com/sales/pricing/","Paid plans · Pricing depends on edition"],
   ["Zendesk","Help desk and ticketing","Organize support tickets across channels.","https://www.zendesk.com/pricing/","Paid plans / trial · Trial availability varies"],
@@ -63,7 +74,7 @@ export const software = resources([
   ["TeamViewer","Remote desktop and technical support","Provide remote access and support sessions.","https://www.teamviewer.com/en/pricing/","Paid for commercial use · Licensing depends on use"],
   ["AnyDesk","Remote desktop and technical support","Connect to remote devices for assistance.","https://anydesk.com/en/pricing","Paid for professional use · Check licensing terms"]
 ]);
-export type Course = Resource & { learning:"Free"|"Subscription"|"Free trial"; certificate:"Free certificate"|"Paid certificate"|"Subscription-required certification"|"No certificate"|"Certificate conditions vary"; restrictions:string; duration?:string; difficulty?:string };
+export type Course = Resource & { learning:"Free"|"Subscription"|"Free trial"|"Varies"|"Unavailable"; certificate:"Free certificate"|"Paid certificate"|"Subscription-required certification"|"No certificate"|"Certificate conditions vary"|"Unavailable"; restrictions:string; duration?:string; difficulty?:string; kind?:"Individual course"|"Course catalog"|"Skills assessment" };
 const courseRows = [
   ["Social Media Marketing","Sales & Marketing","Plan social channels and measure engagement.","https://academy.hubspot.com/courses/social-media","HubSpot Academy","Free certificate","Account required."],
   ["Content Marketing","Sales & Marketing","Develop a content strategy around audience needs.","https://academy.hubspot.com/courses/content-marketing","HubSpot Academy","Free certificate","Account required."],
@@ -104,6 +115,23 @@ const publishedDetails:Record<string,{duration?:string;difficulty?:string}> = {
   "Plan and prepare to develop AI solutions on Azure":{difficulty:"Intermediate"}
 };
 for(const course of courses)Object.assign(course,publishedDetails[course.title]);
+const providers:readonly [string,string,string,string,Course["learning"],Course["certificate"],NonNullable<Course["kind"]>,string][] = [
+  ["freeCodeCamp","IT & Technical Support","Browse programming and web development learning paths.","https://www.freecodecamp.org/learn","Free","Certificate conditions vary","Course catalog","Requirements depend on the certification."],
+  ["LinkedIn Learning","Professional Development","Browse professional skills courses.","https://www.linkedin.com/learning/","Subscription","Certificate conditions vary","Course catalog","Subscription or eligible institutional access may be needed. Trials can renew automatically."],
+  ["Coursera","Professional Development","Browse courses and professional programs from multiple providers.","https://www.coursera.org/","Varies","Certificate conditions vary","Course catalog","Costs and certificate terms depend on the program and region."],
+  ["TestDome","Professional Development","Explore skills assessments used in hiring.","https://www.testdome.com/","Varies","Certificate conditions vary","Skills assessment","Employer assessments and practice materials have different access terms."],
+  ["Resume.io Courses","Professional Development","Explore the supplied career courses link.","https://resume.io/app/courses","Unavailable","Unavailable","Course catalog","The supplied page could not be independently checked. Course availability and terms are unknown."],
+  ["AI Hero","AI & Automation","Explore AI coding training and workshops.","https://www.aihero.dev/courses","Varies","Certificate conditions vary","Course catalog","The featured crash course is sold separately; terms vary by offering."]
+];
+for(const [title,category,description,url,learning,certificate,kind,restrictions] of providers){
+  courses.push({...resources([[title,category,description,url]])[0],learning,certificate,kind,restrictions,
+    sourceNote:title==="Resume.io Courses"?"Supplied link · Page unverified":undefined});
+}
+for(const course of courses)course.kind??="Individual course";
+for(const board of boards){
+  if(["BossJob","OnlineJobs.ph","Kalibrr"].includes(board.title))
+    board.sourceNote="Supplied link · Provider information checked; this exact page could not be verified.";
+}
 export const articles = resources([
   ["What is SSL?","Technology","Review the role of encrypted connections on the web.","https://www.cloudflare.com/learning/ssl/what-is-ssl/",undefined,"Cloudflare"],
   ["Recognition and Recall","Customer experience","Consider how interface cues reduce memory demands.","https://www.nngroup.com/articles/recognition-and-recall/",undefined,"Nielsen Norman Group"],

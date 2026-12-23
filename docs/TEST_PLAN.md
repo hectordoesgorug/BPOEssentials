@@ -1,5 +1,15 @@
 # Test plan
 
+## Career resources interface verification
+
+Local lint, type checking and the production build passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 42 tests and the full Chromium suite passed 921, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings.
+
+The seven reference sections were checked at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 56 combinations had no page-level horizontal overflow. Screenshots were reviewed for card layout, wrapping, headings and controls. A narrow search field was corrected before the final run.
+
+Automated tests cover ribbon navigation, filter menus, reset, resource links and interview guidance. Native Safari, Firefox, physical touch devices and manual screen-reader acceptance remain unverified. Hosted CI has not run for these local changes.
+
+Markdown validation checked 218 links without errors. `git diff --check` passed.
+
 ## Career resources verification
 
 Unit tests cover registry counts, data validation, document limits, pagination, Unicode rejection in PDF and Unicode preservation in DOCX. Chromium tests cover reference filtering, reset and builder interactions. Layout checks cover all six routes at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark.

@@ -3,6 +3,7 @@ import { unzipSync, strFromU8 } from "fflate";
 import { boards, software, courses, articles, books, safeResourceUrl, boardGroups, softwareGroups, courseGroups, readingGroups } from "./career-resources";
 import { glossary } from "./career-glossary";
 import { interviewGroups } from "./career-interviews";
+import { interviewGuidance } from "./career-interview-guidance";
 import { careerBlocks, careerValidation, emptyCareer, exportCareerDocx, exportCareerPdf, layoutCareer, plainCareer } from "./career-documents";
 
 test("reference data has unique identifiers and safe official links",()=>{
@@ -17,6 +18,14 @@ test("reference data has unique identifiers and safe official links",()=>{
   expect(new Set(glossary.map(r=>r.id)).size).toBe(glossary.length);
   expect(glossary.length).toBeGreaterThanOrEqual(150);
   expect(Object.values(interviewGroups).flat()).toHaveLength(50);
+  for(const [category,questions] of Object.entries(interviewGroups)){
+    expect(interviewGuidance[category]).toHaveLength(questions.length);
+    for(const guidance of interviewGuidance[category])expect(guidance.every(part=>part.trim().length>0)).toBe(true);
+  }
+  expect(boards.filter(b=>b.category==="Philippine employment")).toHaveLength(5);
+  expect(software).toHaveLength(33);
+  expect(courses.filter(c=>c.kind==="Individual course")).toHaveLength(24);
+  expect(courses.filter(c=>c.kind&&c.kind!=="Individual course")).toHaveLength(6);
   expect(courses.some(c=>c.learning==="Subscription" && c.certificate==="Subscription-required certification")).toBe(true);
   for(const [rows,groups] of [[boards,boardGroups],[software,softwareGroups],[courses,courseGroups],[articles,readingGroups],[books,readingGroups]] as const){
     expect(rows.every(row=>(groups as readonly string[]).includes(row.category) && safeResourceUrl(row.url))).toBe(true);

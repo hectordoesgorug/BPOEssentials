@@ -4,20 +4,24 @@
 
 The directory lists Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder and Cover Letter Builder in that order. All six use the expanded workspace when space permits.
 
-Job Search contains 19 job boards and 50 interview questions with a STAR guide. On the Job contains 154 glossary terms and 26 software resources. Learning & Certificates contains 24 courses and learning modules. Suggested Reading contains 14 articles and 15 books. The smaller external-resource collections remain below the initial coverage targets.
+Job Search contains 23 job boards and 50 interview questions with individual guidance and a STAR guide. On the Job contains 154 glossary terms and 33 software resources. Learning & Certificates contains 24 individual courses and modules plus six provider resources. Suggested Reading contains 14 articles and 15 books. The smaller external-resource collections remain below the initial coverage targets.
 
 | Collection | Category counts |
 | --- | --- |
-| Job boards | General employment 8, Philippine employment 1, remote employment 6, virtual assistance and freelance 4 |
+| Job boards | General employment 8, Philippine employment 5, remote employment 6, virtual assistance and freelance 4 |
 | Glossary | Contact center operations 24, performance metrics 23, workforce management 21, quality assurance 19, sales 17, virtual assistance 15, freelancing 15, technical support 20 |
-| Software | CRM 2, help desk 3, communication 4, project management 4, time tracking 2, office productivity 2, scheduling 1, design 3, password management 2, remote support 3 |
-| Courses | Sales and marketing 9, IT and technical support 8, data and analytics 4, AI and automation 1, customer service 1, communication 1 |
+| Software | CRM 2, help desk 3, communication 7, project management 4, time tracking 2, office productivity 2, scheduling 1, design 5, password management 2, remote support 4 |
+| Learning | Sales and marketing 9, IT and technical support 9, data and analytics 4, AI and automation 2, customer service 1, communication 1, professional development 4 |
 | Articles | Technology 4, customer experience 3, productivity 3, communication 4 |
 | Books | Productivity 4, psychology 2, communication 4, leadership 2, sales and negotiation 1, customer experience 2 |
 
 Resource links and verification dates are bundled in `src/lib/career-resources.ts`. Review official pages manually before adding or updating an entry. Check availability, pricing, certificate requirements and regional restrictions individually. Update the date after review and remove entries that cannot be verified. Some sites restrict access, and terms can change.
 
-The December 23, 2026 review used official platform, pricing, course and publisher pages. Philippine platforms including Kalibrr, PhilJobNet and OnlineJobs.ph could not be checked through the available web reader and were excluded. Course coverage omits topics without verified entries. Subscription courses and paid certificates are labeled separately from free learning.
+The December 23, 2026 review used official platform, pricing, course and publisher pages. The supplied BossJob, OnlineJobs.ph and Kalibrr links could not be checked directly. Provider information was reviewed through [BossJob](https://bossjob.com/blog/terms-and-conditions/), [OnlineJobs.ph](https://www.onlinejobs.ph/aboutus) and [Kalibrr](https://neo-blog.kalibrr.com/blog/id/faqs-for-jobseekers-filipino-jobseekers-guide-to-the-kalibrr-digital-career-fair). The supplied links are labeled accordingly. PhilJobNet remains excluded. Subscription courses and paid certificates are labeled separately from free learning. Provider catalogs and assessments use variable or unavailable classifications where appropriate. The supplied Resume.io courses page could not be verified. [Resume.io support](https://help.resume.io/en/articles/3785920) describes related career tools.
+
+Software reviews included the [ArtCraft pricing page](https://getartcraft.com/pricing), [Proton Mail plans](https://proton.me/mail/pricing), [Inkicity](https://inkicity.com/), [WhatsApp](https://www.whatsapp.com/), [Viber support](https://help.viber.com/hc/en-us/articles/8805819863837-Is-Rakuten-Viber-free), [Discord Nitro](https://discord.com/nitro) and [Iriun pricing guidance](https://iriun.net/ufaq/is-iriun-webcam-free/). The learning directory also links to [LinkedIn certificate guidance](https://www.linkedin.com/help/learning/answer/a705867/learning-certificates-of-completion-overview?lang=en) and [TestDome pricing](https://www.testdome.com/pricing).
+
+Reference sections use keyboard-accessible ribbons. Learning filters open compact selection menus. Resource cards use generic Lucide icons. No third-party logos, covers or thumbnails are bundled because redistribution permission was not established. The MIT license covers original project material.
 
 Both builders keep drafts in memory and export PDF and editable DOCX. They limit documents to 30,000 characters and résumés to 12 entries per section. PDF uses standard Helvetica and rejects unsupported characters. DOCX preserves Unicode, with pagination controlled by the document editor. The preview follows PDF layout measurements for supported characters. Two-column résumés may be less suitable for automated parsing.
 

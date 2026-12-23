@@ -1,5 +1,9 @@
 # Project progress
 
+## Career resources interface refinements
+
+Local changes add resource ribbons, responsive cards, individual interview guidance, compact learning filters and additional directory entries. The inventory remains 61 entries across 12 categories. See the [feature catalog](docs/FEATURE_CATALOG.md#career-and-resources) for source limitations and asset policy.
+
 ## Version 0.6.0 career resources
 
 Local development includes six Career & Resources entries, bringing the directory to 61 entries across 12 categories. The package remains at 0.5.0. The reference datasets and document drafts use no additional persistent storage. IndexedDB remains at version 5, with preference schema 4 and backup format 4.
