@@ -23,6 +23,7 @@
 .template { display: flex !important; flex-direction: column; align-items: stretch; }
 .miniSheet { width: min(100%, 16rem) !important; flex: none !important; align-self: center; }
 .draftActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; border-top: 1px solid var(--border); padding-top: .6rem; }
+.resume .draftActions button { display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap; min-height:2.5rem; padding:.35rem .65rem; }
 .editor textarea { min-height: 9rem; }
 .check { display: flex !important; align-items: center; gap: .5rem; }
 .back { color: var(--muted-foreground); }
@@ -58,12 +59,13 @@
   .editor, .preview { min-height: 0; overflow: auto; }
   .editor { height:var(--pane-height); }
   .preview { height:calc(var(--pane-height) * 2); }
+  .resume .editor { height:calc(var(--pane-height) * 2); }
   .mobileNav { display: none; }
 }
 @media (max-height: 650px) {
   @container (width >= 900px) {
     .layout { height: auto; }
     .panes { flex: none; height: 20rem; }
-    .editor, .preview { height:100%; }
+    .editor, .preview, .resume .editor { height:100%; }
   }
 }

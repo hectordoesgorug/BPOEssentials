@@ -1,5 +1,13 @@
 # Test plan
 
+## Résumé editor and invoice controls verification
+
+The baseline was `81d2fec7cf209754fb670339efa8e93e5d082156`, with hosted CI #150 reported passed. Local ESLint, TypeScript and the production build passed. Vitest passed 378 tests across 39 files. Focused preview Chromium tests passed 18.
+
+The first full Chromium run passed 961 tests and failed two unrelated Notes and phone finder tests. Both passed in isolation across all three viewport projects. The full rerun with two workers passed all 963 tests. The browser runs reported Node color-environment and PDF standard-font warnings.
+
+Light and Dark layouts were reviewed at 360, 768, 1,280 and 1,920 CSS pixels. No page-level horizontal overflow was observed. Automated checks cover matching résumé pane heights, inline draft controls and draft round trips, invoice download and centered navigation, and unchanged invoice output after zooming. Physical touch and screen-reader acceptance remain unverified.
+
 ## Document preview control verification
 
 The local baseline was `cbe74fcb132af89470b0da30bed8a5fdaa4278a1`. Hosted CI #149 was cancelled during Playwright and provides no completed hosted verification result.

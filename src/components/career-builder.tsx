@@ -375,7 +375,7 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
     </>;
   }
   return <TextWorkspace id={id}>
-    <section ref={workspace} className={`workbench ${styles.workspace}`} style={{"--workspace-height":workspaceHeight+"px","--pane-height":paneHeight+"px"} as CSSProperties}>
+    <section ref={workspace} className={`workbench ${styles.workspace} ${letter?"":styles.resume}`} style={{"--workspace-height":workspaceHeight+"px","--pane-height":paneHeight+"px"} as CSSProperties}>
       <div className={styles.layout}>
         <div className={styles.toolbar}>
           <SegmentedTabs label="Document mode" options={["Write","Design"] as const} value={mode}

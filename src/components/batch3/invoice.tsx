@@ -14,6 +14,7 @@ import { SegmentedTabs } from "../segmented";
 import { useInvoiceDraft } from "./use-invoice-draft";
 import { logoLimit, type SavedInvoice } from "@/lib/invoice-draft";
 import { PreviewPage, PreviewWindow, usePreviewZoom, type PageSize } from "../preview-toolbar";
+import { Download } from "lucide-react";
 
 const blankLine = ():InvoiceLine=>({description:"",quantity:"1",unitPrice:"0"});
 const smallPreview={input:0,total:0,pages:100,output:0,pixels:2e6,side:1600};
@@ -233,7 +234,14 @@ export function InvoiceGenerator(){
       </>}
       </div>
     </Panel>
-    <Panel><h2 className="text-lg font-semibold">Invoice preview</h2>
+    <Panel><div className="flex min-w-0 items-center justify-between gap-2">
+      <h2 className="text-lg font-semibold">Invoice preview</h2>
+      {valid&&rendered&&<button type="button" className="primary inline-flex items-center justify-center"
+        aria-label="Download invoice" title="Download invoice" disabled={!!renderError}
+        onClick={()=>downloadFile({name:"invoice-"+(draft.invoiceNumber.replace(/[^a-z0-9_-]/gi,"-")||"document")+".pdf",file:rendered.file})}>
+        <Download size={18} aria-hidden="true"/>
+      </button>}
+    </div>
       {incomplete&&<div><p>Complete these fields to preview.</p>
         <ul className="grid gap-2">{required.map(field=><li key={field.id}><button onClick={()=>{
           setTab(field.tab);requestAnimationFrame(()=>document.getElementById(field.id)?.focus());
@@ -243,11 +251,10 @@ export function InvoiceGenerator(){
       {failure?.key===key&&<p className="text-error" role="alert">{failure.text}</p>}
       {renderError&&<p className="text-error" role="alert">{renderError}</p>}
       {!valid&&!incomplete&&!calculationError&&failure?.key!==key&&<p role="status">Preparing preview…</p>}
-      {valid&&rendered&&<><div className="actions">
+      {valid&&rendered&&<><div className="actions justify-center">
         <button disabled={page===1} onClick={()=>{setRenderError("");setPage(page-1);}}>Previous page</button>
         <span>Page {page} of {rendered.pdf.pdf.numPages}</span>
         <button disabled={page===rendered.pdf.pdf.numPages} onClick={()=>{setRenderError("");setPage(page+1);}}>Next page</button>
-        <button className="primary" disabled={!!renderError} onClick={()=>downloadFile({name:"invoice-"+(draft.invoiceNumber.replace(/[^a-z0-9_-]/gi,"-")||"document")+".pdf",file:rendered.file})}>Download invoice</button>
       </div><PreviewWindow controls={previewZoom} label="Invoice preview">
         <PreviewPage size={previewSize} zoom={previewZoom.zoom}><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="block h-full w-full bg-white"/></PreviewPage>
       </PreviewWindow></>}
