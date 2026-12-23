@@ -230,6 +230,35 @@ body:has(dialog[open]) { overflow: hidden; }
   .tone-indigo { --category-color: #5758b7; --category-ink: light-dark(#5758b7, #b1b2ff); }
   .tone-cyan { --category-color: #087e91; --category-ink: light-dark(#087e91, #69d9e8); }
   .tone-slate { --category-color: #566675; --category-ink: light-dark(#566675, #b9c8d5); }
+
+  .career-reference .career-group-title,
+  .career-reference .career-card-title,
+  .career-reference .career-card-icon { color: var(--category-ink); }
+  .career-reference :is(.career-card, .career-star) {
+    border-color: color-mix(in srgb, var(--category-ink) 25%, var(--border));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--category-ink) 9%, var(--surface)), var(--surface));
+  }
+  .career-reference .career-star-letter {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: .6rem;
+    background: color-mix(in srgb, var(--category-ink) 15%, var(--surface));
+    color: var(--category-ink);
+    font-size: 1.5rem;
+    font-weight: 750;
+    line-height: 1;
+  }
+  .career-reference .career-link {
+    color: light-dark(#1d4ed8, #93c5fd);
+    text-decoration: underline;
+    text-underline-offset: .16em;
+  }
+  .career-filters > div:first-child .batch1-download-menu { left: 0; right: auto; }
+  @media (max-width: 40rem) {
+    .career-filters .batch1-download-menu { left: 0; right: auto; }
+  }
   .limit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.75rem; }
   .limit-meter { @apply min-w-0 rounded-xl border bg-background p-3; }
   .limit-progress { @apply block h-2 w-full overflow-hidden rounded-full accent-accent; }

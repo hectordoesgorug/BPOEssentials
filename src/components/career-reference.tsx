@@ -23,6 +23,8 @@ const interviewRows:Row[] = Object.entries(interviewGroups).flatMap(([category,q
 const datasets:Record<string,readonly Row[]> = {"Job Boards":boards,"Interview Questions":interviewRows,Glossary:glossary,"Work Software":software,Courses:courses,Articles:articles,Books:books};
 const groups:Record<string,readonly string[]> = {"Job Boards":boardGroups,"Interview Questions":Object.keys(interviewGroups),Glossary:glossaryGroups,"Work Software":softwareGroups,Courses:courseGroups,Articles:readingGroups,Books:readingGroups};
 const disclaimer="BPO Essentials is an independent resource and is not affiliated with, sponsored by, or endorsed by the organizations listed. All third-party trademarks belong to their respective owners.";
+const groupTones=["tone-teal","tone-blue","tone-violet","tone-amber","tone-rose","tone-green","tone-cyan","tone-orange","tone-indigo","tone-slate"];
+const starTones=["tone-blue","tone-violet","tone-amber","tone-green"];
 
 export function matchesCareerRow(row:Row,query:string,category:string,certificate:string,learning="") {
   const text=[row.title,row.category,row.description,row.expansion,row.author,row.detail,row.certificate,row.restrictions,row.kind].filter(Boolean).join(" ").toLocaleLowerCase();
@@ -53,8 +55,8 @@ function StarGuide(){
   return <section className="panel grid gap-4 p-4 sm:p-5">
     <h3 className="text-xl font-bold">STAR response method</h3>
     <dl className="grid gap-3 @[36rem]:grid-cols-4">
-      {starGuide.map(([term,description])=><div key={term} className="rounded-lg border border-control bg-background p-3">
-        <dt className="flex items-center gap-2 font-semibold"><span className="category-icon" aria-hidden>{term[0]}</span>{term}</dt>
+      {starGuide.map(([term,description],i)=><div key={term} className={`career-tone career-star ${starTones[i]} rounded-lg border p-3`}>
+        <dt className="flex items-center gap-2 font-semibold"><span className="career-star-letter" aria-hidden>{term[0]}</span>{term}</dt>
         <dd className="mt-2 text-sm">{description}</dd>
       </div>)}
     </dl>
@@ -68,18 +70,17 @@ export default function CareerReference({id}:{id:string}) {
   function clearFilters(){setQuery("");setCategory("");setCertificate("");setLearning("");}
   useToolReset(id,()=>{setSection(tabs[0]);clearFilters();});
   const rows=datasets[section].filter(row=>matchesCareerRow(row,query,category,certificate,learning));
-  const showSearch=section!=="Work Software"&&section!=="Articles";
   const Icon=section==="Job Boards"?BriefcaseBusiness:section==="Courses"?Award:BookOpen;
   function card(row:Row){
-    if(section==="Interview Questions")return <details className="panel min-w-0 p-4" key={row.id}>
-      <summary className="cursor-pointer font-semibold">{row.title}</summary>
+    if(section==="Interview Questions")return <details className="panel career-card min-w-0 p-4" key={row.id}>
+      <summary className="career-card-title cursor-pointer font-semibold">{row.title}</summary>
       {row.guidance&&<dl className="mt-3 grid gap-2">
         {row.guidance.map((text,i)=><div key={i}><dt className="font-semibold">{(row.category==="Questions to ask interviewers"?["Purpose","How to ask","Listen for"]:["What is evaluated","Response approach","What to highlight"])[i]}</dt><dd>{text}</dd></div>)}
       </dl>}
     </details>;
-    return <article className="panel grid min-w-0 content-start gap-2 p-4" key={row.id}>
-      <div className="flex min-w-0 items-start gap-2"><Icon size={20} aria-hidden className="mt-1 shrink-0 text-muted-foreground"/>
-        <h4 className="min-w-0 break-words text-lg font-bold">{row.title}</h4></div>
+    return <article className="panel career-card grid min-w-0 content-start gap-2 p-4" key={row.id}>
+      <div className="flex min-w-0 items-start gap-2"><Icon size={20} aria-hidden className="career-card-icon mt-1 shrink-0"/>
+        <h4 className="career-card-title min-w-0 break-words text-lg font-bold">{row.title}</h4></div>
       <p className="text-sm text-muted-foreground">{row.category}{row.author&&" · "+row.author}</p>
       {row.expansion&&<p className="font-semibold">{row.expansion}</p>}
       <p>{row.description}</p>{row.detail&&<p>{row.detail}</p>}
@@ -87,35 +88,34 @@ export default function CareerReference({id}:{id:string}) {
       {row.certificate&&<p>Learning: {row.learning} · {row.certificate}</p>}
       {row.duration&&<p>Duration: {row.duration}</p>}{row.difficulty&&<p>Difficulty: {row.difficulty}</p>}
       {row.restrictions&&<p>{row.restrictions}</p>}
-      {row.url&&safeResourceUrl(row.url)&&<a className="text-link min-w-0 [overflow-wrap:anywhere]" href={row.url} target="_blank" rel="noopener noreferrer">
+      {row.url&&safeResourceUrl(row.url)&&<a className="career-link min-w-0 [overflow-wrap:anywhere]" href={row.url} target="_blank" rel="noopener noreferrer">
         {row.url}<span className="sr-only"> (opens in new tab)</span></a>}
       {row.sourceNote&&<p className="text-sm text-muted-foreground">{row.sourceNote}</p>}
       {row.verifiedOn&&<small className="text-muted-foreground">{row.sourceNote?"Provider reviewed":"Source checked"} {row.verifiedOn}</small>}
     </article>;
   }
   return <TextWorkspace id={id}>
-    <Panel>
+    <Panel className="career-reference">
       {tabs.length>1&&<SegmentedTabs ribbon label="Reference sections" options={tabs} value={section} onChange={next=>{setSection(next);clearFilters();}} id="career-tab-" panel="career-panel"/>}
       <div id="career-panel" role={tabs.length>1?"tabpanel":undefined} aria-labelledby={tabs.length>1?"career-tab-"+tabs.indexOf(section):undefined} className="grid min-w-0 gap-4">
         <h2>{section}</h2>
         {section==="Interview Questions"&&<StarGuide/>}
-        <div className="flex min-w-0 flex-wrap items-end gap-3">
-          {showSearch&&<label className="min-w-0 basis-full grow @[54rem]:basis-0">Search {section.toLowerCase()}<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
+        <div className="career-filters flex min-w-0 flex-wrap items-end gap-3">
+          {section==="Glossary"&&<label className="min-w-0 basis-full grow @[54rem]:basis-0">Search glossary<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
           {section==="Courses"?<>
             <FilterMenu label="Category" icon={ListFilter} options={courseGroups} value={category} onChange={setCategory}/>
             <FilterMenu label="Learning cost" icon={Wallet} options={["Free","Subscription","Free trial","Varies","Unavailable"]} value={learning} onChange={setLearning}/>
             <FilterMenu label="Certificate" icon={Award} options={["Free certificate","Paid certificate","Subscription-required certification","No certificate","Certificate conditions vary","Unavailable"]} value={certificate} onChange={setCertificate}/>
-          </>:<label className="min-w-0 w-full @[54rem]:w-auto">Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>
-            {groups[section].map(g=><option key={g}>{g}</option>)}</select></label>}
+          </>:<FilterMenu label="Category" icon={ListFilter} options={groups[section]} value={category} onChange={setCategory}/>}
         </div>
         <p role="status">{rows.length} results</p>
         {!rows.length&&<div className="panel p-4"><p>No matching results.</p><button type="button" onClick={clearFilters}>Clear filters</button></div>}
-        {groups[section].map(group=>{
+        {groups[section].map((group,i)=>{
           const matches=rows.filter(row=>row.category===group);
           if(!matches.length)return null;
-          return <section key={group} className="grid min-w-0 gap-3">
-            <h3 className="text-lg font-semibold">{group}</h3>
-            <div className="grid min-w-0 gap-3 @[54rem]:grid-cols-2">{matches.map(card)}</div>
+          return <section key={group} className={`career-tone ${groupTones[i%groupTones.length]} grid min-w-0 gap-3`}>
+            <h3 className="career-group-title text-lg font-semibold">{group}</h3>
+            <div className={"grid min-w-0 gap-3 @[54rem]:grid-cols-2 "+(section==="Interview Questions"?"items-start":"")}>{matches.map(card)}</div>
           </section>;
         })}
       </div>

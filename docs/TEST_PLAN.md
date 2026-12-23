@@ -1,5 +1,13 @@
 # Test plan
 
+## Career resources visual refinement verification
+
+Local lint, type checking and the production build passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 48 tests and the full Chromium suite passed 927, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings.
+
+The seven reference sections were reviewed at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 56 combinations had no page-level horizontal overflow. Checks covered category tones, blue underlined links, STAR colors, responsive cards and glossary-only search. Browser tests also checked independent interview expansion and mobile filter menu bounds. An initial mobile menu alignment issue was corrected before the final runs.
+
+Markdown validation and `git diff --check` passed. Native Safari, Firefox, physical touch devices and manual screen-reader acceptance remain unverified. Hosted CI has not run for these local changes.
+
 ## Career resources interface verification
 
 Local lint, type checking and the production build passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 42 tests and the full Chromium suite passed 921, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings.

@@ -57,20 +57,54 @@ test("learning filters expose active selections and reset",async({page})=>{
   await page.getByRole("button",{name:"Confirm Reset"}).click();
   await expect(category).toBeVisible();
 });
-test("reading ribbons retain book search and remove article search",async({page})=>{
+test("reading ribbons retain category filtering without search",async({page})=>{
   await page.goto("/tools/suggested-reading");
   await expect(page.getByRole("searchbox")).toHaveCount(0);
   await page.getByRole("tab",{name:"Books"}).click();
-  await page.getByRole("searchbox").fill("Deep Work");
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await page.getByRole("button",{name:"Category",exact:true}).click();
+  await page.getByRole("menuitemradio",{name:"Productivity"}).click();
+  await expect(page.getByRole("button",{name:"Category: Productivity"})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Deep Work"})).toBeVisible();
 });
-test("reference search fields remain usable on narrow screens",async({page})=>{
+test("only glossary retains search on narrow screens",async({page})=>{
   await page.setViewportSize({width:360,height:800});
   for(const route of ["job-search","on-the-job","learning-certificates"]){
     await page.goto("/tools/"+route);
     const search=page.getByRole("searchbox");
-    await expect(search).toBeVisible();
-    expect((await search.boundingBox())?.width).toBeGreaterThan(140);
+    await expect(search).toHaveCount(route==="on-the-job"?1:0);
+    if(route==="on-the-job")expect((await search.boundingBox())?.width).toBeGreaterThan(140);
+  }
+});
+test("career tones, links and independent interview cards",async({page})=>{
+  await page.setViewportSize({width:1700,height:900});
+  await page.goto("/tools/job-search");
+  const link=page.getByRole("link",{name:/grabjobs.co\/philippines/});
+  await expect(link).toHaveCSS("text-decoration-line","underline");
+  await expect(link).toHaveCSS("color","rgb(29, 78, 216)");
+  await page.getByRole("tab",{name:"Interview Questions"}).click();
+  const cards=page.locator("details.career-card");
+  await cards.first().locator("summary").click();
+  const first=await cards.nth(0).boundingBox(),second=await cards.nth(1).boundingBox();
+  expect(first!.y).toBeCloseTo(second!.y,0);
+  expect(first!.height).toBeGreaterThan(second!.height);
+  await cards.nth(1).locator("summary").click();
+  await expect(cards.nth(0)).toHaveAttribute("open","");
+  await expect(cards.nth(1)).toHaveAttribute("open","");
+  for(const [i,tone] of ["tone-blue","tone-violet","tone-amber","tone-green"].entries())
+    await expect(page.locator(".career-star").nth(i)).toHaveClass(new RegExp(tone));
+});
+test("career filter menus stay on screen at narrow widths",async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  for(const route of ["job-search","on-the-job","learning-certificates","suggested-reading"]){
+    await page.goto("/tools/"+route);
+    for(const trigger of await page.locator(".career-filters button[aria-haspopup=menu]").all()){
+      await trigger.click();
+      const box=await page.getByRole("menu").boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x+box!.width).toBeLessThanOrEqual(360);
+      await page.keyboard.press("Escape");
+    }
   }
 });
 test("builder edits and reset remain temporary",async({page})=>{
