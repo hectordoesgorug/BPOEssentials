@@ -1,8 +1,29 @@
 # Feature catalog
 
+## Career and Resources
+
+The directory lists Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder and Cover Letter Builder in that order. All six use the expanded workspace when space permits.
+
+Job Search contains 19 job boards and 50 interview questions with a STAR guide. On the Job contains 154 glossary terms and 26 software resources. Learning & Certificates contains 24 courses and learning modules. Suggested Reading contains 14 articles and 15 books. The smaller external-resource collections remain below the initial coverage targets.
+
+| Collection | Category counts |
+| --- | --- |
+| Job boards | General employment 8, Philippine employment 1, remote employment 6, virtual assistance and freelance 4 |
+| Glossary | Contact center operations 24, performance metrics 23, workforce management 21, quality assurance 19, sales 17, virtual assistance 15, freelancing 15, technical support 20 |
+| Software | CRM 2, help desk 3, communication 4, project management 4, time tracking 2, office productivity 2, scheduling 1, design 3, password management 2, remote support 3 |
+| Courses | Sales and marketing 9, IT and technical support 8, data and analytics 4, AI and automation 1, customer service 1, communication 1 |
+| Articles | Technology 4, customer experience 3, productivity 3, communication 4 |
+| Books | Productivity 4, psychology 2, communication 4, leadership 2, sales and negotiation 1, customer experience 2 |
+
+Resource links and verification dates are bundled in `src/lib/career-resources.ts`. Review official pages manually before adding or updating an entry. Check availability, pricing, certificate requirements and regional restrictions individually. Update the date after review and remove entries that cannot be verified. Some sites restrict access, and terms can change.
+
+The December 23, 2026 review used official platform, pricing, course and publisher pages. Philippine platforms including Kalibrr, PhilJobNet and OnlineJobs.ph could not be checked through the available web reader and were excluded. Course coverage omits topics without verified entries. Subscription courses and paid certificates are labeled separately from free learning.
+
+Both builders keep drafts in memory and export PDF and editable DOCX. They limit documents to 30,000 characters and résumés to 12 entries per section. PDF uses standard Helvetica and rejects unsupported characters. DOCX preserves Unicode, with pagination controlled by the document editor. The preview follows PDF layout measurements for supported characters. Two-column résumés may be less suitable for automated parsing.
+
 ## Current local development additions
 
-The development directory contains 55 utilities across eleven categories. The published v0.5.0 inventory remains 44. Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption is under Image Utilities, Encrypt/Decrypt File under File Utilities and Phone Number Formatter under Communication. All five keep inputs and results in memory.
+The preceding development checkpoint contained 55 utilities across eleven categories. The published v0.5.0 inventory remains 44. Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption is under Image Utilities, Encrypt/Decrypt File under File Utilities and Phone Number Formatter under Communication. All five keep inputs and results in memory.
 
 Date Calculator, KPI Calculators, EOD/Handover Generator, Font Browser, QR Generator and Scanner, and JSON Formatter retain their existing routes and IDs. Search also recognizes their previous names.
 

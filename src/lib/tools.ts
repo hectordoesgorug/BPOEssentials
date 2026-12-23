@@ -1,14 +1,14 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
-  FileCode, Palette, Type, TextSelect, Ruler, ClipboardList, Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, Target, ClipboardCheck, Captions as CaptionIcon, FileLock, Phone, type LucideIcon,
+  FileCode, Palette, Type, TextSelect, Ruler, ClipboardList, Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, Target, ClipboardCheck, Captions as CaptionIcon, FileLock, Phone, BriefcaseBusiness, BookOpen, GraduationCap, Library, FileUser, Mail, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics" | "Career & Resources";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -332,6 +332,12 @@ export const tools: readonly Tool[] = [
   { id: "file-text-encrypt-decrypt", name: "Encrypt/Decrypt File", description: "Encrypt and decrypt files and text locally with a password.", category: "File Utilities", route: "/tools/file-text-encrypt-decrypt", icon: FileLock, keywords: ["security", "password", "AES", "text encryption", "file text encrypt decrypt"], available: true },
   { id: "add-caption", name: "Add Caption", description: "Add text or caption bars to images locally.", category: "Image Utilities", route: "/tools/add-caption", icon: CaptionIcon, keywords: ["meme", "image", "text"], available: true },
   { id: "phone-number-formatter", name: "Phone Number Formatter", description: "Format phone numbers and find country calling codes.", category: "Communication", route: "/tools/phone-number-formatter", icon: Phone, keywords: ["telephone", "dial", "E.164"], available: true },
+  { id: "job-search", name: "Job Search", description: "Explore job boards and practice interview questions.", category: "Career & Resources", route: "/tools/job-search", icon: BriefcaseBusiness, keywords: ["jobs", "interview", "employment"], available: true },
+  { id: "on-the-job", name: "On the Job", description: "Explore workplace terms and software resources.", category: "Career & Resources", route: "/tools/on-the-job", icon: BookOpen, keywords: ["glossary", "software", "BPO"], available: true },
+  { id: "learning-certificates", name: "Learning & Certificates", description: "Find courses and understand certificate requirements.", category: "Career & Resources", route: "/tools/learning-certificates", icon: GraduationCap, keywords: ["courses", "training", "learning"], available: true },
+  { id: "suggested-reading", name: "Suggested Reading", description: "Explore articles and books for professional development.", category: "Career & Resources", route: "/tools/suggested-reading", icon: Library, keywords: ["articles", "books", "reading"], available: true },
+  { id: "resume-builder", name: "Résumé Builder", description: "Compose and export a résumé locally.", category: "Career & Resources", route: "/tools/resume-builder", icon: FileUser, keywords: ["resume", "CV", "career", "document"], available: true },
+  { id: "cover-letter-builder", name: "Cover Letter Builder", description: "Compose and export a professional cover letter locally.", category: "Career & Resources", route: "/tools/cover-letter-builder", icon: Mail, keywords: ["application", "letter", "career"], available: true },
 ];
 
 export const batch3ToolIds = new Set(["bulk-file-renamer","image-compressor","image-resizer","image-format-converter",
@@ -357,7 +363,7 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
+  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics", "Career & Resources"];
   const priorities: Record<string, string[]> = {
     "Work & Billing": ["work-hours-calculator", "performance-metrics-calculator", "qa-call-chat-audit-scorecard", "sales-conversion-tracker", "invoice-generator"],
     "File Utilities": ["bulk-file-renamer", "file-text-encrypt-decrypt"],

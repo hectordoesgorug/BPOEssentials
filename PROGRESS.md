@@ -1,5 +1,11 @@
 # Project progress
 
+## Version 0.6.0 career resources
+
+Local development includes six Career & Resources entries, bringing the directory to 61 entries across 12 categories. The package remains at 0.5.0. The reference datasets and document drafts use no additional persistent storage. IndexedDB remains at version 5, with preference schema 4 and backup format 4.
+
+The reference coverage and PDF character limitations are recorded in the [feature catalog](docs/FEATURE_CATALOG.md#career-and-resources). Local work has not been published.
+
 ## Current local development
 
 QA feedback fields keep stable table widths and support vertical resizing. Phone completion uses a compact prefix and copy control. Six utility names have changed while their IDs and routes remain stable.

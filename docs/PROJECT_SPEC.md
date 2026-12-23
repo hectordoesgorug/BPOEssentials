@@ -1,6 +1,10 @@
 # Project specification
 
-## Current local utility scope
+## Career & Resources
+
+The development directory includes four searchable reference pages and two local document builders. Reference data is bundled and updated manually. The builders use temporary inputs, live previews and local exports. They do not provide AI writing, network processing or persistent drafts. See the [feature catalog](FEATURE_CATALOG.md#career-and-resources) for coverage and export limits.
+
+## Previous local utility scope
 
 The development directory includes Sales & Conversion Tracker, QA Scorecard, Add Caption, Encrypt/Decrypt File and Phone Number Formatter. Work & Billing places the scorecard after KPI Calculators and the tracker before Invoice Generator. The tools retain temporary state only. Package version 0.5.0 and storage schemas remain unchanged. See the [feature catalog](FEATURE_CATALOG.md#current-local-development-additions) and [file safety](FILE_SAFETY.md#local-encryption-format).
 

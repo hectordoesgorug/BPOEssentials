@@ -4,6 +4,12 @@ This log records accepted design decisions, alternatives, rationale and conseque
 
 **Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
 
+## DD139-A — Career resources and local documents
+
+Place Career & Resources last in the shared directory. Count reference pages as registered entries and use bundled, manually reviewed data with official links and verification dates. Keep résumé and cover letter drafts in memory.
+
+Use the existing PDF and DOCX libraries for local exports. Standard PDF fonts have limited character coverage, so reject unsupported text and offer editable DOCX. Broader PDF font support requires a separate decision on font assets and embedding. Preserve the existing storage and backup formats.
+
 ## DD001 — Product direction
 
 - **Date:** 2026-12-13

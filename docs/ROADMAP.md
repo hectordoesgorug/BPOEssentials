@@ -1,6 +1,12 @@
 # Roadmap
 
-## Current local additions
+## Career resource coverage
+
+The initial local collections contain 19 job boards, 26 software resources, 24 courses, 14 articles and 15 books. Coverage remains below the proposed targets. Sites inaccessible during review were excluded. Expand only after checking each official source and its terms.
+
+International PDF text coverage remains open. Standard PDF fonts cannot encode all names and scripts. Broader coverage requires a separately approved font and embedding approach. DOCX preserves Unicode in the meantime.
+
+## Previous local additions
 
 Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption, Encrypt/Decrypt File and Phone Number Formatter are implemented locally.
 

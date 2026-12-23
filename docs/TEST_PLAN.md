@@ -1,5 +1,15 @@
 # Test plan
 
+## Career resources verification
+
+Unit tests cover registry counts, data validation, document limits, pagination, Unicode rejection in PDF and Unicode preservation in DOCX. Chromium tests cover reference filtering, reset and builder interactions. Layout checks cover all six routes at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark.
+
+Synthetic exports for all six templates were rendered as PDF and through Microsoft Word. The first two available pages were visually reviewed for wrapping and clipping. Word controls DOCX pagination. Native Safari, Firefox, physical touch and screen-reader acceptance remain unverified.
+
+Local `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 30 tests. The full Chromium run passed 909 tests with no failures or skips. The run emitted existing Node color and PDF standard-font warnings.
+
+The repository Markdown validator checked 325 links without errors. `git diff --check` passed. Hosted CI has not run for these local changes.
+
 ## Batch 2 second polishing verification
 
 Local ESLint, TypeScript and the production build passed. Vitest passed 360 tests in 36 files. Focused Chromium passed 48 tests and the full Chromium suite passed 858, with no failures or skips. Markdown verification checked 255 local links without errors. `git diff --check` passed. The browser run emitted existing Node color-environment and PDF standard-font warnings.
