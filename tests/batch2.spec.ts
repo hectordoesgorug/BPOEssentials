@@ -281,7 +281,7 @@ test("timer stays in the shell and expires once", async ({ page }) => {
   await expect(progress).toHaveJSProperty("value", paused);
   await button(page, "Resume").click();
   await page.getByRole("link", { name: "BPO Essentials home" }).click();
-  await expect(page.getByRole("heading", { name: "Tool directory" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Essential tools for the way you work." })).toBeVisible();
   await page.clock.fastForward(3600000);
   await page.locator("header").getByRole("link", { name: /Short Break/ }).click();
   await expect(main(page).getByText("1 of 4 focus sessions complete")).toBeVisible();

@@ -29,15 +29,19 @@ test("production pages and local assets carry the application header policy", as
   expect((await request.get(chunk + ".map")).status()).toBe(404);
 });
 
-test("Settings exposes local license texts without a source link", async ({ page, baseURL }) => {
+test("About exposes local license texts and repository contact details", async ({ page, baseURL }) => {
   const external: string[] = [];
   page.on("request", r => { if (new URL(r.url()).origin !== baseURL) external.push(r.url()); });
   await page.goto("/settings");
+  await expect(page.getByRole("main").getByText("About BPO Essentials")).toHaveCount(0);
+  await page.goto("/about");
   await ready(page);
   const main = page.getByRole("main");
   await expect(main.getByText("v" + version)).toBeVisible();
-  await expect(main.getByRole("link", { name: "Source on GitHub" })).toHaveCount(0);
-  await main.getByRole("button", { name: "Clear All Data", exact: true }).focus();
+  const repository = main.getByRole("link", { name: "GitHub repository" });
+  await expect(repository).toHaveAttribute("href", "https://github.com/hectordoesgorug/BPOEssentials");
+  await expect(main.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "mailto:rom.areola@gmail.com");
+  await repository.focus();
   for (const name of ["MIT License", "Third-party notices"]) {
     await page.keyboard.press("Tab");
     await expect(main.getByRole("link", { name, exact: true })).toBeFocused();
@@ -60,8 +64,8 @@ test("Settings exposes local license texts without a source link", async ({ page
     const rendered = await groups.locator("pre").allTextContents();
     expect(rendered.join("")).toBe(notices);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await main.getByRole("link", { name: "Back to Settings" }).press("Enter");
-    await expect(page).toHaveURL("/settings");
+    await main.getByRole("link", { name: "Back to About" }).press("Enter");
+    await expect(page).toHaveURL("/about");
   }
   expect(external).toEqual([]);
 });

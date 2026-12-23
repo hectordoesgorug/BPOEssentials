@@ -1,4 +1,5 @@
 "use client";
+import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { TextWorkspace } from "@/components/text-workspace";
@@ -60,8 +61,8 @@ export default function Handoff(){
     </Panel>
     <Panel><div className="flex flex-wrap items-center justify-between gap-2"><h2>Live Preview</h2></div>
       {output?<DocumentView values={values}/>:<p className="text-muted-foreground">Enter shift details or handover information to preview your note.</p>}
-      <div className="actions"><button disabled={!output} onClick={()=>void copy(false)}>Copy</button>
-        <button disabled={!output} onClick={()=>void copy(true)}>Email Format</button><button disabled={!output} onClick={print}>Print</button></div>
+      <div className="actions"><button className="copy-action" disabled={!output} onClick={()=>void copy(false)}><Copy size={16} aria-hidden/>Copy</button>
+        <button className="copy-action" disabled={!output} onClick={()=>void copy(true)}><Copy size={16} aria-hidden/>Email Format</button><button disabled={!output} onClick={print}>Print</button></div>
       <p role="status">{status}</p>
     </Panel>
   </div>

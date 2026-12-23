@@ -37,7 +37,7 @@ export default function JsonFormatter() {
         </p>
       </div>
       <div className="text-columns">
-        <SourceText value={source} onChange={edit} onClear={() => {
+        <SourceText clearDescription="Clear JSON and results. Restore two-space indentation." value={source} onChange={edit} onClear={() => {
           edit("");
           setIndent("Two spaces");
         }} />

@@ -1,5 +1,9 @@
 # Project progress
 
+## Directory and navigation
+
+Local development adds a searchable homepage banner, tool breadcrumbs, public route sharing, active navigation highlighting and a dedicated About page. Clear and Copy controls share presentation across workspaces. The inventory remains 61 entries across 12 categories. Version 0.5.0 and storage formats are unchanged. Visual approval remains pending.
+
 ## Career resources interface refinements
 
 Local changes add resource ribbons, responsive cards, individual interview guidance, compact learning filters and additional directory entries. The inventory remains 61 entries across 12 categories. See the [feature catalog](docs/FEATURE_CATALOG.md#career-and-resources) for source limitations and asset policy.

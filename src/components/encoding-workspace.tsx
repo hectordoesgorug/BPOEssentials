@@ -34,7 +34,7 @@ export function EncodingWorkspace({ id }: { id: "base64-encoder-decoder" | "url-
         <p role="status" className="text-sm text-error not-empty:mt-3">{error}</p>
       </div>
       <div className="text-columns">
-        <SourceText value={source} onChange={setSource} onClear={() => {
+        <SourceText clearDescription="Clear source text and restore encoding options." value={source} onChange={setSource} onClear={() => {
           setSource("");
           setOperation("Encode");
           setMode("Component");

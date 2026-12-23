@@ -11,7 +11,7 @@ const source = (page: Page) => page.getByLabel("Original text", { exact: true })
 const output = (page: Page) => page.getByLabel("Output", { exact: true });
 const operation = (page: Page, name = "Encode") => page.getByRole("radio", { name, exact: true });
 const mode = (page: Page, name = "Component") => page.getByRole("radio", { name, exact: true });
-const copy = (page: Page) => button(page, "Copy Output");
+const copy = (page: Page) => button(page, "Copy");
 
 test.afterEach(async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -172,7 +172,9 @@ test("developer content and options stay out of storage, backups, URLs, requests
       const input = "https://" + host + "/" + text;
       await source(page).fill(input);
       await expect(output(page)).toHaveValue(encodeURI(input));
-      await expect(page.locator("main a, main b")).toHaveCount(0);
+      await expect(page.locator("main b")).toHaveCount(0);
+      expect(await page.locator("main a").evaluateAll(links => links.map(link => link.getAttribute("href"))))
+        .toEqual(["/", "/#tools-developer-utilities"]);
     }
     await expect(page).toHaveURL(route);
     await expect.poll(async () => (await read(page))?.recents[0]?.toolId).toBe(route.slice(7));

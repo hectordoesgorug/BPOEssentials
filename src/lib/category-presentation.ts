@@ -16,3 +16,7 @@ export const categoryPresentation: Record<Tool["category"], { icon: LucideIcon; 
   "Developer Utilities": { icon: Code2, description: "Format data and encode text locally.", tone: "tone-slate" },
 };
 
+
+export function categoryAnchor(category: string) {
+  return "tools-" + category.toLowerCase().replace(/[^a-z]+/g, "-");
+}

@@ -1,6 +1,7 @@
 import { expect, test, type Download } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
 import { PDFDocument } from "pdf-lib";
+import { ready } from "./storage";
 import { completeAudit } from "./helpers/audit";
 
 async function bytes(download: Download) {
@@ -77,6 +78,7 @@ test("NANP selection stays local and distinguishes shared calling codes", async 
   const external: string[] = [];
   page.on("request", request => { if (/^https?:/.test(request.url()) && !request.url().startsWith("http://127.0.0.1:3100/")) external.push(request.url()); });
   await page.goto("/tools/phone-number-formatter");
+  await ready(page);
   await page.getByRole("textbox", { name: "Phone Number", exact: true }).fill("+14145550123");
   await expect(page.getByText("Wisconsin", { exact: true })).toBeVisible();
   await page.getByRole("textbox", { name: "Phone Number", exact: true }).fill("+12125550123");

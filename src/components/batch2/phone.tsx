@@ -57,8 +57,8 @@ export default function Phone() {
       <datalist id="phone-countries">{ordered.map(c => <option key={c.code} value={c.name + " (" + c.code + ")"}/>)}</datalist>
       <small>Geographic descriptions cover supported NANP prefixes. Other calling codes remain available worldwide.</small>
       {country && <>
-        <div className="grid max-w-lg grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-2">
-          <div className="flex min-h-11 items-center gap-1">
+        <div className="grid max-w-lg grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-2">
+          <div className="col-span-full flex min-h-11 items-center gap-1 sm:col-span-1">
             <strong className="whitespace-nowrap tabular-nums">{code}{selectedArea ? " " + selectedArea.code : ""}</strong>
             <IconCopy value={code} label="Copy calling code" visibleLabel="Copy code"/>
           </div>

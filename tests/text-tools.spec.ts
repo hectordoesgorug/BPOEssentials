@@ -73,14 +73,14 @@ test("all case modes update live, copy explicitly and preserve source", async ({
     await expect(output(page)).toHaveValue(expected);
     await expect(source(page)).toHaveValue(input);
   }
-  await button(page, "Copy Output").press("Enter");
+  await button(page, "Copy").press("Enter");
   await expect(page.getByText("Output copied.")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello.world");
   await expect(source(page)).toHaveValue(input);
   await button(page, "Clear").click();
   await expect(source(page)).toHaveValue("");
   await expect(output(page)).toHaveValue("");
-  await expect(button(page, "Copy Output")).toBeDisabled();
+  await expect(button(page, "Copy")).toBeDisabled();
 });
 
 test("clean live, report reductions, handle denied copy and clear", async ({ page }) => {
@@ -88,7 +88,7 @@ test("clean live, report reductions, handle denied copy and clear", async ({ pag
   await page.reload();
   await ready(page);
   const input = "  Hello   world  \n\nHello world\nThank you  ";
-  const copy = button(page, "Copy Output");
+  const copy = button(page, "Copy");
   const join = page.getByRole("checkbox", { name: "Remove line breaks" });
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
   await source(page).fill(input);

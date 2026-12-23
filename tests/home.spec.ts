@@ -87,8 +87,8 @@ test("the directory loads with branding and exposes the 61 registered utilities"
   await expect(icon).toHaveAttribute("href", "/mark.svg");
   expect((await page.request.get("/mark.svg")).headers()["content-type"]).toContain("image/svg+xml");
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 1, name: "Tool directory" })).toBeVisible();
-  await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1, name: "Essential tools for the way you work." })).toBeVisible();
+  await expect(main.getByText(/A curated toolkit built for BPO professionals/)).toBeVisible();
   const cards = main.getByRole("link");
   await expect(main.getByRole("heading", { name: "Text Utilities" })).toBeInViewport();
   await expect(main.locator(".category-card")).toHaveCount(12);
@@ -219,7 +219,7 @@ test("Holiday Calendar keeps date-only holiday dates stable across device time z
 for (const [route, title, message] of [
   ["/favorites", "Favorites", "No favorites yet"],
   ["/recent", "Recently Used", "No recent tools"],
-  ["/settings", "Settings", "About BPO Essentials"],
+  ["/settings", "Settings", "Manage appearance and data on this device."],
 ]) {
   test(`${title} supports direct access, refresh and active navigation`, async ({ page }) => {
     expect((await page.goto(route))?.status()).toBe(200);

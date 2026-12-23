@@ -65,6 +65,9 @@ Clear buttons expose the following descriptions on hover and keyboard focus. Sha
 
 | Tool or control | Description |
 | --- | --- |
+| Word and Character Counter, Case Converter | Clear the source text. |
+| Text Cleaner | Clear source text and restore cleaning options. |
+| JSON Formatter | Clear JSON and results. Restore two-space indentation. |
 | Base64 Encoder/Decoder, URL Encoder/Decoder | Clear source text and restore encoding options. |
 | Markdown Editor, Stylized Text | Clear the source text. Keep the workspace settings. |
 | Sales & Conversion Tracker | Clear all contacts. Keep quotas and currency. |

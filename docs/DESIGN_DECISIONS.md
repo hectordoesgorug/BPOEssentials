@@ -4,6 +4,14 @@ This log records accepted design decisions, alternatives, rationale and conseque
 
 **Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
 
+## DD140-A — Directory, tool navigation and shared actions
+
+Keep the directory search in the homepage banner and use stable category anchors for tool breadcrumbs. Reveal the active entry within the navigation pane. Place About after Recently Used and move version and licensing information there from Settings.
+
+Between Reset and Favorite, offer Share for the registered public tool URL only. Use the production origin even on previews. Native cancellation ends the action. Other failures fall back to clipboard copy and then a selectable URL. A development route may be unavailable on production until release.
+
+Use unboxed Clear controls with tool-specific descriptions and boxed Copy controls with contextual labels where needed. Keep dedicated icon controls and color swatches distinct. Preserve existing payloads, confirmation rules and storage boundaries.
+
 ## DD139-A — Career resources and local documents
 
 Place Career & Resources last in the shared directory. Count reference pages as registered entries and use bundled, manually reviewed data with official links and verification dates. Keep résumé and cover letter drafts in memory.

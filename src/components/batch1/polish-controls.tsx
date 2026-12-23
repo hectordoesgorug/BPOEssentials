@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy as CopyIcon } from "lucide-react";
+import { Check, CircleAlert, Copy as CopyIcon } from "lucide-react";
 
 export function IconCopy({value,label,visibleLabel,onError}:{value:string;label:string;visibleLabel?:string;onError?:(message:string)=>void}){
   const [state,setState]=useState<"idle"|"copied"|"failed">("idle");
@@ -20,11 +20,12 @@ export function IconCopy({value,label,visibleLabel,onError}:{value:string;label:
     }
     timer.current=setTimeout(()=>setState("idle"),1800);
   }
-  return <span className="inline-flex shrink-0">
-    <button type="button" className={visibleLabel?"batch1-copy-text":"batch1-icon-copy"} aria-label={label} title={label} disabled={!value} onClick={()=>void copy()}>
-      {visibleLabel ?? (state==="copied"?<Check size={17} aria-hidden/>:<CopyIcon size={17} aria-hidden/>)}
+  const Icon = state === "copied" ? Check : state === "failed" ? CircleAlert : CopyIcon;
+  return <span className="inline-flex max-w-full flex-wrap items-center gap-1">
+    <button type="button" className={visibleLabel?"copy-action":"batch1-icon-copy"} aria-label={label} title={label} disabled={!value} onClick={()=>void copy()}>
+      <Icon size={visibleLabel ? 16 : 17} aria-hidden />{visibleLabel}
     </button>
-    <span className="sr-only" role="status">{state==="copied"?"Copied":state==="failed"?"Copy failed. Check clipboard permissions.":""}</span>
+    <span className={state === "failed" && !onError ? "text-sm text-error" : "sr-only"} role="status">{state==="copied"?"Copied":state==="failed"?"Copy failed. Check clipboard permissions.":""}</span>
   </span>;
 }
 

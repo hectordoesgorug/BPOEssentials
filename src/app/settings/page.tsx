@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { LocalData } from "@/components/local-data";
 import { ThemePicker } from "@/components/theme";
-import { version } from "../../../package.json";
 
 export const metadata = { title: "Settings" };
 
@@ -16,17 +14,6 @@ export default function Settings() {
         <ThemePicker />
       </section>
       <LocalData />
-      <section className="panel p-5 sm:p-7">
-        <h2 className="text-lg font-semibold">About BPO Essentials</h2>
-        <p className="my-2 text-muted-foreground">
-          A browser-based toolkit for BPO professionals, virtual assistants and remote workers.
-        </p>
-        <p className="text-sm font-medium text-accent">v{version}</p>
-        <div className="mt-2 flex flex-wrap gap-x-5 text-sm text-accent underline">
-          <Link tabIndex={0} className="py-3" prefetch={false} href="/licenses#project">MIT License</Link>
-          <Link tabIndex={0} className="py-3" prefetch={false} href="/licenses#third-party">Third-party notices</Link>
-        </div>
-      </section>
     </>
   );
 }

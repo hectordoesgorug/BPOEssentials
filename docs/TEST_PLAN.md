@@ -1,5 +1,13 @@
 # Test plan
 
+## Directory, navigation and shared actions
+
+Local lint, TypeScript, production build and 378 Vitest tests across 39 files passed. The initial focused Chromium run passed 90 of 93. Three privacy checks expected zero workspace links. They now verify the two exact breadcrumb destinations and still reject injected markup. All nine targeted reruns passed.
+
+The first full run recorded 276 passes, 100 failures and 593 unrun tests. A concurrent dependency reinstall interrupted Playwright. The run also exposed homepage overflow at 320 px with 200% text. After restoring locked dependencies and stacking the banner metadata at narrow widths, all 12 focused checks passed. The next full run passed 968 of 969. The desktop phone test filled its field while the page was loading. Waiting for readiness preserved all assertions and passed nine repeated checks. The final two-worker Chromium run passed 969 with no skips.
+
+All 61 registered routes showed the shared tool header at 360 px. Headless visual review covered Light and Dark at 360, 768, 1,280, 1,700 and 1,920 CSS pixels, reduced motion, both sidebar widths and mobile navigation. Headless Edge also covered 200% browser zoom. Share tests used browser API substitutes for native sharing, cancellation and clipboard fallback. Native share sheets, physical devices, Safari, Firefox and manual screen-reader acceptance remain unverified.
+
 ## Résumé editor and invoice controls verification
 
 The baseline was `81d2fec7cf209754fb670339efa8e93e5d082156`, with hosted CI #150 reported passed. Local ESLint, TypeScript and the production build passed. Vitest passed 378 tests across 39 files. Focused preview Chromium tests passed 18.

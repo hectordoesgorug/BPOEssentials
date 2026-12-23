@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a searchable homepage banner, category breadcrumbs, active sidebar highlighting and public tool links. Move project and license details to About and align Clear and Copy controls.
+
 - Stabilize QA columns and feedback fields, compact phone completion controls, and update six utility names and sidebar labels.
 
 - Compact QA rows, require audit details and failed-metric feedback, and color-code report statuses.
