@@ -5,7 +5,7 @@ import { careerBlocks, careerValidation, emptyCareer, exportCareerDocx, exportCa
 
 function sample(letter=false){
   const d=emptyCareer(letter);
-  d.name="Alex Rivera";d.contact="alex@example.test";d.summary="Summary marker";
+  d.name="Alex Rivera";d.contact.email="alex@example.test";d.summary="Summary marker";
   d.sections["Work experience"]=[{id:1,text:"First role marker",detail:"First detail"},{id:2,text:"Second role marker",detail:"Second detail"}];
   d.sections.Education=[{id:1,text:"Education marker",detail:""}];
   d.recipient="Recipient marker";d.salutation="Dear team,";d.opening="Opening marker";

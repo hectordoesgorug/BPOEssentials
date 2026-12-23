@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Award, BriefcaseBusiness, ChevronRight, FileDown, FileText, GraduationCap, Languages, LayoutList, ListChecks, Mail, Palette, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Trophy, UserRound, Wrench, ZoomIn, ZoomOut, Scan, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { ArrowDown, ArrowLeft, ArrowUp, Award, BriefcaseBusiness, ChevronRight, FileDown, FileText, GraduationCap, Languages, LayoutList, ListChecks, Mail, Palette, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Trophy, UserRound, Wrench, ZoomIn, ZoomOut, Scan, Save, FolderOpen, MoveHorizontal, type LucideIcon } from "lucide-react";
 import { TextWorkspace } from "./text-workspace";
 import { Copy } from "./workbench";
 import { useToolReset } from "./batch4/use-tool-reset";
@@ -8,8 +8,9 @@ import { SegmentedTabs } from "./segmented";
 import {
   careerValidation, emptyCareer, resumeSections, letterGroups, templates, margins, spacings,
   careerBlocks, plainCareer, layoutCareer, pdfFonts, exportCareerPdf, exportCareerDocx, resetCareerDesign, readableAccent,
-  type CareerDraft, type Measure, type Sheet
+  emptyEntry, dateLabel, type Contact, type Entry, type CareerDraft, type Measure, type Sheet
 } from "@/lib/career-documents";
+import { draftFileLimit, hasCareerChanges, parseCareerDraft, serializeCareerDraft } from "@/lib/career-drafts";
 import styles from "./career-builder.module.css";
 
 const fallback:Measure=(text,size)=>Array.from(text).length*size*.58;
@@ -20,7 +21,7 @@ const sectionIcons:Record<string,LucideIcon>={
   Sender:UserRound,"Recipient & date":Mail,"Letter content":FileText,"Greeting & sign-off":Pencil
 };
 const letterFields:Record<string,readonly (readonly [keyof CareerDraft,string,boolean?])[]>={
-  Sender:[["name","Name"],["contact","Contact information",true]],
+  Sender:[["name","Name"]],
   "Recipient & date":[["recipient","Recipient details"],["company","Company name"],["position","Target position"],["date","Date"]],
   "Letter content":[["opening","Opening paragraph",true],["experience","Relevant experience and qualifications",true],
     ["motivation","Motivation for applying",true],["closing","Closing paragraph",true]],
@@ -32,6 +33,9 @@ const designGroups=["Template","Typography","Color","Page","Layout"] as const;
 const designIcons=[LayoutList,SlidersHorizontal,Palette,FileText,ListChecks];
 const presets=[["BPO blue","#245a81"],["Teal","#086e65"],["Violet","#66459b"],["Forest","#246447"],["Slate","#485968"]] as const;
 type DesignGroup=typeof designGroups[number];
+const contactFields:readonly [keyof Contact,string][]=[["email","Email"],["phone","Phone number"],["location","Location"],
+  ["linkedin","LinkedIn URL"],["website","Website or portfolio URL"],["additional","Additional contact information"]];
+type EntryField=Exclude<keyof Entry,"id">;
 
 function SheetDrawing({sheet,accent,selected,onSelect}:{sheet:Sheet;accent:string;selected?:string;onSelect?:(section:string)=>void}){
   const regions:{section:string;x:number;y:number;width:number;height:number}[]=[];
@@ -52,20 +56,30 @@ function SheetDrawing({sheet,accent,selected,onSelect}:{sheet:Sheet;accent:strin
       onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onSelect(r.section);}}}/>)}
   </svg>;
 }
-function MiniTemplate({template,letter,measure}:{template:string;letter:boolean;measure:Measure}){
-  const sample={...emptyCareer(letter),template,name:"Alex Rivera",contact:"alex@example.test",
+function sampleCareer(template:string,letter:boolean):CareerDraft {
+  const sample={...emptyCareer(letter),template,name:"Alex Rivera",contact:{...emptyCareer(letter).contact,email:"alex@example.test",location:"Manila"},
     summary:"Customer support professional with experience coordinating service requests.",
-    salutation:"Dear hiring team,",opening:"I am interested in the support role.",
-    experience:"I have supported customers and documented solutions.",closing:"Thank you for your consideration.",signoff:"Alex Rivera"};
+    recipient:"Hiring team",company:"Example Services",position:"Support Specialist",date:"December 2026",
+    salutation:"Dear hiring team,",opening:"I am interested in the Support Specialist role at Example Services.",
+    experience:"I have supported customers, documented solutions and coordinated follow-up with colleagues.",
+    motivation:"I value clear communication and reliable service.",closing:"Thank you for your consideration.",signoff:"Alex Rivera"};
   sample.sections["Work experience"]=[
-    {id:1,text:"Support specialist",detail:"Resolved customer requests, documented outcomes and coordinated follow-up with the team. Maintained clear case notes and shared recurring issues with colleagues."},
-    {id:2,text:"Service associate",detail:"Guided customers through account questions, tracked open requests and prepared handoff notes for the next shift."},
-    {id:3,text:"Team coordinator",detail:"Organized daily assignments, reviewed service records and helped colleagues find reference material."}
+    {id:1,text:"Support specialist",employer:"Example Services",location:"Manila",start:"2021-02",end:"",current:true,
+      detail:"Resolved customer requests and documented outcomes.\nCoordinated follow-up with the team.\nMaintained service guides for common account questions."},
+    {id:2,text:"Service associate",employer:"Harbor Support",location:"Quezon City",start:"2018-06",end:"2021-01",current:false,
+      detail:"Guided customers through account questions and tracked open requests.\nPrepared handoff notes for the next shift and reviewed outstanding cases."},
+    {id:3,text:"Team coordinator",employer:"Northstar Services",location:"Manila",start:"2016-01",end:"2018-05",current:false,
+      detail:"Organized daily assignments and reviewed service records.\nHelped colleagues find reference material and prepared weekly summaries."}
   ];
-  sample.sections.Education=[{id:1,text:"Service operations",detail:"Professional training"}];
-  sample.sections.Skills=[{id:1,text:"Communication, case management and reporting",detail:""}];
-  sample.sections.Languages=[{id:1,text:"English and Filipino",detail:""}];
-  const sheet=layoutCareer(sample,letter,measure)[0];
+  sample.sections.Education=[{id:4,text:"Example University",degree:"Bachelor of Arts",field:"Communication",
+    start:"2012-06",end:"2016-04",detail:"Student service committee member."}];
+  sample.sections.Skills=[{id:5,text:"Case management",detail:"Service reporting and customer communication"}];
+  sample.sections["Certifications and training"]=[{id:6,text:"Service operations training",issuer:"Example Institute",awarded:"2022-08",detail:""}];
+  sample.sections.Languages=[{id:7,text:"English and Filipino",detail:""}];
+  return sample;
+}
+function MiniTemplate({template,letter,measure}:{template:string;letter:boolean;measure:Measure}){
+  const sample=sampleCareer(template,letter),sheet=layoutCareer(sample,letter,measure)[0];
   return <div className={styles.miniSheet} aria-hidden><SheetDrawing sheet={sheet} accent={sample.accent}/></div>;
 }
 export default function CareerBuilder({letter=false}:{letter?:boolean}) {
@@ -79,19 +93,23 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
   const [section,setSection]=useState(""),[entry,setEntry]=useState<number|null>(null);
   const [design,setDesign]=useState<DesignGroup|"">("");
   const [candidate,setCandidate]=useState("");
-  const [zoom,setZoom]=useState<number|null>(null);
-  const [fit,setFit]=useState(60);
-  const preview=useRef<HTMLDivElement>(null);
+  const [zoom,setZoom]=useState<number|null>(null),[fitMode,setFitMode]=useState<"page"|"width"|"manual">("page");
+  const [fit,setFit]=useState({page:60,width:60}),[workspaceHeight,setWorkspaceHeight]=useState(400);
+  const [pending,setPending]=useState<CareerDraft|null>(null);
+  const preview=useRef<HTMLDivElement>(null),workspace=useRef<HTMLElement>(null),previewBar=useRef<HTMLDivElement>(null);
   const pages=useMemo(()=>layoutCareer(draft,letter,measure),[draft,letter,measure]);
+  const samplePreview=mode==="Design"&&design==="Template";
+  const samplePages=useMemo(()=>layoutCareer(sampleCareer(candidate||draft.template,letter),letter,measure),[candidate,draft.template,letter,measure]);
+  const canvasPages=samplePreview?samplePages:pages;
   const validation=careerValidation(draft,letter);
   const text=plainCareer(draft,letter);
   const words=[draft.opening,draft.experience,draft.motivation,draft.closing].join(" ").trim().split(/\s+/).filter(Boolean).length;
   const hasContent=careerBlocks(draft,letter).length>0;
-  const currentZoom=zoom??fit;
+  const currentZoom=fitMode==="manual"?(zoom??60):fit[fitMode];
   const scale=currentZoom/100*96/72;
   useToolReset(id,()=>{
     setDraft(emptyCareer(letter));setStatus("");setMode("Write");setPane("Edit");setSection("");setEntry(null);
-    setDesign("");setCandidate("");setZoom(null);
+    setDesign("");setCandidate("");setZoom(null);setFitMode("page");setPending(null);
   });
   useEffect(()=>{
     let active=true;
@@ -102,16 +120,37 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
     return ()=>{active=false;};
   },[]);
   useEffect(()=>{
-    const node=preview.current;if(!node)return;
+    const node=workspace.current;if(!node)return;
+    const update=()=>{
+      const top=node.getBoundingClientRect().top+window.scrollY;
+      const main=node.closest("main");
+      const bottom=main?parseFloat(getComputedStyle(main).paddingBottom)||0:0;
+      setWorkspaceHeight(Math.max(320,Math.floor(window.innerHeight-top-bottom-8)));
+    };
+    const observer=new ResizeObserver(update);observer.observe(node);
+    if(node.parentElement)observer.observe(node.parentElement);
+    window.addEventListener("resize",update);update();
+    return ()=>{observer.disconnect();window.removeEventListener("resize",update);};
+  },[]);
+  useEffect(()=>{
+    const node=preview.current,bar=previewBar.current;if(!node||!bar)return;
     const update=()=>{
       if(!node.clientWidth||!node.clientHeight)return;
-      const page=pages[0];
-      setFit(Math.max(10,Math.floor(Math.min((node.clientWidth-32)/(page.width*96/72),
-        (node.clientHeight-76)/(page.height*96/72),1)*100)));
+      const page=canvasPages[0];
+      const css=getComputedStyle(node),padX=parseFloat(css.paddingLeft)+parseFloat(css.paddingRight);
+      const padY=parseFloat(css.paddingTop)+parseFloat(css.paddingBottom);
+      const width=Math.max(1,Math.floor((node.clientWidth-padX-2)/(page.width*96/72)*100));
+      const height=Math.max(1,Math.floor((node.clientHeight-padY-bar.offsetHeight-56)/(page.height*96/72)*100));
+      setFit({width:Math.min(200,width),page:Math.min(200,width,height)});
     };
-    const observer=new ResizeObserver(update);observer.observe(node);update();
+    const observer=new ResizeObserver(update);observer.observe(node);observer.observe(bar);update();
     return ()=>observer.disconnect();
-  },[pages,pane]);
+  },[canvasPages,pane]);
+  useEffect(()=>{
+    const dialog=document.getElementById(id+"-draft-confirm") as HTMLDialogElement|null;
+    if(pending&&!dialog?.open)dialog?.showModal();
+    if(!pending&&dialog?.open)dialog.close();
+  },[pending,id]);
   function change<K extends keyof CareerDraft>(key:K,value:CareerDraft[K]){
     setDraft(d=>({...d,[key]:value}));setStatus("");
   }
@@ -156,6 +195,36 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
     }catch(e){setStatus(e instanceof Error?e.message:"Export failed. Try again.");}
     finally{setBusy(false);}
   }
+  function saveDraft(){
+    try{
+      const blob=new Blob([serializeCareerDraft(draft,letter)],{type:"application/json"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download=(letter?"cover-letter":"resume")+"-draft.json";a.click();
+      window.setTimeout(()=>URL.revokeObjectURL(url),30000);setStatus("Draft file prepared.");
+    }catch(e){setStatus(e instanceof Error?e.message:"Could not save the draft.");}
+  }
+  function applyDraft(next:CareerDraft){
+    setDraft(next);setPending(null);setMode("Write");setPane("Edit");setSection("");setEntry(null);
+    setDesign("");setCandidate("");setZoom(null);setFitMode("page");setStatus("Draft loaded.");
+  }
+  async function loadDraft(file?:File){
+    if(!file)return;
+    try{
+      if(file.size>draftFileLimit)throw new Error("Draft file exceeds 4 MiB.");
+      const next=parseCareerDraft(await file.text(),letter);
+      if(hasCareerChanges(draft,letter))setPending(next);else applyDraft(next);
+    }catch(e){setStatus(e instanceof Error?e.message:"Could not read the draft.");}
+  }
+  function contactEditor(){
+    return contactFields.map(([key,label])=><label key={key}>{label}{key==="additional"?" (optional)":""}
+      <input type={key==="email"?"email":key==="phone"?"tel":"text"} maxLength={400} value={draft.contact[key]}
+        onChange={e=>change("contact",{...draft.contact,[key]:e.target.value})}/></label>);
+  }
+  function entryField(sectionName:string,item:Entry,key:EntryField,label:string,type:"text"|"month"|"textarea"="text"){
+    const update=(value:string)=>entries(sectionName,list=>list.map(v=>v.id===item.id?{...v,[key]:value}:v));
+    return <label key={key}>{label}{type==="textarea"?<textarea maxLength={4000} value={String(item[key]??"")} onChange={e=>update(e.target.value)}/>:
+      <input type={type} {...(type==="month"?{min:"1000-01",max:"9999-12"}:{})} maxLength={400} value={String(item[key]??"")} onChange={e=>update(e.target.value)}/>}</label>;
+  }
   function field(key:keyof CareerDraft,label:string,multiline=false){
     const value=draft[key] as string;
     return <label key={key}>{label}{multiline?
@@ -178,10 +247,10 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
           detail=keys.filter(k=>typeof draft[k]==="string"&&(draft[k] as string).trim()).length+" fields completed";
         }else if(name==="Personal details")detail=draft.name||"Name and contact";
         else if(name==="Professional summary")detail=draft.summary?"Summary added":"No summary yet";
-        else detail=draft.sections[name].length+" entries";
+        else {const count=draft.sections[name].length;detail=count+" "+(count===1?"entry":"entries");}
         return navRow(name,detail,Icon,()=>selectSection(name));
       })}</>;
-    const title=entry!==null?"Edit entry":section;
+    const title=entry!==null?section+" > Edit entry":section;
     const backLabel=entry!==null?"Back to entries":letter?"Back to letter sections":"Back to résumé sections";
     const backButton=<button type="button" className={styles.back} onClick={back}><ArrowLeft size={17}/>{backLabel}</button>;
     if(letter)return <>{backButton}{heading(title)}
@@ -193,40 +262,59 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
             {letterFields[section][i][1]} · {prompt}{i===0&&draft.position.trim()?" Consider the "+draft.position+" role.":""}
           </li>)}</ul></details>
         {letterFields[section].map(([key,label,multi])=>field(key,label,multi))}
-      </>:letterFields[section].map(([key,label,multi])=>field(key,label,multi))}
+      </>:<>{letterFields[section].map(([key,label,multi])=>field(key,label,multi))}{section==="Sender"&&contactEditor()}</>}
     </>;
-    if(section==="Personal details")return <>{backButton}{heading(section)}{field("name","Name")}{field("contact","Contact information",true)}</>;
+    if(section==="Personal details")return <>{backButton}{heading(section)}{field("name","Name")}{contactEditor()}</>;
     if(section==="Professional summary")return <>{backButton}{heading(section)}{field("summary","Professional summary",true)}</>;
     const items=draft.sections[section]??[];
     const editing=items.find(v=>v.id===entry);
     if(editing)return <>{backButton}{heading(title)}
-      <label>{section==="Custom sections"?"Section title":"Entry title"}<input maxLength={400} value={editing.text}
-        onChange={e=>entries(section,list=>list.map(v=>v.id===entry?{...v,text:e.target.value}:v))}/></label>
-      <label>Details<textarea maxLength={4000} value={editing.detail}
-        onChange={e=>entries(section,list=>list.map(v=>v.id===entry?{...v,detail:e.target.value}:v))}/></label>
+      {section==="Work experience"? <>
+        {entryField(section,editing,"text","Job title")}{entryField(section,editing,"employer","Employer")}
+        {entryField(section,editing,"location","Location")}{entryField(section,editing,"start","Start date","month")}
+        <label className={styles.check}><input type="checkbox" checked={!!editing.current} onChange={e=>{
+          const current=e.target.checked;entries(section,list=>list.map(v=>v.id===entry?{...v,current,end:current?"":v.end}:v));
+        }}/>Current position</label>
+        {!editing.current&&entryField(section,editing,"end","End date","month")}
+        {entryField(section,editing,"detail","Accomplishments and responsibilities, one per line","textarea")}
+      </>:section==="Education"? <>
+        {entryField(section,editing,"text","Institution")}{entryField(section,editing,"degree","Degree or qualification")}
+        {entryField(section,editing,"field","Field of study")}{entryField(section,editing,"start","Start date","month")}
+        {entryField(section,editing,"end","End date","month")}{entryField(section,editing,"detail","Honors and achievements","textarea")}
+      </>:section==="Certifications and training"? <>
+        {entryField(section,editing,"text","Credential name")}{entryField(section,editing,"issuer","Issuing organization")}
+        {entryField(section,editing,"awarded","Date awarded","month")}
+      </>:<>{entryField(section,editing,"text",section==="Custom sections"?"Section title":"Entry title")}
+        {entryField(section,editing,"detail","Details","textarea")}</>}
       <button type="button" onClick={closeEntry}>Done</button>
     </>;
     return <>{backButton}{heading(section)}
-      {items.map((v,i)=><div key={v.id} className={styles.entryRow}>
-        <strong>{v.text||"Untitled entry"}</strong>
+      {items.map((v,i)=><div key={v.id} className={styles.entryCard}>
+        <button type="button" className={styles.entryOpen} onClick={()=>openEntry(v.id)}>
+          <span><strong>{v.text||v.degree||"Untitled entry"}</strong>
+            <small>{[v.employer,v.degree,v.issuer,dateLabel(v.start),v.current?"Present":dateLabel(v.end),dateLabel(v.awarded),v.detail].filter(Boolean).join(" · ")}</small></span>
+          <ChevronRight size={16}/></button>
         <div className={styles.actions}>
-          <button type="button" onClick={()=>openEntry(v.id)}><Pencil size={16}/>Edit entry</button>
           <button type="button" aria-label={`Move entry ${i+1} up`} disabled={!i} onClick={()=>entries(section,list=>move(list,i,-1))}><ArrowUp size={16}/></button>
           <button type="button" aria-label={`Move entry ${i+1} down`} disabled={i===items.length-1} onClick={()=>entries(section,list=>move(list,i,1))}><ArrowDown size={16}/></button>
           <button type="button" aria-label={`Remove entry ${i+1}`} onClick={()=>entries(section,list=>list.filter(e=>e.id!==v.id))}><Trash2 size={16}/></button>
         </div>
       </div>)}
       <button type="button" disabled={items.length>=12} onClick={()=>{
-        const next=Math.max(0,...items.map(v=>v.id))+1;
-        entries(section,list=>[...list,{id:next,text:"",detail:""}]);openEntry(next);
+        const used=new Set(Object.values(draft.sections).flatMap(list=>list.map(v=>v.id)));
+        let next=1;while(used.has(next))next++;
+        entries(section,list=>[...list,emptyEntry(section,next)]);openEntry(next);
       }}><Plus size={16}/>Add entry</button>
-      <small>{items.length} of 12 entries</small>
+      <small>{items.length} of 12 {items.length===1?"entry":"entries"}</small>
     </>;
   }
   function designEditor():ReactNode {
     const available=letter?designGroups.slice(0,4):designGroups;
+    const summaries:Record<DesignGroup,string>={Template:draft.template,Typography:`${draft.size} pt body · ${draft.headingSize} pt headings`,
+      Color:presets.find(([,color])=>color===draft.accent)?.[0]??draft.accent,
+      Page:`${draft.paper} · ${draft.margin} margins`,Layout:`${draft.sectionOrder.length-draft.hiddenSections.length} visible sections`};
     if(!design)return <>{heading("Document design")}
-      {available.map((name,i)=>navRow(name,"Adjust "+name.toLowerCase(),designIcons[i],()=>openDesign(name)))}
+      {available.map((name,i)=>navRow(name,summaries[name],designIcons[i],()=>openDesign(name)))}
       <button type="button" onClick={()=>{setDraft(d=>resetCareerDesign(d,letter));setStatus("Design reset.");}}><RotateCcw size={16}/>Reset design</button>
     </>;
     return <>
@@ -280,7 +368,7 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
     </>;
   }
   return <TextWorkspace id={id}>
-    <section className={`workbench ${styles.workspace}`}>
+    <section ref={workspace} className={`workbench ${styles.workspace}`} style={{"--workspace-height":workspaceHeight+"px"} as CSSProperties}>
       <div className={styles.layout}>
         <div className={styles.toolbar}>
           <SegmentedTabs label="Document mode" options={["Write","Design"] as const} value={mode}
@@ -290,6 +378,14 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
             <button type="button" disabled={!!validation||busy} onClick={()=>void download("docx")}><FileDown size={16}/>Export DOCX</button>
             {letter&&<Copy value={text} label="Copy plain text"/>}
           </div>
+        </div>
+        <div className={styles.draftActions} aria-label="Draft files">
+          <button type="button" onClick={saveDraft}><Save size={16}/>Save Draft</button>
+          <button type="button" onClick={()=>document.getElementById(id+"-draft-file")?.click()}><FolderOpen size={16}/>Load Draft</button>
+          <input id={id+"-draft-file"} type="file" accept=".json,application/json" hidden onChange={e=>{
+            const file=e.target.files?.[0];e.target.value="";void loadDraft(file);
+          }}/>
+          <small>Draft JSON contains personal information and is not encrypted.</small>
         </div>
         {(validation||status)&&<p className="text-sm text-muted-foreground" role="status">{status||validation}</p>}
         <div className={styles.mobileNav}>
@@ -301,22 +397,34 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
             {mode==="Write"?writeEditor():designEditor()}
           </div>
           <div id={id+"-canvas"} ref={preview} className={styles.preview} data-pane={pane} aria-label="Document canvas">
-            <div className={styles.previewToolbar}>
-              <button type="button" aria-label="Zoom out" disabled={currentZoom<=10} onClick={()=>setZoom(Math.max(10,currentZoom-10))}><ZoomOut size={18}/></button>
+            <div ref={previewBar} className={styles.previewToolbar}>
+              <button type="button" aria-label="Zoom out" disabled={currentZoom<=10} onClick={()=>{setZoom(Math.max(10,currentZoom-10));setFitMode("manual");}}><ZoomOut size={18}/></button>
               <span aria-live="polite">{currentZoom}%</span>
-              <button type="button" aria-label="Zoom in" disabled={currentZoom>=200} onClick={()=>setZoom(Math.min(200,currentZoom+10))}><ZoomIn size={18}/></button>
-              <button type="button" onClick={()=>setZoom(null)}><Scan size={17}/>Fit page</button>
+              <button type="button" aria-label="Zoom in" disabled={currentZoom>=200} onClick={()=>{setZoom(Math.min(200,Math.max(10,currentZoom)+10));setFitMode("manual");}}><ZoomIn size={18}/></button>
+              <button type="button" aria-pressed={fitMode==="page"} onClick={()=>{setZoom(null);setFitMode("page");}}><Scan size={17}/>Fit page</button>
+              <button type="button" aria-pressed={fitMode==="width"} onClick={()=>{setZoom(null);setFitMode("width");}}><MoveHorizontal size={17}/>Fit width</button>
             </div>
-            {!hasContent&&<p className={styles.empty}>Enter details to preview your document.</p>}
-            {hasContent&&pages.map((sheet,i)=><figure key={i} className={styles.page} style={{width:sheet.width*scale}}>
-              <div className={styles.paper}><SheetDrawing sheet={sheet} accent={readableAccent(draft.accent)}
-                selected={mode==="Write"?section:undefined} onSelect={selectPreview}/></div>
-              <figcaption>Page {i+1} of {pages.length}</figcaption>
+            {samplePreview&&<p className="text-sm text-muted-foreground">Synthetic template preview · {candidate}</p>}
+            {!samplePreview&&!hasContent&&<figure className={styles.page} style={{width:pages[0].width*scale}}>
+              <div className={styles.paper}><svg className={styles.sheetSvg} viewBox={`0 0 ${pages[0].width} ${pages[0].height}`} role="img" aria-label="Empty document preview">
+                <text x="50%" y="45%" textAnchor="middle" fill="#536273" fontSize="16">{letter?"Enter your letter details":"Enter your résumé details"}</text>
+                <text x="50%" y="48%" textAnchor="middle" fill="#536273" fontSize="12">Your document will appear here.</text>
+              </svg></div><figcaption>Page 1</figcaption>
+            </figure>}
+            {(samplePreview||hasContent)&&canvasPages.map((sheet,i)=><figure key={i} className={styles.page} style={{width:sheet.width*scale}}>
+              <div className={styles.paper}><SheetDrawing sheet={sheet} accent={samplePreview?"#245a81":readableAccent(draft.accent)}
+                selected={mode==="Write"?section:undefined} onSelect={samplePreview?undefined:selectPreview}/></div>
+              <figcaption>Page {i+1} of {canvasPages.length}</figcaption>
             </figure>)}
           </div>
         </div>
         <p className="text-sm text-muted-foreground">Preview uses standard Helvetica metrics. Unsupported PDF characters may render approximately here. DOCX remains editable and pagination can vary by editor. PDF requires supported characters. Documents are limited to 30,000 characters.</p>
       </div>
+      <dialog id={id+"-draft-confirm"} aria-labelledby={id+"-draft-confirm-title"} className={styles.dialog} onCancel={e=>{e.preventDefault();setPending(null);}}>
+        <h2 id={id+"-draft-confirm-title"}>Replace current draft?</h2><p>Loading this file will replace all current document fields and settings.</p>
+        <div className={styles.actions}><button type="button" onClick={()=>setPending(null)}>Cancel</button>
+          <button type="button" onClick={()=>{if(pending)applyDraft(pending);}}>Replace draft</button></div>
+      </dialog>
     </section>
   </TextWorkspace>;
 }

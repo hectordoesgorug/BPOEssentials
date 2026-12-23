@@ -37,7 +37,7 @@ test("reference data has unique identifiers and safe official links",()=>{
 test("empty documents and optional sections",()=>{
   const d=emptyCareer();
   expect(careerValidation(d,false)).toBeTruthy();
-  d.name="Example Person";d.contact="example@example.test";d.summary="Synthetic summary";
+  d.name="Example Person";d.contact.email="example@example.test";d.summary="Synthetic summary";
   expect(careerValidation(d,false)).toBe("");
   expect(careerBlocks(d,false).map(b=>b.text)).not.toContain("Education");
   expect(plainCareer(d,false)).toContain("Synthetic summary");
@@ -46,7 +46,7 @@ test("empty documents and optional sections",()=>{
 test("long content wraps onto subsequent pages in every template",()=>{
   for(const template of ["Classic","Modern","Contemporary","Standard Professional","Modern Professional","Minimalist"]){
     const letter=template.includes("Professional")||template==="Minimalist";
-    const d=emptyCareer(letter);d.template=template;d.name="Example Person";d.contact="example@example.test";
+    const d=emptyCareer(letter);d.template=template;d.name="Example Person";d.contact.email="example@example.test";
     d.summary="Synthetic work summary. ".repeat(300);d.opening=d.summary;d.closing="Thank you.";d.salutation="Dear team,";
     const pages=layoutCareer(d,letter,(t,s)=>t.length*s*.5);
     expect(pages.length).toBeGreaterThan(1);
@@ -55,7 +55,7 @@ test("long content wraps onto subsequent pages in every template",()=>{
 });
 
 test("PDF rejects unsupported characters and DOCX retains Unicode",async()=>{
-  const d=emptyCareer();d.name="山田 Example";d.contact="example@example.test";d.summary="Synthetic summary";
+  const d=emptyCareer();d.name="山田 Example";d.contact.email="example@example.test";d.summary="Synthetic summary";
   await expect(exportCareerPdf(d,false)).rejects.toThrow(/cannot encode/);
   const blob=await exportCareerDocx(d,false);
   const files=unzipSync(new Uint8Array(await blob.arrayBuffer()));
@@ -64,7 +64,7 @@ test("PDF rejects unsupported characters and DOCX retains Unicode",async()=>{
 });
 
 test("PDF produces multiple text pages and exports enforce limits",async()=>{
-  const d=emptyCareer(true);d.name="Example Person";d.contact="example@example.test";d.salutation="Dear team,";
+  const d=emptyCareer(true);d.name="Example Person";d.contact.email="example@example.test";d.salutation="Dear team,";
   d.opening="Synthetic letter paragraph. ".repeat(300);d.closing="Thank you.";
   const blob=await exportCareerPdf(d,true);
   const {PDFDocument}=await import("pdf-lib");
@@ -79,4 +79,3 @@ test("PDF produces multiple text pages and exports enforce limits",async()=>{
   d.opening="x".repeat(30001);
   await expect(exportCareerPdf(d,true)).rejects.toThrow(/limit/);
 });
-

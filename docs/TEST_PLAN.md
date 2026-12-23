@@ -1,5 +1,13 @@
 # Test plan
 
+## Document builder refinement verification
+
+At local baseline `bef7533e871aedaa7a0207ae24633773e72aca91`, ESLint, TypeScript and the production build passed. Vitest passed 378 tests across 39 files. Focused Chromium passed 66 tests and the final full Chromium run passed 945, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings. The baseline [hosted CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51329277463) passed before these local changes.
+
+Browser checks covered both builders at 360, 768, 1,280, 1,700 and 1,920 CSS pixels in Light and Dark, including 1,920 × 911 and expanded and compact sidebars where available. No horizontal page overflow was observed. The shared shell can still add outer-page scrolling. Headless Edge at 200% zoom reported a 948 CSS pixel viewport with no horizontal overflow. Physical-device, native screen-reader and manual keyboard acceptance remain unverified.
+
+All six templates were exported to PDF and DOCX with synthetic content. The first two pages of each PDF and Word-rendered DOCX were visually reviewed. Microsoft Word opened all six DOCX files and rendered the résumé samples to three pages and the letters to two. Checks covered structured dates, bullets, reordered and hidden sections, draft round trips and invalid imports. Word pagination and column flow may differ from the preview. PDF rasterization reported missing display fonts for some Word-rendered symbols, although the reviewed pages displayed the bullets.
+
 ## Document builder verification
 
 The baseline [CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51319125363) passed for commit `7b2cff13025019a13fcd8c9673c13f773a3c1e26`. Local lint, type checking and the production build passed after the builder changes. Vitest passed 373 tests across 38 files. Focused Chromium passed 57 tests and the full suite passed 936, with no failures or skips.

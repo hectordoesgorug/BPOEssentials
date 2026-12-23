@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { emptyCareer } from "../src/lib/career-documents";
+import { serializeCareerDraft } from "../src/lib/career-drafts";
 
 const pages=[["job-search","Job Search"],["on-the-job","On the Job"],["learning-certificates","Learning & Certificates"],["suggested-reading","Suggested Reading"],["resume-builder","Résumé Builder"],["cover-letter-builder","Cover Letter Builder"]] as const;
 
@@ -113,21 +115,21 @@ test("résumé editing, design and resets preserve the draft",async({page})=>{
   const button=(name:RegExp|string)=>page.getByRole("button",{name});
   await button(/^Personal details/).click();
   await page.getByLabel("Name",{exact:true}).fill("Example Person");
-  await page.getByLabel("Contact information").fill("example@example.test");
+  await page.getByLabel("Email",{exact:true}).fill("example@example.test");
   await button("Back to résumé sections").click();
   await button(/^Professional summary/).click();
   await page.getByLabel("Professional summary").fill("Synthetic summary");
   await button("Back to résumé sections").click();
   await button(/^Work experience/).click();
   await button("Add entry").click();
-  await page.getByLabel("Entry title").fill("First role");
-  await page.getByRole("textbox",{name:"Details",exact:true}).fill("First details");
+  await page.getByLabel("Job title").fill("First role");
+  await page.getByLabel(/Accomplishments and responsibilities/).fill("First details");
   await button("Done").click();await button("Add entry").click();
-  await page.getByLabel("Entry title").fill("Second role");await button("Done").click();
+  await page.getByLabel("Job title").fill("Second role");await button("Done").click();
   await button("Move entry 2 up").click();
   await expect(page.getByText("Second role",{exact:true}).first()).toBeVisible();
-  await button("Remove entry 2").click();await button("Edit entry").click();
-  await expect(page.getByLabel("Entry title")).toHaveValue("Second role");await button("Done").click();
+  await button("Remove entry 2").click();await button(/^Second role/).click();
+  await expect(page.getByLabel("Job title")).toHaveValue("Second role");await button("Done").click();
   await page.getByRole("tab",{name:"Design"}).click();
   await button(/^Template/).click();
   await button(/^Modern Single-column/).click();
@@ -150,7 +152,7 @@ test("cover letter composition, preview and export recovery",async({page})=>{
   await page.goto("/tools/cover-letter-builder");
   const button=(name:RegExp|string)=>page.getByRole("button",{name});
   await button(/^Sender/).click();await page.getByLabel("Name",{exact:true}).fill("山田 Example");
-  await page.getByLabel("Contact information").fill("example@example.test");await button("Back to letter sections").click();
+  await page.getByLabel("Email",{exact:true}).fill("example@example.test");await button("Back to letter sections").click();
   await button(/^Greeting & sign-off/).click();await page.getByLabel("Salutation").fill("Dear team,");
   await page.getByLabel("Complimentary close").fill("Regards");await button("Back to letter sections").click();
   await button(/^Letter content/).click();await page.getByLabel("Opening paragraph").fill("One two three");
@@ -185,7 +187,8 @@ test("builder design controls and remaining résumé sections",async({page})=>{
   const button=(name:RegExp|string)=>page.getByRole("button",{name});
   for(const name of ["Education","Skills","Certifications and training","Languages","Projects and portfolio","Awards and achievements","Custom sections"]){
     await button(new RegExp("^"+name)).click();await button("Add entry").click();
-    await page.getByRole("textbox",{name:name==="Custom sections"?"Section title":"Entry title",exact:true}).fill(name+" example");
+    const labels:Record<string,string>={Education:"Institution","Certifications and training":"Credential name","Custom sections":"Section title"};
+    await page.getByRole("textbox",{name:labels[name]??"Entry title",exact:true}).fill(name+" example");
     await button("Done").click();await button("Back to résumé sections").click();
   }
   await page.getByRole("tab",{name:"Design"}).click();await button(/^Typography/).click();
@@ -203,4 +206,60 @@ test("builder design controls and remaining résumé sections",async({page})=>{
   await button(/^Education/).click();
   await expect(page.getByText("Education example",{exact:true}).first()).toBeVisible();
   await page.keyboard.press("Tab");
+});
+test("structured employment dates and contact fields",async({page})=>{
+  await page.setViewportSize({width:1920,height:911});await page.goto("/tools/resume-builder");
+  const button=(name:RegExp|string)=>page.getByRole("button",{name});
+  await button(/^Personal details/).click();await page.getByLabel("Name",{exact:true}).fill("Alex Example");
+  await page.getByLabel("Phone number").fill("+63 900 123 4567");
+  await button("Back to résumé sections").click();await button(/^Work experience/).click();await button("Add entry").click();
+  await page.getByLabel("Job title").fill("Support lead");await page.getByLabel("Employer").fill("Example Co");
+  await page.getByLabel("Start date").fill("2022-05");await page.getByLabel("End date").fill("2021-04");
+  await page.getByLabel(/Accomplishments/).fill("Resolved requests\nCoordinated handoffs");await button("Done").click();
+  await expect(page.getByText(/Check the dates in Work experience/)).toBeVisible();
+  await button(/^Support lead/).click();await page.getByRole("checkbox",{name:"Current position"}).check();
+  await expect(page.getByLabel("End date")).toHaveCount(0);await button("Done").click();
+  await expect(button("Export PDF")).toBeEnabled();
+  const canvas=page.locator('[aria-label="Document canvas"]');
+  await button("Fit width").click();await expect(button("Fit width")).toHaveAttribute("aria-pressed","true");
+  await button("Zoom in").click();await expect(button("Fit width")).toHaveAttribute("aria-pressed","false");
+  await button("Fit page").click();await expect(button("Fit page")).toHaveAttribute("aria-pressed","true");
+  const before=await button("Fit page").boundingBox();
+  await canvas.evaluate(el=>el.scrollTop=el.scrollHeight);
+  const after=await button("Fit page").boundingBox();expect(after!.y).toBeCloseTo(before!.y,0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+test("draft files validate before replacement and never persist automatically",async({page})=>{
+  await page.goto("/tools/cover-letter-builder");
+  const button=(name:RegExp|string)=>page.getByRole("button",{name});
+  await button(/^Sender/).click();await page.getByLabel("Name",{exact:true}).fill("Current Name");
+  const download=page.waitForEvent("download");await button("Save Draft").click();
+  expect((await download).suggestedFilename()).toBe("cover-letter-draft.json");
+  const input=page.locator('input[type="file"]');
+  await input.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{")});
+  await expect(page.getByText(/not valid JSON/)).toBeVisible();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("Current Name");
+  const incoming=emptyCareer(true);incoming.name="Imported Name";incoming.contact.email="import@example.test";
+  const file={name:"draft.json",mimeType:"application/json",buffer:Buffer.from(serializeCareerDraft(incoming,true))};
+  await input.setInputFiles(file);await expect(page.getByRole("dialog")).toBeVisible();
+  await button("Cancel").click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("Current Name");
+  await input.setInputFiles(file);await button("Replace draft").click();
+  await button(/^Sender/).click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("Imported Name");
+  await page.reload();await button(/^Sender/).click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("");
+});
+
+test("template sample cards retain their document height",async({page})=>{
+  await page.setViewportSize({width:1920,height:911});
+  await page.goto("/tools/resume-builder");
+  await page.getByRole("tab",{name:"Design"}).click();
+  await page.getByRole("button",{name:/^Template/}).click();
+  const cards=page.getByRole("button",{name:/^(Classic|Modern|Contemporary)/});
+  await expect(cards).toHaveCount(3);
+  for(const card of await cards.all()){
+    const fits=await card.evaluate(el=>{
+      const sheet=el.querySelector("svg")!.getBoundingClientRect();
+      const title=el.querySelector("strong")!.getBoundingClientRect();
+      return sheet.height>200&&sheet.bottom<=title.top&&title.bottom<=el.getBoundingClientRect().bottom;
+    });
+    expect(fits).toBe(true);
+  }
 });
