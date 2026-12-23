@@ -23,7 +23,15 @@ Software reviews included the [ArtCraft pricing page](https://getartcraft.com/pr
 
 Reference sections use keyboard-accessible ribbons, category-tinted cards and compact filter menus. Glossary retains keyword and acronym search. External links are blue and underlined. Interview cards expand independently, and the STAR guide uses separate colors for its four steps. Resource cards use generic Lucide icons. No third-party logos, covers or thumbnails are bundled because redistribution permission was not established. The MIT license covers original project material.
 
-Both builders keep drafts in memory and export PDF and editable DOCX. They limit documents to 30,000 characters and résumés to 12 entries per section. PDF uses standard Helvetica and rejects unsupported characters. DOCX preserves Unicode, with pagination controlled by the document editor. The preview follows PDF layout measurements for supported characters. Two-column résumés may be less suitable for automated parsing.
+Both builders keep drafts in memory and export PDF and editable DOCX. Write mode opens individual sections in the editing pane. Select a section on the document canvas to return to its editor. Narrow workspaces provide Edit and Preview navigation. Canvas zoom and Fit page affect the preview only. Cover letters include a live body word count and an advisory multipage notice.
+
+Design mode provides template, typography, color and page controls. Résumés also support section ordering and visibility. Personal details remain visible. Hidden sections retain their entries and are excluded from exports. Reset design restores the default settings and section layout while preserving entries and their order. Confirmed tool Reset clears the draft and settings.
+
+Classic and Standard Professional use a single column with restrained headings. Modern and Modern Professional add a header rule, larger title and more paragraph spacing. Contemporary uses two columns and a header rule. Minimalist uses a smaller title and tighter paragraph spacing. Preview template candidates before applying them. Two-column résumés may be less suitable for automated parsing.
+
+Defaults are A4, 11 pt body, 13 pt headings, 1.35 line spacing, 48 pt margins, Normal spacing and BPO blue. Body size ranges from 9–14 pt, headings from 12–22 pt and line spacing from 1.1–1.8. Margins are 36, 48 or 64 pt. Paper may be A4 or US Letter. Custom accent colors are adjusted for contrast on white paper.
+
+Documents are limited to 30,000 characters and résumés to 12 entries per section. PDF uses selectable text with standard Helvetica and rejects unsupported characters. DOCX retains Unicode and editable paragraphs, using Arial. Editor-controlled pagination and column flow may differ from the PDF preview. Preview rendering is approximate for unsupported PDF characters. Neither template guarantees automated parsing compatibility.
 
 ## Current local development additions
 

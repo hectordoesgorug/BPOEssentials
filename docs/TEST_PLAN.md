@@ -1,5 +1,13 @@
 # Test plan
 
+## Document builder verification
+
+The baseline [CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51319125363) passed for commit `7b2cff13025019a13fcd8c9673c13f773a3c1e26`. Local lint, type checking and the production build passed after the builder changes. Vitest passed 373 tests across 38 files. Focused Chromium passed 57 tests and the full suite passed 936, with no failures or skips.
+
+Browser checks covered both builders at 360, 768, 1,280, 1,700 and 1,920 CSS pixels in Light and Dark, including expanded and compact sidebars where available. No page-level horizontal overflow was observed. Installed Edge was also tested headlessly at 200% browser zoom using its tab zoom API. Both builders retained Edit/Preview navigation without horizontal page overflow at the resulting 948 CSS px viewport. CSS zoom was checked separately. Manual keyboard and screen-reader acceptance remains open.
+
+Synthetic multipage PDF and DOCX exports were generated for all six templates with reordered and hidden résumé sections. The first two pages of each PDF and Word-rendered DOCX were visually reviewed. All six DOCX files opened in Microsoft Word and each rendered to four pages in the sample. Automated tests check PDF text extraction order, DOCX structure and Unicode, hidden content, reset behavior, long text and heading placement. Word pagination can differ from the PDF preview.
+
 ## Career resources visual refinement verification
 
 Local lint, type checking and the production build passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 48 tests and the full Chromium suite passed 927, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings.

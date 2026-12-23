@@ -107,17 +107,100 @@ test("career filter menus stay on screen at narrow widths",async({page})=>{
     }
   }
 });
-test("builder edits and reset remain temporary",async({page})=>{
+test("résumé editing, design and resets preserve the draft",async({page})=>{
+  await page.setViewportSize({width:1700,height:900});
   await page.goto("/tools/resume-builder");
+  const button=(name:RegExp|string)=>page.getByRole("button",{name});
+  await button(/^Personal details/).click();
   await page.getByLabel("Name",{exact:true}).fill("Example Person");
   await page.getByLabel("Contact information").fill("example@example.test");
+  await button("Back to résumé sections").click();
+  await button(/^Professional summary/).click();
   await page.getByLabel("Professional summary").fill("Synthetic summary");
-  await page.getByRole("radio",{name:"Modern",exact:true}).check();
-  await expect(page.getByRole("button",{name:"Export PDF"})).toBeEnabled();
-  await page.getByRole("button",{name:"Add entry"}).first().click();
-  await page.getByLabel("Entry title").first().fill("First role");
-  await page.getByRole("button",{name:"Reset",exact:true}).click();
-  await page.getByRole("button",{name:"Confirm Reset"}).click();
-  await expect(page.getByLabel("Name",{exact:true})).toHaveValue("");
-  await expect(page.getByRole("radio",{name:"Classic",exact:true})).toBeChecked();
+  await button("Back to résumé sections").click();
+  await button(/^Work experience/).click();
+  await button("Add entry").click();
+  await page.getByLabel("Entry title").fill("First role");
+  await page.getByRole("textbox",{name:"Details",exact:true}).fill("First details");
+  await button("Done").click();await button("Add entry").click();
+  await page.getByLabel("Entry title").fill("Second role");await button("Done").click();
+  await button("Move entry 2 up").click();
+  await expect(page.getByText("Second role",{exact:true}).first()).toBeVisible();
+  await button("Remove entry 2").click();await button("Edit entry").click();
+  await expect(page.getByLabel("Entry title")).toHaveValue("Second role");await button("Done").click();
+  await page.getByRole("tab",{name:"Design"}).click();
+  await button(/^Template/).click();
+  await button(/^Modern Single-column/).click();
+  await expect(button("Apply template")).toBeEnabled();await button("Apply template").click();
+  await button("Design groups").click();await button(/^Layout/).click();
+  await page.getByRole("checkbox",{name:"Professional summary"}).uncheck();
+  await button("Move Work experience up").click();
+  await button("Design groups").click();await button("Reset design").click();
+  await button(/^Layout/).click();await expect(page.getByRole("checkbox",{name:"Professional summary"})).toBeChecked();
+  await page.getByRole("tab",{name:"Write"}).click();
+  await button("Back to résumé sections").click();
+  await button(/^Professional summary/).click();await expect(page.getByRole("textbox",{name:"Professional summary",exact:true})).toHaveValue("Synthetic summary");
+  await button("Zoom in").click();await button("Fit page").click();
+  await expect(button("Export PDF")).toBeEnabled();
+  await page.getByRole("button",{name:"Reset",exact:true}).click();await button("Confirm Reset").click();
+  await button(/^Personal details/).click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("");
+});
+test("cover letter composition, preview and export recovery",async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("/tools/cover-letter-builder");
+  const button=(name:RegExp|string)=>page.getByRole("button",{name});
+  await button(/^Sender/).click();await page.getByLabel("Name",{exact:true}).fill("山田 Example");
+  await page.getByLabel("Contact information").fill("example@example.test");await button("Back to letter sections").click();
+  await button(/^Greeting & sign-off/).click();await page.getByLabel("Salutation").fill("Dear team,");
+  await page.getByLabel("Complimentary close").fill("Regards");await button("Back to letter sections").click();
+  await button(/^Letter content/).click();await page.getByLabel("Opening paragraph").fill("One two three");
+  await page.getByLabel("Closing paragraph").fill("Thank you");
+  await expect(page.getByText("Letter body · 5 words")).toBeVisible();
+  await page.getByLabel("Relevant experience and qualifications").fill("Long example paragraph. ".repeat(160));
+  await page.getByLabel("Motivation for applying").fill("Additional motivation. ".repeat(160));
+  await expect(page.getByText(/This letter spans/)).toBeVisible();
+  await button("Preview").click();await expect(button("Zoom in")).toBeVisible();
+  await button("Edit Letter content").first().click();await expect(page.getByLabel("Opening paragraph")).toHaveValue("One two three");
+  await button("Export PDF").click();await expect(page.getByText(/PDF cannot encode/)).toBeVisible();
+  const download=page.waitForEvent("download");await button("Export DOCX").click();
+  expect((await download).suggestedFilename()).toBe("cover-letter.docx");
+  await expect(button("Copy plain text")).toBeEnabled();
+});
+test("builder workspace responds to available width and theme",async({page})=>{
+  test.setTimeout(90000);
+  for(const width of [360,768,1280,1700,1920])for(const theme of ["Light","Dark"]){
+    await page.setViewportSize({width,height:900});await page.goto("/settings");
+    await page.getByRole("button",{name:theme,exact:true}).last().click();
+    await page.goto("/tools/resume-builder");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    if(width>=1280){
+      const collapse=page.getByRole("button",{name:"Collapse sidebar"});
+      if(await collapse.isVisible()){await collapse.click();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+    }else{await page.getByRole("button",{name:"Preview",exact:true}).click();await page.getByRole("button",{name:"Edit",exact:true}).click();}
+  }
+});
+test("builder design controls and remaining résumé sections",async({page})=>{
+  await page.setViewportSize({width:1700,height:900});
+  await page.goto("/tools/resume-builder");
+  const button=(name:RegExp|string)=>page.getByRole("button",{name});
+  for(const name of ["Education","Skills","Certifications and training","Languages","Projects and portfolio","Awards and achievements","Custom sections"]){
+    await button(new RegExp("^"+name)).click();await button("Add entry").click();
+    await page.getByRole("textbox",{name:name==="Custom sections"?"Section title":"Entry title",exact:true}).fill(name+" example");
+    await button("Done").click();await button("Back to résumé sections").click();
+  }
+  await page.getByRole("tab",{name:"Design"}).click();await button(/^Typography/).click();
+  await page.getByRole("slider",{name:/Body text size/}).fill("14");
+  await page.getByRole("slider",{name:/Heading size/}).fill("20");
+  await page.getByRole("slider",{name:/Line spacing/}).fill("1.8");
+  await button("Design groups").click();await button(/^Color/).click();await button("Teal").click();
+  await button("Design groups").click();await button(/^Page/).click();
+  await page.getByLabel("Paper",{exact:true}).selectOption("US Letter");
+  await page.getByLabel("Margins").selectOption("Wide");await page.getByLabel("Spacing").selectOption("Roomy");
+  await button("Design groups").click();await button(/^Template/).click();
+  await button(/^Contemporary Two-column/).click();await button("Apply template").click();
+  await button("Design groups").click();await button("Reset design").click();
+  await page.getByRole("tab",{name:"Write"}).click();
+  await button(/^Education/).click();
+  await expect(page.getByText("Education example",{exact:true}).first()).toBeVisible();
+  await page.keyboard.press("Tab");
 });
