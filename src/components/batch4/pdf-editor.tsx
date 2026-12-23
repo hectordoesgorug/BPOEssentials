@@ -7,6 +7,7 @@ import { MousePointer2, Type, Image, Highlighter, Eraser, Square, Slash, Pencil,
 import { Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
 import { EditorPreview } from "./pdf-editor-preview";
+import { PreviewPage, PreviewWindow, usePreviewZoom, type PageSize } from "../preview-toolbar";
 import { useToolReset } from "./use-tool-reset";
 import { EmptyState } from "../empty-state";
 import { FileText } from "lucide-react";
@@ -42,6 +43,8 @@ export function PdfEditor() {
   const [pending,setPending]=useState<Pending>(),[ack,setAck]=useState(false);
   const [selection,setSelection]=useState("");
   const [image,setImage]=useState<{blob:Blob;width:number;height:number;sourceBytes:number;name:string}>(),[view,setView]=useState<View>();
+  const [previewSize,setPreviewSize]=useState<PageSize>({width:612,height:792});
+  const previewZoom=usePreviewZoom(previewSize);
   const [draft,setDraft]=useState<Overlay>(),[result,setResult]=useState<Blob>();
   const [exporting,setExporting]=useState(false);
   const exportToken=useRef(0),exportActive=useRef(false);
@@ -314,7 +317,9 @@ export function PdfEditor() {
           <PageAction label="Delete page" icon={Trash2} disabled={job.busy||state.pages.length===1} onClick={()=>pageAction("delete")}/>
           <PageAction label="Insert blank page" icon={FilePlus2} disabled={job.busy} onClick={addBlank}/>
         </div>
-        <div className="min-w-0"><EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onDown={down} onMove={move} onUp={up}/></div>
+        <PreviewWindow controls={previewZoom} label="PDF editor preview"><PreviewPage size={previewSize} zoom={previewZoom.zoom}>
+          <EditorPreview page={page} limits={pdfCaps} objects={display} selected={selected} onView={setView} onSize={setPreviewSize} onDown={down} onMove={move} onUp={up}/>
+        </PreviewPage></PreviewWindow>
       </>:<EmptyState icon={FileText} title="No PDF loaded">Select a PDF to preview and edit its pages.</EmptyState>}
     </Panel>
   </div>;

@@ -23,7 +23,7 @@ Software reviews included the [ArtCraft pricing page](https://getartcraft.com/pr
 
 Reference sections use keyboard-accessible ribbons, category-tinted cards and compact filter menus. Glossary retains keyword and acronym search. External links are blue and underlined. Interview cards expand independently, and the STAR guide uses separate colors for its four steps. Resource cards use generic Lucide icons. No third-party logos, covers or thumbnails are bundled because redistribution permission was not established. The MIT license covers original project material.
 
-Both builders keep drafts in memory and export PDF and editable DOCX. Write mode opens individual sections in the editing pane. Select a section on the document canvas to return to its editor. Wide workspaces size the editor and canvas to the available viewport and scroll each independently. Narrow workspaces provide Edit and Preview navigation. Fit page fits a sheet within the canvas, Fit width allows vertical scrolling, and manual zoom affects the preview only. Cover letters include a live body word count, optional writing prompts and an advisory multipage notice.
+Both builders keep drafts in memory and export PDF and editable DOCX. Write mode opens individual sections in the editing pane. Select a section on the document canvas to return to its editor. Wide workspaces retain the viewport-sized editor and use a taller preview canvas, allowing the page to scroll. Short viewports retain a smaller canvas. Narrow workspaces provide Edit and Preview navigation. Fit page fits a sheet within the canvas, Fit width allows vertical scrolling, and manual zoom affects the preview only. Cover letters include a live body word count, optional writing prompts and an advisory multipage notice.
 
 Contact details include email, phone, location, LinkedIn, website and optional additional information. A name and meaningful contact information are required for export. Work entries include the employer, location, month and year dates, a current-position option and one accomplishment bullet per line. Education supports a qualification, institution, field, dates and honors. Certifications include the credential, issuer and award month. Empty fields are omitted. Entry cards provide separate controls for reordering and removal.
 
@@ -36,6 +36,12 @@ Defaults are A4, 11 pt body, 13 pt headings, 1.35 line spacing, 48 pt margins, N
 Documents are limited to 30,000 characters and résumés to 12 entries per section. PDF uses selectable text with standard Helvetica and rejects unsupported characters. DOCX retains Unicode and editable paragraphs, using Arial. Editor-controlled pagination and column flow may differ from the PDF preview. Preview rendering is approximate for unsupported PDF characters. Neither template guarantees automated parsing compatibility.
 
 Save Draft and Load Draft use a browser-local JSON file with format `bpo-career-draft`, version 1 and a résumé or cover-letter type. Files retain entered fields, section order and visibility, and applied design settings. Hidden entries are included. Preview zoom and navigation are excluded. Incomplete drafts can be saved. Imports validate the entire file, including allowed fields, limits, dates and settings, before offering replacement of an existing draft. Invalid or cancelled imports leave the editor unchanged. Files are limited to 4 MiB and 30,000 field characters. Saved JSON contains personal information and is not encrypted. The builders do not automatically save drafts or include them in application backups.
+
+## Document preview controls
+
+The builders, Invoice Generator, PDF Editor, Sign PDF and PDF to Word share zoom controls. Zoom out and in show the current percentage. Fit page fits the selected sheet within the preview area, while Fit width permits vertical scrolling. Page navigation remains separate. Fit settings respond to the available space and selected page dimensions.
+
+Zoom changes the display only. Invoice downloads use the generated PDF, PDF Editor and Sign PDF retain document-relative placement, and PDF to Word conversion keeps its selected mode and DPI. PDF previews remain subject to existing rendering limits. Word previews can differ from the final document.
 
 ## Current local development additions
 

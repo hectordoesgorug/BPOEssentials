@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Award, BriefcaseBusiness, ChevronRight, FileDown, FileText, GraduationCap, Languages, LayoutList, ListChecks, Mail, Palette, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Trophy, UserRound, Wrench, ZoomIn, ZoomOut, Scan, Save, FolderOpen, MoveHorizontal, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Award, BriefcaseBusiness, ChevronRight, FileDown, FileText, GraduationCap, Languages, LayoutList, ListChecks, Mail, Palette, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Trophy, UserRound, Wrench, Save, FolderOpen, type LucideIcon } from "lucide-react";
+import { PreviewToolbar } from "./preview-toolbar";
 import { TextWorkspace } from "./text-workspace";
 import { Copy } from "./workbench";
 import { useToolReset } from "./batch4/use-tool-reset";
@@ -95,8 +96,10 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
   const [candidate,setCandidate]=useState("");
   const [zoom,setZoom]=useState<number|null>(null),[fitMode,setFitMode]=useState<"page"|"width"|"manual">("page");
   const [fit,setFit]=useState({page:60,width:60}),[workspaceHeight,setWorkspaceHeight]=useState(400);
+  const [paneHeight,setPaneHeight]=useState(320);
   const [pending,setPending]=useState<CareerDraft|null>(null);
   const preview=useRef<HTMLDivElement>(null),workspace=useRef<HTMLElement>(null),previewBar=useRef<HTMLDivElement>(null);
+  const panesRef=useRef<HTMLDivElement>(null),noteRef=useRef<HTMLParagraphElement>(null);
   const pages=useMemo(()=>layoutCareer(draft,letter,measure),[draft,letter,measure]);
   const samplePreview=mode==="Design"&&design==="Template";
   const samplePages=useMemo(()=>layoutCareer(sampleCareer(candidate||draft.template,letter),letter,measure),[candidate,draft.template,letter,measure]);
@@ -125,10 +128,14 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
       const top=node.getBoundingClientRect().top+window.scrollY;
       const main=node.closest("main");
       const bottom=main?parseFloat(getComputedStyle(main).paddingBottom)||0:0;
-      setWorkspaceHeight(Math.max(320,Math.floor(window.innerHeight-top-bottom-8)));
+      const available=Math.max(320,Math.floor(window.innerHeight-top-bottom-8));
+      setWorkspaceHeight(available);
+      const panes=panesRef.current,note=noteRef.current;
+      if(panes&&note)setPaneHeight(Math.max(240,Math.floor(available-(panes.getBoundingClientRect().top-node.getBoundingClientRect().top)-note.offsetHeight-24)));
     };
     const observer=new ResizeObserver(update);observer.observe(node);
     if(node.parentElement)observer.observe(node.parentElement);
+    if(noteRef.current)observer.observe(noteRef.current);
     window.addEventListener("resize",update);update();
     return ()=>{observer.disconnect();window.removeEventListener("resize",update);};
   },[]);
@@ -368,7 +375,7 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
     </>;
   }
   return <TextWorkspace id={id}>
-    <section ref={workspace} className={`workbench ${styles.workspace}`} style={{"--workspace-height":workspaceHeight+"px"} as CSSProperties}>
+    <section ref={workspace} className={`workbench ${styles.workspace}`} style={{"--workspace-height":workspaceHeight+"px","--pane-height":paneHeight+"px"} as CSSProperties}>
       <div className={styles.layout}>
         <div className={styles.toolbar}>
           <SegmentedTabs label="Document mode" options={["Write","Design"] as const} value={mode}
@@ -391,19 +398,15 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
         <div className={styles.mobileNav}>
           {(["Edit","Preview"] as const).map(p=><button key={p} type="button" aria-pressed={pane===p} onClick={()=>setPane(p)}>{p}</button>)}
         </div>
-        <div className={styles.panes}>
+        <div ref={panesRef} className={styles.panes}>
           <div id={id+"-editor"} className={styles.editor} data-pane={pane} role="tabpanel"
             aria-labelledby={id+"-mode-"+(mode==="Write"?0:1)}>
             {mode==="Write"?writeEditor():designEditor()}
           </div>
           <div id={id+"-canvas"} ref={preview} className={styles.preview} data-pane={pane} aria-label="Document canvas">
-            <div ref={previewBar} className={styles.previewToolbar}>
-              <button type="button" aria-label="Zoom out" disabled={currentZoom<=10} onClick={()=>{setZoom(Math.max(10,currentZoom-10));setFitMode("manual");}}><ZoomOut size={18}/></button>
-              <span aria-live="polite">{currentZoom}%</span>
-              <button type="button" aria-label="Zoom in" disabled={currentZoom>=200} onClick={()=>{setZoom(Math.min(200,Math.max(10,currentZoom)+10));setFitMode("manual");}}><ZoomIn size={18}/></button>
-              <button type="button" aria-pressed={fitMode==="page"} onClick={()=>{setZoom(null);setFitMode("page");}}><Scan size={17}/>Fit page</button>
-              <button type="button" aria-pressed={fitMode==="width"} onClick={()=>{setZoom(null);setFitMode("width");}}><MoveHorizontal size={17}/>Fit width</button>
-            </div>
+            <div className={styles.previewToolbar}><PreviewToolbar barRef={previewBar} zoom={currentZoom} mode={fitMode}
+              onZoom={delta=>{setZoom(Math.max(10,Math.min(200,currentZoom+delta)));setFitMode("manual");}}
+              onFit={mode=>{setZoom(null);setFitMode(mode);}}/></div>
             {samplePreview&&<p className="text-sm text-muted-foreground">Synthetic template preview · {candidate}</p>}
             {!samplePreview&&!hasContent&&<figure className={styles.page} style={{width:pages[0].width*scale}}>
               <div className={styles.paper}><svg className={styles.sheetSvg} viewBox={`0 0 ${pages[0].width} ${pages[0].height}`} role="img" aria-label="Empty document preview">
@@ -418,7 +421,7 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
             </figure>)}
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">Preview uses standard Helvetica metrics. Unsupported PDF characters may render approximately here. DOCX remains editable and pagination can vary by editor. PDF requires supported characters. Documents are limited to 30,000 characters.</p>
+        <p ref={noteRef} className="text-sm text-muted-foreground">Preview uses standard Helvetica metrics. Unsupported PDF characters may render approximately here. DOCX remains editable and pagination can vary by editor. PDF requires supported characters. Documents are limited to 30,000 characters.</p>
       </div>
       <dialog id={id+"-draft-confirm"} aria-labelledby={id+"-draft-confirm-title"} className={styles.dialog} onCancel={e=>{e.preventDefault();setPending(null);}}>
         <h2 id={id+"-draft-confirm-title"}>Replace current draft?</h2><p>Loading this file will replace all current document fields and settings.</p>

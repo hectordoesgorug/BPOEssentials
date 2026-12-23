@@ -10,6 +10,7 @@ import { decode, dispose, encode } from "@/lib/batch3/images";
 import { openPdf, pageChoices, pdfWork, placementTransform, rasterPage, renderPage, viewportSize, type PdfHandle } from "@/lib/batch3/pdf-client";
 import type { PageGroup, PdfLimits, Placement } from "@/lib/batch3/pdf-core";
 import type { PageViewport } from "pdfjs-dist";
+import { PreviewPage, PreviewWindow, usePreviewZoom } from "../preview-toolbar";
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { Segmented } from "../segmented";
 import { EmptyState } from "../empty-state";
@@ -206,6 +207,8 @@ export function PdfTools({mode}:{mode:Mode}){
   const [text,setText]=useState(""),[date,setDate]=useState(localDate);
   const [visuals,setVisuals]=useState<Visual[]>([]),[active,setActive]=useState(-1);
   const [box,setBox]=useState<PageGeometry>();
+  const previewSize=box?{width:box.viewport.width/box.viewport.scale,height:box.viewport.height/box.viewport.scale}:{width:612,height:792};
+  const previewZoom=usePreviewZoom(previewSize);
   const [partial,setPartial]=useState<string[]>([]),[pending,setPending]=useState<OutputFile>();
   const handles=useRef<PdfHandle[]>([]);
   const drawing=useRef<HTMLCanvasElement>(null);
@@ -424,11 +427,17 @@ export function PdfTools({mode}:{mode:Mode}){
         <button key={choice+":"+index} type="button" aria-label={"Preview page "+(index+1)} aria-pressed={index===page} onClick={()=>selectPage(index)}>
           <PdfCanvas handle={current.handle!} index={index} limits={limits} thumbnail/>{index+1}</button>)}
     </div>}
-    <div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"@[38rem]:col-start-2 @[38rem]:row-start-2")}>
+    {mode==="signature"?<div className="min-w-0 @[38rem]:col-start-2 @[38rem]:row-start-2">
+      <PreviewWindow controls={previewZoom} label="Signature preview"><PreviewPage size={previewSize} zoom={previewZoom.zoom}>
+        <div className="relative w-full bg-white [&_canvas]:h-auto [&_canvas]:w-full">
+          <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
+          {box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
+            active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
+        </div>
+      </PreviewPage></PreviewWindow>
+    </div>:<div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"@[38rem]:col-start-2 @[38rem]:row-start-2")}>
       <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
-      {mode==="signature"&&box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
-        active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
-    </div>
+    </div>}
     </div></div>
   </div>;
 

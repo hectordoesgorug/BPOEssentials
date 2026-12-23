@@ -1,5 +1,13 @@
 # Test plan
 
+## Document preview control verification
+
+The local baseline was `cbe74fcb132af89470b0da30bed8a5fdaa4278a1`. Hosted CI #149 was cancelled during Playwright and provides no completed hosted verification result.
+
+Focused Chromium passed 15 tests covering the taller career canvases, responsive navigation, zoom and fit states, keyboard activation, mixed PDF page dimensions and rotation, editor coordinates and undo/redo, signature placement, and unchanged invoice PDF and Word DOCX downloads after zooming. The full Chromium run passed 960 tests. Local ESLint, TypeScript, Vitest and the production build passed. Vitest passed 378 tests across 39 files. Chromium reported Node color-environment and PDF standard-font warnings.
+
+Local Chromium layouts were reviewed at 360, 768, 1,280, 1,700 and 1,920 CSS pixels in Light and Dark, with expanded and compact sidebars where available. Headless Edge at 200% zoom was also checked in both themes. No page-level horizontal overflow was observed. Physical touch devices, native Safari and screen-reader acceptance remain unverified.
+
 ## Document builder refinement verification
 
 At local baseline `bef7533e871aedaa7a0207ae24633773e72aca91`, ESLint, TypeScript and the production build passed. Vitest passed 378 tests across 39 files. Focused Chromium passed 66 tests and the final full Chromium run passed 945, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings. The baseline [hosted CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51329277463) passed before these local changes.

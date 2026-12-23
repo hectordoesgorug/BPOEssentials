@@ -13,6 +13,7 @@ import { HoursImport } from "./hours-import";
 import { SegmentedTabs } from "../segmented";
 import { useInvoiceDraft } from "./use-invoice-draft";
 import { logoLimit, type SavedInvoice } from "@/lib/invoice-draft";
+import { PreviewPage, PreviewWindow, usePreviewZoom, type PageSize } from "../preview-toolbar";
 
 const blankLine = ():InvoiceLine=>({description:"",quantity:"1",unitPrice:"0"});
 const smallPreview={input:0,total:0,pages:100,output:0,pixels:2e6,side:1600};
@@ -67,7 +68,8 @@ export function InvoiceGenerator(){
   const key=JSON.stringify(draft);
   const work=useRef<Promise<void>>(Promise.resolve());
   const canvas=useRef<HTMLCanvasElement>(null);
-  const [previewWidth,setPreviewWidth]=useState(0);
+  const [previewSize,setPreviewSize]=useState<PageSize>({width:612,height:792});
+  const previewZoom=usePreviewZoom(previewSize);
   const revision=useRef(0);
   const incomplete=!(fields.invoiceNumber.trim()&&issuer.name.trim()&&client.name.trim()&&fields.issueDate&&fields.dueDate&&items.every(item=>item.description.trim()));
   const required = [
@@ -122,26 +124,19 @@ export function InvoiceGenerator(){
   useEffect(()=>()=>{if(rendered)void rendered.pdf.close();},[rendered]);
   const valid=rendered?.key===key && rendered.logo===logo;
   useEffect(()=>{
-    const element=canvas.current;
-    if(!element)return;
-    const observer=new ResizeObserver(()=>setPreviewWidth(Math.floor(element.getBoundingClientRect().width)));
-    observer.observe(element);
-    setPreviewWidth(Math.floor(element.getBoundingClientRect().width));
-    return ()=>observer.disconnect();
-  },[valid]);
-  useEffect(()=>{
     const preview=canvas.current;
     if(!valid||!preview||!rendered)return;
     const ctrl=new AbortController();
     void import("@/lib/batch3/pdf-client").then(async({renderPage})=>{
       const target=await rendered.pdf.pdf.getPage(page);
       const base = target.getViewport({scale:1});
-      const width = previewWidth || base.width;
-      const scale = Math.min(width / base.width, Math.sqrt(smallPreview.pixels / (base.width * base.height)), smallPreview.side / Math.max(base.width, base.height));
+      if(ctrl.signal.aborted)return;
+      setPreviewSize({width:base.width,height:base.height});
+      const scale = Math.min(1.5, Math.sqrt(smallPreview.pixels / (base.width * base.height)), smallPreview.side / Math.max(base.width, base.height));
       await renderPage(target,preview,target.getViewport({scale}),smallPreview,ctrl.signal);
     }).catch(error=>{if(!ctrl.signal.aborted)setRenderError(error instanceof Error?error.message:"Preview failed.");});
     return ()=>{ctrl.abort();preview.width=0;preview.height=0;};
-  },[rendered,page,valid,previewWidth]);
+  },[rendered,page,valid]);
 
   function setLine(index:number,patch:Partial<InvoiceLine>){
     setItems(before=>before.map((item,i)=>i===index?{...item,...patch}:item));
@@ -253,7 +248,9 @@ export function InvoiceGenerator(){
         <span>Page {page} of {rendered.pdf.pdf.numPages}</span>
         <button disabled={page===rendered.pdf.pdf.numPages} onClick={()=>{setRenderError("");setPage(page+1);}}>Next page</button>
         <button className="primary" disabled={!!renderError} onClick={()=>downloadFile({name:"invoice-"+(draft.invoiceNumber.replace(/[^a-z0-9_-]/gi,"-")||"document")+".pdf",file:rendered.file})}>Download invoice</button>
-      </div><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="h-auto w-full max-w-full rounded border bg-white"/></>}
+      </div><PreviewWindow controls={previewZoom} label="Invoice preview">
+        <PreviewPage size={previewSize} zoom={previewZoom.zoom}><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="block h-full w-full bg-white"/></PreviewPage>
+      </PreviewWindow></>}
     </Panel>
   </div>;
 }
