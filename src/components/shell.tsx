@@ -233,7 +233,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               isToolPage && "@[1280px]:max-w-none @[1280px]:px-8",
             )}>
               <StorageNotice />
-              <div key={path + ":" + resetVersion}>{children}</div>
+              <div key={path + ":" + resetVersion} className={tool?.available ? `tool-category-panels ${categoryPresentation[tool.category].tone}` : undefined}>{children}</div>
             </main>
             <SiteFooter />
           </div>
