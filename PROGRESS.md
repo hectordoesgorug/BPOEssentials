@@ -1,10 +1,10 @@
 # Project progress
 
-## Pre-release stabilization
+## Version 0.6.0 release closure
 
-The accepted `develop` baseline is prepared as v0.6.0. It registers 61 tools and resources across 12 categories; production remains on published v0.5.0 with 44 utilities across 11 categories. The package version is 0.6.0. IndexedDB remains at version 5, preference schema 4 and backup format 4. Publication has not occurred.
+Version 0.6.0 is published from [`f2227e07328db6bc26d708c6892f7b42a33ce631`](https://github.com/hectordoesgorug/BPOEssentials/commit/f2227e07328db6bc26d708c6892f7b42a33ce631) through [PR #24](https://github.com/hectordoesgorug/BPOEssentials/pull/24). The production inventory is 61 tools and resources across 12 categories. The package version is 0.6.0; IndexedDB remains at version 5, preference schema 4 and backup format 4. See the [publication record](docs/DEPLOYMENT.md#version-060-publication).
 
-Local verification passed lint, type checking, 378 Vitest tests, the production build, 39 focused Chromium checks and all 1,032 Chromium regression tests. See the [stabilization verification record](docs/TEST_PLAN.md#pre-release-stabilization) for contrast, layout and acceptance limits.
+Main CI #162 passed with 378 Vitest and 1,032 Playwright tests. The [production acceptance record](docs/TEST_PLAN.md#v060-publication-verification) documents hosted smoke checks and remaining limitations.
 
 ## About, privacy and workspace controls
 
@@ -14,7 +14,7 @@ Date Calculator groups Clear with Mode. Meeting Planner places Clear beside day 
 
 ## Directory and navigation
 
-The prepared v0.6.0 build adds a searchable homepage banner, tool breadcrumbs, public route sharing, active navigation highlighting and a dedicated About page. Clear and Copy controls share presentation across workspaces. The inventory is 61 entries across 12 categories. Visual and platform limitations remain documented in the [test plan](docs/TEST_PLAN.md).
+Version 0.6.0 adds a searchable homepage banner, tool breadcrumbs, public route sharing, active navigation highlighting and a dedicated About page. Clear and Copy controls share presentation across workspaces. The inventory is 61 entries across 12 categories. Visual and platform limitations remain documented in the [test plan](docs/TEST_PLAN.md).
 
 ## Career resources interface refinements
 
@@ -22,11 +22,11 @@ Local changes add resource ribbons, responsive cards, individual interview guida
 
 ## Version 0.6.0 career resources
 
-The prepared build includes six Career & Resources entries in the 61-entry, 12-category directory. Reference datasets use no additional persistent storage. Résumé and cover letter drafts remain in memory in the same tab and are excluded from application backups; explicit JSON downloads are available.
+The published build includes six Career & Resources entries in the 61-entry, 12-category directory. Reference datasets use no additional persistent storage. Résumé and cover letter drafts remain in memory in the same tab and are excluded from application backups; explicit JSON downloads are available.
 
-The reference coverage and PDF character limitations are recorded in the [feature catalog](docs/FEATURE_CATALOG.md#career-and-resources). Local work has not been published.
+The reference coverage and PDF character limitations are recorded in the [feature catalog](docs/FEATURE_CATALOG.md#career-and-resources).
 
-## Current local development
+## v0.6.0 implementation details
 
 QA feedback fields keep stable table widths and support vertical resizing. Phone completion uses a compact prefix and copy control. Six utility names have changed while their IDs and routes remain stable.
 
@@ -309,20 +309,20 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Data storage and privacy | IndexedDB v5 with separate invoice drafts. Preference schema and backup format remain 4; backups accept formats 1–4 and exclude drafts and logos |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
-| Versioning | SemVer (DD010). v0.5.0 published December 21, 2026; v0.6.0 prepared locally and not published |
+| Versioning | SemVer (DD010). v0.5.0 published December 21, 2026; v0.6.0 published December 24, 2026 UTC |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | Prepared v0.6.0: 61 entries across 12 categories. Published v0.5.0: 44 utilities across eleven categories |
+| Tool registry | Published v0.6.0: 61 entries across 12 categories. v0.5.0: 44 utilities across eleven categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1–4 and v0.5.0 published. The accepted v0.6.0 build is prepared locally |
-| Automated tests/builds and CI | Accepted develop baseline CI #157 passed with 378 Vitest and 1,032 Playwright tests. The version/documentation revision requires fresh hosted CI |
-| Vercel setup and deployment | Production serves v0.5.0. Standard Protection and manual promotion remain enabled, with automatic domain assignment disabled |
-| Releases | Website, annotated tags and GitHub Releases published through 0.5.0. |
+| Application implementation | Batches 1–4 and v0.5.0 published; v0.6.0 published from the accepted baseline |
+| Automated tests/builds and CI | Main CI #162 passed with 378 Vitest and 1,032 Playwright tests; release history and timeout correction are recorded in the deployment and test plan |
+| Vercel setup and deployment | Production serves v0.6.0. Standard Protection and manual promotion remain enabled, with automatic domain assignment disabled; v0.5.0 recovery remains available |
+| Releases | Website, annotated tags and GitHub Releases published through v0.6.0. |
 
 ## Release preparation
 

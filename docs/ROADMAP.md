@@ -42,17 +42,17 @@ The production phone page references 1,721,529 uncompressed JavaScript bytes acr
 
 ## Version 0.6.0 development
 
-The accepted build is prepared as v0.6.0. It contains 61 registered entries across 12 categories, including all 17 additions since the published v0.5.0 release. The package version is 0.6.0; publication is pending. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature catalog](FEATURE_CATALOG.md#version-060-additions) and [verification record](TEST_PLAN.md#pre-release-stabilization).
+Version 0.6.0 is published with 61 registered entries across 12 categories, including all 17 additions since v0.5.0. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature catalog](FEATURE_CATALOG.md#version-060-additions) and [publication verification](TEST_PLAN.md#v060-publication-verification).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released; v0.6.0 prepared |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released; v0.6.0 published |
 | 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
 | 4 | Responsive layout, accessibility, interface refinement | Accepted through v0.6.0 within recorded limits |
 | 5 | Functional, calculation, privacy, security and browser verification | Accepted with version-specific limitations recorded in the test plan |
-| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.5.0 published; v0.6.0 prepared |
+| 6 | Release readiness, documentation and authorized production deployments | v0.6.0 published; see the [deployment record](DEPLOYMENT.md#version-060-publication) |
 | 7 | Ongoing maintenance and future feature evaluation | In progress |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -153,11 +153,11 @@ The release refines the shared workspace and selected existing tools. Invoice dr
 
 ## Version 0.6.0 — Accepted scope
 
-**Status:** Accepted and prepared locally on `develop`; not yet published. The 17 additions are:
+**Status:** Published in v0.6.0. The 17 additions are:
 
 | Category | Added tools and resources |
 | --- | --- |
-| Text and developer | Color Picker, Lorem Ipsum Generator, Markdown Editor, Stylized Text, Unit Converter, Shift Handoff Generator |
+| Text and developer | Color Picker, Lorem Ipsum Generator, Markdown Editor, Stylized Text, Unit Converter, EOD/Handover Generator |
 | Work, communication, image and file | Sales & Conversion Tracker, QA Scorecard, Phone Number Formatter, Add Caption, Encrypt/Decrypt File |
 | Career & Resources | Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder, Cover Letter Builder |
 
@@ -208,7 +208,7 @@ All fifteen approved additions are implemented in the development inventory of 4
 
 ## v0.5.0 workspace refinements
 
-Version 0.5.0 remains published with 44 utilities across 11 categories. Its later local refinements and the v0.6.0 additions are included in the prepared 61-entry, 12-category develop build. IndexedDB remains at version 5 and preference and backup formats remain at version 4.
+Version 0.5.0 remains available as the retained recovery deployment with 44 utilities across 11 categories. Its later refinements and the v0.6.0 additions are included in the published 61-entry, 12-category build. IndexedDB remains at version 5 and preference and backup formats remain at version 4.
 
 Local refinements add sequential PDF compression, image batch workspaces and a shared comparison slider. Image Converter adds output-only SVG and ICO. The inventory and storage contracts remain unchanged.
 

@@ -1,5 +1,13 @@
 # Test plan
 
+## v0.6.0 publication verification
+
+Hosted main CI [#162](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51617102057) passed on published revision `f2227e07328db6bc26d708c6892f7b42a33ce631`: 378 Vitest and 1,032 Playwright tests. CI #159 was cancelled at the former 15-minute `checks` job timeout. The job timeout was raised to 30 minutes in commit `7736a6561506d907391ef70ef27bf23676d3e4b9`; CI #160, PR #161 and main #162 subsequently passed. See the [deployment record](DEPLOYMENT.md#version-060-publication).
+
+The public production homepage returned HTTP 200. About displayed v0.6.0 and the directory showed 61 registered entries across 12 categories. Synthetic Word and Character Counter smoke checks passed (3 words and 21 characters). Sampled Playwright console and page inspection reported no errors. An anonymous request to a generated deployment URL redirected to Vercel SSO. These checks do not establish native Safari or Firefox behavior, physical-device or screen-reader acceptance, or DOCX pagination fidelity in every editor. Existing career builder and platform limitations remain documented below.
+
+The published build retains IndexedDB version 5, preference schema 4 and backup format 4. The v0.5.0 recovery deployment remains READY. Keep browser site data intact during rollback; builds predating IndexedDB 5 may not open current data. Invoice drafts and logos remain outside application backups, and career builder drafts remain in memory within the same tab unless explicitly downloaded as JSON.
+
 ## Pre-release stabilization
 
 The accepted baseline is `ff4889cafc2a6e64a26663bbfbed0e314b1f4055`. Hosted CI #157 passed with 378 Vitest and 1,032 Playwright tests. The version-and-documentation release-preparation revision reuses this evidence and requires the existing hosted CI gate; the full suites are not repeated locally solely for those changes.

@@ -223,7 +223,7 @@ Image-to-Text, PDF-to-Word Converter and PDF Editor use the shared two-activatio
 
 ## Invoice draft storage (IndexedDB 5)
 
-Version 0.5.0 opened IndexedDB version 5 with the existing five stores and a separate `invoiceDraft` store. The prepared v0.6.0 build retains that layout. The version 4 upgrade adds the store in the version-change transaction without changing existing records. Earlier supported upgrades create it alongside the other stores. Preference schema and backup format remain 4, with imports of formats 1–4.
+Version 0.5.0 opened IndexedDB version 5 with the existing five stores and a separate `invoiceDraft` store. The published v0.6.0 build retains that layout. The version 4 upgrade adds the store in the version-change transaction without changing existing records. Earlier supported upgrades create it alongside the other stores. Preference schema and backup format remain 4, with imports of formats 1–4.
 
 The invoice editor saves one draft and an optional PNG, JPEG or WebP logo of up to 5 MiB in the current browser profile. It validates field bounds before writing and uses a token to detect competing writes. Failed or conflicting saves retain the editor contents and display a warning. Reload to review a draft changed in another tab. Browser storage is not encrypted by the app.
 

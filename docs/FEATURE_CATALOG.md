@@ -49,7 +49,7 @@ Zoom changes the display only. Invoice downloads use the generated PDF, PDF Edit
 
 ## Version 0.6.0 additions
 
-The prepared v0.6.0 registry contains 61 entries across 12 categories. The published v0.5.0 inventory remains 44 utilities across eleven categories. Since v0.5.0, the registry adds six text/developer tools, five work, communication, image and file utilities, and six Career & Resources entries. These additions keep transient inputs and results in memory unless a documented save or export action is used.
+The published v0.6.0 registry contains 61 entries across 12 categories. The v0.5.0 recovery inventory contains 44 utilities across eleven categories. Since v0.5.0, the registry adds six text/developer tools, five work, communication, image and file utilities, and six Career & Resources entries. These additions keep transient inputs and results in memory unless a documented save or export action is used.
 
 Date Calculator, KPI Calculators, EOD/Handover Generator, Font Browser, QR Generator and Scanner, and JSON Formatter retain their existing routes and IDs. Search also recognizes their previous names.
 
@@ -262,4 +262,4 @@ The v0.4.0 registry contains 46 utilities across twelve categories. Image Utilit
 
 ## Current development inventory
 
-The prepared v0.6.0 registry contains 61 entries across 12 categories. The published v0.5.0 inventory contains 44 utilities across eleven categories. Caption Formatter and Hashtag Organizer remain retired, removing the Social Media category; legacy hashtag collections remain in IndexedDB and backup exports.
+The published v0.6.0 registry contains 61 entries across 12 categories. The v0.5.0 recovery inventory contains 44 utilities across eleven categories. Caption Formatter and Hashtag Organizer remain retired, removing the Social Media category; legacy hashtag collections remain in IndexedDB and backup exports.
