@@ -4,7 +4,7 @@
 
 A free, account-free browser toolkit for BPO professionals, virtual assistants, freelancers and remote workers.
 
-**[Open BPO Essentials](https://bpo-essentials.vercel.app/)** — the published site remains v0.5.0 with 44 utilities across eleven categories. The prepared v0.6.0 build registers 61 entries across 12 categories and is not yet published. See the [latest release](https://github.com/hectordoesgorug/BPOEssentials/releases/latest) and [changelog](CHANGELOG.md).
+**[Open BPO Essentials](https://bpo-essentials.vercel.app/)** — the published v0.6.0 site registers 61 tools and resources across 12 categories. See the [latest release](https://github.com/hectordoesgorug/BPOEssentials/releases/latest) and [changelog](CHANGELOG.md).
 
 ## Get started
 
@@ -41,7 +41,7 @@ Preferences, favorites, visit history, saved notes, checklists, custom templates
 - **Clear All Data** removes saved application records and resets preferences after confirmation. Tool-specific Reset also requires confirmation for saved data.
 - Wait for pending saves to finish before closing or reloading. If saving fails, keep the tab open and copy or download the draft.
 
-The prepared v0.6.0 build retains IndexedDB version 5, preference schema 4 and backup format 4, and reads backup formats 1–4. Export a backup and close older tabs before upgrading. Older versions may not open the upgraded database or restore the newer backup. Preserve site data if rolling back; use a compatible build for recovery.
+Version 0.6.0 retains IndexedDB version 5, preference schema 4 and backup format 4, and reads backup formats 1–4. Export a backup and close older tabs before upgrading. Older versions may not open the upgraded database or restore the newer backup. Preserve site data if rolling back; use a compatible build for recovery.
 
 The invoice draft and logo remain in a separate local IndexedDB store, are not encrypted by the app and are excluded from backups. Download any invoice PDF you need to keep. Restoring a backup leaves the draft untouched, while Clear All Data removes it. Career builder drafts remain in memory within the same tab, are excluded from backups and require an explicit JSON download to retain after leaving the application.
 

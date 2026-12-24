@@ -2,9 +2,11 @@
 
 ## 0.6.0
 
+[Version 0.6.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.6.0) was published on December 24, 2026 at 16:34:50 UTC (December 25 at 00:34:50 PHT). It contains 61 tools and resources across 12 categories. See the [deployment record](docs/DEPLOYMENT.md#version-060-publication).
+
 ### New tools and resources
 
-- Add Color Picker, Shift Handoff Generator, Lorem Ipsum Generator, Markdown Editor, Stylized Text and Unit Converter.
+- Add Color Picker, EOD/Handover Generator, Lorem Ipsum Generator, Markdown Editor, Stylized Text and Unit Converter.
 - Add Sales & Conversion Tracker, QA Scorecard, Phone Number Formatter, Add Caption and Encrypt/Decrypt File.
 - Add Career & Resources with Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder and Cover Letter Builder.
 

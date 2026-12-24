@@ -1,10 +1,22 @@
 # Deployment
 
-**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.5.0. Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
+**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.6.0 (61 tools and resources across 12 categories). Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
 
-## Version 0.6.0 release preparation
+## Version 0.6.0 publication
 
-The accepted `develop` baseline `ff4889cafc2a6e64a26663bbfbed0e314b1f4055` is prepared locally as version 0.6.0 with 61 registered entries across 12 categories. Hosted CI #157 passed on that baseline. The release-preparation changes are limited to version metadata and documentation; they require fresh hosted CI under the current workflow. No v0.6.0 tag or GitHub Release exists, and production remains on the v0.5.0 deployment below. Publication and promotion are not part of this preparation.
+| Publication record | Value |
+| --- | --- |
+| Integration | [PR #24](https://github.com/hectordoesgorug/BPOEssentials/pull/24) merged the release. |
+| Published revision | [`f2227e07328db6bc26d708c6892f7b42a33ce631`](https://github.com/hectordoesgorug/BPOEssentials/commit/f2227e07328db6bc26d708c6892f7b42a33ce631) |
+| Production deployment | [`dpl_DsWAemieFyPj7vTSKDUmuZ3W2D99`](https://vercel.com/hectordoesgorug/bpo-essentials/DsWAemieFyPj7vTSKDUmuZ3W2D99), promoted December 24, 2026 at 16:21:54.993 UTC (December 25 at 00:21:54.993 PHT) |
+| Recovery deployment | [`dpl_EfjpiTHPpnnMbeWPqdzA4jLGNgXr`](https://vercel.com/hectordoesgorug/bpo-essentials/EfjpiTHPpnnMbeWPqdzA4jLGNgXr), retained READY as v0.5.0 |
+| Annotated tag | `v0.6.0`, tag object `931ae44ff85b666f9aebb6f00a09143d056929df`, resolves to the published revision above |
+| [GitHub Release v0.6.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.6.0) | ID `496360301`, published December 24, 2026 at 16:34:50 UTC (December 25 at 00:34:50 PHT) |
+| [Main CI #162](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51617102057) | Passed: 378 Vitest and 1,032 Playwright tests |
+
+CI #159 was cancelled after the `checks` job reached its 15-minute timeout. The workflow timeout was corrected from 15 to 30 minutes in [commit `7736a6561506d907391ef70ef27bf23676d3e4b9`](https://github.com/hectordoesgorug/BPOEssentials/commit/7736a6561506d907391ef70ef27bf23676d3e4b9); the required check, test steps, step timeouts and safeguards were preserved. Subsequent development CI #160, PR CI #161 and main CI #162 passed.
+
+The public production smoke check returned HTTP 200, displayed v0.6.0 and the 61-entry, 12-category directory, and processed synthetic Word and Character Counter inputs. No sampled Playwright console or page errors were observed. Anonymous access to a generated deployment URL redirected to Vercel SSO. See [publication verification](TEST_PLAN.md#v060-publication-verification) for scope and limitations. IndexedDB 5, preference schema 4 and backup format 4 remain unchanged.
 
 ## Version 0.5.0 publication
 
