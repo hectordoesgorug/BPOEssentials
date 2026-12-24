@@ -4,6 +4,12 @@ This log records accepted design decisions, alternatives, rationale and conseque
 
 **Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
 
+## DD142-A — Career draft retention within a tab
+
+Refine DD139-A to retain independent résumé and cover letter drafts in application memory while navigating between pages in the same document, including browser history navigation. Track changes to document fields, section order, visibility and applied design settings against the last loaded or explicitly prepared draft file. Use the native browser departure warning while either draft has unsaved changes. A new or clean draft, preview zoom and editor navigation do not require a warning. Native warnings depend on browser support and interaction and cannot protect against crashes, forced termination or every mobile lifecycle event.
+
+Loading a valid draft or preparing a draft download establishes a clean baseline. File preparation does not confirm that the browser saved the file to disk. Confirmed tool Reset clears only the selected builder; Design Reset preserves document content. Cancelled or invalid replacement leaves the draft intact. Keep both drafts outside persistent browser storage and application backups.
+
 ## DD141-A — Immediate note deletion and checklist cleanup
 
 Only two actions bypass confirmation. Delete note removes the selected saved note. Clear in a checklist removes its completed one-off tasks and keeps unfinished tasks, recurring tasks and other lists. Both act on the first activation without an undo step. Keep revision and generation checks, report failed writes and preserve records on failure.

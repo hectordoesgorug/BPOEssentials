@@ -5,19 +5,22 @@ export function integer(raw: string, min: number, max: number) {
   if (!/^[+-]?\d+$/.test(raw) || value < min || value > max) throw Error("Enter a whole number from " + min + " to " + max + ".");
   return value;
 }
-function date(raw: string) {
-  if (!/^(19|20|21)\d\d-\d\d-\d\d$/.test(raw)) throw Error("Use dates in 1900–2199.");
+function date(raw: string, rangeMessage = "Use dates in 1900–2199.") {
+  if (!/^(19|20|21)\d\d-\d\d-\d\d$/.test(raw)) throw Error(rangeMessage);
   return wall(raw);
 }
 export function dates(mode: string, start: string, end: string, amount: string, inclusive: boolean, excluded: number[], raw: string) {
-  const from = date(start);
+  if (!start) throw Error("Enter a start date.");
+  const rangeMessage = "Use dates between 1900 and 2199.";
+  const from = date(start, rangeMessage);
+  if (mode === "Date Difference" && !end) throw Error("Enter an end date.");
   const entries = raw.split(/[\s,]+/).filter(Boolean);
   if (entries.length > 1000 || excluded.length === 7) throw Error("Use up to 1,000 holidays and leave at least one working day.");
-  const holidays = new Set(entries.map(date));
+  const holidays = new Set(entries.map(value => date(value, rangeMessage)));
   const work = (n: number) => !holidays.has(n) && !excluded.includes(new Date(n).getUTCDay() || 7);
   let calendar = 0, working = 0, to = from;
   if (mode === "Date Difference") {
-    to = date(end);
+    to = date(end, rangeMessage);
     if (to < from) throw Error("End date cannot precede the start.");
     calendar = (to - from) / day + Number(inclusive);
     for (let i = 0; i < calendar; i++) working += Number(work(from + i * day));

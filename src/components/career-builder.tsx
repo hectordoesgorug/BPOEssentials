@@ -12,6 +12,7 @@ import {
   emptyEntry, dateLabel, type Contact, type Entry, type CareerDraft, type Measure, type Sheet
 } from "@/lib/career-documents";
 import { draftFileLimit, hasCareerChanges, parseCareerDraft, serializeCareerDraft } from "@/lib/career-drafts";
+import { useCareerSession } from "./career-session";
 import styles from "./career-builder.module.css";
 
 const fallback:Measure=(text,size)=>Array.from(text).length*size*.58;
@@ -85,7 +86,7 @@ function MiniTemplate({template,letter,measure}:{template:string;letter:boolean;
 }
 export default function CareerBuilder({letter=false}:{letter?:boolean}) {
   const id=letter?"cover-letter-builder":"resume-builder";
-  const [draft,setDraft]=useState(()=>emptyCareer(letter));
+  const {draft,setDraft,unsaved,establishBaseline}=useCareerSession(letter);
   const [measure,setMeasure]=useState<Measure>(()=>fallback);
   const [fontReady,setFontReady]=useState(false);
   const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
@@ -98,6 +99,7 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
   const [fit,setFit]=useState({page:60,width:60}),[workspaceHeight,setWorkspaceHeight]=useState(400);
   const [paneHeight,setPaneHeight]=useState(320);
   const [pending,setPending]=useState<CareerDraft|null>(null);
+  const loadRequest=useRef(0),currentDraft=useRef(draft);
   const preview=useRef<HTMLDivElement>(null),workspace=useRef<HTMLElement>(null),previewBar=useRef<HTMLDivElement>(null);
   const panesRef=useRef<HTMLDivElement>(null),noteRef=useRef<HTMLParagraphElement>(null);
   const pages=useMemo(()=>layoutCareer(draft,letter,measure),[draft,letter,measure]);
@@ -111,9 +113,12 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
   const currentZoom=fitMode==="manual"?(zoom??60):fit[fitMode];
   const scale=currentZoom/100*96/72;
   useToolReset(id,()=>{
-    setDraft(emptyCareer(letter));setStatus("");setMode("Write");setPane("Edit");setSection("");setEntry(null);
+    loadRequest.current++;
+    establishBaseline(emptyCareer(letter));setStatus("");setMode("Write");setPane("Edit");setSection("");setEntry(null);
     setDesign("");setCandidate("");setZoom(null);setFitMode("page");setPending(null);
   });
+  useEffect(()=>{currentDraft.current=draft;},[draft]);
+  useEffect(()=>()=>{loadRequest.current++;},[]);
   useEffect(()=>{
     let active=true;
     void pdfFonts().then(({regular,bold})=>{
@@ -207,20 +212,22 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
       const blob=new Blob([serializeCareerDraft(draft,letter)],{type:"application/json"});
       const url=URL.createObjectURL(blob),a=document.createElement("a");
       a.href=url;a.download=(letter?"cover-letter":"resume")+"-draft.json";a.click();
-      window.setTimeout(()=>URL.revokeObjectURL(url),30000);setStatus("Draft file prepared.");
+      window.setTimeout(()=>URL.revokeObjectURL(url),30000);establishBaseline(draft);setStatus("Draft file prepared.");
     }catch(e){setStatus(e instanceof Error?e.message:"Could not save the draft.");}
   }
   function applyDraft(next:CareerDraft){
-    setDraft(next);setPending(null);setMode("Write");setPane("Edit");setSection("");setEntry(null);
+    establishBaseline(next);setPending(null);setMode("Write");setPane("Edit");setSection("");setEntry(null);
     setDesign("");setCandidate("");setZoom(null);setFitMode("page");setStatus("Draft loaded.");
   }
   async function loadDraft(file?:File){
     if(!file)return;
+    const request=++loadRequest.current;
     try{
       if(file.size>draftFileLimit)throw new Error("Draft file exceeds 4 MiB.");
       const next=parseCareerDraft(await file.text(),letter);
-      if(hasCareerChanges(draft,letter))setPending(next);else applyDraft(next);
-    }catch(e){setStatus(e instanceof Error?e.message:"Could not read the draft.");}
+      if(request!==loadRequest.current)return;
+      if(hasCareerChanges(currentDraft.current,letter))setPending(next);else applyDraft(next);
+    }catch(e){if(request===loadRequest.current)setStatus(e instanceof Error?e.message:"Could not read the draft.");}
   }
   function contactEditor(){
     return contactFields.map(([key,label])=><label key={key}>{label}{key==="additional"?" (optional)":""}
@@ -392,7 +399,7 @@ export default function CareerBuilder({letter=false}:{letter?:boolean}) {
           <input id={id+"-draft-file"} type="file" accept=".json,application/json" hidden onChange={e=>{
             const file=e.target.files?.[0];e.target.value="";void loadDraft(file);
           }}/>
-          <small>Draft JSON contains personal information and is not encrypted.</small>
+          <small>{unsaved?"Unsaved changes. ":""}Drafts stay in this tab until reload or closure. Use Save Draft to keep a file. Draft JSON is not encrypted.</small>
         </div>
         {(validation||status)&&<p className="text-sm text-muted-foreground" role="status">{status||validation}</p>}
         <div className={styles.mobileNav}>

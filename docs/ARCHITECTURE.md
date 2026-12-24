@@ -2,7 +2,7 @@
 
 ## Career resources and documents
 
-The shared registry supplies navigation and search for the six career pages. Reference pages filter typed, bundled data in the browser. The builders share a document model and pagination logic for preview and PDF export. DOCX export creates editable paragraphs and delegates pagination to the editor. PDF export uses standard fonts and reports unsupported characters. Neither builder writes drafts to storage.
+The shared registry supplies navigation and search for the six career pages. Reference pages filter typed, bundled data in the browser. The builders share a document model and pagination logic for preview and PDF export. DOCX export creates editable paragraphs and delegates pagination to the editor. PDF export uses standard fonts and reports unsupported characters. A provider at the application frame owns the two independent draft and baseline pairs across client navigation. It attaches a native departure handler only while at least one draft differs from its baseline. Neither builder writes drafts to storage.
 
 **Status:** Version 0.2.0 adds ten tools and saved records to the original nine utilities.
 

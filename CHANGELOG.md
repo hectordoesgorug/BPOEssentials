@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Retain independent résumé and cover letter drafts across internal navigation and request a browser departure warning for unsaved changes.
+- Prevent copying or downloading stale random-number results after changing generation settings. Improve missing date validation and the Case Converter description.
+- Keep primary workbench controls legible on hover in both themes.
+
 - Redesign About with category links, email contact options and a Settings shortcut. Add Privacy and a shared footer.
 - Align Date Calculator and Meeting Planner actions. Delete the selected note and clear completed one-off tasks immediately, without confirmation or undo.
 - Add panel-specific Clear actions and title-based note downloads. Show missing QA feedback, compact shortcut filters and PDF controls, and compare image sizes per file.

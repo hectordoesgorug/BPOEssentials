@@ -29,7 +29,7 @@ export const tools: readonly Tool[] = [
   {
     id: "case-converter",
     name: "Case Converter",
-    description: "Convert text to nine capitalization and identifier formats.",
+    description: "Convert text between capitalization and identifier formats.",
     category: "Text Utilities",
     route: "/tools/case-converter",
     icon: CaseSensitive,

@@ -1,5 +1,19 @@
 # Test plan
 
+## Pre-release stabilization
+
+Exercise both career builders with synthetic drafts, including sidebar and homepage navigation, browser history, independent resets, design changes, explicit draft preparation, invalid and cancelled imports, native departure cancellation, accepted reload and storage and backup exclusion. Check PDF and DOCX exports. The native warning depends on browser behavior and cannot guarantee recovery after forced termination.
+
+Verify that each Random Number Generator setting marks previous results stale and disables exports until successful generation. Check missing and out-of-range Date Calculator inputs in all three modes, and the Case Converter registry description. Measure enabled primary workbench text contrast in normal, hover, active and keyboard-focused states, including explicit Light and Dark and System appearance under both schemes. Inspect the affected screens at desktop, tablet and mobile widths.
+
+The baseline reproduced draft loss, stale exports, unreadable primary-button hover text, the obsolete case description and the missing-date range error. [CI #156](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51567743416) passed on `3b56377bc796b8037d0b14825374bfd5d700b1e7` before the stabilization changes.
+
+Local ESLint, TypeScript, 378 Vitest tests across 39 files and the production build passed. The initial 13 focused desktop tests recorded one Date Calculator locator failure because it matched both the end-date field and inclusive-end checkbox. After scoping the locator to the field and expanding the checks, all 39 focused Chromium tests passed across desktop, tablet and mobile.
+
+The full Chromium run (`npm run test:e2e -- --workers=2 --reporter=dot`) passed all 1,032 tests in 15.5 minutes, with no failures or skips. PDF.js emitted standard-font-data warnings during the run. The Markdown link validator checked 425 links without errors, and `git diff --check` passed.
+
+Representative computed primary-button contrast was 14.99:1 in Light and 16.94:1 in Dark at rest and with keyboard focus. Hover and active contrast measured 9.33:1 in Light and 12.56:1 in Dark. Enabled controls exceeded the 4.5:1 threshold for normal text. The focused suite also checked the disabled appearance and keyboard focus outline. Chromium layout review covered 96 combinations of 12 routes, both color schemes and four viewports (360, 768, 1,440 and 960 CSS pixels, the latter at device scale 2 to approximate 200% zoom). An isolated headless Edge profile additionally checked all 12 route entry layouts in both color schemes at actual 200% browser zoom (948 CSS pixels and device pixel ratio 2). No page-level horizontal overflow was observed. Physical devices, manual screen readers, Firefox and Safari remain unverified.
+
 ## About, privacy and immediate actions
 
 Local ESLint, TypeScript, the production build and 378 Vitest tests across 39 files passed. Chromium passed 60 focused checks, six additional record isolation and print checks, and all 1,008 tests in the full two-worker run with no skips.

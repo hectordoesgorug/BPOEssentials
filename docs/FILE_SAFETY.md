@@ -30,6 +30,7 @@ See [image limits](BATCH_3_SPEC.md#image-admission-and-output-dd075-dd081-dd087d
 Version 0.5.0 uses IndexedDB 5, preference schema 4 and backup format 4. Preferences, custom templates, checklists, notes and hashtag collections share a 10 MiB serialized payload budget; browser quota can be lower. Data is tied to the site's origin and browser profile and is not encrypted by the application. Version 0.5.0 adds a [separate invoice draft](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
 
 - Export backup downloads a dated JSON file containing validated saved application data, excluding temporary inputs, active timers, unsaved drafts and generated results. Keep backups private.
+- Résumé and cover letter drafts remain in memory across internal navigation in the same tab. Save Draft prepares an unencrypted JSON file for explicit download. Application backups exclude both drafts. Native departure warnings depend on the browser and cannot guarantee recovery after closure, termination or a crash.
 - Import accepts supported formats 1–4, validates a local file up to 12 MiB, then requires confirmation before full atomic replacement. There is no merge.
 - Invalid, unsupported, blocked or failed migrations and writes must preserve existing records. Keep an unsaved draft available for copying or downloading if a save fails.
 - Clear Recently Used removes only visit history. Clear All Data resets saved application records and preferences after confirmation; downloaded files are not removed.

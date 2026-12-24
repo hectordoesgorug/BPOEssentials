@@ -410,7 +410,8 @@ body:has(dialog[open]) { overflow: hidden; }
       @apply min-h-11 max-w-full rounded-lg border border-control px-3 py-2 text-sm font-medium enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50;
     }
     & button[aria-pressed=true] { @apply border-accent bg-selected text-accent; }
-    & button.primary { @apply bg-foreground text-background enabled:hover:opacity-85; }
+    & button.primary { @apply bg-foreground text-background; }
+    & button.primary:enabled:hover { background: color-mix(in srgb, var(--foreground) 85%, var(--surface)); }
     & .actions { @apply flex flex-wrap items-center gap-2; }
     & .fields { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
     & .summary { @apply rounded-xl bg-selected p-4 leading-relaxed whitespace-pre-wrap tabular-nums; }

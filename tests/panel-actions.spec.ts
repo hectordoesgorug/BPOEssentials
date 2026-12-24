@@ -11,6 +11,28 @@ async function open(page: Page, id: string) {
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const image = "tests/fixtures/batch3/alpha.png";
 
+test("date calculator distinguishes required dates from out-of-range dates", async ({ page }) => {
+  await open(page, "date-working-days-calculator");
+  const start = page.getByLabel("Start date", { exact: true }), end = page.getByLabel("End date", { exact: true });
+  const calculate = button(page, "Calculate"), error = page.locator("main").getByRole("alert");
+  await calculate.click(); await expect(error).toHaveText("Enter a start date.");
+  await start.fill("2026-01-01");
+  await calculate.click(); await expect(error).toHaveText("Enter an end date.");
+  await end.fill("2200-01-01");
+  await calculate.click(); await expect(error).toHaveText("Use dates between 1900 and 2199.");
+  await end.fill("2026-01-02");
+  await calculate.click(); await expect(page.locator("output")).toContainText("2026-01-02");
+  for (const mode of ["Add/Subtract Calendar Days", "Add/Subtract Working Days"]) {
+    await page.getByRole("radio", { name: mode }).check();
+    await button(page, "Clear inputs").click();
+    await calculate.click(); await expect(error).toHaveText("Enter a start date.");
+    await start.fill("1899-12-31");
+    await calculate.click(); await expect(error).toHaveText("Use dates between 1900 and 2199.");
+    await start.fill("2026-01-01");
+    await calculate.click(); await expect(page.locator("output")).toContainText("2026-01-02");
+  }
+});
+
 test("date and planner clear only temporary inputs", async ({ page }) => {
   await open(page, "date-working-days-calculator");
   const mode = page.getByRole("radio", { name: "Add/Subtract Working Days" });

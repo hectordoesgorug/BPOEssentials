@@ -11,6 +11,7 @@ export default function Privacy() {
         <h2>Working in your browser</h2>
         <p>BPO Essentials is free to use without an account. The tools process your files and inputs in your browser. The app does not upload them for processing or collect usage analytics or telemetry.</p>
         <p className="mt-2">Most inputs and results are temporary. Download or copy anything you need before leaving a tool. Downloads remain wherever you save them.</p>
+        <p className="mt-2">Résumé and cover letter drafts remain in this tab across internal navigation. Save Draft to keep a file before reloading or closing the tab. The browser may warn about unsaved changes, but warnings cannot prevent every loss of temporary work. Career drafts are excluded from backups.</p>
       </section>
       <section>
         <h2>Saved data on this device</h2>

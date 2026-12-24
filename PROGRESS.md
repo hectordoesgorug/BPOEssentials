@@ -1,5 +1,11 @@
 # Project progress
 
+## Pre-release stabilization
+
+Local development addresses career draft loss during internal navigation, stale random-number exports, primary workbench button contrast, the Case Converter description and Date Calculator validation. The draft lifecycle follows [DD142-A](docs/DESIGN_DECISIONS.md#dd142-a--career-draft-retention-within-a-tab). The package remains at 0.5.0 and the storage and backup formats are unchanged. Release preparation remains pending.
+
+Local verification passed lint, type checking, 378 Vitest tests, the production build, 39 focused Chromium checks and all 1,032 Chromium regression tests. See the [stabilization verification record](docs/TEST_PLAN.md#pre-release-stabilization) for contrast, layout and acceptance limits.
+
 ## About, privacy and workspace controls
 
 About lists the registered categories and offers three email subjects. Privacy explains local processing, storage, backups, device access and hosting. The footer links to Privacy and the Contact section of About. Settings links to About.

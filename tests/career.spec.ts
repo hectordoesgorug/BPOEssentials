@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { emptyCareer } from "../src/lib/career-documents";
 import { serializeCareerDraft } from "../src/lib/career-drafts";
+import { readFile } from "node:fs/promises";
+import { ready } from "./storage";
 
 const pages=[["job-search","Job Search"],["on-the-job","On the Job"],["learning-certificates","Learning & Certificates"],["suggested-reading","Suggested Reading"],["resume-builder","Résumé Builder"],["cover-letter-builder","Cover Letter Builder"]] as const;
 
@@ -245,6 +247,104 @@ test("draft files validate before replacement and never persist automatically",a
   await input.setInputFiles(file);await button("Replace draft").click();
   await button(/^Sender/).click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("Imported Name");
   await page.reload();await button(/^Sender/).click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("");
+});
+
+for (const letter of [false,true]) test(`${letter?"cover letter":"résumé"} retains its own draft and guards departure`,async({page})=>{
+  const route=letter?"cover-letter-builder":"resume-builder", other=letter?"resume-builder":"cover-letter-builder";
+  const section=letter?/^Sender/:/^Personal details/, otherSection=letter?/^Personal details/:/^Sender/;
+  const marker=letter?"Synthetic letter session":"Synthetic resume session";
+  const button=(name:RegExp|string)=>page.getByRole("button",{name,exact:typeof name==="string"});
+  const name=page.getByLabel("Name",{exact:true});
+  const guarded=()=>page.evaluate(()=>!window.dispatchEvent(new Event("beforeunload",{cancelable:true})));
+  const sidebar=async(name:string,route:string)=>{
+    const open=button("Open navigation");if(await open.isVisible())await open.click();
+    await page.getByRole("navigation",{name:"Main"}).getByRole("link",{name,exact:true}).click();
+    await page.waitForURL("**/tools/"+route);
+  };
+  await page.goto("/tools/"+route);await ready(page);
+  await expect.poll(guarded).toBe(false);
+  if(await button("Preview").isVisible())await button("Preview").click();
+  await button("Zoom in").click();await expect.poll(guarded).toBe(false);
+  await page.getByRole("tab",{name:"Design"}).click();await button(/^Page/).click();
+  await page.getByLabel("Paper",{exact:true}).selectOption("US Letter");await expect.poll(guarded).toBe(true);
+  await page.getByLabel("Paper",{exact:true}).selectOption("A4");await expect.poll(guarded).toBe(false);
+  await button("Design groups").click();await page.getByRole("tab",{name:"Write"}).click();
+  await button(section).click();await name.fill(marker);
+  await expect.poll(guarded).toBe(true);
+  await page.getByRole("tab",{name:"Design"}).click();await button(/^Page/).click();
+  await page.getByLabel("Paper",{exact:true}).selectOption("US Letter");
+  if(!letter){
+    await button("Design groups").click();await button(/^Layout/).click();
+    await page.getByRole("checkbox",{name:"Professional summary"}).uncheck();await button("Move Work experience up").click();
+  }
+  await sidebar(letter?"Résumé Builder":"Cover Letter Builder",other);
+  await button(otherSection).click();await expect(name).toHaveValue("");await name.fill("Independent draft");
+  await page.goBack();await page.waitForURL("**/tools/"+route);
+  await button(section).click();await expect(name).toHaveValue(marker);
+  await page.getByRole("tab",{name:"Design"}).click();await button(/^Page/).click();
+  await expect(page.getByLabel("Paper",{exact:true})).toHaveValue("US Letter");
+  if(!letter){
+    await button("Design groups").click();await button(/^Layout/).click();
+    await expect(page.getByRole("checkbox",{name:"Professional summary"})).not.toBeChecked();
+    await expect(button("Move Work experience up")).toBeDisabled();
+  }
+  await page.goForward();await page.waitForURL("**/tools/"+other);
+  await button(otherSection).click();await expect(name).toHaveValue("Independent draft");
+  await button("Reset").click();await button("Confirm Reset").click();
+  await button(otherSection).click();await expect(name).toHaveValue("");
+  await sidebar(letter?"Cover Letter Builder":"Résumé Builder",route);
+  await button(section).click();await expect(name).toHaveValue(marker);
+  await page.getByRole("navigation",{name:"Breadcrumb"}).getByRole("link",{name:"Home"}).click();
+  await page.waitForURL("**/");
+  await page.getByRole("searchbox").fill("Word and Character Counter");
+  await page.locator(".category-tool-link").first().click();await page.waitForURL("**/tools/word-character-counter");
+  await page.goBack();await page.waitForURL("**/");await page.goBack();await page.waitForURL("**/tools/"+route);
+  await button(section).click();await expect(name).toHaveValue(marker);
+  await page.getByRole("tab",{name:"Design"}).click();await button("Reset design").click();
+  await button(/^Page/).click();await expect(page.getByLabel("Paper",{exact:true})).toHaveValue("A4");
+  await page.getByRole("tab",{name:"Write"}).click();if(!await name.isVisible())await button(section).click();await expect(name).toHaveValue(marker);
+  const saved=page.waitForEvent("download");await button("Save Draft").click();
+  expect((await saved).suggestedFilename()).toBe(letter?"cover-letter-draft.json":"resume-draft.json");
+  await expect.poll(guarded).toBe(false);
+  await name.fill(marker+" edited");await expect.poll(guarded).toBe(true);
+  const departing=page.waitForEvent("dialog");
+  await page.evaluate(()=>setTimeout(()=>location.reload(),0));
+  const dialog=await departing;expect(dialog.type()).toBe("beforeunload");await dialog.dismiss();
+  await expect(name).toHaveValue(marker+" edited");
+  const input=page.locator('input[type="file"]');
+  await input.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{")});
+  await expect(page.getByText(/not valid JSON/)).toBeVisible();await expect.poll(guarded).toBe(true);
+  const incoming=emptyCareer(letter);incoming.name=marker;incoming.contact.email="synthetic@example.test";
+  incoming.summary="Synthetic summary";incoming.opening="Synthetic opening";incoming.closing="Thank you";
+  incoming.salutation="Dear team,";incoming.signoff="Regards";incoming.recipient="Example team";incoming.position="Example role";
+  const file={name:"draft.json",mimeType:"application/json",buffer:Buffer.from(serializeCareerDraft(incoming,letter))};
+  await input.setInputFiles(file);await button("Cancel").click();
+  await expect(name).toHaveValue(marker+" edited");await expect.poll(guarded).toBe(true);
+  await input.setInputFiles(file);await button("Replace draft").click();
+  await expect.poll(guarded).toBe(false);await button(section).click();await expect(name).toHaveValue(marker);
+  await name.fill(marker+" edited");await name.fill(marker);await expect.poll(guarded).toBe(false);
+  for(const format of ["PDF","DOCX"]){
+    const downloaded=page.waitForEvent("download");await button("Export "+format).click();
+    const bytes=await readFile(await (await downloaded).path());
+    expect(bytes.subarray(0,format==="PDF"?4:2).toString()).toBe(format==="PDF"?"%PDF":"PK");
+  }
+  await name.fill(marker+" final");
+  const stored=await page.evaluate(async()=>{
+    const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open("bpo-essentials");request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
+    const stores=Array.from(db.objectStoreNames),tx=db.transaction(stores);
+    const data=await Promise.all(stores.map(store=>new Promise<unknown[]>((resolve,reject)=>{const request=tx.objectStore(store).getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);})));
+    db.close();return JSON.stringify([data,Object.entries(localStorage),Object.entries(sessionStorage),location.href]);
+  });
+  expect(stored).not.toContain(marker);expect(stored).not.toContain("Independent draft");
+  await page.getByRole("link",{name:"Settings",exact:true}).filter({visible:true}).first().click();await page.waitForURL("**/settings");
+  const backup=page.waitForEvent("download");await button("Export backup").click();
+  expect(await readFile(await (await backup).path(),"utf8")).not.toContain(marker);
+  await page.goBack();await page.waitForURL("**/tools/"+route);
+  await button(section).click();await expect(name).toHaveValue(marker+" final");
+  const accepted=page.waitForEvent("dialog");const navigation=page.waitForEvent("framenavigated");
+  await page.evaluate(()=>setTimeout(()=>location.reload(),0));
+  await (await accepted).accept();await navigation;
+  await button(section).click();await expect(name).toHaveValue("");await expect.poll(guarded).toBe(false);
 });
 
 test("template sample cards retain their document height",async({page})=>{

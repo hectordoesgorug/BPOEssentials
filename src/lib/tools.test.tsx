@@ -72,7 +72,7 @@ test("populated sections render accessible links only for matching tools", () =>
   expect(result).toContain("Case Converter");
   expect(result).toContain("Add Case Converter to favorites");
   expect(result.indexOf("</a>")).toBeLessThan(result.indexOf("<button"));
-  expect(result).toContain("Convert text to nine capitalization and identifier formats.");
+  expect(result).toContain("Convert text between capitalization and identifier formats.");
   expect(result).not.toContain("World Clock");
   expect(render("missing")).toContain("No matching tools");
 });

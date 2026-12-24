@@ -11,10 +11,11 @@ export function NumberGenerator() {
   const [min, setMin] = useState("1"), [max, setMax] = useState("100"), [count, setCount] = useState("5");
   const [mode, setMode] = useState("Integer"), [places, setPlaces] = useState("2"), [unique, setUnique] = useState(false), [sort, setSort] = useState<"None" | "Ascending" | "Descending">("None");
   const [values, setValues] = useState<string[]>([]), [status, setStatus] = useState("");
-  function clear() { setStatus(""); }
+  const [stale, setStale] = useState(false);
+  function clear() { setStatus(""); setStale(values.length > 0); }
   function generate() {
-    clear();
-    try { setValues(generateNumbers(min, max, mode === "Integer" ? 0 : Number(places), Number(count), unique, sort)); setStatus("Generated."); }
+    setStatus("");
+    try { setValues(generateNumbers(min, max, mode === "Integer" ? 0 : Number(places), Number(count), unique, sort)); setStale(false); setStatus("Generated."); }
     catch (e) { setStatus(message(e) + (values.length ? " Previous results retained." : "")); }
   }
   return <>
@@ -33,7 +34,8 @@ export function NumberGenerator() {
       <p role="status">{status}</p>
     </Panel>
     {values.length > 0 && <Panel title="Results"><div aria-label="Generated numbers" className={"grid max-h-80 gap-2 overflow-auto rounded-xl border border-accent bg-selected p-4 text-accent " + (values.length === 1 ? "text-center text-5xl font-bold" : "grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] text-xl font-bold")}>{values.map((value, i) => <span key={i} className="break-all tabular-nums">{value}</span>)}</div>
-      <div className="flex flex-wrap gap-2"><CopyButton value={values.join("\n")} /><button className={button} onClick={() => download("random-numbers.txt", values.join("\n"), "text/plain")}>Download TXT</button></div>
+      {stale && <p role="status">Previous results. Generate again to copy or download.</p>}
+      <div className="flex flex-wrap gap-2"><CopyButton value={stale ? "" : values.join("\n")} /><button className={button} disabled={stale} onClick={() => download("random-numbers.txt", values.join("\n"), "text/plain")}>Download TXT</button></div>
     </Panel>}
   </>;
 }
