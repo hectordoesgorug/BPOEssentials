@@ -1,36 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
-- Retain independent résumé and cover letter drafts across internal navigation and request a browser departure warning for unsaved changes.
-- Prevent copying or downloading stale random-number results after changing generation settings. Improve missing date validation and the Case Converter description.
-- Keep primary workbench controls legible on hover in both themes.
+### New tools and resources
 
-- Redesign About with category links, email contact options and a Settings shortcut. Add Privacy and a shared footer.
-- Align Date Calculator and Meeting Planner actions. Delete the selected note and clear completed one-off tasks immediately, without confirmation or undo.
-- Add panel-specific Clear actions and title-based note downloads. Show missing QA feedback, compact shortcut filters and PDF controls, and compare image sizes per file.
+- Add Color Picker, Shift Handoff Generator, Lorem Ipsum Generator, Markdown Editor, Stylized Text and Unit Converter.
+- Add Sales & Conversion Tracker, QA Scorecard, Phone Number Formatter, Add Caption and Encrypt/Decrypt File.
+- Add Career & Resources with Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder and Cover Letter Builder.
 
-- Add a searchable homepage banner, category breadcrumbs, active sidebar highlighting and public tool links. Move project and license details to About and align Clear and Copy controls.
+### Existing tools and interface
 
-- Stabilize QA columns and feedback fields, compact phone completion controls, and update six utility names and sidebar labels.
+- Extend Notes formatting and refine invoice layout, QA scoring and reports, sales exports, phone completion, image captions, encryption controls and tool-specific Clear descriptions.
+- Add Career & Resources references, résumé and cover letter editing and design controls, PDF and DOCX exports, and in-tab draft retention with unsaved-change departure warnings.
+- Add searchable homepage navigation, breadcrumbs, active sidebar highlighting, public tool links, category links, About, Privacy, Contact options and a shared footer.
+- Refine workbench controls, document previews, shortcut filters, date validation, random-number result validity, and responsive layouts.
 
-- Compact QA rows, require audit details and failed-metric feedback, and color-code report statuses.
-- Add searchable NANP geographic labels and validated international number completion.
-- Describe tool-specific Clear actions on hover and keyboard focus.
-
-- Use category-weighted binary QA scoring with feedback and structured reports.
-- Date sales exports and format PDF and DOCX results as tables.
-- Add local NANP geographic prefix lookup and standardize the caption preview.
-
-- Refine sales quotas and row editing, scorecard validation and report exports, phone layouts and country search.
-- Add independently positioned custom captions and standardize encryption file selection and password controls.
-
-- Add local sales tracking, an editable QA scorecard, image captions and authenticated file and text encryption.
-- Add Phone Number Formatter with full numbering metadata and country calling codes. Geographic area coverage remains unavailable.
-
-- Add Markdown Editor, Stylized Text, Lorem Ipsum Generator, Color Picker, Unit Converter and the shift handoff generator.
-- Extend Notes formatting and place the invoice form before its preview.
-- Refine Markdown editing, Unicode style selection, color palettes, unit conversion and the shift handoff preview. Add email-format copying and browser printing for handoff notes.
+Phone Number Formatter uses the package's numbering metadata for number validation and formatting. Its bundled geographic labels cover only a subset of NANP prefixes; descriptions may be broader than a city and are not complete area-code coverage.
 
 ## 0.5.0
 

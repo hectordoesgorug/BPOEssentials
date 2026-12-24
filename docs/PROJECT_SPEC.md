@@ -4,9 +4,9 @@
 
 The development directory includes four searchable reference pages and two local document builders. Reference data is bundled and updated manually. The builders use temporary inputs, live previews and local exports. They do not provide AI writing, network processing or persistent drafts. See the [feature catalog](FEATURE_CATALOG.md#career-and-resources) for coverage and export limits.
 
-## Previous local utility scope
+## Prepared v0.6.0 utility scope
 
-The development directory includes Sales & Conversion Tracker, QA Scorecard, Add Caption, Encrypt/Decrypt File and Phone Number Formatter. Work & Billing places the scorecard after KPI Calculators and the tracker before Invoice Generator. The tools retain temporary state only. Package version 0.5.0 and storage schemas remain unchanged. See the [feature catalog](FEATURE_CATALOG.md#current-local-development-additions) and [file safety](FILE_SAFETY.md#local-encryption-format).
+The prepared v0.6.0 development directory contains 61 entries across 12 categories, including 17 additions since published v0.5.0. Work & Billing places the QA Scorecard after KPI Calculators and Sales & Conversion Tracker before Invoice Generator. Tool inputs and generated results remain temporary unless a documented save or export action is used. IndexedDB remains at version 5, preference schema 4 and backup format 4. See the [feature catalog](FEATURE_CATALOG.md#version-060-additions) and [file safety](FILE_SAFETY.md#local-encryption-format).
 
 Phone Number Formatter provides country calling codes and numbering-pattern validation. The pinned English NANP dataset supports local prefix descriptions and country-specific area selection where the numbering metadata establishes an association. See the [coverage and provenance](ROADMAP.md#geographic-area-data-feasibility).
 

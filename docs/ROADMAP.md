@@ -42,17 +42,17 @@ The production phone page references 1,721,529 uncompressed JavaScript bytes acr
 
 ## Version 0.6.0 development
 
-The first approved batch adds six utilities, expands Notes formatting and changes invoice layout. Local implementation and verification precede release preparation. Other candidates remain outside this batch. See the [current contracts](FEATURE_CATALOG.md#version-060-development).
+The accepted build is prepared as v0.6.0. It contains 61 registered entries across 12 categories, including all 17 additions since the published v0.5.0 release. The package version is 0.6.0; publication is pending. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature catalog](FEATURE_CATALOG.md#version-060-additions) and [verification record](TEST_PLAN.md#pre-release-stabilization).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released; v0.6.0 prepared |
 | 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
-| 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
-| 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
-| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.4.1 published |
+| 4 | Responsive layout, accessibility, interface refinement | Accepted through v0.6.0 within recorded limits |
+| 5 | Functional, calculation, privacy, security and browser verification | Accepted with version-specific limitations recorded in the test plan |
+| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.5.0 published; v0.6.0 prepared |
 | 7 | Ongoing maintenance and future feature evaluation | In progress |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -151,22 +151,19 @@ The Word Counter mockup served as a design reference for the workspace refinemen
 
 The release refines the shared workspace and selected existing tools. Invoice drafts use separate local storage. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for backup and recovery limits.
 
-## Version 0.6.0 — Feature batch planning
+## Version 0.6.0 — Accepted scope
 
-**Status:** Proposed final feature batch for the pre-1.0 series. Priorities guide specification; they do not commit features to shipping.
+**Status:** Accepted and prepared locally on `develop`; not yet published. The 17 additions are:
 
-| Priority | Category | Candidate and scope |
-| --- | --- | --- |
-| High | Communication | **Phone Number Formatter:** format numbers, look up country and area codes, and explain how to dial from a selected origin. |
-| High | Productivity | **Sales & Conversion Tracker:** record counts and calculate conversion rates with an explicit denominator such as calls or leads. |
-| High | Productivity | **QA & Call/Chat Audit Scorecard:** weighted criteria, not-applicable handling, and a separate critical-fail rule. |
-| Medium | Communication | **End-of-Day & Shift Handoff Generator:** copy-ready summaries of completed work, open items, blockers, and next actions. |
-| Medium | Developer | **Unit Converter:** common unit families and clear conversions, without network requests once loaded. |
-| Medium | File | **File Encrypt/Decrypt:** evaluate password-based, on-device processing that never overwrites the original file. Document format limits and the absence of password recovery. |
+| Category | Added tools and resources |
+| --- | --- |
+| Text and developer | Color Picker, Lorem Ipsum Generator, Markdown Editor, Stylized Text, Unit Converter, Shift Handoff Generator |
+| Work, communication, image and file | Sales & Conversion Tracker, QA Scorecard, Phone Number Formatter, Add Caption, Encrypt/Decrypt File |
+| Career & Resources | Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder, Cover Letter Builder |
 
 ### Career & Resources
 
-High-priority proposed category for BPO agents, virtual assistants, and freelancers. Prefer a curated reference collection over accounts or a crowdsourced directory.
+Career & Resources is a curated reference collection for BPO agents, virtual assistants, and freelancers; it does not use accounts or a crowdsourced directory.
 
 - **Résumé and cover letter builder:** generate output from user-entered details, with on-device processing and no automatic saving by default.
 - **Job search:** job-site directory and common interview questions.
@@ -178,11 +175,9 @@ High-priority proposed category for BPO agents, virtual assistants, and freelanc
 
 Review the [catalog](FEATURE_CATALOG.md) and [earlier feasibility decisions](DESIGN_DECISIONS.md#dd097-a--defer-background-removal). Prototype **Background Remover** against fine edges, product photos, and complex backgrounds. Evaluate **Internet Speed Test** only after identifying a measurement endpoint, expected bandwidth use, and the privacy implications of network requests. Neither is a release requirement until feasibility is verified. Grammar Checker remains deferred; Website Palette Extractor remains discarded, and Salary and Pay Calculator remains outside the standalone backlog.
 
-### Polish and pre-release acceptance
+### Prepared acceptance and remaining limits
 
-After feature freeze, polish About, Install guidance, and small visual details, then complete a scoped cleanup and presentation review of the repository. Install guidance does not imply PWA or offline support; that scope remains separate.
-
-Run the final planned minor-release audit on the exact release candidate. Require full CI and tool-by-tool manual acceptance, including representative real desktop and mobile browsers, keyboard and assistive-technology workflows, data persistence and recovery, and file integrity and failure handling. Record unverified cases explicitly and complete go/no-go review before publication.
+Hosted CI #157 passed on the accepted baseline, with 378 Vitest and 1,032 Playwright tests. The documented checks include stabilization, responsive layouts and synthetic data boundaries. Native Safari, physical-device behavior, manual screen-reader acceptance and some document-application fidelity remain unverified; see the [test plan](TEST_PLAN.md#pre-release-stabilization). The release-preparation revision still requires the repository's hosted CI gate before publication.
 
 ## Post-v0.3.0 — CI optimization
 
@@ -213,7 +208,7 @@ All fifteen approved additions are implemented in the development inventory of 4
 
 ## v0.5.0 workspace refinements
 
-The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The active inventory contains 44 tools across 11 categories after retirement of the Social Media tools. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Version 0.5.0 is published. The proposed v0.6.0 feature batch requires separate approval.
+Version 0.5.0 remains published with 44 utilities across 11 categories. Its later local refinements and the v0.6.0 additions are included in the prepared 61-entry, 12-category develop build. IndexedDB remains at version 5 and preference and backup formats remain at version 4.
 
 Local refinements add sequential PDF compression, image batch workspaces and a shared comparison slider. Image Converter adds output-only SVG and ICO. The inventory and storage contracts remain unchanged.
 

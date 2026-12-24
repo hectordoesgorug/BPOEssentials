@@ -2,6 +2,10 @@
 
 **Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.5.0. Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
 
+## Version 0.6.0 release preparation
+
+The accepted `develop` baseline `ff4889cafc2a6e64a26663bbfbed0e314b1f4055` is prepared locally as version 0.6.0 with 61 registered entries across 12 categories. Hosted CI #157 passed on that baseline. The release-preparation changes are limited to version metadata and documentation; they require fresh hosted CI under the current workflow. No v0.6.0 tag or GitHub Release exists, and production remains on the v0.5.0 deployment below. Publication and promotion are not part of this preparation.
+
 ## Version 0.5.0 publication
 
 | Publication record | Value |

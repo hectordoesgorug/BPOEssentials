@@ -2,7 +2,7 @@
 
 ## Pre-release stabilization
 
-Local development addresses career draft loss during internal navigation, stale random-number exports, primary workbench button contrast, the Case Converter description and Date Calculator validation. The draft lifecycle follows [DD142-A](docs/DESIGN_DECISIONS.md#dd142-a--career-draft-retention-within-a-tab). The package remains at 0.5.0 and the storage and backup formats are unchanged. Release preparation remains pending.
+The accepted `develop` baseline is prepared as v0.6.0. It registers 61 tools and resources across 12 categories; production remains on published v0.5.0 with 44 utilities across 11 categories. The package version is 0.6.0. IndexedDB remains at version 5, preference schema 4 and backup format 4. Publication has not occurred.
 
 Local verification passed lint, type checking, 378 Vitest tests, the production build, 39 focused Chromium checks and all 1,032 Chromium regression tests. See the [stabilization verification record](docs/TEST_PLAN.md#pre-release-stabilization) for contrast, layout and acceptance limits.
 
@@ -14,7 +14,7 @@ Date Calculator groups Clear with Mode. Meeting Planner places Clear beside day 
 
 ## Directory and navigation
 
-Local development adds a searchable homepage banner, tool breadcrumbs, public route sharing, active navigation highlighting and a dedicated About page. Clear and Copy controls share presentation across workspaces. The inventory remains 61 entries across 12 categories. Version 0.5.0 and storage formats are unchanged. Visual approval remains pending.
+The prepared v0.6.0 build adds a searchable homepage banner, tool breadcrumbs, public route sharing, active navigation highlighting and a dedicated About page. Clear and Copy controls share presentation across workspaces. The inventory is 61 entries across 12 categories. Visual and platform limitations remain documented in the [test plan](docs/TEST_PLAN.md).
 
 ## Career resources interface refinements
 
@@ -22,7 +22,7 @@ Local changes add resource ribbons, responsive cards, individual interview guida
 
 ## Version 0.6.0 career resources
 
-Local development includes six Career & Resources entries, bringing the directory to 61 entries across 12 categories. The package remains at 0.5.0. The reference datasets and document drafts use no additional persistent storage. IndexedDB remains at version 5, with preference schema 4 and backup format 4.
+The prepared build includes six Career & Resources entries in the 61-entry, 12-category directory. Reference datasets use no additional persistent storage. Résumé and cover letter drafts remain in memory in the same tab and are excluded from application backups; explicit JSON downloads are available.
 
 The reference coverage and PDF character limitations are recorded in the [feature catalog](docs/FEATURE_CATALOG.md#career-and-resources). Local work has not been published.
 
@@ -32,11 +32,11 @@ QA feedback fields keep stable table widths and support vertical resizing. Phone
 
 QA exports now require audit details and failed-metric feedback. Phone Finder supports searchable geographic labels and validated number completion. Tool-specific Clear controls describe what they remove and retain. The development inventory and storage versions remain unchanged.
 
-Five additional utilities bring the development inventory to 55. Sales exports, category-based QA scoring, Add Caption preview and phone geography have local refinements. The approved NANP prefix data is bundled with limited coverage. Version 0.5.0 and the published 44-utility inventory remain unchanged. IndexedDB remains at 5, with preference and backup schemas at 4. See the [roadmap](docs/ROADMAP.md#geographic-area-data-feasibility) for data provenance and [file safety](docs/FILE_SAFETY.md#local-encryption-format) for encryption limits.
+At this intermediate checkpoint, five additional utilities brought the development inventory to 55. Sales exports, category-based QA scoring, Add Caption preview and phone geography received local refinements. The approved NANP prefix data has limited coverage. The published v0.5.0 inventory remained 44 utilities. IndexedDB remained at 5, with preference and backup schemas at 4. See the [roadmap](docs/ROADMAP.md#geographic-area-data-feasibility) for data provenance and [file safety](docs/FILE_SAFETY.md#local-encryption-format) for encryption limits.
 
 ## Version 0.6.0 development
 
-The first feature batch adds six temporary browser-local utilities and extends Notes formatting and invoice layout. The development inventory contains 50 utilities across 11 categories. The package remains at 0.5.0. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature contracts](docs/FEATURE_CATALOG.md#version-060-development) for scope and limitations.
+At the first feature-batch checkpoint, six temporary browser-local utilities were added and Notes formatting and invoice layout were extended. That checkpoint contained 50 utilities across 11 categories and still used package version 0.5.0. The accepted v0.6.0 build now contains 61 entries across 12 categories. IndexedDB 5, preference schema 4 and backup format 4 remain unchanged. See the [feature contracts](docs/FEATURE_CATALOG.md#version-060-development) for scope and limitations.
 
 ## Version 0.5.0 published
 
@@ -309,18 +309,18 @@ The local candidate also includes theme-aware template and clock accents, aligne
 | Data storage and privacy | IndexedDB v5 with separate invoice drafts. Preference schema and backup format remain 4; backups accept formats 1–4 and exclude drafts and logos |
 | Visual identity | Owner visual acceptance passed |
 | License | MIT (DD009) |
-| Versioning | SemVer (DD010). Version 0.5.0 published December 21, 2026 UTC |
+| Versioning | SemVer (DD010). v0.5.0 published December 21, 2026; v0.6.0 prepared locally and not published |
 | PWA support | Deferred (DD011) |
 | Application analytics | Excluded initially (DD012) |
-| Tool registry | 44 public utilities across eleven categories in 0.5.0 |
+| Tool registry | Prepared v0.6.0: 61 entries across 12 categories. Published v0.5.0: 44 utilities across eleven categories |
 | Backup and restore | Versioned JSON export and confirmed full replacement implemented (DD014) |
 | Browser compatibility | Windows automation recorded (DD015). Android visual review accepted for Batch 2. Native macOS and iOS Safari untested |
 | Homepage | Standard directory (DD016) |
 | Tool search | Keyword-based registry filtering (DD017) |
 | Processing | Tool-dependent triggers (DD018) |
 | Batch 1 tool specifications | 9 of 9 scoped in detail (DD019–DD027); technical conventions subject to implementation review |
-| Application implementation | Batches 1–3 and Holiday Calendar released. Batch 4 complete, with M20 accepted under DD131-B and M21 publication complete |
-| Automated tests/builds and CI | [v0.5.0 main CI](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/50709225931) passed. See the [publication verification](docs/TEST_PLAN.md#v050-publication-verification) |
+| Application implementation | Batches 1–4 and v0.5.0 published. The accepted v0.6.0 build is prepared locally |
+| Automated tests/builds and CI | Accepted develop baseline CI #157 passed with 378 Vitest and 1,032 Playwright tests. The version/documentation revision requires fresh hosted CI |
 | Vercel setup and deployment | Production serves v0.5.0. Standard Protection and manual promotion remain enabled, with automatic domain assignment disabled |
 | Releases | Website, annotated tags and GitHub Releases published through 0.5.0. |
 

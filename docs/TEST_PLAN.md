@@ -2,6 +2,8 @@
 
 ## Pre-release stabilization
 
+The accepted baseline is `ff4889cafc2a6e64a26663bbfbed0e314b1f4055`. Hosted CI #157 passed with 378 Vitest and 1,032 Playwright tests. The version-and-documentation release-preparation revision reuses this evidence and requires the existing hosted CI gate; the full suites are not repeated locally solely for those changes.
+
 Exercise both career builders with synthetic drafts, including sidebar and homepage navigation, browser history, independent resets, design changes, explicit draft preparation, invalid and cancelled imports, native departure cancellation, accepted reload and storage and backup exclusion. Check PDF and DOCX exports. The native warning depends on browser behavior and cannot guarantee recovery after forced termination.
 
 Verify that each Random Number Generator setting marks previous results stale and disables exports until successful generation. Check missing and out-of-range Date Calculator inputs in all three modes, and the Case Converter registry description. Measure enabled primary workbench text contrast in normal, hover, active and keyboard-focused states, including explicit Light and Dark and System appearance under both schemes. Inspect the affected screens at desktop, tablet and mobile widths.

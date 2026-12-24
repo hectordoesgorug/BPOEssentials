@@ -201,3 +201,7 @@ Container queries adapt tool panels to their available space. The shared media p
 Notes use the same safe formatter in the editor preview and read-only view. PDF compression results sit below the controls, and PDF-to-Word navigation is centered over the source preview. Font Browser and Bulk File Renamer use the centered 64rem shell cap. Image analysis places its source and results in responsive columns.
 
 The active registry omits Caption Formatter and Hashtag Organizer. Preference loading and backup import remove only those two IDs from favorites and recents after validation. The hashtagCollections store remains in IndexedDB 5 and backup format 4. QR payloads are generated locally and remain transient.
+
+## Version 0.6.0 application scope
+
+The prepared build registers 61 tools and resources across 12 categories. It adds local sales and QA utilities, phone formatting with partial bundled NANP geographic labels, image captions, file and text encryption, six text and developer utilities, and six Career & Resources entries. Résumé and cover letter drafts remain in memory in the same tab; they are not written to IndexedDB or included in application backups. The v0.6.0 build retains IndexedDB 5, preference schema 4 and backup format 4. Application version surfaces derive from `package.json`.

@@ -47,9 +47,9 @@ Invoice Generator places its labeled download icon in the preview header. Page n
 
 Zoom changes the display only. Invoice downloads use the generated PDF, PDF Editor and Sign PDF retain document-relative placement, and PDF to Word conversion keeps its selected mode and DPI. PDF previews remain subject to existing rendering limits. Word previews can differ from the final document.
 
-## Current local development additions
+## Version 0.6.0 additions
 
-The preceding development checkpoint contained 55 utilities across eleven categories. The published v0.5.0 inventory remains 44. Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption is under Image Utilities, Encrypt/Decrypt File under File Utilities and Phone Number Formatter under Communication. All five keep inputs and results in memory.
+The prepared v0.6.0 registry contains 61 entries across 12 categories. The published v0.5.0 inventory remains 44 utilities across eleven categories. Since v0.5.0, the registry adds six text/developer tools, five work, communication, image and file utilities, and six Career & Resources entries. These additions keep transient inputs and results in memory unless a documented save or export action is used.
 
 Date Calculator, KPI Calculators, EOD/Handover Generator, Font Browser, QR Generator and Scanner, and JSON Formatter retain their existing routes and IDs. Search also recognizes their previous names.
 
@@ -59,7 +59,7 @@ QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (2
 
 Save Form validates category weights and definitions. Clear removes audit details, outcomes and feedback while retaining the definition and passing rate. Reports include the local audit date at download time, category results and metric feedback. The metric breakdown and assessment use labeled, colored statuses. PDF and DOCX filenames use the contact ID or QA-Scorecard when empty. Reports repeat table headings across pages. PDF export renders pages as images and stops with an error above 40 pages.
 
-Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility). Search geographic labels by city, region or code. A label can describe part of an area code. The finder shows the calling prefix beside the subscriber or national-number field and copies validated E.164 numbers. A separate copy action beside the prefix copies the calling code.
+Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses the package numbering metadata for number validation and formatting and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility) for partial geographic labels. Search geographic labels by city, region or code. A label can describe part of an area code. The finder shows the calling prefix beside the subscriber or national-number field and copies validated E.164 numbers. A separate copy action beside the prefix copies the calling code. The bundled geographic mapping is not complete NANP coverage.
 
 ## Workspace controls
 
@@ -120,7 +120,7 @@ Clear buttons expose the following descriptions on hover and keyboard focus. Sha
 
 ## Version 0.6.0 development
 
-The directory contains 50 utilities across 11 categories. The additions are ordered as follows within their categories.
+At the first v0.6.0 batch checkpoint, the directory contained 50 utilities across 11 categories. The additions at that checkpoint were ordered as follows within their categories.
 
 | Category | Position |
 | --- | --- |
@@ -262,4 +262,4 @@ The v0.4.0 registry contains 46 utilities across twelve categories. Image Utilit
 
 ## Current development inventory
 
-The active registry contains 44 utilities across eleven categories. Caption Formatter and Hashtag Organizer are retired, removing the Social Media category. The published inventory above remains unchanged. Legacy hashtag collections remain in IndexedDB and backup exports.
+The prepared v0.6.0 registry contains 61 entries across 12 categories. The published v0.5.0 inventory contains 44 utilities across eleven categories. Caption Formatter and Hashtag Organizer remain retired, removing the Social Media category; legacy hashtag collections remain in IndexedDB and backup exports.

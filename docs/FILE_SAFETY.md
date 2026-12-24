@@ -27,7 +27,7 @@ See [image limits](BATCH_3_SPEC.md#image-admission-and-output-dd075-dd081-dd087d
 
 ## Storage and backups
 
-Version 0.5.0 uses IndexedDB 5, preference schema 4 and backup format 4. Preferences, custom templates, checklists, notes and hashtag collections share a 10 MiB serialized payload budget; browser quota can be lower. Data is tied to the site's origin and browser profile and is not encrypted by the application. Version 0.5.0 adds a [separate invoice draft](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
+The prepared v0.6.0 build retains IndexedDB 5, preference schema 4 and backup format 4, introduced or established by earlier releases. Preferences, custom templates, checklists, notes and hashtag collections share a 10 MiB serialized payload budget; browser quota can be lower. Data is tied to the site's origin and browser profile and is not encrypted by the application. Version 0.5.0 added a [separate invoice draft](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5).
 
 - Export backup downloads a dated JSON file containing validated saved application data, excluding temporary inputs, active timers, unsaved drafts and generated results. Keep backups private.
 - Résumé and cover letter drafts remain in memory across internal navigation in the same tab. Save Draft prepares an unencrypted JSON file for explicit download. Application backups exclude both drafts. Native departure warnings depend on the browser and cannot guarantee recovery after closure, termination or a crash.
