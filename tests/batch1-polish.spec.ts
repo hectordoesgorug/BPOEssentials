@@ -113,6 +113,8 @@ test("handoff retains both pages and prints only the current report",async({page
   expect(await page.evaluate(()=>(window as Window & {printed?:boolean}).printed)).toBe(true);
   await page.emulateMedia({media:"print"});
   await expect(page.locator(".handoff-print")).toBeVisible();
+  await expect(page.locator("footer")).toBeHidden();
+  await expect(page.locator(".handoff-print footer")).toHaveCount(0);
   await expect(page.getByRole("banner")).toBeHidden();
   if(browserName==="chromium"){
     const pdf=await PDFDocument.load(await page.pdf({preferCSSPageSize:true}));

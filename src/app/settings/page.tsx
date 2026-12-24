@@ -1,4 +1,6 @@
 import { LocalData } from "@/components/local-data";
+import { Info } from "lucide-react";
+import Link from "next/link";
 import { ThemePicker } from "@/components/theme";
 
 export const metadata = { title: "Settings" };
@@ -14,6 +16,9 @@ export default function Settings() {
         <ThemePicker />
       </section>
       <LocalData />
+      <Link className="data-action mt-5 hover:bg-hover" href="/about">
+        <Info size={18} aria-hidden /> About BPO Essentials
+      </Link>
     </>
   );
 }

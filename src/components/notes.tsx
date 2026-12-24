@@ -1,7 +1,6 @@
 "use client";
 import { createContext, useContext, useRef, useState, useEffect, useLayoutEffect, useEffectEvent, type ReactNode } from "react";
 import { numbered, portableName } from "@/lib/batch3/files";
-import { useRecordConfirmation } from "./use-record-confirmation";
 import { fresh, type Note } from "@/lib/records";
 import { countText } from "@/lib/text";
 import { usePreferences } from "./preferences";
@@ -120,9 +119,8 @@ export function Notes() {
       sort === "createdAt" ? Date.parse(b.createdAt) - Date.parse(a.createdAt) : Date.parse(b.updatedAt) - Date.parse(a.updatedAt)) || a.id.localeCompare(b.id));
   const counts = countText(note?.body ?? "");
   const durable = snapshot?.status === "ready";
-  const deletion = useRecordConfirmation(draft ? undefined : note, snapshot?.generation);
   async function remove(item: Note) {
-    if (deletion.activate() && await save({ action: "record", store: "notes", item, remove: true, generation: snapshot?.generation ?? 0 })) close();
+    if (await save({ action: "record", store: "notes", item, remove: true, generation: snapshot?.generation ?? 0 })) close();
   }
   return <>
     <p className="page-intro">Notes and backups are private workplace data. This app does not encrypt them. Avoid confidential client details on shared devices.</p>
@@ -171,12 +169,10 @@ export function Notes() {
               try { await navigator.clipboard.writeText(note.body); setCopyMessage("Copied"); }
               catch { setCopyMessage("Copy blocked. Select the note and copy manually."); }
             }}><CopyIcon size={20} aria-hidden /></button>
-            <button type="button" className={deletion.armed ? "text-error bg-error/10" : "icon-button text-error"}
-              title={deletion.armed ? "Confirm Delete" : "Delete note"} aria-label={deletion.armed ? "Confirm Delete" : "Delete note"}
-              disabled={!!draft || !durable || !!pending} onBlur={deletion.cancel} onClick={() => void remove(note)}>
-              {deletion.armed ? "Confirm Delete" : <Trash2 size={20} aria-hidden />}
+            <button type="button" className="icon-button text-error" title="Delete note" aria-label="Delete note"
+              disabled={!!draft || !durable || !!pending} onClick={() => void remove(note)}>
+              <Trash2 size={20} aria-hidden />
             </button>
-            <span className="sr-only" role="status">{deletion.armed && "Activate again within five seconds to delete this note. Escape cancels."}</span>
           </div>
         </div>
         {!editing && !draft ? <>

@@ -1,8 +1,10 @@
 # Project progress
 
-## Workspace controls
+## About, privacy and workspace controls
 
-Local changes refine twelve tools. Panel actions preserve saved settings, and Notes and Daily Checklist confirm destructive actions in place. The [feature catalog](docs/FEATURE_CATALOG.md#clear-controls) lists what each Clear action removes. The inventory, routes, storage formats and version are unchanged.
+About lists the registered categories and offers three email subjects. Privacy explains local processing, storage, backups, device access and hosting. The footer links to Privacy and the Contact section of About. Settings links to About.
+
+Date Calculator groups Clear with Mode. Meeting Planner places Clear beside day navigation. Deleting the selected note and clearing completed one-off tasks now take effect immediately. Other confirmation rules remain in place. The [feature catalog](docs/FEATURE_CATALOG.md#clear-controls) lists what each Clear action removes. The new /privacy page leaves tool routes, inventory, storage formats and version unchanged.
 
 ## Directory and navigation
 

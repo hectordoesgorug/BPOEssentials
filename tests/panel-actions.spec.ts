@@ -117,14 +117,14 @@ test("note filenames are portable and aborted deletion retains the record", asyn
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await abortWrite(page);
   await button(page, "Delete note").click();
-  await button(page, "Confirm Delete").click();
+  await expect(page.getByRole("alert").filter({ hasText: /save changes/i })).toBeVisible();
   await ready(page);
   await page.reload();
   await ready(page);
   await expect(page.getByRole("button", { name: /Shift: A/ })).toBeVisible();
 });
 
-test("checklist confirmation expires and an aborted clear keeps completed tasks", async ({ page }) => {
+test("an aborted checklist clear keeps completed tasks", async ({ page }) => {
   await open(page, "daily-checklist");
   await page.getByLabel("New checklist").fill("Day");
   await button(page, "New checklist").click();
@@ -135,14 +135,9 @@ test("checklist confirmation expires and an aborted clear keeps completed tasks"
   await expect(task).toBeChecked();
   await ready(page);
   const clear = button(page, "Clear completed one-off tasks");
-  await page.clock.install();
-  await clear.click();
-  await expect(button(page, "Confirm Clear")).toBeVisible();
-  await page.clock.fastForward(5100);
-  await expect(clear).toBeVisible();
   await abortWrite(page);
   await clear.click();
-  await button(page, "Confirm Clear").click();
+  await expect(page.getByRole("alert").filter({ hasText: /save changes/i })).toBeVisible();
   await ready(page);
   await page.reload();
   await ready(page);
@@ -241,4 +236,53 @@ test("OCR Clear closes a late bitmap and cancels active recognition", async ({ p
   await expect(page.getByRole("radio", { name: "Rectangular Region" })).toBeChecked();
   await expect(input).toBeAttached();
   await expect(page.getByText(/Estimated confidence|OCR worker/)).toHaveCount(0);
+});
+
+test("calculator and planner actions align and wrap without page overflow", async ({ page }) => {
+  for (const [id, label] of [["date-working-days-calculator", "Date Difference"], ["meeting-planner", "Previous day"]]) {
+    await open(page, id);
+    const panel = page.locator("main .panel").first();
+    const left = await panel.getByText(label, { exact: true }).boundingBox();
+    const clear = await panel.getByRole("button", { name: /^Clear/ }).boundingBox();
+    if (page.viewportSize()!.width >= 768) {
+      expect(clear!.x).toBeGreaterThan(left!.x + left!.width);
+      expect(Math.abs(clear!.y - left!.y)).toBeLessThan(5);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test("one activation affects only the selected note or checklist", async ({ page }) => {
+  const dialogs: string[] = [];
+  page.on("dialog", async dialog => { dialogs.push(dialog.message()); await dialog.dismiss(); });
+  await open(page, "notes");
+  for (const title of ["Retain this", "Remove this"]) {
+    await button(page, "New note").click();
+    await page.getByLabel("Note title").fill(title);
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    if (title === "Retain this") await button(page, "Back to notes").click();
+  }
+  await button(page, "Delete note").click();
+  await expect(page.getByRole("heading", { name: "No note selected" })).toBeVisible();
+  await page.reload();
+  await ready(page);
+  await expect(button(page, "Retain this")).toBeVisible();
+  await expect(button(page, "Remove this")).toHaveCount(0);
+
+  await open(page, "daily-checklist");
+  const card = (name: string) => page.getByRole("article", { name: "Checklist: " + name, exact: true });
+  for (const name of ["Early", "Late"]) {
+    await page.getByLabel("New checklist").fill(name);
+    await button(page, "New checklist").click();
+    await card(name).getByLabel("New one-off task").fill("Review");
+    await card(name).getByRole("button", { name: "Add one-off task" }).click();
+    const task = card(name).getByRole("checkbox", { name: "Review" });
+    await task.click();
+    await expect(task).toBeChecked();
+    await ready(page);
+  }
+  await card("Early").getByRole("button", { name: "Clear completed one-off tasks" }).click();
+  await expect(card("Early").getByRole("checkbox", { name: "Review" })).toHaveCount(0);
+  await expect(card("Late").getByRole("checkbox", { name: "Review" })).toBeChecked();
+  expect(dialogs).toEqual([]);
 });

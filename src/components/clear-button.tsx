@@ -3,11 +3,11 @@
 import { BrushCleaning } from "lucide-react";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 
-export function ClearButton({ description, children, confirming = false, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { description: string; confirming?: boolean }) {
+export function ClearButton({ description, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { description: string }) {
   const button = useRef<HTMLButtonElement>(null);
   const [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false);
   const [position, setPosition] = useState<{ left: number; top: number; width: number; above: boolean }>();
-  const open = !confirming && (hovered || focused);
+  const open = hovered || focused;
   useEffect(() => {
     if (!open) return;
     function place() {
@@ -24,13 +24,13 @@ export function ClearButton({ description, children, confirming = false, ...prop
     return () => { window.removeEventListener("scroll", place, true); window.removeEventListener("resize", place); };
   }, [open]);
   return <>
-    <button {...props} className={`clear-action ${props.className ?? ""}`} aria-label={confirming ? "Confirm Clear" : typeof children === "string" ? children : undefined} ref={button} aria-description={description}
+    <button {...props} className={`clear-action ${props.className ?? ""}`} aria-label={typeof children === "string" ? children : undefined} ref={button} aria-description={description}
       onMouseEnter={e => { setHovered(true); props.onMouseEnter?.(e); }}
       onMouseLeave={e => { setHovered(false); props.onMouseLeave?.(e); }}
       onFocus={e => { setFocused(e.currentTarget.matches(":focus-visible")); props.onFocus?.(e); }}
       onBlur={e => { setFocused(false); props.onBlur?.(e); }}
       onKeyDown={e => { if (e.key === "Escape") { setFocused(false); setHovered(false); } props.onKeyDown?.(e); }}>
-      <BrushCleaning size={16} aria-hidden /> {confirming ? "Confirm Clear" : "Clear"}
+      <BrushCleaning size={16} aria-hidden /> Clear
     </button>
     {open && position && <span role="tooltip" aria-hidden="true" className="clear-tooltip"
       style={{ left: position.left, top: position.top, width: position.width, transform: position.above ? "translateY(-100%)" : undefined }}>{description}</span>}

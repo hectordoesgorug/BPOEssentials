@@ -11,6 +11,7 @@ import { ChevronDown, ChevronRight, History, House, Info, Menu, PanelLeftClose, 
 import { version } from "../../package.json";
 import { groupTools, tools, type Tool } from "@/lib/tools";
 import { categoryPresentation } from "../lib/category-presentation";
+import { SiteFooter } from "./site-footer";
 import { cn, controlledButton } from "@/lib/utils";
 import { ThemePicker } from "./theme";
 import { PreferencesContext, StorageNotice, useLocalPreferences } from "./preferences";
@@ -225,7 +226,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}>
             <Navigation compact={compact} expanded={expansion.open} toggle={toggleCategory} openSidebar={()=>setCompact(false)}/>
           </aside>
-          <div className={isToolPage ? "min-w-0 flex-1 min-[1280px]:@container" : "contents"}>
+          <div className={cn("flex min-w-0 flex-1 flex-col", isToolPage && "min-[1280px]:@container")}>
             <main id="content" tabIndex={-1} className={cn(
               "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
               path === "/" ? "max-w-[90rem]" : "max-w-5xl",
@@ -234,6 +235,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <StorageNotice />
               <div key={path + ":" + resetVersion}>{children}</div>
             </main>
+            <SiteFooter />
           </div>
         </div>
 

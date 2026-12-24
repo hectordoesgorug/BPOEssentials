@@ -1,5 +1,4 @@
 "use client";
-import { useRecordConfirmation } from "./use-record-confirmation";
 import { ClearButton } from "@/components/clear-button";
 
 
@@ -44,7 +43,6 @@ function ChecklistCard({ list, lists, expanded, toggle, snapshot, save, onDelete
   const [task, type] = useState(""), [oneOff, typeOneOff] = useState(""), [message, setMessage] = useState("");
   const recurring = list.tasks;
   const oneOffTasks = list.oneOffTasks ?? [];
-  const clearing = useRecordConfirmation(expanded ? list : undefined, snapshot.generation);
   const completed = oneOffTasks.filter(item => item.completed).length;
   const total = recurring.length + oneOffTasks.length;
   const done = recurring.filter(item => item.completed).length + completed;
@@ -148,11 +146,9 @@ function ChecklistCard({ list, lists, expanded, toggle, snapshot, save, onDelete
         </div>)}
         <form className="flex flex-wrap items-end gap-2" onSubmit={addOneOff}><label className="min-w-0 flex-1 basis-48">New one-off task<input maxLength={500} value={oneOff} onChange={event => typeOneOff(event.target.value)} /></label><button disabled={!oneOff.trim()}>Add one-off task</button></form>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <span role="status" className="text-sm">{clearing.armed &&
-            `Clear ${completed} completed one-off task${completed === 1 ? "" : "s"} from “${list.name}”? Unfinished one-off tasks and all recurring tasks will remain.`}</span>
           <ClearButton description="Clear completed one-off tasks. Keep unfinished and recurring tasks."
-            confirming={clearing.armed} disabled={!completed} onBlur={clearing.cancel} onClick={() => {
-              if (clearing.activate()) void commit({ ...list, oneOffTasks: oneOffTasks.filter(item => !item.completed) });
+            disabled={!completed} onClick={() => {
+              void commit({ ...list, oneOffTasks: oneOffTasks.filter(item => !item.completed) });
             }}>Clear completed one-off tasks</ClearButton>
         </div>
       </section>

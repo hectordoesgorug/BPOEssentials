@@ -111,7 +111,7 @@ The project API still reported `live: false` during the [public inspection](TEST
 
 ## Hosted evidence
 
-The Vercel Hobby project `bpo-essentials` is connected to [BPOEssentials](https://github.com/hectordoesgorug/BPOEssentials). Production tracks `main`. Automatic production domain assignment, Web Analytics and Speed Insights are disabled. The dashboard requires manual promotion.
+The Vercel Hobby project `bpo-essentials` is connected to [BPOEssentials](https://github.com/hectordoesgorug/BPOEssentials). Production tracks `main`. Automatic production domain assignment is disabled. The project API initially showed Web Analytics enabled. A second check confirmed it was disabled. The original setup recorded Speed Insights as disabled. The application has no analytics integration. A fresh Chromium visit to the production homepage showed no analytics requests. This sample does not establish how the host logs requests. See [Web Analytics setup](https://vercel.com/docs/analytics/quickstart) and [request logs](https://vercel.com/docs/logs/runtime). The dashboard requires manual promotion.
 
 ### Pre-launch preview
 

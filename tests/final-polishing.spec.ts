@@ -80,11 +80,8 @@ test("notes preview follows selection and preserves drafts",async({page})=>{
   await expect(page.getByRole("heading",{name:"No note selected"})).toBeVisible();
   await page.getByRole("button",{name:/Example/}).click();
   const remove = page.getByRole("button",{name:"Delete note"});
+  await expect(remove).toHaveAttribute("title", "Delete note");
   await remove.click();
-  await page.keyboard.press("Escape");
-  await expect(remove).toBeVisible();
-  await remove.click();
-  await page.getByRole("button",{name:"Confirm Delete"}).click();
   await expect(page.getByRole("heading",{name:"No notes yet"})).toBeVisible();
 });
 

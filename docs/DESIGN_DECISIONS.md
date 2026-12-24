@@ -4,6 +4,12 @@ This log records accepted design decisions, alternatives, rationale and conseque
 
 **Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
 
+## DD141-A — Immediate note deletion and checklist cleanup
+
+Only two actions bypass confirmation. Delete note removes the selected saved note. Clear in a checklist removes its completed one-off tasks and keeps unfinished tasks, recurring tasks and other lists. Both act on the first activation without an undo step. Keep revision and generation checks, report failed writes and preserve records on failure.
+
+This supersedes the confirmation rules in DD051 and DD140-A for these actions only. Keep safeguards for unsaved edits, individual tasks, whole lists, resets and backup replacement.
+
 ## DD140-A — Directory, tool navigation and shared actions
 
 Keep the directory search in the homepage banner and use stable category anchors for tool breadcrumbs. Reveal the active entry within the navigation pane. Place About after Recently Used and move version and licensing information there from Settings.
@@ -863,7 +869,7 @@ Run one timestamp-based timer per tab across app navigation with countdown, Pomo
 - **Status:** Accepted
 - **Selected:** Option B — Daily Checklist
 
-Save reusable lists, ordered tasks, completion and reset settings. Support manual reset and optional daily reset for overnight workers without retaining history.
+Save reusable lists, ordered tasks, completion and reset settings. Support manual reset and optional daily reset for overnight workers without retaining history. DD141-A defines immediate cleanup of completed one-off tasks.
 
 ## DD051 — Notes
 
@@ -871,7 +877,7 @@ Save reusable lists, ordered tasks, completion and reset settings. Support manua
 - **Status:** Accepted
 - **Selected:** Option B — Notes
 
-Autosave intentionally created plain-text notes and metadata. Support search, pinning, sorting, copying and text export. Preserve failed edits and confirm deletion.
+Autosave intentionally created plain-text notes and metadata. Support search, pinning, sorting, copying and text export. Preserve failed edits. DD141-A supersedes the original requirement to confirm deletion.
 
 ## DD052 — Performance Metrics Calculator
 

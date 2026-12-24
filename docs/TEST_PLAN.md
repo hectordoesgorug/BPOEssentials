@@ -1,5 +1,13 @@
 # Test plan
 
+## About, privacy and immediate actions
+
+Local ESLint, TypeScript, the production build and 378 Vitest tests across 39 files passed. Chromium passed 60 focused checks, six additional record isolation and print checks, and all 1,008 tests in the full two-worker run with no skips.
+
+The route check inspected the footer destinations on 70 application pages, including both capture documents. Browser checks covered category counts and destinations, contact subjects, keyboard access to licenses, the Settings shortcut and print isolation. Synthetic records verified immediate actions and preservation of unrelated data. Forced IndexedDB aborts verified error reporting and retention after reload.
+
+Headless Edge review covered Light and Dark at 360 and 1,440 pixels, both desktop sidebar states and 200% browser zoom at 960 CSS pixels. No page-level horizontal overflow appeared. Native email delivery, physical devices, Safari, Firefox and manual screen-reader use remain unverified.
+
 ## Workspace controls
 
 Local lint, TypeScript, production build and all 378 Vitest tests across 39 files passed. The first focused desktop run passed 51 of 53. Phone input needed to wait for initialization and the checklist test needed to wait for the saved completion state. The next run passed 45 of 48. The new partial compression assertion matched both the error and the route announcer. Scoping it to the main content resolved all three failures. The focused rerun passed 48 of 48. The full two-worker Chromium suite passed 996 tests with no skips.

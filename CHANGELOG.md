@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Add panel-specific Clear actions, inline confirmation for note deletion and completed one-off tasks, and title-based note downloads. Show missing QA feedback, compact shortcut filters and PDF controls, and compare image sizes per file.
+- Redesign About with category links, email contact options and a Settings shortcut. Add Privacy and a shared footer.
+- Align Date Calculator and Meeting Planner actions. Delete the selected note and clear completed one-off tasks immediately, without confirmation or undo.
+- Add panel-specific Clear actions and title-based note downloads. Show missing QA feedback, compact shortcut filters and PDF controls, and compare image sizes per file.
 
 - Add a searchable homepage banner, category breadcrumbs, active sidebar highlighting and public tool links. Move project and license details to About and align Clear and Copy controls.
 
