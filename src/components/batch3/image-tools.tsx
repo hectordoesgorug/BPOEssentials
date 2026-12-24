@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
@@ -14,6 +16,8 @@ import { convertImageFile, processImageFile } from "@/lib/batch3/image-client";
 import { imagePresets } from "@/lib/batch3/image-presets";
 import type { ResizeOptions } from "@/lib/batch3/image-geometry";
 import { JobStatus, Picker, useJob } from "./shared";
+import { formatBytes } from "@/lib/device-information";
+import { SizeComparison } from "./size-comparison";
 import { Comparison } from "./comparison";
 
 type Source={id:number;file:File;width:number;height:number};
@@ -134,7 +138,7 @@ export function ImageTools({mode}:{mode:Mode}){
   const change=()=>invalidate();
   const backgroundField=<label className="grid gap-1">Background<input type="color" value={background} onChange={e=>{change();setBackground(e.target.value);}}/></label>;
   const formats=(values:readonly ConversionFormat[])=>values.map(value=><option key={value} value={value}>{formatLabel(value)}</option>);
-  const detail=(w:number,h:number,size:number)=>w+" × "+h+" · "+size.toLocaleString()+" bytes";
+  const detail=(w:number,h:number,size:number)=>w+" × "+h+" · "+(mode==="compress"?formatBytes(size):size.toLocaleString()+" bytes");
   return <div className="@container"><div className="grid items-start gap-4 @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <Panel>
       <p className="text-sm text-muted-foreground">Limit · 50 images, 25 MiB each, {mobile?60:125} MiB combined. {mobile?"12 MP / 4,096 px":"24 MP / 8,192 px"} per image. Output / ZIP · {mobile?50:100} MiB.</p>
@@ -192,17 +196,30 @@ export function ImageTools({mode}:{mode:Mode}){
           </>}
         </fieldset>
         {errors.length>0&&<div role="alert"><p>Processing was incomplete.</p><ul>{errors.map((error,i)=><li key={i}>{error}</li>)}</ul></div>}
-        {result&&source&&mode!=="convert"&&<div className="grid gap-1 text-sm" aria-label="Image result">
+        {mode==="compress"&&(ready||errors.length>0)&&<section className="grid gap-2" aria-label="Image result">
+          <h2>Compression results</h2>
+          <ul className="grid gap-3">{sources.map(item=>{
+            const output=results.find(entry=>entry.id===item.id);
+            return <li key={item.id} className="text-sm">
+              <strong className="break-all">{item.file.name}</strong>
+              {output ? <>
+                <SizeComparison before={item.file.size} after={output.file.size}/>
+                <p>{output.width} × {output.height} · {formatLabel(output.type)}</p>
+                {target&&<p>{output.missed?"Target missed":"Target achieved"}</p>}
+                {output.missed&&output.type==="image/png"&&<p>For a smaller file, consider selecting WebP or JPEG if the format suits your image.</p>}
+              </> : <p className="text-error">Compression failed. No output for this image.</p>}
+            </li>;
+          })}</ul>
+        </section>}
+        {result&&source&&mode==="resize"&&<div className="grid gap-1 text-sm" aria-label="Image result">
           <p>{detail(source.width,source.height,source.file.size)} → {detail(result.width,result.height,result.file.size)}</p>
           {source.file.size>0&&<p>{result.file.size===source.file.size?"Size unchanged":
             (100*Math.abs(1-result.file.size/source.file.size)).toFixed(1)+(result.file.size<source.file.size?"% smaller":"% larger")}</p>}
-          {mode==="compress"&&target&&<p>{result.missed?"Target missed":"Target achieved"}</p>}
-          {result.missed&&result.type==="image/png"&&<p>For a smaller file, consider selecting WebP or JPEG if the format suits your image.</p>}
         </div>}
         {missed&&<label className="check"><input type="checkbox" checked={acceptMiss} onChange={e=>setAcceptMiss(e.target.checked)}/> Accept the smallest available results that missed the target.</label>}
         <div className="actions"><button className="primary" disabled={job.busy||ready&&missed&&!acceptMiss} onClick={ready?download:start}>
           {ready?(errors.length?"Download successful files":"Download"):mode==="compress"?"Compress":mode==="resize"?"Resize":"Convert"}</button>
-          <button onClick={clear}>Clear</button></div>
+          <ClearButton description={"Clear selected images, results and image settings."} onClick={clear}>Clear</ClearButton></div>
       </>}
       <JobStatus job={job}/>
     </Panel>

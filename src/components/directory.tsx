@@ -5,8 +5,8 @@ import { controlledButton } from "../lib/utils";
 import { useRemovalFocus } from "./use-removal-focus";
 import { useState } from "react";
 import { usePreferences } from "./preferences";
-import { History, Search, SearchX, Star } from "lucide-react";
-import { categoryPresentation } from "../lib/category-presentation";
+import { Calculator, Check, Clock3, FileText, Globe, ImageIcon, ShieldCheck, History, Search, SearchX, Star } from "lucide-react";
+import { categoryAnchor, categoryPresentation } from "../lib/category-presentation";
 import { groupTools, tools, type Tool } from "../lib/tools";
 import { EmptyState } from "./empty-state";
 
@@ -87,7 +87,7 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
     {Array.from(groups, ([category, entries]) => {
       const config = categoryPresentation[category as Tool["category"]];
       const Icon = config.icon;
-      return <section key={category} className={`category-card ${config.tone}`} aria-labelledby={`category-${entries[0].id}`}>
+      return <section id={categoryAnchor(category)} key={category} className={`category-card ${config.tone}`} aria-labelledby={`category-${entries[0].id}`}>
         <header className="category-heading">
           <span className="category-icon"><Icon size={20} aria-hidden /></span>
           <div className="min-w-0">
@@ -113,22 +113,74 @@ export function DirectoryResults({ registry, query }: { registry: readonly Tool[
   </div>;
 }
 
+function HeadsetArt() {
+  return <div aria-hidden className="headset-art">
+    <svg viewBox="0 0 400 280" fill="none" stroke="currentColor">
+      <defs>
+        <linearGradient id="band" x2="0" y2="1">
+          <stop stopColor="#58dfc2"/><stop offset="1" stopColor="#07897d"/>
+        </linearGradient>
+        <linearGradient id="cup">
+          <stop stopColor="#0b736c"/><stop offset="1" stopColor="#39ccb1"/>
+        </linearGradient>
+      </defs>
+      <circle cx="200" cy="140" r="124" fill="currentColor" fillOpacity=".05" strokeOpacity=".13"/>
+      <ellipse cx="200" cy="140" rx="185" ry="82" transform="rotate(-15 200 140)" strokeOpacity=".35" strokeDasharray="4 6"/>
+      <ellipse cx="202" cy="250" rx="84" ry="6" fill="currentColor" opacity=".09"/>
+      <path d="M111 157v-26a89 89 0 0 1 178 0v26" stroke="#113f43" strokeWidth="15"/>
+      <path d="M111 130a89 89 0 0 1 178 0" stroke="url(#band)" strokeWidth="21" strokeLinecap="round"/>
+      <path d="M121 83a93 93 0 0 1 138-25" stroke="white" strokeWidth="3" opacity=".55" strokeLinecap="round"/>
+      {[false,true].map(right => <g key={String(right)} transform={right ? "translate(400 0) scale(-1 1)" : undefined}>
+        <g transform="rotate(-10 127 165)" stroke="none">
+          <rect x="93" y="139" width="36" height="56" rx="18" fill="#123f43"/>
+          <rect x="104" y="128" width="36" height="77" rx="17" fill="url(#cup)"/>
+          <rect x="128" y="124" width="25" height="84" rx="12" fill="#12373c"/>
+          <rect x="135" y="131" width="10" height="69" rx="5" fill="#27545a"/>
+        </g>
+      </g>)}
+      <path d="M289 177q0 52-75 52" stroke="light-dark(#123f43, #78cbbe)" strokeWidth="9"/>
+      <circle cx="289" cy="177" r="6" fill="#72ebcb" stroke="#114948" strokeWidth="3"/>
+      <rect x="184" y="218" width="44" height="21" rx="10" fill="light-dark(#123f43, #07897d)" stroke="none"/>
+      <path d="M195 229h11" stroke="#67e5c4" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M41 155h14m-7-7v14m268 47h16m-8-8v16" strokeWidth="3" strokeLinecap="round"/>
+      <circle cx="290" cy="31" r="4" fill="currentColor"/>
+    </svg>
+    <FileText/><Clock3/><ImageIcon/><Calculator/>
+  </div>;
+}
+
 export function Directory() {
   const [query, setQuery] = useState("");
 
   return (
     <>
-      <label className="mb-6 flex items-center gap-3 rounded-xl border border-control bg-surface px-4 focus-within:ring-2 focus-within:ring-accent">
-        <Search size={20} className="text-muted-foreground" aria-hidden />
-        <span className="sr-only">Search tools</span>
-        <input
-          type="search"
-          placeholder="Search tools"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="h-13 w-full min-w-0 placeholder:text-muted-foreground focus-visible:outline-none"
-        />
-      </label>
+      <section className="landing">
+        <div>
+          <div className="landing-meta flex items-center gap-3 text-sm font-medium text-accent">
+            <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-surface">Free</span>
+            <span>No account required · <span className="whitespace-nowrap">Browser-based</span></span>
+          </div>
+          <h1>Essential tools for the <span className="text-accent">way you work.</span></h1>
+          <p className="mb-5 max-w-xl text-muted-foreground">A curated toolkit built for BPO professionals, virtual assistants and freelancers. The tools you actually need, without the clutter.</p>
+          <label className="flex items-center gap-3 rounded-xl border border-control bg-surface px-4 focus-within:ring-2 focus-within:ring-accent">
+            <Search size={20} className="text-muted-foreground" aria-hidden />
+            <span className="sr-only">Search tools</span>
+            <input
+              type="search"
+              placeholder="Search tools"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="h-13 w-full min-w-0 placeholder:text-muted-foreground focus-visible:outline-none"
+            />
+          </label>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+            <li><ShieldCheck aria-hidden/>Local file processing</li>
+            <li><Globe aria-hidden/>Open source</li>
+            <li><Check aria-hidden/>No sign-up</li>
+          </ul>
+        </div>
+        <HeadsetArt />
+      </section>
       <div aria-live="polite">
         <DirectoryResults registry={tools} query={query} />
       </div>

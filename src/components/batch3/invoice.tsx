@@ -13,6 +13,8 @@ import { HoursImport } from "./hours-import";
 import { SegmentedTabs } from "../segmented";
 import { useInvoiceDraft } from "./use-invoice-draft";
 import { logoLimit, type SavedInvoice } from "@/lib/invoice-draft";
+import { PreviewPage, PreviewWindow, usePreviewZoom, type PageSize } from "../preview-toolbar";
+import { Download } from "lucide-react";
 
 const blankLine = ():InvoiceLine=>({description:"",quantity:"1",unitPrice:"0"});
 const smallPreview={input:0,total:0,pages:100,output:0,pixels:2e6,side:1600};
@@ -67,7 +69,8 @@ export function InvoiceGenerator(){
   const key=JSON.stringify(draft);
   const work=useRef<Promise<void>>(Promise.resolve());
   const canvas=useRef<HTMLCanvasElement>(null);
-  const [previewWidth,setPreviewWidth]=useState(0);
+  const [previewSize,setPreviewSize]=useState<PageSize>({width:612,height:792});
+  const previewZoom=usePreviewZoom(previewSize);
   const revision=useRef(0);
   const incomplete=!(fields.invoiceNumber.trim()&&issuer.name.trim()&&client.name.trim()&&fields.issueDate&&fields.dueDate&&items.every(item=>item.description.trim()));
   const required = [
@@ -122,26 +125,19 @@ export function InvoiceGenerator(){
   useEffect(()=>()=>{if(rendered)void rendered.pdf.close();},[rendered]);
   const valid=rendered?.key===key && rendered.logo===logo;
   useEffect(()=>{
-    const element=canvas.current;
-    if(!element)return;
-    const observer=new ResizeObserver(()=>setPreviewWidth(Math.floor(element.getBoundingClientRect().width)));
-    observer.observe(element);
-    setPreviewWidth(Math.floor(element.getBoundingClientRect().width));
-    return ()=>observer.disconnect();
-  },[valid]);
-  useEffect(()=>{
     const preview=canvas.current;
     if(!valid||!preview||!rendered)return;
     const ctrl=new AbortController();
     void import("@/lib/batch3/pdf-client").then(async({renderPage})=>{
       const target=await rendered.pdf.pdf.getPage(page);
       const base = target.getViewport({scale:1});
-      const width = previewWidth || base.width;
-      const scale = Math.min(width / base.width, Math.sqrt(smallPreview.pixels / (base.width * base.height)), smallPreview.side / Math.max(base.width, base.height));
+      if(ctrl.signal.aborted)return;
+      setPreviewSize({width:base.width,height:base.height});
+      const scale = Math.min(1.5, Math.sqrt(smallPreview.pixels / (base.width * base.height)), smallPreview.side / Math.max(base.width, base.height));
       await renderPage(target,preview,target.getViewport({scale}),smallPreview,ctrl.signal);
     }).catch(error=>{if(!ctrl.signal.aborted)setRenderError(error instanceof Error?error.message:"Preview failed.");});
     return ()=>{ctrl.abort();preview.width=0;preview.height=0;};
-  },[rendered,page,valid,previewWidth]);
+  },[rendered,page,valid]);
 
   function setLine(index:number,patch:Partial<InvoiceLine>){
     setItems(before=>before.map((item,i)=>i===index?{...item,...patch}:item));
@@ -165,9 +161,9 @@ export function InvoiceGenerator(){
   }
   if (!prefs.snapshot || (prefs.snapshot.status === "ready" && !persistence.ready && persistence.status === "Loading invoice draft…")) return <p role="status">Loading invoice draft…</p>;
   return <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-    <Panel className="lg:order-2">
+    <Panel>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-      <SegmentedTabs label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
+      <SegmentedTabs ribbon label="Invoice editor" options={tabs} value={tab} onChange={setTab} id="invoice-tab-" panel="invoice-editor"/>
       <button type="button" onClick={loadSample}>Load Sample</button>
       </div>
       <p role="status" className="text-sm text-muted-foreground">{prefs.snapshot.status === "ready" ? persistence.status : "Invoice storage unavailable. Changes may be lost when you leave."}</p>
@@ -238,7 +234,14 @@ export function InvoiceGenerator(){
       </>}
       </div>
     </Panel>
-    <Panel className="lg:order-1"><h2 className="text-lg font-semibold">Invoice preview</h2>
+    <Panel><div className="flex min-w-0 items-center justify-between gap-2">
+      <h2 className="text-lg font-semibold">Invoice preview</h2>
+      {valid&&rendered&&<button type="button" className="primary inline-flex items-center justify-center"
+        aria-label="Download invoice" title="Download invoice" disabled={!!renderError}
+        onClick={()=>downloadFile({name:"invoice-"+(draft.invoiceNumber.replace(/[^a-z0-9_-]/gi,"-")||"document")+".pdf",file:rendered.file})}>
+        <Download size={18} aria-hidden="true"/>
+      </button>}
+    </div>
       {incomplete&&<div><p>Complete these fields to preview.</p>
         <ul className="grid gap-2">{required.map(field=><li key={field.id}><button onClick={()=>{
           setTab(field.tab);requestAnimationFrame(()=>document.getElementById(field.id)?.focus());
@@ -248,12 +251,13 @@ export function InvoiceGenerator(){
       {failure?.key===key&&<p className="text-error" role="alert">{failure.text}</p>}
       {renderError&&<p className="text-error" role="alert">{renderError}</p>}
       {!valid&&!incomplete&&!calculationError&&failure?.key!==key&&<p role="status">Preparing preview…</p>}
-      {valid&&rendered&&<><div className="actions">
+      {valid&&rendered&&<><div className="actions justify-center">
         <button disabled={page===1} onClick={()=>{setRenderError("");setPage(page-1);}}>Previous page</button>
         <span>Page {page} of {rendered.pdf.pdf.numPages}</span>
         <button disabled={page===rendered.pdf.pdf.numPages} onClick={()=>{setRenderError("");setPage(page+1);}}>Next page</button>
-        <button className="primary" disabled={!!renderError} onClick={()=>downloadFile({name:"invoice-"+(draft.invoiceNumber.replace(/[^a-z0-9_-]/gi,"-")||"document")+".pdf",file:rendered.file})}>Download invoice</button>
-      </div><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="h-auto w-full max-w-full rounded border bg-white"/></>}
+      </div><PreviewWindow controls={previewZoom} label="Invoice preview">
+        <PreviewPage size={previewSize} zoom={previewZoom.zoom}><canvas ref={canvas} role="img" aria-label="Invoice page preview" className="block h-full w-full bg-white"/></PreviewPage>
+      </PreviewWindow></>}
     </Panel>
   </div>;
 }

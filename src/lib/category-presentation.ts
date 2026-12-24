@@ -1,7 +1,8 @@
-import { Type, Clock3, ListChecks, MessagesSquare, BriefcaseBusiness, FileText, Image, Palette, FolderKanban, Code2, Activity, type LucideIcon } from "lucide-react";
+import { Type, Clock3, ListChecks, MessagesSquare, BriefcaseBusiness, FileText, Image, Palette, FolderKanban, Code2, Activity, GraduationCap, type LucideIcon } from "lucide-react";
 import type { Tool } from "./tools";
 
 export const categoryPresentation: Record<Tool["category"], { icon: LucideIcon; description: string; tone: string }> = {
+  "Career & Resources": { icon: GraduationCap, description: "Explore careers, learning and professional resources.", tone: "tone-indigo" },
   "Text Utilities": { icon: Type, description: "Count, convert and refine text.", tone: "tone-teal" },
   "Time & Scheduling": { icon: Clock3, description: "Coordinate time, dates and schedules.", tone: "tone-blue" },
   Productivity: { icon: ListChecks, description: "Plan focused work and keep track of tasks.", tone: "tone-green" },
@@ -15,3 +16,7 @@ export const categoryPresentation: Record<Tool["category"], { icon: LucideIcon; 
   "Developer Utilities": { icon: Code2, description: "Format data and encode text locally.", tone: "tone-slate" },
 };
 
+
+export function categoryAnchor(category: string) {
+  return "tools-" + category.toLowerCase().replace(/[^a-z]+/g, "-");
+}

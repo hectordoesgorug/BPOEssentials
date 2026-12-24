@@ -1,5 +1,164 @@
 # Test plan
 
+## Pre-release stabilization
+
+The accepted baseline is `ff4889cafc2a6e64a26663bbfbed0e314b1f4055`. Hosted CI #157 passed with 378 Vitest and 1,032 Playwright tests. The version-and-documentation release-preparation revision reuses this evidence and requires the existing hosted CI gate; the full suites are not repeated locally solely for those changes.
+
+Exercise both career builders with synthetic drafts, including sidebar and homepage navigation, browser history, independent resets, design changes, explicit draft preparation, invalid and cancelled imports, native departure cancellation, accepted reload and storage and backup exclusion. Check PDF and DOCX exports. The native warning depends on browser behavior and cannot guarantee recovery after forced termination.
+
+Verify that each Random Number Generator setting marks previous results stale and disables exports until successful generation. Check missing and out-of-range Date Calculator inputs in all three modes, and the Case Converter registry description. Measure enabled primary workbench text contrast in normal, hover, active and keyboard-focused states, including explicit Light and Dark and System appearance under both schemes. Inspect the affected screens at desktop, tablet and mobile widths.
+
+The baseline reproduced draft loss, stale exports, unreadable primary-button hover text, the obsolete case description and the missing-date range error. [CI #156](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51567743416) passed on `3b56377bc796b8037d0b14825374bfd5d700b1e7` before the stabilization changes.
+
+Local ESLint, TypeScript, 378 Vitest tests across 39 files and the production build passed. The initial 13 focused desktop tests recorded one Date Calculator locator failure because it matched both the end-date field and inclusive-end checkbox. After scoping the locator to the field and expanding the checks, all 39 focused Chromium tests passed across desktop, tablet and mobile.
+
+The full Chromium run (`npm run test:e2e -- --workers=2 --reporter=dot`) passed all 1,032 tests in 15.5 minutes, with no failures or skips. PDF.js emitted standard-font-data warnings during the run. The Markdown link validator checked 425 links without errors, and `git diff --check` passed.
+
+Representative computed primary-button contrast was 14.99:1 in Light and 16.94:1 in Dark at rest and with keyboard focus. Hover and active contrast measured 9.33:1 in Light and 12.56:1 in Dark. Enabled controls exceeded the 4.5:1 threshold for normal text. The focused suite also checked the disabled appearance and keyboard focus outline. Chromium layout review covered 96 combinations of 12 routes, both color schemes and four viewports (360, 768, 1,440 and 960 CSS pixels, the latter at device scale 2 to approximate 200% zoom). An isolated headless Edge profile additionally checked all 12 route entry layouts in both color schemes at actual 200% browser zoom (948 CSS pixels and device pixel ratio 2). No page-level horizontal overflow was observed. Physical devices, manual screen readers, Firefox and Safari remain unverified.
+
+## About, privacy and immediate actions
+
+Local ESLint, TypeScript, the production build and 378 Vitest tests across 39 files passed. Chromium passed 60 focused checks, six additional record isolation and print checks, and all 1,008 tests in the full two-worker run with no skips.
+
+The route check inspected the footer destinations on 70 application pages, including both capture documents. Browser checks covered category counts and destinations, contact subjects, keyboard access to licenses, the Settings shortcut and print isolation. Synthetic records verified immediate actions and preservation of unrelated data. Forced IndexedDB aborts verified error reporting and retention after reload.
+
+Headless Edge review covered Light and Dark at 360 and 1,440 pixels, both desktop sidebar states and 200% browser zoom at 960 CSS pixels. No page-level horizontal overflow appeared. Native email delivery, physical devices, Safari, Firefox and manual screen-reader use remain unverified.
+
+## Workspace controls
+
+Local lint, TypeScript, production build and all 378 Vitest tests across 39 files passed. The first focused desktop run passed 51 of 53. Phone input needed to wait for initialization and the checklist test needed to wait for the saved completion state. The next run passed 45 of 48. The new partial compression assertion matched both the error and the route announcer. Scoping it to the main content resolved all three failures. The focused rerun passed 48 of 48. The full two-worker Chromium suite passed 996 tests with no skips.
+
+Browser tests cover independent clears, confirmation and cancellation, note filenames and downloaded text, required feedback and audit export, shortcut menus, signature controls, raster dimensions, image size comparisons and OCR cleanup. Tests deliberately abort storage writes, simulate one compression worker failure and delay image decoding. A substitute OCR worker checks termination separately from real local recognition.
+
+Headless Edge review covered all twelve tools in Light and Dark at 360 and 1,440 CSS pixels and at 200% browser zoom (960 CSS pixels). The checklist tooltip overlapped the prompt on mobile. Hiding it during confirmation kept the prompt readable on review. No page-level horizontal overflow appeared. The QA table retains its own horizontal scroll. Physical devices, Safari, Firefox and manual screen-reader testing remain outstanding.
+
+## Directory, navigation and shared actions
+
+Local lint, TypeScript, production build and 378 Vitest tests across 39 files passed. The initial focused Chromium run passed 90 of 93. Three privacy checks expected zero workspace links. They now verify the two exact breadcrumb destinations and still reject injected markup. All nine targeted reruns passed.
+
+The first full run recorded 276 passes, 100 failures and 593 unrun tests. A concurrent dependency reinstall interrupted Playwright. The run also exposed homepage overflow at 320 px with 200% text. After restoring locked dependencies and stacking the banner metadata at narrow widths, all 12 focused checks passed. The next full run passed 968 of 969. The desktop phone test filled its field while the page was loading. Waiting for readiness preserved all assertions and passed nine repeated checks. The final two-worker Chromium run passed 969 with no skips.
+
+All 61 registered routes showed the shared tool header at 360 px. Headless visual review covered Light and Dark at 360, 768, 1,280, 1,700 and 1,920 CSS pixels, reduced motion, both sidebar widths and mobile navigation. Headless Edge also covered 200% browser zoom. Share tests used browser API substitutes for native sharing, cancellation and clipboard fallback. Native share sheets, physical devices, Safari, Firefox and manual screen-reader acceptance remain unverified.
+
+## Résumé editor and invoice controls verification
+
+The baseline was `81d2fec7cf209754fb670339efa8e93e5d082156`, with hosted CI #150 reported passed. Local ESLint, TypeScript and the production build passed. Vitest passed 378 tests across 39 files. Focused preview Chromium tests passed 18.
+
+The first full Chromium run passed 961 tests and failed two unrelated Notes and phone finder tests. Both passed in isolation across all three viewport projects. The full rerun with two workers passed all 963 tests. The browser runs reported Node color-environment and PDF standard-font warnings.
+
+Light and Dark layouts were reviewed at 360, 768, 1,280 and 1,920 CSS pixels. No page-level horizontal overflow was observed. Automated checks cover matching résumé pane heights, inline draft controls and draft round trips, invoice download and centered navigation, and unchanged invoice output after zooming. Physical touch and screen-reader acceptance remain unverified.
+
+## Document preview control verification
+
+The local baseline was `cbe74fcb132af89470b0da30bed8a5fdaa4278a1`. Hosted CI #149 was cancelled during Playwright and provides no completed hosted verification result.
+
+Focused Chromium passed 15 tests covering the taller career canvases, responsive navigation, zoom and fit states, keyboard activation, mixed PDF page dimensions and rotation, editor coordinates and undo/redo, signature placement, and unchanged invoice PDF and Word DOCX downloads after zooming. The full Chromium run passed 960 tests. Local ESLint, TypeScript, Vitest and the production build passed. Vitest passed 378 tests across 39 files. Chromium reported Node color-environment and PDF standard-font warnings.
+
+Local Chromium layouts were reviewed at 360, 768, 1,280, 1,700 and 1,920 CSS pixels in Light and Dark, with expanded and compact sidebars where available. Headless Edge at 200% zoom was also checked in both themes. No page-level horizontal overflow was observed. Physical touch devices, native Safari and screen-reader acceptance remain unverified.
+
+## Document builder refinement verification
+
+At local baseline `bef7533e871aedaa7a0207ae24633773e72aca91`, ESLint, TypeScript and the production build passed. Vitest passed 378 tests across 39 files. Focused Chromium passed 66 tests and the final full Chromium run passed 945, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings. The baseline [hosted CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51329277463) passed before these local changes.
+
+Browser checks covered both builders at 360, 768, 1,280, 1,700 and 1,920 CSS pixels in Light and Dark, including 1,920 × 911 and expanded and compact sidebars where available. No horizontal page overflow was observed. The shared shell can still add outer-page scrolling. Headless Edge at 200% zoom reported a 948 CSS pixel viewport with no horizontal overflow. Physical-device, native screen-reader and manual keyboard acceptance remain unverified.
+
+All six templates were exported to PDF and DOCX with synthetic content. The first two pages of each PDF and Word-rendered DOCX were visually reviewed. Microsoft Word opened all six DOCX files and rendered the résumé samples to three pages and the letters to two. Checks covered structured dates, bullets, reordered and hidden sections, draft round trips and invalid imports. Word pagination and column flow may differ from the preview. PDF rasterization reported missing display fonts for some Word-rendered symbols, although the reviewed pages displayed the bullets.
+
+## Document builder verification
+
+The baseline [CI run](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51319125363) passed for commit `7b2cff13025019a13fcd8c9673c13f773a3c1e26`. Local lint, type checking and the production build passed after the builder changes. Vitest passed 373 tests across 38 files. Focused Chromium passed 57 tests and the full suite passed 936, with no failures or skips.
+
+Browser checks covered both builders at 360, 768, 1,280, 1,700 and 1,920 CSS pixels in Light and Dark, including expanded and compact sidebars where available. No page-level horizontal overflow was observed. Installed Edge was also tested headlessly at 200% browser zoom using its tab zoom API. Both builders retained Edit/Preview navigation without horizontal page overflow at the resulting 948 CSS px viewport. CSS zoom was checked separately. Manual keyboard and screen-reader acceptance remains open.
+
+Synthetic multipage PDF and DOCX exports were generated for all six templates with reordered and hidden résumé sections. The first two pages of each PDF and Word-rendered DOCX were visually reviewed. All six DOCX files opened in Microsoft Word and each rendered to four pages in the sample. Automated tests check PDF text extraction order, DOCX structure and Unicode, hidden content, reset behavior, long text and heading placement. Word pagination can differ from the PDF preview.
+
+## Career resources visual refinement verification
+
+Local lint, type checking and the production build passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 48 tests and the full Chromium suite passed 927, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings.
+
+The seven reference sections were reviewed at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 56 combinations had no page-level horizontal overflow. Checks covered category tones, blue underlined links, STAR colors, responsive cards and glossary-only search. Browser tests also checked independent interview expansion and mobile filter menu bounds. An initial mobile menu alignment issue was corrected before the final runs.
+
+Markdown validation and `git diff --check` passed. Native Safari, Firefox, physical touch devices and manual screen-reader acceptance remain unverified. Hosted CI has not run for these local changes.
+
+## Career resources interface verification
+
+Local lint, type checking and the production build passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 42 tests and the full Chromium suite passed 921, with no failures or skips. The browser run reported Node color-environment and PDF standard-font warnings.
+
+The seven reference sections were checked at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 56 combinations had no page-level horizontal overflow. Screenshots were reviewed for card layout, wrapping, headings and controls. A narrow search field was corrected before the final run.
+
+Automated tests cover ribbon navigation, filter menus, reset, resource links and interview guidance. Native Safari, Firefox, physical touch devices and manual screen-reader acceptance remain unverified. Hosted CI has not run for these local changes.
+
+Markdown validation checked 218 links without errors. `git diff --check` passed.
+
+## Career resources verification
+
+Unit tests cover registry counts, data validation, document limits, pagination, Unicode rejection in PDF and Unicode preservation in DOCX. Chromium tests cover reference filtering, reset and builder interactions. Layout checks cover all six routes at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark.
+
+Synthetic exports for all six templates were rendered as PDF and through Microsoft Word. The first two available pages were visually reviewed for wrapping and clipping. Word controls DOCX pagination. Native Safari, Firefox, physical touch and screen-reader acceptance remain unverified.
+
+Local `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` passed. Vitest passed 368 tests across 37 files. Focused Chromium passed 30 tests. The full Chromium run passed 909 tests with no failures or skips. The run emitted existing Node color and PDF standard-font warnings.
+
+The repository Markdown validator checked 325 links without errors. `git diff --check` passed. Hosted CI has not run for these local changes.
+
+## Batch 2 second polishing verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 360 tests in 36 files. Focused Chromium passed 48 tests and the full Chromium suite passed 858, with no failures or skips. Markdown verification checked 255 local links without errors. `git diff --check` passed. The browser run emitted existing Node color-environment and PDF standard-font warnings.
+
+The browser tests cover local-date filenames in all five sales formats, structured PDF and DOCX reports, long notes and feedback, audit fields and overrides, geographic prefixes and territory selection, and the caption empty state. Unit tests cover normalized weights, N/A categories, unscorable assessments and critical overrides. The phone route made no external lookup requests during the tested interactions.
+
+Chromium layout checks covered the four affected tools at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 32 combinations had the requested theme and no page-level horizontal overflow. The QA table scrolls within its workspace on narrow screens.
+
+Synthetic sales and QA reports were rendered and inspected across multiple PDF pages. The DOCX samples also opened in Microsoft Word and were exported to PDF for visual inspection. Repeated headers, row borders and long text were checked. Native Safari, Firefox and screen-reader acceptance remain unverified. Local evidence is retained outside Playwright's automatically cleared output directory.
+
+## Batch 2 polishing verification
+
+Windows local checks passed ESLint, TypeScript, the production build and 359 Vitest tests across 36 files. The full Chromium suite passed 846 tests with no failures or skips. The focused Batch 2 suite passed 36 cases across desktop, tablet and mobile. Markdown validation checked 319 links without errors.
+
+Browser tests cover quota states and edits, scorecard validation and report downloads, phone search and errors, custom caption selection and movement, PNG preview and export pixel equality, and encryption visibility and file paste. Node crypto tests independently decrypt EVRY v1 output and check authentication failures. The browser suite reported existing PDF standard-font and Node color-environment warnings.
+
+Chromium checks covered all five tools at 360, 768, 1,280 and 1,700 CSS px in Light and Dark. All 40 viewport and theme combinations had no document horizontal overflow. The score placeholder fit at all eight sizes and themes. Local screenshots are in `test-results/b2p-visual-02` and `test-results/b2p-visual-03`. Mobile touch movement was exercised through Chromium input emulation. Native Safari, Firefox, physical touch devices and manual screen-reader acceptance remain unverified.
+
+## Local utility verification
+
+On Windows with Node.js 26.13.0 and npm 11.20.0, lint, type checking and the production build passed. Vitest passed 359 tests in 36 files. The focused Chromium suite passed 21 tests across desktop, tablet and mobile. The full Chromium suite passed 831 tests with no failures or skips.
+
+Commands were `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e -- --workers=3 --reporter=dot`. The browser runs used separate output directories under `test-results` to preserve existing evidence. Earlier focused runs exposed ambiguous test locators and an invalid image fixture. These were corrected before the passing runs. Existing PDF standard-font and Node color-environment warnings appeared.
+
+Chromium checks at 360, 768, 1,280 and 1,700 CSS px in Light and Dark found no document horizontal overflow on the five new routes. Caption screenshots are in the local `test-results/b2-visual-20261221-02` directory. Keyboard and accessible-name coverage includes the automated controls. Native Safari, Firefox, physical devices and manual screen-reader acceptance remain unverified.
+
+EVRY v1 tests cross-check Web Crypto output using Node PBKDF2 and AES-GCM, and exercise wrong passwords, altered headers, ciphertext and tags, invalid lengths, versions and Base64. Browser tests cover synthetic file and Unicode text round trips. A single desktop Chromium encryption of 20 MiB took 844 ms from click to download. CDP reported approximately 326 MB of JavaScript heap before and 241 MB after, including test harness input transfer effects. These figures do not measure peak process memory. Mobile memory pressure and independent security review remain unverified.
+
+## Batch 1 layout verification
+
+Chromium layout checks cover Markdown and Stylized Text pane alignment and keyboard navigation and value retention in the handoff and invoice form tabs. The form tabs use the same ribbon styling as the color and unit tools.
+
+Responsive inspection sampled 360, 768, 1,280 and 1,700 px in Light and Dark themes. The side-by-side Markdown boxes had matching top and bottom edges, and the Stylized Text boxes shared their top edge. No horizontal page overflow was measured in the four tools. Narrow layouts stack the panes and wrap the ribbon controls as needed.
+
+Local `npm run lint`, `npm run typecheck`, `npm run test -- --reporter=dot` (353 tests), and `npm run build` passed. The focused layout and form suites passed 48 tests. `npm run test:e2e -- --workers=3 --reporter=dot` passed 810 Chromium tests with no failures or skips. The run emitted PDF.js standard-font and Node color-environment warnings. Native Safari and Firefox and manual screen-reader acceptance remain unverified.
+
+## Batch 1 polishing verification
+
+Local checks cover the Markdown Editor, Stylized Text, Color Picker, Unit Converter and shift handoff generator. The focused Chromium suite exercises keyboard menu navigation, pane synchronization, all style labels, clipboard feedback and handoff printing. The full Chromium suite also covers Notes, Lorem Ipsum Generator and Invoice Generator.
+
+The final local run passed `npm run lint`, `npm run typecheck`, `npm run test -- --reporter=dot` (353 tests in 35 files), and `npm run build`. `npm run test:e2e -- --workers=3 --reporter=dot` passed 804 Chromium tests with no failures or skips. The focused `npm run test:e2e -- tests/batch1.spec.ts tests/batch1-polish.spec.ts --workers=2 --reporter=dot` passed 30 tests before the final foreground contrast adjustment. Earlier focused runs exposed ambiguous test selectors, which were corrected. The full run emitted the existing PDF.js standard-font and Node color-environment warnings.
+
+Responsive inspection sampled 360, 768, 1,280 and 1,800 px in Light and Dark themes. No horizontal page overflow was measured. The Markdown panes stack at narrow widths, ribbons wrap, and the handoff form stacks above its preview. A synthetic five-page Chromium print PDF retained the final line and excluded navigation. Keyboard formatting and undo were checked in Chromium.
+
+Native print dialogs, physical printers, screen readers and native Safari and Firefox remain unverified. Clipboard permission behavior depends on the browser and operating system.
+
+## Version 0.6.0 development verification
+
+Local verification used Node.js 26.13.0 and npm 11.20.0. The package version remains 0.5.0.
+
+- `npm run lint`, `npm run typecheck` and `npm run build` passed.
+- `npm run test -- --reporter=dot` passed 353 tests in 35 files.
+- `npm run test:e2e -- --workers=3 --reporter=dot` passed 792 Chromium tests with no failures or skips. A prior six-worker run passed 789 and failed three timing-sensitive cases. Those cases passed in a single-worker rerun. An earlier run exposed a stale Notes selector, which was updated to target the rendered note.
+- Markdown link validation checked 242 links with no errors. `git diff --check` passed.
+
+The browser checks covered desktop, tablet and mobile layouts. Local Chromium measurements checked both sides of the 1,280 px workspace threshold with expanded and collapsed navigation. No page overflow was observed in the sampled layouts. Downloaded Markdown PDF files opened with pdf-lib, and DOCX archives contained editable text and tables.
+
+Native Safari and Firefox, physical devices, screen readers and document applications remain unverified for these additions. PDF output uses browser-rendered page images and depends on installed font coverage. The run emitted the existing PDF.js standard-font and Node color-environment warnings.
+
 ## v0.4.0 release acceptance
 
 M20 is complete under [DD131-B](DESIGN_DECISIONS.md#dd131-b--final-release-readiness), which supersedes DD131-A. Version 0.4.0 is published. See the [deployment record](DEPLOYMENT.md#version-040-publication).
@@ -936,3 +1095,23 @@ The [same-origin migration exercise](#indexeddb-migration-and-recovery-verificat
 After manual promotion on December 21, 2026 at 02:07:10 UTC, the public domain returned HTTP 200 and resolved to the same deployment. The version, inventory and representative workflows were verified again. Sampled browser console and Vercel error logs showed no errors. Automatic domain assignment remained disabled and deployment protection remained enabled.
 
 The [release](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published at 02:12:42 UTC. Native browsers, physical devices, manual screen-reader acceptance, native QR actions and direct invoice sample comparison remain limited as recorded above. Production-origin migration and rollback remain unverified.
+
+## Batch 2 local verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 363 tests across 36 files. Focused Chromium passed 60 tests across desktop, tablet and mobile. The full Chromium run passed 867 tests with no failures or skips. Three layout tests were added after the full run and passed in the focused run. Chromium emitted Node color-environment and PDF standard-font warnings.
+
+The QA scorecard retains applicable-metric scoring and category-weight normalization. Regression cases cover 24 pp, 30 pp, 30 pp, 0 pp and N/A for a 30% category, along with all-N/A and Auto-Fail handling. Browser checks cover required audit details, failed-metric feedback, export gating, compact rows, centered checkboxes and multiline feedback.
+
+Local PDF and DOCX samples covered passed, failed, N/A and Auto-Fail outcomes. The PDFs and Word-rendered DOCX files were visually inspected for status colors, prominent final scores, triggered rows and long feedback. The long Auto-Fail sample produced a 19-page PDF and a 10-page Word rendering. PDF export retains the 40-page limit.
+
+Phone checks cover geographic labels, multiple codes for one region, country and territory distinctions, validated subscriber and national numbers, E.164 clipboard output, invalid input, country changes and Reset. Clear descriptions were checked on hover and keyboard focus, with existing actions retained. The [Clear inventory](FEATURE_CATALOG.md#clear-controls) records each description.
+
+Local Chromium layout measurements covered QA and Phone Finder at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 16 combinations had no page overflow. Checkbox centers were within 0.01 CSS pixels of their cells. Native browser, screen-reader and physical-device acceptance remain unverified.
+
+## QA layout and utility name verification
+
+Local ESLint, TypeScript and the production build passed. Vitest passed 363 tests across 36 files. Focused Chromium passed 156 tests and the final full run passed 879 with no failures or skips. An earlier full run passed 878 and failed one phone test during hydration. The test now waits for the workspace to become ready and passed on all three viewport projects. Chromium reported Node color-environment and PDF standard-font warnings.
+
+Chromium measured QA columns and feedback height before and after unbroken text, validation and outcome changes. All eight viewport and theme combinations retained their dimensions. Desktop testing also exercised manual vertical resizing. Phone completion and QA were inspected at 360, 768, 1,280 and 1,700 CSS pixels in Light and Dark. All 16 layouts had no page overflow.
+
+At 1,280 and 1,700 pixels in both themes, all 55 sidebar utility labels measured 13.5 CSS pixels with no horizontal clipping. Browser tests cover the six renamed tools, their existing routes, previous-name searches and Favorites.

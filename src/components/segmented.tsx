@@ -20,13 +20,13 @@ export function Segmented<T extends string>({label,options,value,onChange,disabl
   </fieldset>;
 }
 
-export function SegmentedTabs<T extends string>({label,options,value,onChange,id,panel}:{
-  label:string;options:readonly T[];value:T;onChange:(value:T)=>void;id:string;panel:string;
+export function SegmentedTabs<T extends string>({label,options,value,onChange,id,panel,ribbon=false}:{
+  label:string;options:readonly T[];value:T;onChange:(value:T)=>void;id:string;panel:string;ribbon?:boolean;
 }){
-  return <div role="tablist" aria-label={label} className={segmentGroup}>
+  return <div role="tablist" aria-label={label} className={ribbon?"batch1-ribbon":segmentGroup}>
     {options.map((option,i)=><button key={option} type="button" role="tab" id={id+i}
       aria-selected={value===option} aria-controls={panel} tabIndex={value===option?0:-1}
-      className={`${segmentBase} ${value===option?segmentSelected:segmentIdle}`}
+      className={ribbon?"":`${segmentBase} ${value===option?segmentSelected:segmentIdle}`}
       onClick={()=>onChange(option)} onKeyDown={event=>{
         let next:number;
         if(event.key==="ArrowRight")next=(i+1)%options.length;

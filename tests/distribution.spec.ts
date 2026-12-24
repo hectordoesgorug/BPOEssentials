@@ -1,3 +1,5 @@
+import { groupTools, tools } from "../src/lib/tools";
+import { categoryAnchor } from "../src/lib/category-presentation";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { version } from "../package.json";
@@ -29,15 +31,21 @@ test("production pages and local assets carry the application header policy", as
   expect((await request.get(chunk + ".map")).status()).toBe(404);
 });
 
-test("Settings exposes local license texts without a source link", async ({ page, baseURL }) => {
+test("About exposes local license texts and email contact options", async ({ page, baseURL }) => {
   const external: string[] = [];
   page.on("request", r => { if (new URL(r.url()).origin !== baseURL) external.push(r.url()); });
   await page.goto("/settings");
+  await page.getByRole("main").getByRole("link", { name: "About BPO Essentials" }).click();
+  await expect(page).toHaveURL("/about");
   await ready(page);
   const main = page.getByRole("main");
   await expect(main.getByText("v" + version)).toBeVisible();
-  await expect(main.getByRole("link", { name: "Source on GitHub" })).toHaveCount(0);
-  await main.getByRole("button", { name: "Clear All Data", exact: true }).focus();
+  await expect(main.locator('a[href*="github.com"]')).toHaveCount(0);
+  for (const label of ["Report a bug", "Suggest a tool", "General feedback"]) {
+    await expect(main.getByRole("link", { name: label })).toHaveAttribute("href",
+      "mailto:rom.areola@gmail.com?subject=" + encodeURIComponent("BPO Essentials - " + label));
+  }
+  await main.getByRole("link", { name: "How your data is handled" }).focus();
   for (const name of ["MIT License", "Third-party notices"]) {
     await page.keyboard.press("Tab");
     await expect(main.getByRole("link", { name, exact: true })).toBeFocused();
@@ -60,8 +68,51 @@ test("Settings exposes local license texts without a source link", async ({ page
     const rendered = await groups.locator("pre").allTextContents();
     expect(rendered.join("")).toBe(notices);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await main.getByRole("link", { name: "Back to Settings" }).press("Enter");
-    await expect(page).toHaveURL("/settings");
+    await main.getByRole("link", { name: "Back to About" }).press("Enter");
+    await expect(page).toHaveURL("/about");
   }
   expect(external).toEqual([]);
+});
+
+test("About follows the directory and the footer links to privacy and contact", async ({ page }) => {
+  await page.goto("/about");
+  await ready(page);
+  const main = page.getByRole("main");
+  const groups = groupTools(tools);
+  await expect(main.getByText(tools.filter(t => t.available).length + " tools", { exact: true })).toBeVisible();
+  await expect(main.getByText(groups.size + " categories", { exact: true })).toBeVisible();
+  const cards = main.locator('a[href^="/#"]');
+  await expect(cards).toHaveCount(groups.size);
+  for (const [name, entries] of groups) {
+    const card = cards.filter({ hasText: name });
+    await expect(card).toHaveAttribute("href", "/#" + categoryAnchor(name));
+    await expect(card.locator(".category-count")).toHaveText(entries.length + (entries.length === 1 ? " tool" : " tools"));
+  }
+  await cards.last().click();
+  await expect(page.locator(".category-card").last()).toBeInViewport();
+  const footer = page.getByRole("contentinfo");
+  await footer.getByText("Privacy").click();
+  await expect(page).toHaveURL("/privacy");
+  await expect(main).toContainText("IndexedDB");
+  await expect(main).toContainText("invoice draft and its logo are excluded");
+  await footer.getByText("Contact").click();
+  await expect(page).toHaveURL("/about#contact");
+  await expect(page.locator("#contact")).toBeInViewport();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("footer")).toHaveCSS("display", "none");
+});
+
+test("every application route includes a single footer with the same destinations", async ({ request }) => {
+  const paths = ["/", "/about", "/privacy", "/settings", "/licenses", "/favorites", "/recent",
+    "/media/webcam", "/media/microphone", ...tools.filter(t => t.available).map(t => t.route)];
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const footers = (await response.text()).match(/<footer[^>]*>.*?<\/footer>/gs);
+    expect(footers, path).toHaveLength(1);
+    expect(footers?.[0], path).toContain("© 2026");
+    expect(footers?.[0], path).toContain('href="/privacy"');
+    expect(footers?.[0], path).toContain('href="/about#contact"');
+    await response.dispose();
+  }
 });

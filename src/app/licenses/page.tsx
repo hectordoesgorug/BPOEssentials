@@ -15,7 +15,7 @@ export default async function Licenses() {
       <nav aria-label="License sections" className="mb-5 flex flex-wrap gap-x-5 text-accent underline">
         <a tabIndex={0} className="py-3" href="#project">Project license</a>
         <a tabIndex={0} className="py-3" href="#third-party">Third-party notices</a>
-        <Link tabIndex={0} className="py-3" href="/settings">Back to Settings</Link>
+        <Link tabIndex={0} className="py-3" href="/about">Back to About</Link>
       </nav>
       <section className="panel mb-5 p-5 sm:p-7">
         <h2 id="project" tabIndex={-1} className="mb-4 scroll-mt-4 text-lg font-semibold">BPO Essentials · MIT License</h2>

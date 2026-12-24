@@ -54,8 +54,10 @@ test("typing starts, blocks paste, restarts and changes settings", async ({ page
 
 test("shortcut filters and empty states", async ({ page }) => {
   await page.goto("/tools/keyboard-shortcut-directory");
-  await page.getByRole("radio", { name: "Linux", exact: true }).check();
-  await page.getByRole("radio", { name: "Chrome", exact: true }).check();
+  await page.getByRole("button", { name: /Operating system/ }).click();
+  await page.getByRole("menuitemradio", { name: "Linux", exact: true }).click();
+  await page.getByRole("button", { name: /Application or desktop/ }).click();
+  await page.getByRole("menuitemradio", { name: "Chrome", exact: true }).click();
   await page.getByLabel("Search actions or keys").fill("Ctrl + T");
   await expect(page.getByText("Open a new tab")).toBeVisible();
   await page.getByLabel("Search actions or keys").fill("no such shortcut");
@@ -71,10 +73,20 @@ test("number and password generators validate and keep credentials temporary", a
   await page.getByRole("radio", { name: "Ascending", exact: true }).check();
   await page.getByRole("button", { name: "Generate" }).click();
   await expect(page.getByLabel("Generated numbers").locator("span")).toHaveText(["-1", "0", "1"]);
+  const copy = page.getByRole("button", { name: "Copy", exact: true });
+  const download = page.getByRole("button", { name: "Download TXT" });
+  await expect(copy).toBeEnabled(); await expect(download).toBeEnabled();
   await page.getByLabel("Count").fill("4");
+  await expect(page.getByText("Previous results. Generate again to copy or download.")).toBeVisible();
+  await expect(copy).toBeDisabled(); await expect(download).toBeDisabled();
   await page.getByRole("button", { name: "Generate" }).click();
   await expect(page.getByText(/The range has too few/)).toBeVisible();
   await expect(page.getByLabel("Generated numbers").locator("span")).toHaveText(["-1", "0", "1"]);
+  await expect(copy).toBeDisabled(); await expect(download).toBeDisabled();
+  await page.getByLabel("Count").fill("3");
+  await page.getByRole("button", { name: "Generate" }).click();
+  await expect(copy).toBeEnabled(); await expect(download).toBeEnabled();
+  await expect(page.getByText("Previous results. Generate again to copy or download.")).toHaveCount(0);
   await page.goto("/tools/password-generator");
   await page.getByRole("radio", { name: "PIN", exact: true }).check();
   await page.getByLabel("Digits", { exact: true }).fill("12");
@@ -86,6 +98,28 @@ test("number and password generators validate and keep credentials temporary", a
   await page.getByRole("button", { name: "Clear results" }).click();
   await expect(page.getByRole("heading", { name: "Generated credentials" })).toHaveCount(0);
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+});
+
+test("each random number parameter invalidates exports until generation", async ({ page }) => {
+  await page.goto("/tools/random-number-generator");
+  const generate = page.getByRole("button", { name: "Generate" });
+  const output = page.getByLabel("Generated numbers");
+  const copy = page.getByRole("button", { name: "Copy", exact: true });
+  const download = page.getByRole("button", { name: "Download TXT" });
+  await generate.click();
+  for (const change of [
+    () => page.getByLabel("Minimum").fill("2"), () => page.getByLabel("Maximum").fill("90"),
+    () => page.getByLabel("Count").fill("4"), () => page.getByRole("radio", { name: "Decimal" }).check(),
+    () => page.getByLabel("Decimal places").selectOption("3"), () => page.getByLabel("Unique results").check(),
+    () => page.getByRole("radio", { name: "Descending" }).check(),
+  ]) {
+    const previous = await output.innerText();
+    await change();
+    await expect(output).toHaveText(previous, { useInnerText: true });
+    await expect(copy).toBeDisabled(); await expect(download).toBeDisabled();
+    await generate.click();
+    await expect(copy).toBeEnabled(); await expect(download).toBeEnabled();
+  }
 });
 
 test("keyboard test captures only focused keys and clears pressed state on blur", async ({ page }) => {

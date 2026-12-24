@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useState } from "react";
 import { dates } from "@/lib/schedule";
 import { Calculate, Days, Panel } from "./workbench";
@@ -14,8 +16,17 @@ export function DateCalculator() {
   const [start, from] = useState(""), [end, to] = useState(""), [amount, count] = useState("1");
   const [inclusive, include] = useState(false), [holidays, exclude] = useState("");
   return <Panel>
-    <Segmented separate label="Mode" value={mode} options={["Date Difference", "Calendar Days", "Working Days"]}
-      labels={{"Calendar Days":"Add/Subtract Calendar Days","Working Days":"Add/Subtract Working Days"}} onChange={choose}/>
+    <div className="flex flex-wrap items-end gap-2">
+      <Segmented separate label="Mode" value={mode} options={["Date Difference", "Calendar Days", "Working Days"]}
+        labels={{"Calendar Days":"Add/Subtract Calendar Days","Working Days":"Add/Subtract Working Days"}} onChange={choose}/>
+      <ClearButton className="ml-auto" description={"Clear dates and holidays. Keep the mode and excluded weekdays."} onClick={() => {
+        from("");
+        to("");
+        count("1");
+        exclude("");
+        include(false);
+      }}>Clear inputs</ClearButton>
+    </div>
     <div className="fields">
       <label>Start date<input type="date" value={start} onChange={e => from(e.target.value)} /></label>
       {mode === "Date Difference" ? <label>End date<input type="date" value={end} onChange={e => to(e.target.value)} /></label> :
@@ -34,13 +45,6 @@ export function DateCalculator() {
     <label>Holidays (YYYY-MM-DD, one per line)
       <textarea value={holidays} onChange={e => exclude(e.target.value)} />
     </label>
-    <button onClick={() => {
-      from("");
-      to("");
-      count("1");
-      exclude("");
-      include(false);
-    }}>Clear inputs</button>
     <Calculate
       key={JSON.stringify([mode, start, end, amount, inclusive, excluded, holidays])}
       run={() => {

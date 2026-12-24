@@ -67,7 +67,7 @@ test("platform limit cards show compact comparison values and retain progress", 
   await expect(instagram.getByRole("status")).toContainText("Over the 2,200 character limit");
 });
 
-test("the directory loads with branding and exposes the 44 registered utilities", async ({ page }) => {
+test("the directory loads with branding and exposes the 61 registered utilities", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("BPO Essentials");
@@ -87,12 +87,12 @@ test("the directory loads with branding and exposes the 44 registered utilities"
   await expect(icon).toHaveAttribute("href", "/mark.svg");
   expect((await page.request.get("/mark.svg")).headers()["content-type"]).toContain("image/svg+xml");
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 1, name: "Tool directory" })).toBeVisible();
-  await expect(main.getByText(/browser-based toolkit/)).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1, name: "Essential tools for the way you work." })).toBeVisible();
+  await expect(main.getByText(/A curated toolkit built for BPO professionals/)).toBeVisible();
   const cards = main.getByRole("link");
   await expect(main.getByRole("heading", { name: "Text Utilities" })).toBeInViewport();
-  await expect(main.locator(".category-card")).toHaveCount(11);
-  await expect(cards).toHaveCount(44);
+  await expect(main.locator(".category-card")).toHaveCount(12);
+  await expect(cards).toHaveCount(61);
   await checkWidth(page);
   const search = page.getByRole("searchbox", { name: "Search tools" });
   await search.fill("   UPPERCASE  ");
@@ -100,21 +100,21 @@ test("the directory loads with branding and exposes the 44 registered utilities"
   await expect(cards).toHaveAttribute("href", "/tools/case-converter");
   for (const term of ["Text Utilities", "estimate reading", "Text Cleaner"]) {
     await search.fill(term);
-    await expect(cards).toHaveCount(term === "Text Utilities" ? 4 : 1);
+    await expect(cards).toHaveCount(term === "Text Utilities" ? 7 : 1);
   }
   for (const name of ["World Clock",
     "JSON Formatter and Validator", "Base64 Encoder/Decoder", "URL Encoder/Decoder"]) {
     await search.fill(name);
     await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText(name);
+    await expect(cards).toContainText(name === "JSON Formatter and Validator" ? "JSON Formatter" : name);
   }
   await search.fill("Developer Utilities");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
   await search.fill("nonexistent tool");
   await expect(main.getByText("No matching tools")).toBeVisible();
   await expect(cards).toHaveCount(0);
   await search.clear();
-  await expect(cards).toHaveCount(44);
+  await expect(cards).toHaveCount(61);
   const nav = await navigation(page);
   const textCategory=nav.getByRole("button",{name:/Text Utilities/});
   const developerCategory=nav.getByRole("button",{name:/Developer Utilities/});
@@ -125,7 +125,7 @@ test("the directory loads with branding and exposes the 44 registered utilities"
   await expect(nav.getByRole("link",{name:"Text Cleaner",exact:true})).toBeVisible();
   await textCategory.click();await developerCategory.click();
   while(await nav.locator('button[aria-expanded="false"]').count())await nav.locator('button[aria-expanded="false"]').first().click();
-  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(44);
+  await expect(nav.locator('a[href^="/tools/"]')).toHaveCount(61);
   await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText(`v${version}`).filter({ visible: true }).first()).toBeVisible();
   const routes = await page.locator('a[href^="/tools/"]').evaluateAll(links => [...new Set(links.map(a=>a.getAttribute("href")))].sort());
@@ -219,7 +219,7 @@ test("Holiday Calendar keeps date-only holiday dates stable across device time z
 for (const [route, title, message] of [
   ["/favorites", "Favorites", "No favorites yet"],
   ["/recent", "Recently Used", "No recent tools"],
-  ["/settings", "Settings", "About BPO Essentials"],
+  ["/settings", "Settings", "Manage appearance and data on this device."],
 ]) {
   test(`${title} supports direct access, refresh and active navigation`, async ({ page }) => {
     expect((await page.goto(route))?.status()).toBe(200);

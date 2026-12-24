@@ -121,7 +121,7 @@ test("PDF copy, split and signing preserve page geometry and reject protected do
   await expect(page.getByRole("alert").filter({hasText:"Digitally signed"})).toBeVisible();
   await page.getByLabel("PDF document").setInputFiles(path("office-a.pdf"));
   await button(page,"Next page").click();
-  await page.getByLabel("Signature source").selectOption("typed");
+  await page.getByRole("group", { name: "Signature source" }).getByRole("radio", { name: "Type", exact: true }).check();
   await page.getByLabel("Signature text").fill("Synthetic Signature");
   await button(page,"Add Placement").click();
   await page.getByLabel("Rotation (degrees)").fill("27");

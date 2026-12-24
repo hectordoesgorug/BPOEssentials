@@ -4,6 +4,32 @@ This log records accepted design decisions, alternatives, rationale and conseque
 
 **Standing engineering rule** — Avoid overengineering. Choose the simplest reliable solution that meets the approved requirements.
 
+## DD142-A — Career draft retention within a tab
+
+Refine DD139-A to retain independent résumé and cover letter drafts in application memory while navigating between pages in the same document, including browser history navigation. Track changes to document fields, section order, visibility and applied design settings against the last loaded or explicitly prepared draft file. Use the native browser departure warning while either draft has unsaved changes. A new or clean draft, preview zoom and editor navigation do not require a warning. Native warnings depend on browser support and interaction and cannot protect against crashes, forced termination or every mobile lifecycle event.
+
+Loading a valid draft or preparing a draft download establishes a clean baseline. File preparation does not confirm that the browser saved the file to disk. Confirmed tool Reset clears only the selected builder; Design Reset preserves document content. Cancelled or invalid replacement leaves the draft intact. Keep both drafts outside persistent browser storage and application backups.
+
+## DD141-A — Immediate note deletion and checklist cleanup
+
+Only two actions bypass confirmation. Delete note removes the selected saved note. Clear in a checklist removes its completed one-off tasks and keeps unfinished tasks, recurring tasks and other lists. Both act on the first activation without an undo step. Keep revision and generation checks, report failed writes and preserve records on failure.
+
+This supersedes the confirmation rules in DD051 and DD140-A for these actions only. Keep safeguards for unsaved edits, individual tasks, whole lists, resets and backup replacement.
+
+## DD140-A — Directory, tool navigation and shared actions
+
+Keep the directory search in the homepage banner and use stable category anchors for tool breadcrumbs. Reveal the active entry within the navigation pane. Place About after Recently Used and move version and licensing information there from Settings.
+
+Between Reset and Favorite, offer Share for the registered public tool URL only. Use the production origin even on previews. Native cancellation ends the action. Other failures fall back to clipboard copy and then a selectable URL. A development route may be unavailable on production until release.
+
+Use unboxed Clear controls with tool-specific descriptions and boxed Copy controls with contextual labels where needed. Keep dedicated icon controls and color swatches distinct. Preserve existing payloads, confirmation rules and storage boundaries.
+
+## DD139-A — Career resources and local documents
+
+Place Career & Resources last in the shared directory. Count reference pages as registered entries and use bundled, manually reviewed data with official links and verification dates. Keep résumé and cover letter drafts in memory.
+
+Use the existing PDF and DOCX libraries for local exports. Standard PDF fonts have limited character coverage, so reject unsupported text and offer editable DOCX. Broader PDF font support requires a separate decision on font assets and embedding. Preserve the existing storage and backup formats.
+
 ## DD001 — Product direction
 
 - **Date:** 2026-12-13
@@ -849,7 +875,7 @@ Run one timestamp-based timer per tab across app navigation with countdown, Pomo
 - **Status:** Accepted
 - **Selected:** Option B — Daily Checklist
 
-Save reusable lists, ordered tasks, completion and reset settings. Support manual reset and optional daily reset for overnight workers without retaining history.
+Save reusable lists, ordered tasks, completion and reset settings. Support manual reset and optional daily reset for overnight workers without retaining history. DD141-A defines immediate cleanup of completed one-off tasks.
 
 ## DD051 — Notes
 
@@ -857,7 +883,7 @@ Save reusable lists, ordered tasks, completion and reset settings. Support manua
 - **Status:** Accepted
 - **Selected:** Option B — Notes
 
-Autosave intentionally created plain-text notes and metadata. Support search, pinning, sorting, copying and text export. Preserve failed edits and confirm deletion.
+Autosave intentionally created plain-text notes and metadata. Support search, pinning, sorting, copying and text export. Preserve failed edits. DD141-A supersedes the original requirement to confirm deletion.
 
 ## DD052 — Performance Metrics Calculator
 
@@ -1502,3 +1528,29 @@ Round imported quantities and rates to two decimal places using integer arithmet
 Use literal SMSTO message bodies and compact VEVENT fragments with floating local dates and times for QR generation. The same wall time can represent different instants across time zones. Scanner actions vary by device. Preserve safe web-only navigation in the scanner and the existing vCard format.
 
 Use PDF to Word, PDF to Image, Image to Text and Keyboard Shortcuts as display names while retaining existing IDs and routes. Exchange the positions of Webcam Tester and Speaker and Headphone Tester in Diagnostics.
+
+## DD135-A — Local work and file utilities
+
+Add Sales & Conversion Tracker and QA Scorecard to Work & Billing. Keep contact and audit data in memory. Use integer cents for sales and normalize audit scores over applicable weights. Critical failures override the effective score while retaining the raw score.
+
+Add Caption uses local canvas rendering and existing image limits. Encrypt/Decrypt File uses native Web Crypto with a fixed authenticated EVRY v1 format. See [file safety](FILE_SAFETY.md#local-encryption-format) for the byte layout and limits. Phone Number Formatter uses full numbering metadata. Geographic area selection remains unavailable pending verified data.
+
+## DD136-A — Local utility refinement
+
+Show sales quota deficits and surpluses in exact minor units. Save scorecard definitions after validation and retain them when clearing an assessment. Use the passing rate to indicate the effective score's status. Export structured audit reports without branding or certification claims.
+
+Custom captions use image-relative coordinates and shared canvas text layout for preview and export. Support pointer and keyboard movement. Clear preserves the image. Reset clears the workspace. Keep the encryption format and storage versions unchanged. Evaluate geographic data separately before bundling it.
+
+## DD137-A — Category scoring and local geographic prefixes
+
+Weight QA categories and calculate their performance from applicable binary outcomes. Exclude all-N/A categories from the denominator and normalize the remaining weights. Retain raw scores during Auto-Fail overrides. Clear assessment values while preserving definitions and the passing rate.
+
+Use the approved pinned Google English NANP prefix file for longest-prefix lookup after number validation. Derive country-specific area choices from numbering metadata. Retain attribution and review updates manually. See the [data contract](ROADMAP.md#geographic-area-data-feasibility).
+
+## DD138-A — Audit validation and geographic completion
+
+Require contact ID, channel, contact date, evaluator and agent for audit downloads. Require feedback for each failed applicable metric, including when Auto-Fail is selected. Keep category scoring and N/A normalization unchanged. Use labeled semantic colors in QA reports and retain explicit status text.
+
+Derive searchable geographic labels from the pinned prefix records and associate each with its area code and country. Labels can cover only part of an area code. Validate subscriber or national input with the numbering library before copying E.164 output.
+
+Provide tool-specific Clear descriptions on hover and keyboard focus. Preserve each action's existing behavior and the separate Reset and Settings contracts.

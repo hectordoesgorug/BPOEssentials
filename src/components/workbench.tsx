@@ -1,23 +1,13 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { IconCopy } from "./batch1/polish-controls";
+
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`workbench panel mb-5 grid min-w-0 gap-4 p-4 sm:p-6 ${className}`}>{children}</section>;
 }
 export function Copy({ value, label = "Copy" }: { value: string; label?: string }) {
-  const [status, set] = useState("");
-  return <span className="inline-flex flex-wrap items-center gap-2">
-    <button
-      disabled={!value}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          set("Copied");
-        }
-        catch { set("Copy blocked. Select the text and copy manually."); }
-      }}>{label}
-    </button>
-    <small role="status">{status}</small>
-  </span>;
+  const visibleLabel = ["Copy Report", "Copy content", "Copy result", "Copy conversion", "Copy summary", "Copy plain text", "Copy sampled HEX"].includes(label) ? "Copy" : label;
+  return <IconCopy value={value} label={label} visibleLabel={visibleLabel} />;
 }
 export function download(name: string, value: string, type: string) {
   const url = URL.createObjectURL(new Blob([value], { type: type + ";charset=utf-8" }));

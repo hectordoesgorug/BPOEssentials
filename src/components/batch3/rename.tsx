@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -51,7 +53,7 @@ export function Renamer(){
           job.reset();setSources(selected.map(file=>({id:crypto.randomUUID(),file})));setNow(Date.now());
         }catch(error){job.setError((error as Error).message);}
       }}/>
-      <div className="actions"><button type="button" className="border border-control" onClick={clear}>Clear</button></div>
+      <div className="actions"><ClearButton description={"Clear selected files and rename results."} type="button" className="border border-control" onClick={clear}>Clear</ClearButton></div>
       {!!files.length&&<p>{files.length} files · {(files.reduce((sum,file)=>sum+file.size,0)/MiB).toFixed(2)} MiB combined input</p>}
       <fieldset disabled={job.busy} className="grid gap-4">
         <div className="grid gap-2">

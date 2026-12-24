@@ -1,6 +1,9 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
 
-import { Copy, RotateCcw } from "lucide-react";
+
+import { Breadcrumbs, ShareButton } from "./tool-navigation";
+import { Copy } from "lucide-react";
 import { controlledButton } from "@/lib/utils";
 import { useRef, useState } from "react";
 import { ToolReset } from "./tool-reset";
@@ -18,14 +21,16 @@ export function TextWorkspace({ id, children }: { id: string; children: React.Re
 
   return (
     <>
+      <Breadcrumbs tool={tool} />
       <div className="workspace-heading mb-7 flex items-start gap-3">
         <span className={`category-icon mt-1 ${categoryPresentation[tool.category].tone}`}><Icon aria-hidden /></span>
         <div className="workspace-title min-w-0 flex-1">
           <h1 className="leading-tight">{name}{suffix && <>/<wbr />{suffix}</>}</h1>
           <p className="mt-2 text-muted-foreground">{tool.description}</p>
         </div>
-        <div className="workspace-actions flex items-start justify-end gap-2">
+        <div className="workspace-actions flex flex-wrap items-start justify-end gap-2">
           <ToolReset key={path} id={id} />
+          <ShareButton tool={tool} />
           <FavoriteButton tool={tool} className="border bg-surface" />
         </div>
       </div>
@@ -36,9 +41,10 @@ export function TextWorkspace({ id, children }: { id: string; children: React.Re
 
 const inputLimit = 200_000;
 
-export function SourceText({ value, onChange, onClear, children }: {
+export function SourceText({ value, onChange, onClear, clearDescription = "Clear the source text.", children }: {
   value: string;
   onChange: (text: string) => void;
+  clearDescription?: string;
   onClear: () => void;
   children?: React.ReactNode;
 }) {
@@ -47,12 +53,12 @@ export function SourceText({ value, onChange, onClear, children }: {
     <section className="panel flex flex-col p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="source">Original text</label>
-        <button className="text-action text-muted-foreground hover:bg-hover" onClick={() => {
+        <ClearButton description={clearDescription} className="text-action text-muted-foreground hover:bg-hover" onClick={() => {
           setTooLong(false);
           onClear();
         }}>
-          <RotateCcw size={16} aria-hidden /> Clear
-        </button>
+          Clear
+        </ClearButton>
       </div>
       <textarea id="source" className="text-editor" placeholder="Type or paste text here…"
         autoComplete="off" spellCheck={false} autoCapitalize="off" autoCorrect="off"
@@ -94,9 +100,9 @@ export function OutputText({ value, hint, summary }: { value: string; hint: stri
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <label className="font-semibold" htmlFor="output">Output</label>
         {summary && <div className="min-w-0 flex-1 text-right text-xs text-muted-foreground" role="status">{summary}</div>}
-        <button {...controlledButton} className="text-action bg-selected text-accent enabled:hover:underline"
+        <button {...controlledButton} className="copy-action"
           onClick={copy} disabled={!value}>
-          <Copy size={16} aria-hidden /> Copy Output
+          <Copy size={16} aria-hidden /> Copy
         </button>
       </div>
       <p role="status" className="text-sm text-muted-foreground not-empty:mb-3">

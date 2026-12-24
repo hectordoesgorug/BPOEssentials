@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0
+
+### New tools and resources
+
+- Add Color Picker, Shift Handoff Generator, Lorem Ipsum Generator, Markdown Editor, Stylized Text and Unit Converter.
+- Add Sales & Conversion Tracker, QA Scorecard, Phone Number Formatter, Add Caption and Encrypt/Decrypt File.
+- Add Career & Resources with Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder and Cover Letter Builder.
+
+### Existing tools and interface
+
+- Extend Notes formatting and refine invoice layout, QA scoring and reports, sales exports, phone completion, image captions, encryption controls and tool-specific Clear descriptions.
+- Add Career & Resources references, résumé and cover letter editing and design controls, PDF and DOCX exports, and in-tab draft retention with unsaved-change departure warnings.
+- Add searchable homepage navigation, breadcrumbs, active sidebar highlighting, public tool links, category links, About, Privacy, Contact options and a shared footer.
+- Refine workbench controls, document previews, shortcut filters, date validation, random-number result validity, and responsive layouts.
+
+Phone Number Formatter uses the package's numbering metadata for number validation and formatting. Its bundled geographic labels cover only a subset of NANP prefixes; descriptions may be broader than a city and are not complete area-code coverage.
+
 ## 0.5.0
 
 [Version 0.5.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.5.0) was published on December 21, 2026. See the [deployment record](docs/DEPLOYMENT.md#version-050-publication).

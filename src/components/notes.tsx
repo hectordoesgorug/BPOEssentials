@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useRef, useState, useEffect, useLayoutEffect, useEffectEvent, type ReactNode } from "react";
+import { numbered, portableName } from "@/lib/batch3/files";
 import { fresh, type Note } from "@/lib/records";
 import { countText } from "@/lib/text";
 import { usePreferences } from "./preferences";
@@ -119,7 +120,7 @@ export function Notes() {
   const counts = countText(note?.body ?? "");
   const durable = snapshot?.status === "ready";
   async function remove(item: Note) {
-    if (confirm("Delete this note?") && await save({ action: "record", store: "notes", item, remove: true, generation: snapshot?.generation ?? 0 })) close();
+    if (await save({ action: "record", store: "notes", item, remove: true, generation: snapshot?.generation ?? 0 })) close();
   }
   return <>
     <p className="page-intro">Notes and backups are private workplace data. This app does not encrypt them. Avoid confidential client details on shared devices.</p>
@@ -156,19 +157,22 @@ export function Notes() {
       {note && <Panel className={`record-accent-border ${accentClass(note.accent)}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button disabled={!!pending} onClick={() => { close(); setEditing(false); }}>Back to notes</button>
-          <div className="flex shrink-0 items-center gap-1" role="toolbar" aria-label="Note actions">
+          <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Note actions">
             {!editing && !draft && <button type="button" className="icon-button" title="Edit note" aria-label="Edit note" onClick={() => setEditing(true)}><Pencil size={20} aria-hidden /></button>}
             <button className="icon-button" title={note.pinned ? "Unpin note" : "Pin note"} aria-label={note.pinned ? "Unpin note" : "Pin note"} aria-pressed={note.pinned} onClick={() => edit({ ...note, pinned: !note.pinned })}>
               <Pin size={20} fill={note.pinned ? "currentColor" : "none"} aria-hidden />
             </button>
             <button className="icon-button" title="Download note as text" aria-label="Download note as text" onClick={() => {
-              try { download("note-" + note.id + ".txt", note.body, "text/plain"); } catch { report("Download failed. Copy the note instead."); }
+              try { download(numbered(portableName(note.title.trim() || "Untitled"), "", ".txt"), note.body, "text/plain"); } catch { report("Download failed. Copy the note instead."); }
             }}><Download size={20} aria-hidden /></button>
             <button className="icon-button" title="Copy note" aria-label="Copy note" disabled={!note.body} onClick={async () => {
               try { await navigator.clipboard.writeText(note.body); setCopyMessage("Copied"); }
               catch { setCopyMessage("Copy blocked. Select the note and copy manually."); }
             }}><CopyIcon size={20} aria-hidden /></button>
-            <button className="icon-button text-error" title="Delete note" aria-label="Delete note" disabled={!!draft || !durable || !!pending} onClick={() => remove(note)}><Trash2 size={20} aria-hidden /></button>
+            <button type="button" className="icon-button text-error" title="Delete note" aria-label="Delete note"
+              disabled={!!draft || !durable || !!pending} onClick={() => void remove(note)}>
+              <Trash2 size={20} aria-hidden />
+            </button>
           </div>
         </div>
         {!editing && !draft ? <>

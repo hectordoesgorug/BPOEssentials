@@ -62,7 +62,7 @@ Arrange bounds, count and decimal places in a compact row. Use pillbox controls 
 
 Use cryptographically secure randomness with unbiased rejection sampling. Reject random draws outside the largest multiple of the range that fits the sampled integer space before mapping values into the range. Convert decimal bounds to a bounded integer scale, validate precision and safe arithmetic, and sample from the inclusive representable range. Reject reversed, nonfinite, unsupported or empty bounds. When uniqueness is required, reject counts larger than the available distinct values and use a bounded method for dense ranges.
 
-Keep results temporary. Show an error without replacing the previous valid result when validation fails. Verify boundary values, decimal precision, uniqueness, sorting and cancellation or resource failure. Do not claim statistical guarantees from a small test sample.
+Keep results temporary. Changing any generation setting marks prior results as stale, keeps them visible and disables Copy and Download TXT until successful regeneration. Show an error without replacing the previous valid result when validation fails. Verify boundary values, decimal precision, uniqueness, sorting, stale export prevention and cancellation or resource failure. Do not claim statistical guarantees from a small test sample.
 
 ## Password Generator
 

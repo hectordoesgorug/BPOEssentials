@@ -59,10 +59,10 @@ test("new routes, mobile width, discovery and saved links", async ({ page }) => 
   }
   await page.goto("/");
   await ready(page);
-  await button(page, "Add Performance Metrics Calculator to favorites").click();
+  await button(page, "Add KPI Calculators to favorites").click();
   await ready(page);
   await page.goto("/favorites");
-  await expect(main(page).getByRole("link", { name: /Performance Metrics Calculator/ })).toBeVisible();
+  await expect(main(page).getByRole("link", { name: /KPI Calculators/ })).toBeVisible();
   await page.goto("/recent");
   await expect(main(page).locator("article")).toHaveCount(10);
   await page.goto("/");
@@ -281,7 +281,7 @@ test("timer stays in the shell and expires once", async ({ page }) => {
   await expect(progress).toHaveJSProperty("value", paused);
   await button(page, "Resume").click();
   await page.getByRole("link", { name: "BPO Essentials home" }).click();
-  await expect(page.getByRole("heading", { name: "Tool directory" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Essential tools for the way you work." })).toBeVisible();
   await page.clock.fastForward(3600000);
   await page.locator("header").getByRole("link", { name: /Short Break/ }).click();
   await expect(main(page).getByText("1 of 4 focus sessions complete")).toBeVisible();
@@ -401,7 +401,6 @@ for (const action of ["delete", "restore", "reset"]) test("stale note cannot und
   await stale.clock.pauseAt(new Date(Date.now() + 10000));
   await stale.getByLabel("Note body").fill("unsaved draft");
   if (action === "delete") {
-    page.once("dialog", d => d.accept());
     await button(page, "Delete note").click();
     await expect(page.getByLabel("Note body")).toHaveCount(0);
   } else {

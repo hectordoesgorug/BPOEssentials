@@ -1,14 +1,14 @@
 import {
   Copy, FileText, TextCursorInput, CaseSensitive, Eraser, Globe, Captions, Braces, Binary, Link2,
   Clock3, CalendarClock, ClockArrowUp, CalendarDays, MessagesSquare, Radio, Timer, ListChecks, NotebookPen, ChartNoAxesCombined, FileDiff, Keyboard, Shuffle, KeyRound, Volume2,
-  Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, type LucideIcon,
+  FileCode, Palette, Type, TextSelect, Ruler, ClipboardList, Monitor, Mic, Webcam, QrCode, ScanText, FilePenLine, FileType, Target, ClipboardCheck, Captions as CaptionIcon, FileLock, Phone, BriefcaseBusiness, BookOpen, GraduationCap, Library, FileUser, Mail, type LucideIcon,
 } from "lucide-react";
 
 export type Tool = {
   id: string;
   name: string;
   description: string;
-  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics";
+  category: "Text Utilities" | "Time & Scheduling" | "Productivity" | "Communication" | "Work & Billing" | "PDF Utilities" | "Image Utilities" | "Design Utilities" | "File Utilities" | "Developer Utilities" | "Diagnostics" | "Career & Resources";
   route: `/tools/${string}`;
   icon: LucideIcon;
   keywords: string[];
@@ -29,7 +29,7 @@ export const tools: readonly Tool[] = [
   {
     id: "case-converter",
     name: "Case Converter",
-    description: "Convert text to nine capitalization and identifier formats.",
+    description: "Convert text between capitalization and identifier formats.",
     category: "Text Utilities",
     route: "/tools/case-converter",
     icon: CaseSensitive,
@@ -88,12 +88,12 @@ export const tools: readonly Tool[] = [
   },
   {
     id: "date-working-days-calculator",
-    name: "Date and Working Days Calculator",
+    name: "Date Calculator",
     description: "Compare dates or add and subtract calendar or working days.",
     category: "Time & Scheduling",
     route: "/tools/date-working-days-calculator",
     icon: CalendarDays,
-    keywords: ["business days","holidays","weeks"],
+    keywords: ["business days","working days","holidays","weeks","Date and Working Days Calculator"],
     available: true,
   },
   {
@@ -116,6 +116,7 @@ export const tools: readonly Tool[] = [
     keywords: ["email","chat","call scripts","placeholders"],
     available: true,
   },
+  { id: "shift-handoff-generator", name: "EOD/Handover Generator", description: "Prepare a structured shift handoff note.", category: "Communication", route: "/tools/shift-handoff-generator", icon: ClipboardList, keywords: ["handover", "shift", "end of day", "End-of-Day & Shift Handoff Generator"], available: true },
   {
     id: "phonetic-alphabet",
     name: "Phonetic Alphabet",
@@ -158,22 +159,22 @@ export const tools: readonly Tool[] = [
   },
   {
     id: "performance-metrics-calculator",
-    name: "Performance Metrics Calculator",
+    name: "KPI Calculators",
     description: "Calculate sixteen contact center metrics with explained formulas.",
     category: "Work & Billing",
     route: "/tools/performance-metrics-calculator",
     icon: ChartNoAxesCombined,
-    keywords: ["AHT","ATT","ACW","CSAT","FCR","NPS","ASA","QA","occupancy","adherence","shrinkage","service level","conversion"],
+    keywords: ["AHT","ATT","ACW","CSAT","FCR","NPS","ASA","QA","occupancy","adherence","shrinkage","service level","conversion","Performance Metrics Calculator"],
     available: true,
   },
   {
     id: "json-formatter-validator",
-    name: "JSON Formatter and Validator",
+    name: "JSON Formatter",
     description: "Format, compact and validate JSON.",
     category: "Developer Utilities",
     route: "/tools/json-formatter-validator",
     icon: Braces,
-    keywords: ["minify", "syntax"],
+    keywords: ["minify", "syntax", "validator", "JSON Formatter and Validator"],
     available: true,
   },
   {
@@ -238,14 +239,15 @@ export const tools: readonly Tool[] = [
   },
   {
     id: "font-browser-preview",
-    name: "Font Browser and Preview",
+    name: "Font Browser",
     description: "Preview a local font catalog with your own text.",
     category: "Design Utilities",
     route: "/tools/font-browser-preview",
     icon: CaseSensitive,
-    keywords: ["font","typography","typeface"],
+    keywords: ["font","typography","typeface","Font Browser and Preview"],
     available: true,
   },
+  { id: "color-picker", name: "Color Picker", description: "Convert colors and generate palettes and scales.", category: "Design Utilities", route: "/tools/color-picker", icon: Palette, keywords: ["hex", "rgb", "hsl", "palette"], available: true },
   {
     id: "image-color-analysis",
     name: "Image Color Analysis",
@@ -306,9 +308,13 @@ export const tools: readonly Tool[] = [
     keywords: ["invoice","tax","discount","billing"],
     available: true,
   },
+  { id: "markdown-editor", name: "Markdown Editor", description: "Edit Markdown with a live preview and local exports.", category: "Text Utilities", route: "/tools/markdown-editor", icon: FileCode, keywords: ["markdown", "preview", "docx", "pdf"], available: true },
   { id: "text-comparison", name: "Text Diff", description: "Compare original and modified text and export a patch.", category: "Text Utilities", route: "/tools/text-comparison", icon: FileDiff, keywords: ["diff","changes","lines","words"], available: true },
+  { id: "stylized-text", name: "Stylized Text", description: "Transform text using Unicode styles.", category: "Text Utilities", route: "/tools/stylized-text", icon: Type, keywords: ["unicode", "font", "style"], available: true },
+  { id: "lorem-ipsum-generator", name: "Lorem Ipsum Generator", description: "Generate placeholder paragraphs, sentences or words.", category: "Text Utilities", route: "/tools/lorem-ipsum-generator", icon: TextSelect, keywords: ["placeholder", "lorem", "dummy"], available: true },
   { id: "typing-speed-test", name: "Typing Speed Test", description: "Measure typing speed and accuracy with timed passages.", category: "Productivity", route: "/tools/typing-speed-test", icon: Keyboard, keywords: ["wpm","typing","practice"], available: true },
   { id: "keyboard-shortcut-directory", name: "Keyboard Shortcuts", description: "Search keyboard shortcuts for Windows, macOS and Linux.", category: "Productivity", route: "/tools/keyboard-shortcut-directory", icon: Keyboard, keywords: ["hotkeys","commands","keys","keyboard shortcut directory"], available: true },
+  { id: "unit-converter", name: "Unit Converter", description: "Convert units and integer number bases.", category: "Developer Utilities", route: "/tools/unit-converter", icon: Ruler, keywords: ["measurement", "temperature", "base", "css"], available: true },
   { id: "random-number-generator", name: "Random Number Generator", description: "Generate secure random integers or decimals.", category: "Developer Utilities", route: "/tools/random-number-generator", icon: Shuffle, keywords: ["random","numbers","unique","decimal"], available: true },
   { id: "password-generator", name: "Password Generator", description: "Generate secure passwords, passphrases and PINs locally.", category: "Developer Utilities", route: "/tools/password-generator", icon: KeyRound, keywords: ["credentials","passphrase","pin","security"], available: true },
   { id: "keyboard-tester", name: "Keyboard Tester", description: "Test focused keyboard keys and modifier combinations.", category: "Diagnostics", route: "/tools/keyboard-tester", icon: Keyboard, keywords: ["keys","hardware","modifiers"], available: true },
@@ -316,11 +322,22 @@ export const tools: readonly Tool[] = [
   { id: "device-information", name: "Device Information", description: "Inspect browser-reported device, display and website storage information.", category: "Diagnostics", route: "/tools/device-information", icon: Monitor, keywords: ["system","browser","hardware","storage"], available: true },
   { id: "microphone-tester", name: "Microphone Tester", description: "Inspect microphone levels and record a short local audio sample.", category: "Diagnostics", route: "/tools/microphone-tester", icon: Mic, keywords: ["audio","recording","input","sound"], available: true },
   { id: "speaker-headphone-tester", name: "Speaker and Headphone Tester", description: "Play channel, balance, sweep and phase test signals.", category: "Diagnostics", route: "/tools/speaker-headphone-tester", icon: Volume2, keywords: ["audio","sound","stereo","speakers","headphones"], available: true },
-  { id: "qr-code-generator-scanner", name: "QR Code Generator and Scanner", description: "Generate and scan QR codes locally.", category: "Developer Utilities", route: "/tools/qr-code-generator-scanner", icon: QrCode, keywords: ["qr","barcode","scan","wifi"], available: true },
+  { id: "qr-code-generator-scanner", name: "QR Generator and Scanner", description: "Generate and scan QR codes locally.", category: "Developer Utilities", route: "/tools/qr-code-generator-scanner", icon: QrCode, keywords: ["qr","barcode","scan","wifi","QR Code Generator and Scanner"], available: true },
   { id: "pdf-compressor", name: "PDF Compressor", description: "Optimize PDF structures or compress pages as images locally.", category: "PDF Utilities", route: "/tools/pdf-compressor", icon: FileText, keywords: ["pdf","compress","optimize","reduce"], available: true },
   { id: "image-to-text", name: "Image to Text", description: "Recognize and edit text from an image locally.", category: "Image Utilities", route: "/tools/image-to-text", icon: ScanText, keywords: ["ocr","recognize","text","image","Image-to-Text"], available: true },
   { id: "pdf-to-word-converter", name: "PDF to Word", description: "Convert PDF text or page images to a Word document locally.", category: "PDF Utilities", route: "/tools/pdf-to-word-converter", icon: FileType, keywords: ["docx","word","convert","pdf","PDF-to-Word Converter"], available: true },
   { id: "pdf-editor", name: "PDF Editor", description: "Add visual overlays and organize PDF pages locally.", category: "PDF Utilities", route: "/tools/pdf-editor", icon: FilePenLine, keywords: ["edit","annotate","pages","draw","pdf"], available: true },
+  { id: "qa-call-chat-audit-scorecard", name: "QA Scorecard", description: "Evaluate contacts using an editable weighted scorecard.", category: "Work & Billing", route: "/tools/qa-call-chat-audit-scorecard", icon: ClipboardCheck, keywords: ["quality", "audit", "score", "call", "chat"], available: true },
+  { id: "sales-conversion-tracker", name: "Sales & Conversion Tracker", description: "Track contacts, sales and conversion quotas.", category: "Work & Billing", route: "/tools/sales-conversion-tracker", icon: Target, keywords: ["sales", "quota", "conversion"], available: true },
+  { id: "file-text-encrypt-decrypt", name: "Encrypt/Decrypt File", description: "Encrypt and decrypt files and text locally with a password.", category: "File Utilities", route: "/tools/file-text-encrypt-decrypt", icon: FileLock, keywords: ["security", "password", "AES", "text encryption", "file text encrypt decrypt"], available: true },
+  { id: "add-caption", name: "Add Caption", description: "Add text or caption bars to images locally.", category: "Image Utilities", route: "/tools/add-caption", icon: CaptionIcon, keywords: ["meme", "image", "text"], available: true },
+  { id: "phone-number-formatter", name: "Phone Number Formatter", description: "Format phone numbers and find country calling codes.", category: "Communication", route: "/tools/phone-number-formatter", icon: Phone, keywords: ["telephone", "dial", "E.164"], available: true },
+  { id: "job-search", name: "Job Search", description: "Explore job boards and practice interview questions.", category: "Career & Resources", route: "/tools/job-search", icon: BriefcaseBusiness, keywords: ["jobs", "interview", "employment"], available: true },
+  { id: "on-the-job", name: "On the Job", description: "Explore workplace terms and software resources.", category: "Career & Resources", route: "/tools/on-the-job", icon: BookOpen, keywords: ["glossary", "software", "BPO"], available: true },
+  { id: "learning-certificates", name: "Learning & Certificates", description: "Find courses and understand certificate requirements.", category: "Career & Resources", route: "/tools/learning-certificates", icon: GraduationCap, keywords: ["courses", "training", "learning"], available: true },
+  { id: "suggested-reading", name: "Suggested Reading", description: "Explore articles and books for professional development.", category: "Career & Resources", route: "/tools/suggested-reading", icon: Library, keywords: ["articles", "books", "reading"], available: true },
+  { id: "resume-builder", name: "Résumé Builder", description: "Compose and export a résumé locally.", category: "Career & Resources", route: "/tools/resume-builder", icon: FileUser, keywords: ["resume", "CV", "career", "document"], available: true },
+  { id: "cover-letter-builder", name: "Cover Letter Builder", description: "Compose and export a professional cover letter locally.", category: "Career & Resources", route: "/tools/cover-letter-builder", icon: Mail, keywords: ["application", "letter", "career"], available: true },
 ];
 
 export const batch3ToolIds = new Set(["bulk-file-renamer","image-compressor","image-resizer","image-format-converter",
@@ -346,15 +363,19 @@ export function groupTools(registry: readonly Tool[], query = "") {
     group.push(tool);
     groups.set(tool.category, group);
   }
-  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics"];
+  const order = ["Text Utilities", "Time & Scheduling", "Work & Billing", "Productivity", "Communication", "PDF Utilities", "Image Utilities", "Design Utilities", "File Utilities", "Developer Utilities", "Diagnostics", "Career & Resources"];
   const priorities: Record<string, string[]> = {
+    "Work & Billing": ["work-hours-calculator", "performance-metrics-calculator", "qa-call-chat-audit-scorecard", "sales-conversion-tracker", "invoice-generator"],
+    "File Utilities": ["bulk-file-renamer", "file-text-encrypt-decrypt"],
     "PDF Utilities": ["pdf-merger", "pdf-splitter", "pdf-compressor", "pdf-editor", "pdf-signature-placement", "pdf-to-word-converter", "pdf-to-image-converter"],
-    "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
+    "Developer Utilities": ["password-generator", "qr-code-generator-scanner", "random-number-generator", "unit-converter", "json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"],
     Diagnostics: ["microphone-tester", "webcam-tester", "speaker-headphone-tester", "keyboard-tester", "device-information"],
   };
   for (const [category, entries] of groups) {
     const priority = priorities[category];
     if (priority) entries.sort((a, b) => priority.indexOf(a.id) - priority.indexOf(b.id));
+    if (category === "Image Utilities") entries.sort((a, b) => Number(a.id === "add-caption") - Number(b.id === "add-caption"));
+    if (category === "Communication") entries.sort((a, b) => Number(b.id === "phone-number-formatter") - Number(a.id === "phone-number-formatter"));
   }
   return new Map([...groups].sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)));
 }

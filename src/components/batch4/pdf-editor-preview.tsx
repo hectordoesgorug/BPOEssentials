@@ -4,9 +4,11 @@ import { openPdf, renderPage } from "@/lib/batch3/pdf-client";
 import { dispose } from "@/lib/batch3/images";
 import type { PdfLimits } from "@/lib/batch3/pdf-core";
 import { blankView, overlayMatrix, type EditorPage, type Overlay, type Point, type View } from "@/lib/batch4/pdf-editor";
+import type { PageSize } from "../preview-toolbar";
 
-export function EditorPreview({page,limits,objects,selected,onView,onDown,onMove,onUp}:{
+export function EditorPreview({page,limits,objects,selected,onView,onSize,onDown,onMove,onUp}:{
   page:EditorPage;limits:PdfLimits;objects:Overlay[];selected?:string;onView:(v:View|undefined)=>void;
+  onSize:(size:PageSize)=>void;
   onDown:(p:Point,id:string|undefined,resize:boolean)=>void;onMove:(p:Point)=>void;onUp:(p:Point)=>void;
 }) {
   const canvas=useRef<HTMLCanvasElement>(null),svg=useRef<SVGSVGElement>(null);
@@ -31,6 +33,7 @@ export function EditorPreview({page,limits,objects,selected,onView,onDown,onMove
     void (async()=>{
       if(!page.source){
         const v=blankView(page.width,page.height,page.rotation);
+        onSize({width:v.width,height:v.height});
         c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
         const ctx=c.getContext("2d");if(ctx){ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);}
         setView(v);onView(v);return;
@@ -38,13 +41,14 @@ export function EditorPreview({page,limits,objects,selected,onView,onDown,onMove
       const handle=await openPdf(page.source,controller.signal);close=handle.close;
       try{
         const p=await handle.pdf.getPage(page.index+1),base=p.getViewport({scale:1,rotation:(p.rotate+page.rotation)%360});
+        controller.signal.throwIfAborted();onSize({width:base.width,height:base.height});
         const v=p.getViewport({scale:Math.min(1.5,1000/Math.max(base.width,base.height)),rotation:(p.rotate+page.rotation)%360});
         await renderPage(p,c,v,limits,controller.signal,1);
         controller.signal.throwIfAborted();setView(v);onView(v);
       }finally{await handle.close();close=undefined;}
     })().catch(e=>{if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Preview failed.");});
     return ()=>{controller.abort();if(close)void close();dispose(c);};
-  },[page,limits,onView]);
+  },[page,limits,onView,onSize]);
   function position(e:PointerEvent<SVGSVGElement>):Point {
     const rect=e.currentTarget.getBoundingClientRect();
     return {x:Math.max(0,Math.min(view!.width,(e.clientX-rect.left)*view!.width/rect.width)),

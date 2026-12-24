@@ -1,5 +1,9 @@
 # Architecture
 
+## Career resources and documents
+
+The shared registry supplies navigation and search for the six career pages. Reference pages filter typed, bundled data in the browser. The builders share a document model and pagination logic for preview and PDF export. DOCX export creates editable paragraphs and delegates pagination to the editor. PDF export uses standard fonts and reports unsupported characters. A provider at the application frame owns the two independent draft and baseline pairs across client navigation. It attaches a native departure handler only while at least one draft differs from its baseline. Neither builder writes drafts to storage.
+
 **Status:** Version 0.2.0 adds ten tools and saved records to the original nine utilities.
 
 ## Confirmed constraints
@@ -25,10 +29,11 @@ GitHub source control, Vercel hosting, independently implemented tools and DD001
 
 ## Current structure
 
-- `src/app/layout.tsx` loads global styles and wraps all routes in `src/components/shell.tsx`. The shell owns navigation, sidebar state and the shared preferences context. The package version is always available in Settings. The header can omit it at constrained widths.
+- `src/app/layout.tsx` loads global styles and uses `src/components/application-frame.tsx` to select the shell or the dedicated capture frame. Both render `src/components/site-footer.tsx` outside the main content. Capture pages use full document navigation to restore the default permissions policy. The shell owns navigation, sidebar state and the shared preferences context. The package version is always available on About. The header can omit it at constrained widths.
 - The root metadata template appends the product name. Server pages and the route layouts around client workspaces use `toolMetadata` to read the registry name. The home page uses the default title.
 - `src/components/use-removal-focus.ts` checks the active button when React detaches its ref. A layout effect uses the previous ID order and the remaining mounted controls to recover focus only if it fell back to the body. No completion timer or deferred focus request survives navigation.
-- `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) render available cards in saved order. `/settings` includes appearance, local data controls, project information and version. Unknown paths use `src/app/not-found.tsx`.
+- `src/app/page.tsx` renders the directory at `/`. The Favorites and Recently Used routes (`/favorites`, `/recent`) render available cards in saved order. `/settings` includes appearance, local data controls and an About shortcut. `/about` uses the same registry groups and category anchors as the directory. It includes the package version, license links and email options at `/about#contact`. The footer links to that section and `/privacy`. Unknown paths use `src/app/not-found.tsx`.
+- `src/components/tool-navigation.tsx` uses the registry for breadcrumbs and builds public share links from the production origin and registered route. Native sharing and clipboard writes run only on explicit activation.
 - `src/components/directory.tsx` filters the registry in memory. Both the directory and navigation use `groupTools` from `src/lib/tools.ts` to exclude unavailable records before grouping. Tool cards and workspace headers share the same favorite button. The directory and shell share category icons, descriptions and accents from `src/lib/category-presentation.ts`. Tool headings and saved tool cards use the same accents. Home uses one, two or three columns based on available content width, with equal card heights within each row.
 - The shell centers the homepage within the workspace and caps its width at 90rem. Other routes retain the 64rem content cap.
 - The text editing pages under `src/app/tools/` keep original text, results and selections in memory. `src/lib/text.ts` contains deterministic calculations and transformations. `src/components/text-workspace.tsx` provides labels, editors, the input safeguard and explicit clipboard writes. Counting and conversion run on input. Cleaning runs on request. Word and Character Counter uses the locally bundled, source-dated platform catalog in `src/lib/platform-limits.ts` and the accessible meter in `src/components/limit-meter.tsx`.
@@ -196,3 +201,7 @@ Container queries adapt tool panels to their available space. The shared media p
 Notes use the same safe formatter in the editor preview and read-only view. PDF compression results sit below the controls, and PDF-to-Word navigation is centered over the source preview. Font Browser and Bulk File Renamer use the centered 64rem shell cap. Image analysis places its source and results in responsive columns.
 
 The active registry omits Caption Formatter and Hashtag Organizer. Preference loading and backup import remove only those two IDs from favorites and recents after validation. The hashtagCollections store remains in IndexedDB 5 and backup format 4. QR payloads are generated locally and remain transient.
+
+## Version 0.6.0 application scope
+
+The prepared build registers 61 tools and resources across 12 categories. It adds local sales and QA utilities, phone formatting with partial bundled NANP geographic labels, image captions, file and text encryption, six text and developer utilities, and six Career & Resources entries. Résumé and cover letter drafts remain in memory in the same tab; they are not written to IndexedDB or included in application backups. The v0.6.0 build retains IndexedDB 5, preference schema 4 and backup format 4. Application version surfaces derive from `package.json`.

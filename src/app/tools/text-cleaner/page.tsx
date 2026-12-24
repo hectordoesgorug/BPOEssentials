@@ -41,7 +41,7 @@ export default function TextCleaner() {
       </fieldset>
     </div>
     <div className="text-columns">
-      <SourceText value={source} onClear={clear} onChange={setSource} />
+      <SourceText clearDescription="Clear source text and restore cleaning options." value={source} onClear={clear} onChange={setSource} />
       <OutputText value={result} hint="No text remains"
         summary={"Removed: " + removed.characters + " characters | " + removed.spaces + " spaces | " + removed.lines + " lines"} />
     </div>

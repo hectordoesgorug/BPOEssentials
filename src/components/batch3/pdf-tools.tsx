@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { pdfLimits, pdfInspectionBudget } from "@/lib/batch3/pdf-limits";
@@ -8,6 +10,7 @@ import { decode, dispose, encode } from "@/lib/batch3/images";
 import { openPdf, pageChoices, pdfWork, placementTransform, rasterPage, renderPage, viewportSize, type PdfHandle } from "@/lib/batch3/pdf-client";
 import type { PageGroup, PdfLimits, Placement } from "@/lib/batch3/pdf-core";
 import type { PageViewport } from "pdfjs-dist";
+import { PreviewPage, PreviewWindow, usePreviewZoom } from "../preview-toolbar";
 import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
 import { Segmented } from "../segmented";
 import { EmptyState } from "../empty-state";
@@ -204,6 +207,8 @@ export function PdfTools({mode}:{mode:Mode}){
   const [text,setText]=useState(""),[date,setDate]=useState(localDate);
   const [visuals,setVisuals]=useState<Visual[]>([]),[active,setActive]=useState(-1);
   const [box,setBox]=useState<PageGeometry>();
+  const previewSize=box?{width:box.viewport.width/box.viewport.scale,height:box.viewport.height/box.viewport.scale}:{width:612,height:792};
+  const previewZoom=usePreviewZoom(previewSize);
   const [partial,setPartial]=useState<string[]>([]),[pending,setPending]=useState<OutputFile>();
   const handles=useRef<PdfHandle[]>([]);
   const drawing=useRef<HTMLCanvasElement>(null);
@@ -422,11 +427,17 @@ export function PdfTools({mode}:{mode:Mode}){
         <button key={choice+":"+index} type="button" aria-label={"Preview page "+(index+1)} aria-pressed={index===page} onClick={()=>selectPage(index)}>
           <PdfCanvas handle={current.handle!} index={index} limits={limits} thumbnail/>{index+1}</button>)}
     </div>}
-    <div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"@[38rem]:col-start-2 @[38rem]:row-start-2")}>
+    {mode==="signature"?<div className="min-w-0 @[38rem]:col-start-2 @[38rem]:row-start-2">
+      <PreviewWindow controls={previewZoom} label="Signature preview"><PreviewPage size={previewSize} zoom={previewZoom.zoom}>
+        <div className="relative w-full bg-white [&_canvas]:h-auto [&_canvas]:w-full">
+          <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
+          {box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
+            active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
+        </div>
+      </PreviewPage></PreviewWindow>
+    </div>:<div className={"relative mx-auto w-full min-w-0 overflow-hidden rounded border bg-white [&_canvas]:h-auto [&_canvas]:w-full "+(current.pages===1?"max-w-[48rem]":"@[38rem]:col-start-2 @[38rem]:row-start-2")}>
       <PdfCanvas key={choice+":"+page+":"+current.file.name} handle={current.handle} index={page} limits={limits} onGeometry={setBox}/>
-      {mode==="signature"&&box&&<SignatureOverlay box={box} items={visuals.filter(item=>item.page===page)}
-        active={activeVisual?.page===page?active:-1} position={activeVisual?.page===page?activeVisual:undefined} move={(x,y)=>modifyVisual({x,y})}/>}
-    </div>
+    </div>}
     </div></div>
   </div>;
 
@@ -438,7 +449,7 @@ export function PdfTools({mode}:{mode:Mode}){
         <p>Limit for this layout · {displayLimits.input/MiB} MiB per PDF, {displayLimits.pages} pages. Decoded inspection budget · {pdfInspectionBudget/MiB} MiB per document.</p>
       </div>
       {(!current||mode==="merge")&&<Picker label={mode==="merge"?"PDF documents":"PDF document"} accept=".pdf,application/pdf" multiple={mode==="merge"} disabled={job.busy} onFiles={load} keepOpen/>}
-      {!current&&job.busy&&<button type="button" onClick={clear}>Clear</button>}
+      {!current&&job.busy&&<ClearButton description={"Clear selected PDFs, edits and results."} type="button" onClick={clear}>Clear</ClearButton>}
       {current&&<>
       {mode==="raster"&&docs.some(doc=>doc.credentials)&&<WarningPanel>
         <p>Content Credentials will not be carried into the generated images. Content authenticity has not been verified.</p>
@@ -486,16 +497,18 @@ export function PdfTools({mode}:{mode:Mode}){
           value={format==="image/png"?"PNG":format==="image/jpeg"?"JPG":"WebP"}
           onChange={v=>{setFormat(v==="PNG"?"image/png":v==="JPG"?"image/jpeg":"image/webp");invalidate();}}/>
         {format!=="image/png"&&<label>Quality ({quality}%) <input type="range" min={5} max={95} value={quality} onChange={e=>{setQuality(Number(e.target.value));invalidate();}}/></label>}
-        <Segmented label="Resolution" options={["Screen","Standard","Print"] as const}
-          value={dpi===72?"Screen":dpi===150?"Standard":dpi===300?"Print":"" as "Standard"}
-          onChange={v=>{setDpi(v==="Screen"?72:v==="Print"?300:150);invalidate();}}/>
-        <label>DPI <input type="number" min={72} max={300} value={dpi} onChange={e=>{setDpi(Number(e.target.value));invalidate();}}/></label>
+        <div className="flex flex-wrap items-end gap-3">
+          <Segmented label="Resolution" options={["Screen","Standard","Print"] as const}
+            value={dpi===72?"Screen":dpi===150?"Standard":dpi===300?"Print":"" as "Standard"}
+            onChange={v=>{setDpi(v==="Screen"?72:v==="Print"?300:150);invalidate();}}/>
+          <label className="w-28 max-w-full">DPI <input type="number" min={72} max={300} value={dpi} onChange={e=>{setDpi(Number(e.target.value));invalidate();}}/></label>
+        </div>
         <p>{selected.length} selected pages</p>
         {dimensions&&<small>Page {page+1} · {dimensions}</small>}
       </fieldset>}
       {mode==="signature"&&current&&<fieldset disabled={job.busy} className="grid gap-3">
-        <label>Signature source <select value={signatureKind} onChange={e=>setSignatureKind(e.target.value)}>
-          <option value="draw">Draw</option><option value="typed">Type</option><option value="upload">Upload</option></select></label>
+        <Segmented label="Signature source" options={["draw","typed","upload"]}
+          labels={{draw:"Draw",typed:"Type",upload:"Upload"}} value={signatureKind} onChange={setSignatureKind}/>
         {signatureKind==="draw"&&<StrokePad canvas={drawing}/>}
         {signatureKind==="typed"&&<label>Signature text <input maxLength={80} value={typed} onChange={e=>setTyped(e.target.value)}/></label>}
         {signatureKind==="upload"&&<>{upload&&<div className="actions"><span className="break-all">{upload.name}</span><button type="button" onClick={()=>setUpload(undefined)}>Remove signature image</button></div>}
@@ -507,8 +520,8 @@ export function PdfTools({mode}:{mode:Mode}){
             },setUpload);
           }}/></>}
         <div className="flex flex-wrap gap-2">
-          {signatureKind==="draw"&&<button type="button" onClick={()=>{
-            const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</button>}
+          {signatureKind==="draw"&&<ClearButton description={"Clear the drawn signature. Keep the PDF."} type="button" onClick={()=>{
+            const c=drawing.current;c?.getContext("2d")?.clearRect(0,0,c.width,c.height);}}>Clear Signature</ClearButton>}
           <button type="button" onClick={()=>addVisual("signature")}>Add Placement</button>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -541,7 +554,7 @@ export function PdfTools({mode}:{mode:Mode}){
       <div className="actions"><button className="primary" type="button"
         disabled={!docs.length||mode==="merge"&&docs.length<2||job.busy||needsNav&&!removeNav||needsCred&&!removeCred||mode==="signature"&&!visuals.length||mode==="raster"&&!selected.length}
         onClick={runOutput}>{mode==="merge"?"Merge & Download":mode==="split"?"Split & Download":mode==="signature"?"Download signed PDF":"Convert & Download"}</button>
-        <button type="button" onClick={clear}>Clear</button></div>
+        <ClearButton description={"Clear selected PDFs, edits and results."} type="button" onClick={clear}>Clear</ClearButton></div>
       </>}
       <JobStatus job={job}/>
       {!!partial.length&&<WarningPanel><p>Conversion was incomplete. Failed pages are excluded.</p>

@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileText } from "lucide-react";
@@ -7,6 +9,7 @@ import { Panel } from "../workbench";
 import { EmptyState } from "../empty-state";
 import { JobStatus, Picker, useJob } from "./shared";
 import { PagePreview } from "./pdf-preview";
+import { SizeComparison } from "./size-comparison";
 import { Comparison } from "./comparison";
 import { downloadFile, extensionParts, MiB, mobileLayout, numbered, storeZip, uniqueOutputNames, type OutputFile } from "@/lib/batch3/files";
 import { formatBytes } from "@/lib/device-information";
@@ -148,7 +151,7 @@ export function PdfCompressor(){
         <div className="actions">
           <button type="button" className="primary" disabled={job.busy||(ready?false:!allowed)} onClick={ready?download:start}>
             {ready?(failed.length?"Download successful files":"Download"):"Compress PDF"}</button>
-          <button type="button" onClick={clear}>Clear</button>
+          <ClearButton description={"Clear selected PDFs, results and compression settings."} type="button" onClick={clear}>Clear</ClearButton>
         </div>
       </>}
       {job.busy&&progress&&<p role="status" className="text-sm">{progress}</p>}
@@ -159,18 +162,9 @@ export function PdfCompressor(){
       {!!outcomes.length&&<Panel><h2>Compression results</h2>
         {failed.length>0&&<p role="alert">The batch was incomplete. Only successful files can be downloaded.</p>}
         <ul className="grid gap-2">{sources.map(item=>{
-          const result=outcomes.find(o=>o.id===item.id),change=result?.output&&sizeChange(item.file.size,result.output.file.size);
+          const result=outcomes.find(o=>o.id===item.id);
           return <li key={item.id} className="break-all text-sm"><strong>{item.file.name}</strong>
-            {result?.error?<p role={result.error==="Cancelled"?"status":undefined}>{result.error==="Cancelled"?"Cancelled":"Failed: "+result.error}</p>:result?.output&&change?<>
-              <div className="flex flex-wrap items-end gap-3">
-                <div><span className="text-xs text-muted-foreground">Before</span><p className="text-lg font-semibold">{formatBytes(item.file.size)}</p></div>
-                <span aria-hidden>→</span>
-                <div><span className="text-xs text-muted-foreground">After</span><p className={"text-lg font-semibold "+(change.direction==="smaller"?"text-success":"")}>{formatBytes(result.output.file.size)}</p></div>
-                <span className={"rounded-full px-2 py-1 text-xs font-medium "+(change.direction==="smaller"?"bg-success/10 text-success":"bg-hover text-muted-foreground")}>
-                  {change.direction==="unchanged"?"Unchanged":Math.abs(change.percent).toFixed(2)+"% "+change.direction}</span>
-              </div>
-              {change.direction==="larger"&&<p className="text-error">The output is larger. Retain the original file.</p>}
-            </>:<p>No output</p>}</li>;
+            {result?.error?<p role={result.error==="Cancelled"?"status":undefined}>{result.error==="Cancelled"?"Cancelled":"Failed: "+result.error}</p>:result?.output?<SizeComparison before={item.file.size} after={result.output.file.size}/>:<p>No output</p>}</li>;
         })}</ul>
       </Panel>}
     </div>

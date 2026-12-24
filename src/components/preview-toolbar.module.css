@@ -1,0 +1,9 @@
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; padding:.35rem; background:var(--surface); border:1px solid var(--border); border-radius:.6rem; }
+.toolbar button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:2.5rem; padding:.35rem .55rem; border:1px solid var(--control); border-radius:.5rem; font-size:.875rem; font-weight:500; }
+.toolbar button[aria-pressed=true] { border-color:var(--accent); background:var(--selected); color:var(--accent); }
+.toolbar button:disabled { opacity:.5; cursor:not-allowed; }
+.toolbar span { min-width:3rem; text-align:center; font-variant-numeric:tabular-nums; font-size:.875rem; }
+.window { min-width:0; display:grid; gap:.5rem; }
+.viewport { min-width:0; height:clamp(18rem,65vh,60rem); overflow:auto; padding:.75rem; background:var(--background); border:1px solid var(--border); border-radius:.75rem; }
+.sheet { margin:0 auto; position:relative; flex:none; background:white; box-shadow:0 2px 8px #0003; }
+@media(max-height:650px) { .viewport { height:clamp(14rem,55vh,24rem); } }

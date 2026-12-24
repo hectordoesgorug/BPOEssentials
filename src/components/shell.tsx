@@ -7,10 +7,11 @@ import { ChecklistResets } from "./checklists";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, History, House, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X } from "lucide-react";
+import { ChevronDown, ChevronRight, History, House, Info, Menu, PanelLeftClose, PanelLeftOpen, Settings, Star, X } from "lucide-react";
 import { version } from "../../package.json";
 import { groupTools, tools, type Tool } from "@/lib/tools";
 import { categoryPresentation } from "../lib/category-presentation";
+import { SiteFooter } from "./site-footer";
 import { cn, controlledButton } from "@/lib/utils";
 import { ThemePicker } from "./theme";
 import { PreferencesContext, StorageNotice, useLocalPreferences } from "./preferences";
@@ -19,11 +20,13 @@ const pages = [
   { name: "Home", route: "/", icon: House },
   { name: "Favorites", route: "/favorites", icon: Star },
   { name: "Recently Used", route: "/recent", icon: History },
+  { name: "About", route: "/about", icon: Info },
 ];
 const categories = groupTools(tools);
 const cappedTools = new Set(["world-clock", "time-zone-converter", "meeting-planner",
   "date-working-days-calculator", "holiday-calendar", "focus-break-timer", "daily-checklist",
-  "notes", "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet", "typing-speed-test"]);
+  "color-picker", "unit-converter", "lorem-ipsum-generator", "notes", "keyboard-shortcut-directory", "communication-templates", "phonetic-alphabet", "typing-speed-test",
+  "sales-conversion-tracker", "qa-call-chat-audit-scorecard", "file-text-encrypt-decrypt", "phone-number-formatter"]);
 const expandedDeveloperTools = new Set(["json-formatter-validator", "base64-encoder-decoder", "url-encoder-decoder"]);
 
 type Category = Tool["category"];
@@ -33,6 +36,16 @@ const shortCategories: Partial<Record<Category, string>> = {
 };
 function currentCategory(path:string):Category|undefined {
   return tools.find(tool=>tool.available && tool.route===path)?.category;
+}
+
+function revealCurrent(container: HTMLElement | null) {
+  const item = container?.querySelector('[aria-current="page"]') ?? container?.querySelector('[aria-description]');
+  if (!container || !item) return;
+  const bounds = container.getBoundingClientRect(), rect = item.getBoundingClientRect();
+  const bottom = Math.min(bounds.bottom, window.innerHeight);
+  if (rect.top < bounds.top || rect.bottom > bottom) {
+    container.scrollTop += rect.top - bounds.top - (bottom - bounds.top - rect.height) / 2;
+  }
 }
 
 function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
@@ -49,7 +62,7 @@ function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
         compact&&"justify-center",tone
       )}>
       <Icon size={20} aria-hidden className={tone?"category-ink":undefined}/>
-      <span className={compact?"sr-only":undefined}>{name}</span>
+      <span className={compact?"sr-only":tone?"text-[13.5px]":undefined}>{name}</span>
     </Link>;
   }
   return <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3 py-5">
@@ -146,6 +159,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       return {path,open:next};
     });
   }
+  const sidebar = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const reveal = () => revealCurrent(sidebar.current);
+    reveal();
+    window.addEventListener("resize", reveal);
+    return () => window.removeEventListener("resize", reveal);
+  }, [path, compact]);
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose;
 
   const closeDrawer = useCallback(() => drawer?.close(), [drawer]);
@@ -173,7 +193,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             disabled={!drawer}
             aria-haspopup="dialog"
             className="icon-button min-[56rem]:hidden"
-            onClick={() => drawer?.showModal()}
+            onClick={() => { drawer?.showModal(); revealCurrent(drawer); }}
           >
             <Menu size={22} aria-hidden />
           </button>
@@ -200,21 +220,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
 
         <div className="flex flex-1">
-          <aside id="sidebar" className={cn(
+          <aside ref={sidebar} id="sidebar" className={cn(
             "hidden sticky top-0 h-dvh overflow-y-auto shrink-0 border-r bg-surface min-[56rem]:flex",
             compact ? "w-18" : "w-[min(15rem,34vw)]",
           )}>
             <Navigation compact={compact} expanded={expansion.open} toggle={toggleCategory} openSidebar={()=>setCompact(false)}/>
           </aside>
-          <div className={isToolPage ? "min-w-0 flex-1 min-[1280px]:@container" : "contents"}>
+          <div className={cn("flex min-w-0 flex-1 flex-col", isToolPage && "min-[1280px]:@container")}>
             <main id="content" tabIndex={-1} className={cn(
               "mx-auto w-full min-w-0 px-[min(5vw,1.25rem)] pb-8 sm:px-[min(5vw,3.5rem)] sm:pb-12",
               path === "/" ? "max-w-[90rem]" : "max-w-5xl",
               isToolPage && "@[1280px]:max-w-none @[1280px]:px-8",
             )}>
               <StorageNotice />
-              <div key={path + ":" + resetVersion}>{children}</div>
+              <div key={path + ":" + resetVersion} className={tool?.available ? `tool-category-panels ${categoryPresentation[tool.category].tone}` : undefined}>{children}</div>
             </main>
+            <SiteFooter />
           </div>
         </div>
 
@@ -227,7 +248,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           }}
         >
           <div className="flex min-h-full flex-col">
-            <div className="flex min-h-16 items-center justify-between gap-2 border-b px-3 py-2">
+            <div className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-2 border-b bg-surface px-3 py-2">
               <Brand />
               <button aria-label="Close navigation" className="icon-button" onClick={closeDrawer}>
                 <X size={22} aria-hidden />

@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useEffect, useRef, useState } from "react";
 import { playSignal, signals, type Signal, type PlayingSignal } from "@/lib/audio-test";
 import { button, primary, Panel, message } from "./shared";
@@ -52,7 +54,7 @@ export function AudioTester() {
       {["Left channel", "Right channel", "Both channels", "Sweep", "Phase comparison"].map(label =>
         <Segmented key={label} label={label} value={observations[label] ?? "Not checked"} options={["Not checked", "As expected", "Unexpected", "Unsure"]}
           onChange={v => setObservations(s => ({ ...s, [label]: v }))} />)}
-      <button className={button + " justify-self-start"} onClick={() => setObservations({})}>Clear observations</button>
+      <ClearButton description={"Clear listening observations. Keep audio settings."} className={button + " justify-self-start"} onClick={() => setObservations({})}>Clear observations</ClearButton>
     </Panel>
   </>;
 }

@@ -17,10 +17,7 @@ export function validateRasterSettings(settings:RasterSettings) {
   if(!Number.isInteger(settings.quality)||settings.quality<1||settings.quality>100)throw Error("Enter a JPEG quality from 1 to 100%.");
 }
 
-export function sizeChange(original:number, output:number) {
-  if(!Number.isFinite(original)||original<=0||!Number.isFinite(output)||output<0)throw Error("Invalid file sizes.");
-  return { percent:(original-output)/original*100, direction:output<original?"smaller":output>original?"larger":"unchanged" } as const;
-}
+export { sizeChange } from "./files";
 
 type Geometry = { width:number;height:number;view:number[];rotation:number;unit:number };
 function geometry(page:PDFPageProxy):Geometry {

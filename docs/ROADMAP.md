@@ -1,16 +1,58 @@
 # Roadmap
 
+## Career resource coverage
+
+The local collections contain 23 job boards, 33 software resources, 24 individual courses, six provider resources, 14 articles and 15 books. Coverage remains below the proposed targets. Supplied links that could not be checked directly are labeled in the directory. Expand after checking official sources and terms.
+
+International PDF text coverage remains open. Standard PDF fonts cannot encode all names and scripts. Broader coverage requires a separately approved font and embedding approach. DOCX preserves Unicode in the meantime.
+
+## Previous local additions
+
+Sales & Conversion Tracker and QA Scorecard are under Work & Billing. Add Caption, Encrypt/Decrypt File and Phone Number Formatter are implemented locally.
+
+The approved dependency is `libphonenumber-js@1.13.19` using its full metadata entry point. It provides parsing, national and international formatting, validity and possibility checks, country detection where determinable, and number types. Its MIT license and Google's Apache-2.0 metadata attribution require preserving applicable notices. The package has no direct dependencies. The installed max metadata is 156,693 bytes uncompressed, plus parser code. The formatter route imports it directly. The npm installation audit reported zero vulnerabilities.
+
+Calling codes remain available for library-supported countries and territories. The application bundles a separate, pinned NANP prefix dataset.
+
+The package is pinned in package.json and package-lock.json and included in third-party notices. See the [package documentation](https://www.npmjs.com/package/libphonenumber-js).
+
+Before geographic data integration, the local production HTML referenced 955,597 bytes of JavaScript for the phone route and 766,885 for Unit Converter. These historical uncompressed script totals include shared application code and route components. Browser caching and transfer compression affect network cost.
+
+## Geographic area data feasibility
+
+The [NANPA reports](https://nanpa.com/reports/npa-reports) link to the [NPA CSV](https://reports.nanpa.com/public/npa_report.csv). This is a live report without a pinned release version. The geographic in-service report dated December 20, 2026 lists 212 as NY and 414 as WI. It identifies NANP regions and separately reports non-geographic and planned codes. It does not provide city-level descriptions. The [NANPA user agreement](https://nanpa.com/sites/default/files/2026-02/NANPA_User_Agreement.pdf) restricts redistribution and commercial use except where permitted by law or expressly authorized. Redistribution permission for the CSV has not been established.
+
+The alternative is Google libphonenumber [v9.0.46](https://github.com/google/libphonenumber/tree/15ae408750dccae67aad8a4ecae13a014da7d3d2/resources/geocoding/en), commit `15ae408750dccae67aad8a4ecae13a014da7d3d2`. The English prefix files carry Apache-2.0 notices. Redistribution requires the license and applicable notices, including notices for any modified files. The 151 English files total 6,544,391 uncompressed bytes. They cover multiple calling codes with uneven geographic detail. Shared calling codes do not uniquely identify a country. Prefix descriptions can describe a city or a broader region and do not establish a subscriber's location.
+
+The proposed scope for separate approval is the pinned English `resources/geocoding/en/1.txt` file only, 701,831 bytes before filtering. It contains `1212|New York, NY` and `1414|Wisconsin`. The latter does not identify Milwaukee. The file has 32,498 prefix records spanning 422 distinct three-digit NPA candidates. An exploratory mapping using the installed numbering metadata and a synthetic suffix associated candidates with the US, Canada, Bahamas, US Virgin Islands, Cayman Islands, Turks and Caicos, Guam, Dominican Republic and Jamaica. This mapping does not validate geographic status or establish complete territory coverage. Other NANP territories may have calling codes without geographic entries in this file.
+
+The source contains 32,498 prefix records. Descriptions can vary within an NPA, so the lookup retains the most specific matching record. The Area selector excludes non-geographic and unresolved associations.
+
+The approved Google file is bundled at the revision above. Its SHA-256 is `c19641bcd99f823989f35c546afdd9d6d1a203318819260b9d87b37be789db42`. The manual import script verifies the source bytes, serializes the prefix records and retains the source comments as a header. Copyright and license attribution are retained in the generated source and third-party notices.
+
+Lookup validates the number and uses the longest matching prefix. Only fixed-line and mobile NANP numbers are considered. The Area selector associates candidates with a single country using validated numbering metadata. It checks a synthetic suffix and, where needed, numbers formed from source prefixes. Countries and prefixes without a reliable match remain unavailable. Prefix descriptions represent numbering metadata and can be dated or broader than a city. No runtime lookup or automatic updates occur. Review the upstream revision, coverage and notices before a manual update.
+
+The current metadata associates 422 candidates with the US (359), Canada (56), and one each for the Bahamas, US Virgin Islands, Cayman Islands, Turks and Caicos, Guam, Dominican Republic and Jamaica. These counts describe the pinned data and validation method, not complete NANP coverage.
+
+The finder lists distinct geographic-label and area-code pairs for the selected country. Search accepts city, region or area code and displays the first 100 matches. Prefix-level labels can describe only part of an area code. Number lookup continues to use the longest matching prefix. The finder validates seven subscriber digits for a selected NANP area or a complete national number when no area is selected. Only validated numbers can be copied in E.164 format.
+
+The production phone page references 1,721,529 uncompressed JavaScript bytes across 13 scripts, or 456,667 bytes when each script is gzipped separately. The script containing the geographic data is 964,349 bytes uncompressed and 216,459 bytes gzipped, including other code. The generated source is 766,999 bytes and 165,113 bytes gzipped. The earlier 955,597-byte route measurement above is a historical comparison, not a controlled build comparison.
+
 **Status:** [BPO Essentials 0.1.0](DEPLOYMENT.md#first-public-release) launched on December 14, 2026. [Version 0.2.0](DEPLOYMENT.md#batch-2-publication) shipped on December 15, 2026 with 19 utilities across seven categories. [Patch 0.2.1](../CHANGELOG.md#021--2026-12-15) followed the same day. [Version 0.3.0](DEPLOYMENT.md#version-030-publication) published on December 17 with 31 utilities across eleven categories. [Version 0.4.0](DEPLOYMENT.md#version-040-publication) published on December 18 with 46 utilities across twelve categories. M20 is complete under DD131-B and M21 publication and repository synchronization are complete. See the [recorded limitations](TEST_PLAN.md#v040-release-acceptance).
+
+## Version 0.6.0 development
+
+The accepted build is prepared as v0.6.0. It contains 61 registered entries across 12 categories, including all 17 additions since the published v0.5.0 release. The package version is 0.6.0; publication is pending. IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [feature catalog](FEATURE_CATALOG.md#version-060-additions) and [verification record](TEST_PLAN.md#pre-release-stabilization).
 
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Discovery, feature discovery, product decisions and specifications | Complete for Batch 1 |
 | 1 | Application foundation, common interface, test infrastructure and early lightweight CI (DD008) | Complete for Batch 1 |
-| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released |
+| 2 | Incremental utility batches, ordered by difficulty (DD002), including approved BPO-specific tools | Batches 1–4 released; v0.6.0 prepared |
 | 3 | Advanced utility feasibility and later batches | Batch 4 specification complete under DD094–DD118 |
-| 4 | Responsive layout, accessibility, interface refinement | Accepted for Batches 1 and 2 within recorded limits |
-| 5 | Functional, calculation, privacy, security and browser verification | Accepted with DD041 and DD058 limitations |
-| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.4.1 published |
+| 4 | Responsive layout, accessibility, interface refinement | Accepted through v0.6.0 within recorded limits |
+| 5 | Functional, calculation, privacy, security and browser verification | Accepted with version-specific limitations recorded in the test plan |
+| 6 | Release readiness, documentation and authorized production deployments | Versions through 0.5.0 published; v0.6.0 prepared |
 | 7 | Ongoing maintenance and future feature evaluation | In progress |
 
 After the common application foundation, development proceeds through difficulty-based batches. The four-batch queue is in [Feature catalog](FEATURE_CATALOG.md). Release and quality checks apply to each batch; phases are not a requirement to finish every tool before publication. Implementation phases may be adjusted once feature scope is approved. Accessibility, security and testing should also be addressed during implementation, not only at final review.
@@ -109,22 +151,19 @@ The Word Counter mockup served as a design reference for the workspace refinemen
 
 The release refines the shared workspace and selected existing tools. Invoice drafts use separate local storage. See the [storage contract](FOUNDATION_SPEC.md#invoice-draft-storage-indexeddb-5) for backup and recovery limits.
 
-## Version 0.6.0 — Feature batch planning
+## Version 0.6.0 — Accepted scope
 
-**Status:** Proposed final feature batch for the pre-1.0 series. Priorities guide specification; they do not commit features to shipping.
+**Status:** Accepted and prepared locally on `develop`; not yet published. The 17 additions are:
 
-| Priority | Category | Candidate and scope |
-| --- | --- | --- |
-| High | Communication | **Phone Number Formatter:** format numbers, look up country and area codes, and explain how to dial from a selected origin. |
-| High | Productivity | **Sales & Conversion Tracker:** record counts and calculate conversion rates with an explicit denominator such as calls or leads. |
-| High | Productivity | **QA & Call/Chat Audit Scorecard:** weighted criteria, not-applicable handling, and a separate critical-fail rule. |
-| Medium | Communication | **End-of-Day & Shift Handoff Generator:** copy-ready summaries of completed work, open items, blockers, and next actions. |
-| Medium | Developer | **Unit Converter:** common unit families and clear conversions, without network requests once loaded. |
-| Medium | File | **File Encrypt/Decrypt:** evaluate password-based, on-device processing that never overwrites the original file. Document format limits and the absence of password recovery. |
+| Category | Added tools and resources |
+| --- | --- |
+| Text and developer | Color Picker, Lorem Ipsum Generator, Markdown Editor, Stylized Text, Unit Converter, Shift Handoff Generator |
+| Work, communication, image and file | Sales & Conversion Tracker, QA Scorecard, Phone Number Formatter, Add Caption, Encrypt/Decrypt File |
+| Career & Resources | Job Search, On the Job, Learning & Certificates, Suggested Reading, Résumé Builder, Cover Letter Builder |
 
 ### Career & Resources
 
-High-priority proposed category for BPO agents, virtual assistants, and freelancers. Prefer a curated reference collection over accounts or a crowdsourced directory.
+Career & Resources is a curated reference collection for BPO agents, virtual assistants, and freelancers; it does not use accounts or a crowdsourced directory.
 
 - **Résumé and cover letter builder:** generate output from user-entered details, with on-device processing and no automatic saving by default.
 - **Job search:** job-site directory and common interview questions.
@@ -136,11 +175,9 @@ High-priority proposed category for BPO agents, virtual assistants, and freelanc
 
 Review the [catalog](FEATURE_CATALOG.md) and [earlier feasibility decisions](DESIGN_DECISIONS.md#dd097-a--defer-background-removal). Prototype **Background Remover** against fine edges, product photos, and complex backgrounds. Evaluate **Internet Speed Test** only after identifying a measurement endpoint, expected bandwidth use, and the privacy implications of network requests. Neither is a release requirement until feasibility is verified. Grammar Checker remains deferred; Website Palette Extractor remains discarded, and Salary and Pay Calculator remains outside the standalone backlog.
 
-### Polish and pre-release acceptance
+### Prepared acceptance and remaining limits
 
-After feature freeze, polish About, Install guidance, and small visual details, then complete a scoped cleanup and presentation review of the repository. Install guidance does not imply PWA or offline support; that scope remains separate.
-
-Run the final planned minor-release audit on the exact release candidate. Require full CI and tool-by-tool manual acceptance, including representative real desktop and mobile browsers, keyboard and assistive-technology workflows, data persistence and recovery, and file integrity and failure handling. Record unverified cases explicitly and complete go/no-go review before publication.
+Hosted CI #157 passed on the accepted baseline, with 378 Vitest and 1,032 Playwright tests. The documented checks include stabilization, responsive layouts and synthetic data boundaries. Native Safari, physical-device behavior, manual screen-reader acceptance and some document-application fidelity remain unverified; see the [test plan](TEST_PLAN.md#pre-release-stabilization). The release-preparation revision still requires the repository's hosted CI gate before publication.
 
 ## Post-v0.3.0 — CI optimization
 
@@ -171,7 +208,7 @@ All fifteen approved additions are implemented in the development inventory of 4
 
 ## v0.5.0 workspace refinements
 
-The local development scope includes responsive tool controls, compact Work Hours entry, accessible media selection and PDF workspace previews. The active inventory contains 44 tools across 11 categories after retirement of the Social Media tools. IndexedDB remains at version 5 and preference and backup formats remain at version 4. Version 0.5.0 is published. The proposed v0.6.0 feature batch requires separate approval.
+Version 0.5.0 remains published with 44 utilities across 11 categories. Its later local refinements and the v0.6.0 additions are included in the prepared 61-entry, 12-category develop build. IndexedDB remains at version 5 and preference and backup formats remain at version 4.
 
 Local refinements add sequential PDF compression, image batch workspaces and a shared comparison slider. Image Converter adds output-only SVG and ICO. The inventory and storage contracts remain unchanged.
 

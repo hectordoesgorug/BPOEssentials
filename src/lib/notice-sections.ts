@@ -65,7 +65,9 @@ export const noticeHeadings = [
   "nanoid 6.0.2",
   "Bundled OCR JavaScript licenses",
   "buffer",
-  "ieee754"
+  "ieee754",
+  "libphonenumber-js 1.13.19 (MIT)",
+  "Google libphonenumber metadata (Apache-2.0)"
 ] as const;
 
 export function noticeSections(source:string) {

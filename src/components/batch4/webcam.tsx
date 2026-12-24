@@ -1,4 +1,6 @@
 "use client";
+import { ClearButton } from "@/components/clear-button";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { button, primary, Panel, Check } from "./shared";
 import { MediaDeviceSelect, useMediaSession } from "./media-session";
@@ -68,7 +70,7 @@ export function WebcamTester() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={capture} alt="Captured camera frame" className="max-h-96 max-w-full object-contain" />
       <div className="flex flex-wrap gap-2"><a className={button} href={capture} download="webcam.png">Download image</a>
-        <button className={button} onClick={clear}>Clear image</button></div>
+        <ClearButton description={"Clear the captured image. Keep camera settings."} className={button} onClick={clear}>Clear image</ClearButton></div>
     </Panel>}
     <p role="status">{status}</p>
   </>;

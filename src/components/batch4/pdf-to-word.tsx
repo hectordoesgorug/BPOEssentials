@@ -121,7 +121,7 @@ export function PdfToWord() {
               {Array.from({length:source.pages},(_,i)=><option key={i} value={i+1}>Page {i+1}</option>)}
             </select>
             <button disabled={page>=source.pages} onClick={()=>setPage(p=>p+1)}>Next</button></div>
-          <PagePreview key={source.file.name+source.file.lastModified+page+String(mobile)} file={source.file} page={page} limits={limits} label="Original PDF page preview"/>
+          <PagePreview file={source.file} page={page} limits={limits} label="Original PDF page preview" zoomable/>
         </>:<p className="text-muted-foreground">Upload a PDF to preview its pages.</p>}
       </Panel>
       <Panel className="content-start">
@@ -152,7 +152,7 @@ export function PdfToWord() {
         </>}
         {ready&&mode==="Preserve Appearance"&&source&&<>
           <p className="text-sm text-muted-foreground">Page {page} · {dpi} DPI · Image-based text is not directly editable.</p>
-          <PagePreview key={source.file.name+source.file.lastModified+page+dpi+String(mobile)} file={source.file} page={page} dpi={dpi} limits={limits} label="Word appearance page preview"/>
+          <PagePreview file={source.file} page={page} dpi={dpi} limits={limits} label="Word appearance page preview" zoomable/>
         </>}
         {result&&mode==="Preserve Appearance"&&<><p>Word document ready · {formatBytes(result.size)}</p>
           <button className="primary" onClick={()=>downloadFile({name,file:result})}>Download DOCX</button></>}
