@@ -79,14 +79,14 @@ test("About follows the directory and the footer links to privacy and contact", 
   await ready(page);
   const main = page.getByRole("main");
   const groups = groupTools(tools);
-  await expect(main.getByText(tools.filter(t => t.available).length + " entries", { exact: true })).toBeVisible();
+  await expect(main.getByText(tools.filter(t => t.available).length + " tools", { exact: true })).toBeVisible();
   await expect(main.getByText(groups.size + " categories", { exact: true })).toBeVisible();
   const cards = main.locator('a[href^="/#"]');
   await expect(cards).toHaveCount(groups.size);
   for (const [name, entries] of groups) {
     const card = cards.filter({ hasText: name });
     await expect(card).toHaveAttribute("href", "/#" + categoryAnchor(name));
-    await expect(card.locator(".category-count")).toHaveText(entries.length + (entries.length === 1 ? " entry" : " entries"));
+    await expect(card.locator(".category-count")).toHaveText(entries.length + (entries.length === 1 ? " tool" : " tools"));
   }
   await cards.last().click();
   await expect(page.locator(".category-card").last()).toBeInViewport();
@@ -110,6 +110,7 @@ test("every application route includes a single footer with the same destination
     expect(response.status(), path).toBe(200);
     const footers = (await response.text()).match(/<footer[^>]*>.*?<\/footer>/gs);
     expect(footers, path).toHaveLength(1);
+    expect(footers?.[0], path).toContain("© 2026");
     expect(footers?.[0], path).toContain('href="/privacy"');
     expect(footers?.[0], path).toContain('href="/about#contact"');
     await response.dispose();

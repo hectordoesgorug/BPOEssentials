@@ -6,7 +6,7 @@ export default function Privacy() {
   return <>
     <h1>Privacy</h1>
     <p className="page-intro">What stays in your browser, what you can remove and when other services are involved.</p>
-    <article className="panel grid gap-6 p-5 sm:p-7 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_a]:text-accent [&_a]:underline">
+    <article className="panel grid gap-6 p-5 sm:p-7 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-accent [&_a]:text-accent [&_a]:underline">
       <section>
         <h2>Working in your browser</h2>
         <p>BPO Essentials is free to use without an account. The tools process your files and inputs in your browser. The app does not upload them for processing or collect usage analytics or telemetry.</p>

@@ -11,7 +11,7 @@ export default function Settings() {
       <h1>Settings</h1>
       <p className="page-intro">Manage appearance and data on this device.</p>
       <section className="panel mb-5 p-5 sm:p-7">
-        <h2 className="mb-2 text-lg font-semibold">Appearance</h2>
+        <h2 className="mb-2 text-lg font-semibold text-accent">Appearance</h2>
         <p className="mb-5 text-muted-foreground">System follows your device’s color preference.</p>
         <ThemePicker />
       </section>

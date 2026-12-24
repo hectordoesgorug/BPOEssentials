@@ -15,18 +15,18 @@ const contacts = [
 export default function About() {
   const groups = groupTools(tools);
   const count = tools.filter(tool => tool.available).length;
-  return <article className="grid gap-7 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold">
+  return <article className="grid gap-7 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-accent">
     <div className="rounded-3xl border bg-linear-to-br from-selected to-surface p-6 sm:p-9">
       <p className="text-sm font-semibold text-accent">Free to use · No account required</p>
       <h1 className="my-3 text-3xl sm:text-4xl">About BPO Essentials</h1>
       <p className="max-w-prose">BPO Essentials brings everyday work tools into your browser. It’s built for BPO professionals, virtual assistants, freelancers and remote workers.</p>
       <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-medium">
-        <span><strong className="text-2xl text-accent">{count}</strong> entries</span>
+        <span><strong className="text-2xl text-accent">{count}</strong> tools</span>
         <span><strong className="text-2xl text-accent">{groups.size}</strong> categories</span>
       </div>
     </div>
     <section>
-      <h2>What’s inside</h2>
+      <h2>Overview</h2>
       <div className="card-grid">
         {Array.from(groups, ([category, entries]) => {
           const { icon: Icon, tone, description } = categoryPresentation[category as Tool["category"]];
@@ -34,7 +34,7 @@ export default function About() {
             className={"panel p-4 hover:border-accent " + tone}>
             <div className="mb-3 flex items-center">
               <span className="category-icon"><Icon size={21} aria-hidden /></span>
-              <span className="category-count">{entries.length} {entries.length === 1 ? "entry" : "entries"}</span>
+              <span className="category-count">{entries.length} {entries.length === 1 ? "tool" : "tools"}</span>
             </div>
             <h3 className="font-semibold">{category}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{description}</p>
