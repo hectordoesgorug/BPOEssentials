@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add panel-specific Clear actions, inline confirmation for note deletion and completed one-off tasks, and title-based note downloads. Show missing QA feedback, compact shortcut filters and PDF controls, and compare image sizes per file.
+
 - Add a searchable homepage banner, category breadcrumbs, active sidebar highlighting and public tool links. Move project and license details to About and align Clear and Copy controls.
 
 - Stabilize QA columns and feedback fields, compact phone completion controls, and update six utility names and sidebar labels.

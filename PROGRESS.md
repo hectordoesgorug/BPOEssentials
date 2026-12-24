@@ -1,5 +1,9 @@
 # Project progress
 
+## Workspace controls
+
+Local changes refine twelve tools. Panel actions preserve saved settings, and Notes and Daily Checklist confirm destructive actions in place. The [feature catalog](docs/FEATURE_CATALOG.md#clear-controls) lists what each Clear action removes. The inventory, routes, storage formats and version are unchanged.
+
 ## Directory and navigation
 
 Local development adds a searchable homepage banner, tool breadcrumbs, public route sharing, active navigation highlighting and a dedicated About page. Clear and Copy controls share presentation across workspaces. The inventory remains 61 entries across 12 categories. Version 0.5.0 and storage formats are unchanged. Visual approval remains pending.

@@ -76,7 +76,7 @@ test("visual signature placement works after acknowledged navigation removal",as
   await page.getByLabel("PDF document").setInputFiles(await sample());
   await page.getByRole("checkbox",{name:/I acknowledge navigation loss/}).check();
   await page.getByRole("button",{name:"Remove navigation and continue"}).click();
-  await page.getByLabel("Signature source").selectOption("typed");
+  await page.getByRole("group", { name: "Signature source" }).getByRole("radio", { name: "Type", exact: true }).check();
   await page.getByLabel("Signature text").fill("Sample signer");
   await page.getByRole("button",{name:"Add Placement"}).click();
   await expect(page.getByRole("combobox",{name:/Placement/})).toBeVisible();

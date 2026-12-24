@@ -497,16 +497,18 @@ export function PdfTools({mode}:{mode:Mode}){
           value={format==="image/png"?"PNG":format==="image/jpeg"?"JPG":"WebP"}
           onChange={v=>{setFormat(v==="PNG"?"image/png":v==="JPG"?"image/jpeg":"image/webp");invalidate();}}/>
         {format!=="image/png"&&<label>Quality ({quality}%) <input type="range" min={5} max={95} value={quality} onChange={e=>{setQuality(Number(e.target.value));invalidate();}}/></label>}
-        <Segmented label="Resolution" options={["Screen","Standard","Print"] as const}
-          value={dpi===72?"Screen":dpi===150?"Standard":dpi===300?"Print":"" as "Standard"}
-          onChange={v=>{setDpi(v==="Screen"?72:v==="Print"?300:150);invalidate();}}/>
-        <label>DPI <input type="number" min={72} max={300} value={dpi} onChange={e=>{setDpi(Number(e.target.value));invalidate();}}/></label>
+        <div className="flex flex-wrap items-end gap-3">
+          <Segmented label="Resolution" options={["Screen","Standard","Print"] as const}
+            value={dpi===72?"Screen":dpi===150?"Standard":dpi===300?"Print":"" as "Standard"}
+            onChange={v=>{setDpi(v==="Screen"?72:v==="Print"?300:150);invalidate();}}/>
+          <label className="w-28 max-w-full">DPI <input type="number" min={72} max={300} value={dpi} onChange={e=>{setDpi(Number(e.target.value));invalidate();}}/></label>
+        </div>
         <p>{selected.length} selected pages</p>
         {dimensions&&<small>Page {page+1} · {dimensions}</small>}
       </fieldset>}
       {mode==="signature"&&current&&<fieldset disabled={job.busy} className="grid gap-3">
-        <label>Signature source <select value={signatureKind} onChange={e=>setSignatureKind(e.target.value)}>
-          <option value="draw">Draw</option><option value="typed">Type</option><option value="upload">Upload</option></select></label>
+        <Segmented label="Signature source" options={["draw","typed","upload"]}
+          labels={{draw:"Draw",typed:"Type",upload:"Upload"}} value={signatureKind} onChange={setSignatureKind}/>
         {signatureKind==="draw"&&<StrokePad canvas={drawing}/>}
         {signatureKind==="typed"&&<label>Signature text <input maxLength={80} value={typed} onChange={e=>setTyped(e.target.value)}/></label>}
         {signatureKind==="upload"&&<>{upload&&<div className="actions"><span className="break-all">{upload.name}</span><button type="button" onClick={()=>setUpload(undefined)}>Remove signature image</button></div>}

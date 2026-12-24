@@ -83,13 +83,13 @@ test("checklists keep accents and manage one-off tasks independently from recurr
   await expect(completed).toBeChecked();
   await ready(page);
 
-  let clearMessage = "";
-  page.once("dialog", dialog => { clearMessage = dialog.message(); void dialog.dismiss(); });
-  await button(page, "Clear completed one-off tasks").click();
-  expect(clearMessage).toContain("Unfinished one-off tasks and all recurring tasks will remain");
+  const clear = button(page, "Clear completed one-off tasks");
+  await clear.click();
+  await expect(page.getByText(/Unfinished one-off tasks and all recurring tasks will remain/)).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(completed).toBeChecked();
-  page.once("dialog", dialog => dialog.accept());
-  await button(page, "Clear completed one-off tasks").click();
+  await clear.click();
+  await button(page, "Confirm Clear").click();
   await expect(completed).toHaveCount(0);
   await expect(oneOff().getByRole("checkbox", { name: "Wait for approval" })).toBeVisible();
   await expect(main(page).getByRole("checkbox", { name: "Review inbox" })).toBeVisible();

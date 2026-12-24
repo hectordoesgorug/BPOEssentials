@@ -1,4 +1,5 @@
 "use client";
+import { useRecordConfirmation } from "./use-record-confirmation";
 import { ClearButton } from "@/components/clear-button";
 
 
@@ -43,8 +44,10 @@ function ChecklistCard({ list, lists, expanded, toggle, snapshot, save, onDelete
   const [task, type] = useState(""), [oneOff, typeOneOff] = useState(""), [message, setMessage] = useState("");
   const recurring = list.tasks;
   const oneOffTasks = list.oneOffTasks ?? [];
+  const clearing = useRecordConfirmation(expanded ? list : undefined, snapshot.generation);
+  const completed = oneOffTasks.filter(item => item.completed).length;
   const total = recurring.length + oneOffTasks.length;
-  const done = recurring.filter(item => item.completed).length + oneOffTasks.filter(item => item.completed).length;
+  const done = recurring.filter(item => item.completed).length + completed;
   async function commit(item: Checklist, remove = false) {
     const ok = await save({ action: "record", store: "checklists", item, remove, generation: snapshot.generation ?? 0 });
     if (ok) setMessage("");
@@ -135,7 +138,7 @@ function ChecklistCard({ list, lists, expanded, toggle, snapshot, save, onDelete
         }} /></label><small>Missed resets run once on return. Moving west can delay the next reset.</small></>}
       </section>
       <section aria-label={`${list.name} one-off tasks`} className="grid min-w-0 gap-3 border-t pt-4">
-        <div><h3 className="text-lg font-semibold">One-off tasks</h3><p>{oneOffTasks.filter(item => item.completed).length} of {oneOffTasks.length} complete</p></div>
+        <div><h3 className="text-lg font-semibold">One-off tasks</h3><p>{completed} of {oneOffTasks.length} complete</p></div>
         {!oneOffTasks.length && <p className="rounded-lg border border-dashed p-3 text-muted-foreground">No one-off tasks. Add work that belongs only to this checklist.</p>}
         {oneOffTasks.map((item, index) => <div className="flex min-w-0 flex-wrap items-center gap-2 border-b pb-2" key={item.id}>
           <label className="check min-w-0 basis-full sm:basis-auto sm:flex-1"><input type="checkbox" checked={item.completed} onChange={() => changeTasks("one-off", index, "toggle")} />{item.text}</label>
@@ -144,11 +147,14 @@ function ChecklistCard({ list, lists, expanded, toggle, snapshot, save, onDelete
           <button onClick={() => changeTasks("one-off", index, "edit")}>Edit</button><button onClick={() => changeTasks("one-off", index, "delete")}>Delete</button>
         </div>)}
         <form className="flex flex-wrap items-end gap-2" onSubmit={addOneOff}><label className="min-w-0 flex-1 basis-48">New one-off task<input maxLength={500} value={oneOff} onChange={event => typeOneOff(event.target.value)} /></label><button disabled={!oneOff.trim()}>Add one-off task</button></form>
-        <ClearButton description={"Clear completed one-off tasks. Keep unfinished and recurring tasks."} disabled={!oneOffTasks.some(item => item.completed)} onClick={() => {
-          const completed = oneOffTasks.filter(item => item.completed).length;
-          if (!confirm(`Clear ${completed} completed one-off task${completed === 1 ? "" : "s"} from “${list.name}”? Unfinished one-off tasks and all recurring tasks will remain.`)) return;
-          void commit({ ...resetDue(list), oneOffTasks: oneOffTasks.filter(item => !item.completed) });
-        }}>Clear completed one-off tasks</ClearButton>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span role="status" className="text-sm">{clearing.armed &&
+            `Clear ${completed} completed one-off task${completed === 1 ? "" : "s"} from “${list.name}”? Unfinished one-off tasks and all recurring tasks will remain.`}</span>
+          <ClearButton description="Clear completed one-off tasks. Keep unfinished and recurring tasks."
+            confirming={clearing.armed} disabled={!completed} onBlur={clearing.cancel} onClick={() => {
+              if (clearing.activate()) void commit({ ...list, oneOffTasks: oneOffTasks.filter(item => !item.completed) });
+            }}>Clear completed one-off tasks</ClearButton>
+        </div>
       </section>
     </div>
   </article>;

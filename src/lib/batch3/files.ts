@@ -2,6 +2,11 @@ export const MiB = 1024 ** 2;
 export const imageFormats = ["image/jpeg", "image/png", "image/webp"] as const;
 export type ImageFormat = typeof imageFormats[number];
 
+export function sizeChange(original:number, output:number) {
+  if(!Number.isFinite(original)||original<=0||!Number.isFinite(output)||output<0)throw Error("Invalid file sizes.");
+  return { percent:(original-output)/original*100, direction:output<original?"smaller":output>original?"larger":"unchanged" } as const;
+}
+
 export function mobileLayout() {
   return window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
 }

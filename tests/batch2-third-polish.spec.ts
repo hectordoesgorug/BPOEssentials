@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
+import { ready } from "./storage";
 import { completeAudit } from "./helpers/audit";
 
 test("QA rows stay compact and center checkbox targets while feedback expands", async ({ page }) => {
@@ -96,6 +97,7 @@ test("renamed tools retain routes, search, favorites and sidebar typography", as
 
 test("phone placeholders and compact completion row", async ({ page }) => {
   await page.goto("/tools/phone-number-formatter");
+  await ready(page);
   await expect(page.getByPlaceholder("+1 202 555 0147")).toBeVisible();
   await expect(page.locator("select").first().locator("option").first()).toHaveText("Select country");
   await page.getByPlaceholder("Search countries").fill("Philippines (PH)");
@@ -145,6 +147,7 @@ test("QA requires details and failed feedback and exports semantic statuses", as
 test("finder validates completion and copies E.164", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/tools/phone-number-formatter");
+  await ready(page);
   await page.getByPlaceholder("Search countries").fill("United States (US)");
   await page.getByLabel("Search areas").fill("New York");
   const area = page.getByLabel("Area", { exact: true });

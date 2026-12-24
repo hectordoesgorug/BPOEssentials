@@ -401,8 +401,8 @@ for (const action of ["delete", "restore", "reset"]) test("stale note cannot und
   await stale.clock.pauseAt(new Date(Date.now() + 10000));
   await stale.getByLabel("Note body").fill("unsaved draft");
   if (action === "delete") {
-    page.once("dialog", d => d.accept());
     await button(page, "Delete note").click();
+    await button(page, "Confirm Delete").click();
     await expect(page.getByLabel("Note body")).toHaveCount(0);
   } else {
     const file = await backup(page);

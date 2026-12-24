@@ -1,5 +1,13 @@
 # Test plan
 
+## Workspace controls
+
+Local lint, TypeScript, production build and all 378 Vitest tests across 39 files passed. The first focused desktop run passed 51 of 53. Phone input needed to wait for initialization and the checklist test needed to wait for the saved completion state. The next run passed 45 of 48. The new partial compression assertion matched both the error and the route announcer. Scoping it to the main content resolved all three failures. The focused rerun passed 48 of 48. The full two-worker Chromium suite passed 996 tests with no skips.
+
+Browser tests cover independent clears, confirmation and cancellation, note filenames and downloaded text, required feedback and audit export, shortcut menus, signature controls, raster dimensions, image size comparisons and OCR cleanup. Tests deliberately abort storage writes, simulate one compression worker failure and delay image decoding. A substitute OCR worker checks termination separately from real local recognition.
+
+Headless Edge review covered all twelve tools in Light and Dark at 360 and 1,440 CSS pixels and at 200% browser zoom (960 CSS pixels). The checklist tooltip overlapped the prompt on mobile. Hiding it during confirmation kept the prompt readable on review. No page-level horizontal overflow appeared. The QA table retains its own horizontal scroll. Physical devices, Safari, Firefox and manual screen-reader testing remain outstanding.
+
 ## Directory, navigation and shared actions
 
 Local lint, TypeScript, production build and 378 Vitest tests across 39 files passed. The initial focused Chromium run passed 90 of 93. Three privacy checks expected zero workspace links. They now verify the two exact breadcrumb destinations and still reject injected markup. All nine targeted reruns passed.

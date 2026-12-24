@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TextWorkspace } from "../text-workspace";
 import { Panel } from "../workbench";
+import { ClearButton } from "../clear-button";
 import { IconCopy } from "../batch1/polish-controls";
 import { useToolReset } from "../batch4/use-tool-reset";
 import { geographicAreasForCountry, completeNumber, countries, countryName, getCountryCallingCode, phoneResult, type CountryCode } from "@/lib/batch2/phone";
@@ -12,7 +13,9 @@ export default function Phone() {
   const [search, setSearch] = useState(""), [country, setCountry] = useState<CountryCode | "">("");
   const [area, setArea] = useState("");
   const [areaSearch, setAreaSearch] = useState(""), [subscriber, setSubscriber] = useState("");
-  useToolReset("phone-number-formatter", () => { setInput(""); setContext(""); setSearch(""); setCountry(""); setArea(""); setAreaSearch(""); setSubscriber(""); });
+  function clearPhone() { setInput(""); setContext(""); }
+  function clearFinder() { setSearch(""); setCountry(""); setArea(""); setAreaSearch(""); setSubscriber(""); }
+  useToolReset("phone-number-formatter", () => { clearPhone(); clearFinder(); });
   const result = phoneResult(input, context || undefined);
   const ordered = countries.map(code => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name));
   const areas = country ? geographicAreasForCountry(country) : [];
@@ -21,7 +24,9 @@ export default function Phone() {
   const code = country ? "+" + getCountryCallingCode(country) : "";
   const completed = country ? completeNumber(country, selectedArea?.code ?? "", subscriber) : undefined;
   return <TextWorkspace id="phone-number-formatter">
-    <Panel><h2>Phone number</h2>
+    <Panel><div className="actions justify-between"><h2>Phone number</h2>
+        <ClearButton description="Clear the phone number, country context and formatted results." onClick={clearPhone}>Clear phone number</ClearButton>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
       <label>Phone Number<input value={input} maxLength={80} placeholder="+1 202 555 0147" onChange={e => setInput(e.target.value)}/></label>
       <label>Country<select value={context} onChange={e => setContext(e.target.value as CountryCode | "")}>
@@ -40,7 +45,9 @@ export default function Phone() {
           <IconCopy value={value ?? ""} label={"Copy " + label}/>
         </div>)}</div>
     </Panel>
-    <Panel><h2>Country/Area Code Finder</h2>
+    <Panel><div className="actions justify-between"><h2>Country/Area Code Finder</h2>
+        <ClearButton description="Clear country and area searches, selections, subscriber number and completed number." onClick={clearFinder}>Clear finder</ClearButton>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2"><label>Country<input list="phone-countries" value={search} placeholder="Search countries" onChange={e => {
         const value = e.target.value; setSearch(value);
         setCountry(ordered.find(c => c.name + " (" + c.code + ")" === value)?.code ?? "");

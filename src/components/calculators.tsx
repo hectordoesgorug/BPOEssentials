@@ -16,6 +16,13 @@ export function DateCalculator() {
   const [start, from] = useState(""), [end, to] = useState(""), [amount, count] = useState("1");
   const [inclusive, include] = useState(false), [holidays, exclude] = useState("");
   return <Panel>
+    <ClearButton className="justify-self-end" description={"Clear dates and holidays. Keep the mode and excluded weekdays."} onClick={() => {
+      from("");
+      to("");
+      count("1");
+      exclude("");
+      include(false);
+    }}>Clear inputs</ClearButton>
     <Segmented separate label="Mode" value={mode} options={["Date Difference", "Calendar Days", "Working Days"]}
       labels={{"Calendar Days":"Add/Subtract Calendar Days","Working Days":"Add/Subtract Working Days"}} onChange={choose}/>
     <div className="fields">
@@ -36,13 +43,6 @@ export function DateCalculator() {
     <label>Holidays (YYYY-MM-DD, one per line)
       <textarea value={holidays} onChange={e => exclude(e.target.value)} />
     </label>
-    <ClearButton description={"Clear dates and holidays. Keep the mode and excluded weekdays."} onClick={() => {
-      from("");
-      to("");
-      count("1");
-      exclude("");
-      include(false);
-    }}>Clear inputs</ClearButton>
     <Calculate
       key={JSON.stringify([mode, start, end, amount, inclusive, excluded, holidays])}
       run={() => {

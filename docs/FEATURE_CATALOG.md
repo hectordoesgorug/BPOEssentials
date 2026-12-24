@@ -53,11 +53,19 @@ Date Calculator, KPI Calculators, EOD/Handover Generator, Font Browser, QR Gener
 
 Sales tracks converted and non-converted contacts, independent quotas and exports. Quotas show remaining amounts or surpluses. Edit a conversion's amount and notes with its row action. Clear removes entries while retaining quotas and currency. Currency changes the denomination without conversion. Downloads use the local calendar date in the filename. PDF and DOCX exports contain tables for the dashboard, quotas and contacts.
 
-QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (20%). Metrics use Passed and N/A selections. An unchecked applicable metric receives zero credit and requires feedback. Passed and N/A metrics have optional feedback. Contact ID, Channel, Contact Date, Evaluator and Agent are required for downloads. Department/Team remains optional. The table keeps fixed column widths. Feedback wraps and scrolls vertically, and can be resized vertically by the user. Invalid feedback is indicated in the field and the validation summary below the table. Category performance is passed divided by applicable metrics. Categories with no applicable metrics are excluded from the weight denominator. An all-N/A assessment is unscorable. Critical triggers and manual Auto-Fail set the effective score to zero and retain the raw score when available.
+QA Scorecard starts with Resolution (70%), Communication (10%) and Compliance (20%). Metrics use Passed and N/A selections. An unchecked applicable metric receives zero credit and requires feedback. Failed rows show `Leave feedback*` and a visible marker when feedback is missing. Passed and N/A rows show `Optional`. Changing status keeps the feedback. Download stays disabled while required feedback is blank or whitespace only. The count beside Download tracks those rows. Contact ID, Channel, Contact Date, Evaluator and Agent are required for downloads. Department/Team remains optional. The table keeps fixed column widths. Feedback wraps and scrolls vertically, and can be resized vertically by the user. Invalid feedback is indicated in the field and the validation summary below the table. Category performance is passed divided by applicable metrics. Categories with no applicable metrics are excluded from the weight denominator. An all-N/A assessment is unscorable. Critical triggers and manual Auto-Fail set the effective score to zero and retain the raw score when available.
 
 Save Form validates category weights and definitions. Clear removes audit details, outcomes and feedback while retaining the definition and passing rate. Reports include the local audit date at download time, category results and metric feedback. The metric breakdown and assessment use labeled, colored statuses. PDF and DOCX filenames use the contact ID or QA-Scorecard when empty. Reports repeat table headings across pages. PDF export renders pages as images and stops with an error above 40 pages.
 
 Add Caption supports Meme, Caption Bar, Text and Custom modes with JPG and PNG downloads. Custom captions can be selected, edited, dragged or moved with arrow keys. Clear removes captions and restores defaults while retaining the image. Reset clears the whole workspace. Encryption uses the [EVRY v1 format](FILE_SAFETY.md#local-encryption-format). Phone Number Formatter uses full numbering metadata and the [pinned NANP geographic prefixes](ROADMAP.md#geographic-area-data-feasibility). Search geographic labels by city, region or code. A label can describe part of an area code. The finder shows the calling prefix beside the subscriber or national-number field and copies validated E.164 numbers. A separate copy action beside the prefix copies the calling code.
+
+## Workspace controls
+
+Keyboard Shortcuts places search before the operating system, application or desktop, and command category menus. Changing systems updates the available applications. Controls wrap on narrow screens.
+
+Sign PDF offers Draw, Type and Upload in a single control. PDF to Image places Resolution and DPI side by side when space permits.
+
+Image Compressor reports each source filename, before and after sizes, percentage change, dimensions and output format. Failed files show an error. Successful downloads remain available when another file fails.
 
 ## Clear controls
 
@@ -75,6 +83,11 @@ Clear buttons expose the following descriptions on hover and keyboard focus. Sha
 | Add Caption | Clear captions and caption settings. Keep the image. |
 | Phonetic Alphabet | Clear the text to spell. Keep the alphabet search. |
 | Daily Checklist | Clear completed one-off tasks. Keep unfinished and recurring tasks. |
+| Meeting Planner | Clear the date, meeting selection and duration draft. Keep participants, schedules and saved settings. |
+| Phone Number Formatter, phone panel | Clear the phone number, country context and formatted results. |
+| Phone Number Formatter, finder | Clear country and area searches, selections, subscriber number and completed number. |
+| EOD/Handover Generator | Clear both form tabs, the handoff preview and status. Keep the current tab. |
+| Image to Text | Cancel loading and recognition. Clear the image, region and text. Keep recognition and formatting settings. |
 | Date Calculator | Clear dates and holidays. Keep the mode and excluded weekdays. |
 | KPI Calculators | Clear calculation inputs and results. |
 | Time Zone Converter | Clear the reference location, date and time. Keep destinations and display settings. |

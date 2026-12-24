@@ -1,8 +1,9 @@
 "use client";
 import { Copy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { TextWorkspace } from "@/components/text-workspace";
+import { ClearButton } from "../clear-button";
 import { Panel } from "@/components/workbench";
 import { SegmentedTabs } from "@/components/segmented";
 import { useToolReset } from "@/components/batch4/use-tool-reset";
@@ -34,7 +35,9 @@ function DocumentView({values,print=false}:{values:Record<string,string>;print?:
 export default function Handoff(){
   const [values,setValues]=useState<Record<string,string>>({}),[page,setPage]=useState<typeof pages[number]>(pages[0]);
   const [status,setStatus]=useState(""),[printing,setPrinting]=useState(false);
-  useToolReset("shift-handoff-generator",()=>{setValues({});setPage(pages[0]);setStatus("");setPrinting(false);});
+  const copyRequest = useRef(0);
+  function clear() { copyRequest.current++; setValues({}); setStatus(""); setPrinting(false); }
+  useToolReset("shift-handoff-generator",()=>{clear();setPage(pages[0]);});
   const output=handoffText(values);
   useEffect(()=>{
     const done=()=>setPrinting(false);
@@ -42,8 +45,9 @@ export default function Handoff(){
     return ()=>window.removeEventListener("afterprint",done);
   },[]);
   async function copy(email:boolean){
-    try{await navigator.clipboard.writeText(email?handoffEmail(values):output);setStatus(email?"Email format copied.":"Handoff copied.");}
-    catch{setStatus("Copy blocked. Check clipboard permissions and try again.");}
+    const request=++copyRequest.current;
+    try{await navigator.clipboard.writeText(email?handoffEmail(values):output);if(request===copyRequest.current)setStatus(email?"Email format copied.":"Handoff copied.");}
+    catch{if(request===copyRequest.current)setStatus("Copy blocked. Check clipboard permissions and try again.");}
   }
   function print(){
     try{flushSync(()=>setPrinting(true));window.print();}
@@ -51,7 +55,9 @@ export default function Handoff(){
   }
   const index=pages.indexOf(page);
   return <TextWorkspace id="shift-handoff-generator"><div className="grid items-start gap-4 md:grid-cols-2">
-    <Panel><h2>Form</h2><SegmentedTabs ribbon label="Handoff form" options={pages} value={page} onChange={setPage} id="handoff-tab-" panel="handoff-fields"/>
+    <Panel><div className="actions justify-between"><h2>Form</h2>
+      <ClearButton description="Clear both form tabs, the handoff preview and status. Keep the current tab." onClick={clear}>Clear</ClearButton>
+    </div><SegmentedTabs ribbon label="Handoff form" options={pages} value={page} onChange={setPage} id="handoff-tab-" panel="handoff-fields"/>
       <div id="handoff-fields" role="tabpanel" aria-labelledby={"handoff-tab-"+index} className="@container">
         <fieldset className={index===0?"grid gap-3 @[28rem]:grid-cols-2":"grid gap-3"}><legend className="mb-3 font-semibold">{page}</legend>
           {sections[index].fields.map(([name,hint])=><label key={name}>{name}{index===1?<textarea rows={3} placeholder={hint} value={values[name]??""} onChange={e=>setValues(v=>({...v,[name]:e.target.value}))}/>:

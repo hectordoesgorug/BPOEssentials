@@ -130,7 +130,9 @@ export default function Audit() {
               onChange={e => metric(c.id, m.id, { passed: e.target.checked })}/></label></td>
             <td className="text-center align-middle"><label className="inline-flex min-h-11 min-w-11 items-center justify-center"><input aria-label={"N/A: " + m.name} type="checkbox" checked={m.na}
               onChange={e => metric(c.id, m.id, { na: e.target.checked, passed: e.target.checked ? false : m.passed })}/></label></td>
-            <td><textarea aria-label={"Feedback: " + m.name} rows={1} className="audit-feedback" value={m.feedback}
+            <td className="relative">
+              {missingFeedback.includes(m) && <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-bold text-error">!</span>}
+              <textarea placeholder={m.passed || m.na ? "Optional" : "Leave feedback*"} aria-label={"Feedback: " + m.name} rows={1} className={missingFeedback.includes(m) ? "audit-feedback pr-5" : "audit-feedback"} value={m.feedback}
               required={!m.passed && !m.na} aria-invalid={touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim()}
               aria-describedby={touched.includes("feedback-" + m.id) && !m.passed && !m.na && !m.feedback.trim() ? "audit-export-help" : undefined}
               onBlur={() => touch("feedback-" + m.id)} onChange={e => metric(c.id, m.id, { feedback: e.target.value })}/>
@@ -165,6 +167,7 @@ export default function Audit() {
     <p role="status">Total weight: {scoreAudit(editing.categories, editing.critical, false).weight}%</p>
     {formError && <p role="alert" className="text-error">{formError}</p>}
     {tab === "Form" && <p id="audit-export-help" className="text-sm text-muted-foreground" role="status">
+      <span className="block font-medium">Failed metrics missing feedback: {missingFeedback.length}</span>
       {(missing.length > 0 || missingFeedback.length > 0) && "Complete the required audit details and add feedback for each failed metric to download."}
     </p>}
     <div className="flex flex-wrap justify-end gap-2">{tab === "Edit Form" ? <button className="primary" onClick={saveForm}>Save Form</button> : <>

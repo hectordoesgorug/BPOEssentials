@@ -118,7 +118,7 @@ test("compressor preserves original formats and dimensions for a reachable targe
   await page.getByLabel("Output format").selectOption("");
   await page.getByLabel("Target size in KiB (optional)").fill("500");
   await page.getByRole("button",{name:"Compress",exact:true}).click();
-  await expect(page.getByText("Target achieved")).toBeVisible();
+  await expect(page.getByText("Target achieved").filter({visible:true})).toHaveCount(3);
   const download=page.waitForEvent("download");
   await page.getByRole("button",{name:"Download",exact:true}).click();
   const entries=unzipSync(await readFile(await (await download).path()));

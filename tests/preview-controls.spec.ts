@@ -70,7 +70,7 @@ test("editor zoom preserves coordinates, page navigation and undo",async({page})
 test("signature placement follows the displayed page at different zooms",async({page})=>{
   await page.goto("/tools/pdf-signature-placement");
   await page.getByLabel("PDF document").setInputFiles(await mixedPdf());
-  await page.getByLabel("Signature source").selectOption("typed");
+  await page.getByRole("group", { name: "Signature source" }).getByRole("radio", { name: "Type", exact: true }).check();
   await page.getByLabel("Signature text").fill("Sample signer");
   await button(page,"Add Placement").click();
   const surface=page.getByRole("group",{name:/Placement surface/});

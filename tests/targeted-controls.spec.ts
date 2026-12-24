@@ -39,15 +39,21 @@ test("timer mode buttons select all modes and preserve reset confirmation", asyn
 
 test("shortcut categories filter with keyboard buttons", async ({ page }) => {
   await page.goto("/tools/keyboard-shortcut-directory");
-  await expect(page.getByRole("group", { name: "Operating system" }).getByRole("radio", { name: "Windows" })).toBeChecked();
-  const categories = page.getByRole("group", { name: "Command category" });
-  const editing = categories.getByRole("button", { name: "Text editing" });
-  await editing.focus();
+  await expect(page.getByRole("button", { name: "Operating system: Windows" })).toBeVisible();
+  const categories = page.getByRole("button", { name: /Command category/ });
+  await categories.press("Enter");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  const editing = page.getByRole("menuitemradio", { name: "Text editing" });
+  await expect(editing).toBeFocused();
   await editing.press("Enter");
-  await expect(editing).toHaveAttribute("aria-pressed", "true");
+  await expect(categories).toBeFocused();
   await expect(page.getByText("Copy selection", { exact: true })).toBeVisible();
   await expect(page.getByText("Open Run", { exact: true })).toHaveCount(0);
-  await categories.getByRole("button", { name: "All", exact: true }).click();
+  await categories.press("Enter");
+  await expect(editing).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
   await expect(page.getByText("Open Run", { exact: true })).toBeVisible();
 });
 

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ClearButton } from "../clear-button";
 import { Segmented } from "../segmented";
 import { Copy, Panel } from "../workbench";
 import { Picker, JobStatus, useJob } from "../batch3/shared";
@@ -56,10 +57,14 @@ export function ImageToText() {
     },350);
     return ()=>{window.clearTimeout(timer);controller.abort();};
   },[source,mode,bounds,language,gray,contrast,paused,attempt]);
+  function clear(){
+    job.reset();setSource(undefined);setRegion(emptyRegion());setBounds(emptyRegion());
+    setOutput("");setRaw("");setConfidence(undefined);setProgress(undefined);
+    setPaused(false);setAttempt(0);dirty.current=false;anchor.current=null;
+  }
   function reset(){
-    job.reset();setSource(undefined);setMode("Whole Image");setLanguage("eng");setRegion(emptyRegion());setBounds(emptyRegion());
-    setGray(false);setContrast(false);setLines(true);setReconstruct(false);setOutput("");setRaw("");setConfidence(undefined);
-    setProgress(undefined);setPaused(false);dirty.current=false;anchor.current=null;
+    clear();setMode("Whole Image");setLanguage("eng");
+    setGray(false);setContrast(false);setLines(true);setReconstruct(false);
   }
   useToolReset("image-to-text",reset);
   function load(files:File[]) {
@@ -113,7 +118,9 @@ export function ImageToText() {
     </Panel>
     <div className="grid min-w-0 gap-4 md:grid-cols-2">
       <Panel className="content-start">
-        <h2 className="text-lg font-semibold">Source image</h2>
+        <div className="actions justify-between"><h2 className="text-lg font-semibold">Source image</h2>
+          <ClearButton description="Cancel loading and recognition. Clear the image, region and text. Keep recognition and formatting settings." onClick={clear}>Clear</ClearButton>
+        </div>
         <p className="text-sm text-muted-foreground">JPEG, PNG or WebP · 25 MiB · {ocrPixels(mobile).pixels/1e6} MP limit</p>
         {!source&&<Picker label="Source image" accept="image/jpeg,image/png,image/webp" onFiles={load}/>}
         {source&&<>

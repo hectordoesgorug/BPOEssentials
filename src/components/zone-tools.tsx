@@ -195,6 +195,9 @@ export function Planner() {
   const summary = selected ? locations.map(({ location: id }) => title(id) + ": " + reading(selected.ms, locationZone(id)) + " – " + reading(selected.ms + duration * minute, locationZone(id))).join("\n") + "\nDuration: " + duration + " minutes" : "";
   return <>
     <Panel>
+      <ClearButton className="justify-self-end" description="Clear the date, meeting selection and duration draft. Keep participants, schedules and saved settings."
+        onMouseDown={event => event.preventDefault()}
+        onClick={() => { setDate(""); select(undefined); edit(undefined); report(""); }}>Clear</ClearButton>
       <fieldset disabled={!snapshot} className="grid gap-4">
         <Place
           instant={sortingInstant}

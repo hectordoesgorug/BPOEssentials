@@ -54,8 +54,10 @@ test("typing starts, blocks paste, restarts and changes settings", async ({ page
 
 test("shortcut filters and empty states", async ({ page }) => {
   await page.goto("/tools/keyboard-shortcut-directory");
-  await page.getByRole("radio", { name: "Linux", exact: true }).check();
-  await page.getByRole("radio", { name: "Chrome", exact: true }).check();
+  await page.getByRole("button", { name: /Operating system/ }).click();
+  await page.getByRole("menuitemradio", { name: "Linux", exact: true }).click();
+  await page.getByRole("button", { name: /Application or desktop/ }).click();
+  await page.getByRole("menuitemradio", { name: "Chrome", exact: true }).click();
   await page.getByLabel("Search actions or keys").fill("Ctrl + T");
   await expect(page.getByText("Open a new tab")).toBeVisible();
   await page.getByLabel("Search actions or keys").fill("no such shortcut");
