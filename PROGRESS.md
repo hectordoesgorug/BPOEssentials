@@ -1,5 +1,9 @@
 # Project progress
 
+## Independent static mirror candidate
+
+A Cloudflare static candidate is prepared for review; v0.6.0 on Vercel is unchanged. The local proof used 70 deep-linked application routes, 13 browser smoke groups, 3,059 browser requests with zero HTTP or external-request failures, and exact response-policy matching in Wrangler's local runtime. The device boundary was verified with simulated Chromium devices. A frozen English phone region catalog resolves the Node/browser locale-name hydration mismatch. A separate manual artifact build and focused acceptance suite have been added; see the [staging plan](docs/DEPLOYMENT.md#independent-static-mirror-staging-plan-not-deployed). The review candidate passed 381 unit tests, both builds, lint, type checking and all four focused mirror tests. Full hosted CI, the manual build workflow, hosted acceptance and publication have not occurred.
+
 ## Version 0.6.0 release closure
 
 Version 0.6.0 is published from [`f2227e07328db6bc26d708c6892f7b42a33ce631`](https://github.com/hectordoesgorug/BPOEssentials/commit/f2227e07328db6bc26d708c6892f7b42a33ce631) through [PR #24](https://github.com/hectordoesgorug/BPOEssentials/pull/24). The production inventory is 61 tools and resources across 12 categories. The package version is 0.6.0; IndexedDB remains at version 5, preference schema 4 and backup format 4. See the [publication record](docs/DEPLOYMENT.md#version-060-publication).

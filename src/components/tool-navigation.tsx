@@ -1,5 +1,6 @@
 "use client";
 
+import { staticMirror, pagePath } from "@/lib/site-path";
 import Link from "next/link";
 import { ChevronRight, Share2 } from "lucide-react";
 import { useState } from "react";
@@ -17,9 +18,10 @@ export function Breadcrumbs({ tool }: { tool: Tool }) {
 }
 
 export function ShareButton({ tool }: { tool: Tool }) {
-  const url = "https://bpo-essentials.vercel.app" + tool.route;
+  const [manualUrl, setManualUrl] = useState("");
   const [result, setResult] = useState<"idle" | "copied" | "manual">("idle");
   async function share() {
+    const url = (staticMirror ? window.location.origin : "https://bpo-essentials.vercel.app") + pagePath(tool.route);
     setResult("idle");
     if (navigator.share) {
       try {
@@ -33,6 +35,7 @@ export function ShareButton({ tool }: { tool: Tool }) {
       await navigator.clipboard.writeText(url);
       setResult("copied");
     } catch {
+      setManualUrl(url);
       setResult("manual");
     }
   }
@@ -50,7 +53,7 @@ export function ShareButton({ tool }: { tool: Tool }) {
     <div role="status" className="absolute top-full -right-12 z-20 mt-2 w-max max-w-[min(18rem,72vw)] rounded-lg border bg-surface p-3 text-sm shadow-lg empty:hidden">
       {result === "copied" && "Link copied."}
       {result === "manual" && <label>Clipboard unavailable. Copy this link manually.
-        <input className="tool-field mt-2 w-full" readOnly value={url} onFocus={event => event.target.select()} />
+        <input className="tool-field mt-2 w-full" readOnly value={manualUrl} onFocus={event => event.target.select()} />
       </label>}
     </div>
   </div>;

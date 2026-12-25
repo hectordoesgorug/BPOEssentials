@@ -1,5 +1,9 @@
 # Third-party distribution inventory
 
+## English phone region labels
+
+The 245 [frozen labels](src/lib/batch2/phone-country-names.json) were generated with Node 26.13.0 (ICU 78.3, CLDR 48.0, Unicode 17.0) using English Intl.DisplayNames for the country codes supported by libphonenumber-js. The [CLDR 48 license](https://github.com/unicode-org/cldr/blob/release-48/LICENSE) is Unicode-3.0; the copyright and permission notice is included in the [public notices](public/third-party-notices.txt). Review catalog coverage and labels when updating numbering or locale data.
+
 ## NANP geographic prefixes
 
 The bundled English prefix data is derived from [Google libphonenumber v9.0.46](https://github.com/google/libphonenumber/blob/15ae408750dccae67aad8a4ecae13a014da7d3d2/resources/geocoding/en/1.txt). Copyright (C) 2011 The Libphonenumber Authors. Licensed under Apache-2.0. The generated file retains the source notices and serializes the prefix records. The source checksum and transformation are documented in the [data contract](docs/ROADMAP.md#geographic-area-data-feasibility). The license text is included in the [public notices](public/third-party-notices.txt).

@@ -1,5 +1,6 @@
 "use client";
 
+import { routePath } from "@/lib/site-path";
 import { TimerProvider, TimerBadge } from "./timer";
 import { NotesProvider } from "./notes";
 import { HoursSession } from "./hours-session";
@@ -52,7 +53,7 @@ function Navigation({ compact = false, close, expanded, toggle, openSidebar }: {
   compact?: boolean; close?: () => void; expanded:ReadonlySet<Category>;
   toggle:(category:Category,open?:boolean)=>void; openSidebar?:()=>void;
 }) {
-  const path=usePathname(), id=useId();
+  const path=routePath(usePathname()), id=useId();
   function item({name,route,icon:Icon}:typeof pages[number], tone?:string) {
     return <Link key={route} href={route} title={compact?name:undefined}
       aria-current={path===route?"page":undefined} tabIndex={0} onClick={close}
@@ -120,7 +121,7 @@ function Brand() {
 export function Shell({ children }: { children: React.ReactNode }) {
   const [compact, setCompact] = useState(false);
   const [drawer, setDrawer] = useState<HTMLDialogElement | null>(null);
-  const path = usePathname();
+  const path = routePath(usePathname());
   const tool = tools.find(entry => entry.route === path);
   const capped = !!tool && (cappedTools.has(tool.id) || tool.id === "font-browser-preview" || tool.id === "bulk-file-renamer" || tool.category === "Diagnostics" ||
     (tool.category === "Developer Utilities" && !expandedDeveloperTools.has(tool.id)));

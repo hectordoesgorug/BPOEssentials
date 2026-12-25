@@ -2,6 +2,31 @@
 
 **Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.6.0 (61 tools and resources across 12 categories). Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
 
+## Independent static mirror: staging plan (not deployed)
+
+Cloudflare Workers Static Assets is the proposed independent secondary host. It serves static files without a Worker script, backend, database, or dependency on Vercel. No Cloudflare project, credentials, Git integration, public URL or deployment has been configured. Vercel remains the production host.
+
+### Build and inspect
+
+- Run the usual `npm ci` and `npm run build` for Vercel. Its security policy and deployment workflow remain unchanged.
+- Run `npm run build:cloudflare` from the repository root. It exports HTML, route payloads and local assets to `out/`; the post-build step generates the shared security rules as `out/_headers`, checks route/asset completeness and creates equivalent dotted route-payload aliases when Next.js emits nested payloads on Windows. Linux builds do not require those aliases.
+- The [manual mirror build workflow](../.github/workflows/mirror-build.yml) builds on a pinned Node/npm toolchain and stores a short-lived artifact named with the source SHA. It has read-only permissions, no Cloudflare credentials and no deploy step. Existing required CI is unchanged. Do not upload `out/`, `.wrangler/`, credentials or test profiles to Git.
+- Run the separate local browser suite against Cloudflare's local runtime. With a separately approved pinned Wrangler 4.177.0 installation, start `wrangler dev --local --ip 127.0.0.1 --port 8797` from the repository root, then run `npm run test:cloudflare`. The suite uses isolated Chromium and fake capture devices only. To use installed Chrome on Windows, set `$env:BPO_USE_SYSTEM_CHROME='1'` before running tests. Stop the local server afterward.
+
+The tracked [Wrangler configuration](../wrangler.jsonc) has no Worker entry point or bindings and explicitly disables the public workers.dev route and version URLs. Do not enable those endpoints during initial setup without verified access protection. See [Cloudflare's static assets](https://developers.cloudflare.com/workers/static-assets/), [header handling](https://developers.cloudflare.com/workers/static-assets/headers/) and [version URL controls](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/).
+
+### Protected staging and release gates
+
+| Gate | Required evidence |
+| --- | --- |
+| Integration | Review the complete diff; existing required CI passes on the exact revision. Confirm the intended release version and SHA, and build a reproducible static artifact. Do not retag v0.6.0 or misidentify a modified build as its published revision. Keep Vercel's current alias unchanged. |
+| Initialization | Separately authorize a free Cloudflare project and initialize only an empty or non-sensitive placeholder with every public route and version URL disabled. Verify configuration; no paid services, Git integration or credentials in source. |
+| Private staging | Configure Cloudflare Access for the intended protected staging/version hostname before enabling it. Verify anonymous access denial and authenticated access on the placeholder before uploading the application artifact. If controls cannot be verified or require paid services, stop. |
+| Verification | Upload only the reviewed static artifact as a candidate version; do not activate production. Check exact SHA/version, all deep-linked routes, HTTP headers including OCR and capture exceptions, actual blocked/allowed fake-device requests, PDF/OCR, phone labels, local saves, theme, share/backup and responsive navigation. Confirm no external app requests, telemetry integration or public preview bypass. |
+| Publication | Separately approve the specific version and public hostname. Activate only the verified candidate, preserve protected staging/version URLs, verify HTTPS, response policies, public access and Vercel's unchanged alias. Record the deployment, immutable revision and rollback target. |
+
+Use Cloudflare's free static asset hosting only; request limits and infrastructure behavior differ from Vercel. Browser response-policy parity does not establish identical provider-level security. Both sites have distinct browser origins: saved records, invoice drafts, settings and backups do not automatically synchronize. Supported Export/Restore backup data can move manually; excluded drafts need their own save/export workflow. Never use real client data for staging.
+
 ## Version 0.6.0 publication
 
 | Publication record | Value |

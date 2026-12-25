@@ -1,5 +1,13 @@
 # Test plan
 
+## Independent static mirror acceptance
+
+The initial isolated Cloudflare proof compiled v0.6.0, passed the existing 378 unit tests and all 13 browser smoke groups, loaded 70 routes, and made 3,059 browser requests without HTTP, external-request or page errors. Eight expected permissions-policy console notices confirmed intentionally denied simulated captures. The local Wrangler runtime served equivalent CSP and Permissions-Policy, including the OCR worker and dedicated camera/microphone pages. The Phone Number Formatter's country names and order are frozen from the pinned English region catalog to prevent Node/browser hydration mismatches. Windows-only nested route payloads are normalized during static preparation.
+
+The review candidate passed ESLint, TypeScript, 381 Vitest tests, the normal production build, the static build (70 application routes and eight header rules), and all four targeted Playwright mirror tests against the local runtime on Windows Chrome. The existing full Vercel Playwright suite and the manual GitHub artifact workflow have not been run for this candidate; their hosted results remain pending.
+
+The separate `npm run test:cloudflare` suite requires a running local Wrangler server and checks direct routes, actual HTTP headers, fake-device permission boundaries and representative local tools. Run the full existing required Vercel CI before integration; do not count this targeted local verification as hosted or exhaustive browser acceptance. Verify the protected candidate and public alias independently before any promotion. See the [deployment gates](DEPLOYMENT.md#independent-static-mirror-staging-plan-not-deployed).
+
 ## v0.6.0 publication verification
 
 Hosted main CI [#162](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51617102057) passed on published revision `f2227e07328db6bc26d708c6892f7b42a33ce631`: 378 Vitest and 1,032 Playwright tests. CI #159 was cancelled at the former 15-minute `checks` job timeout. The job timeout was raised to 30 minutes in commit `7736a6561506d907391ef70ef27bf23676d3e4b9`; CI #160, PR #161 and main #162 subsequently passed. See the [deployment record](DEPLOYMENT.md#version-060-publication).

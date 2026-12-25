@@ -1,3 +1,4 @@
+import { staticMirror } from "@/lib/site-path";
 import Link from "next/link";
 
 export const metadata = { title: "Privacy" };
@@ -15,6 +16,7 @@ export default function Privacy() {
       </section>
       <section>
         <h2>Saved data on this device</h2>
+        {staticMirror && <p>This mirror has separate browser storage from the Vercel site. There is no automatic synchronization between the sites.</p>}
         <p>The app uses IndexedDB in this browser profile to save preferences, favorites, recent tool IDs and visit times, notes, checklists, custom templates and an invoice draft. Older saved hashtag collections may also remain. There is no cloud sync.</p>
         <p className="mt-2">The app does not encrypt these records. Anyone with access to this browser profile may be able to read them. Avoid saving sensitive information on shared devices.</p>
       </section>
@@ -30,7 +32,7 @@ export default function Privacy() {
       </section>
       <section>
         <h2>Hosting and external links</h2>
-        <p>Vercel hosts this site. When your browser requests pages or assets, Vercel may process technical details such as your IP address, the requested path and response status to deliver and protect the site.</p>
+        <p>{staticMirror ? "Cloudflare" : "Vercel"} hosts this site. When your browser requests pages or assets, {staticMirror ? "Cloudflare" : "Vercel"} may process technical details such as your IP address, the requested path and response status to deliver and protect the site.</p>
         <p className="mt-2">External sites apply their own privacy practices. Email links open your email app. If you send a message, your email provider and the recipient receive the information you include.</p>
       </section>
       <section>
