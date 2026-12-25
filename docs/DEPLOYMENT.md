@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.6.0 (61 tools and resources across 12 categories). Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
+**Status:** [Production](https://bpo-essentials.vercel.app/) and the [Cloudflare mirror](https://bpo-essentials.hectordoesgorug.workers.dev/) serve v0.6.1 (61 tools and resources across 12 categories). Vercel Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; Vercel production deployments require explicit approval and manual promotion.
 
 ## Independent static mirror
 
@@ -45,9 +45,20 @@ Use Cloudflare's free static asset hosting only; request limits and infrastructu
 
 ## Version 0.6.1 publication
 
-Status: release preparation. The existing v0.6.0 Vercel and Cloudflare deployments remain public until the v0.6.1 exact source revision is integrated, built, verified and explicitly promoted or deployed. The current Cloudflare hostname remains `bpo-essentials.hectordoesgorug.workers.dev`; no new domain or automatic deployment is planned.
+Both hosts serve the same verified release revision. The existing hostnames, manual publication gates and data formats remain unchanged.
 
-The recovery targets are Vercel `dpl_DsWAemieFyPj7vTSKDUmuZ3W2D99` and Cloudflare version `007d9c28-0f1f-4fbc-a3f8-051c0e8de5b7`. Record the final integration revision, CI, deployment IDs, verification results and release tag after both hosts pass acceptance.
+| Publication record | Value |
+| --- | --- |
+| Integration | [PR #27](https://github.com/hectordoesgorug/BPOEssentials/pull/27) |
+| Published revision | [`3e6c83b99161ed2ccd895fa767f4f3ab9deded2c`](https://github.com/hectordoesgorug/BPOEssentials/commit/3e6c83b99161ed2ccd895fa767f4f3ab9deded2c) |
+| Vercel | [`dpl_DDSxWos7w8qzBba5p7SLcjUx3QUK`](https://vercel.com/hectordoesgorug/bpo-essentials/DDSxWos7w8qzBba5p7SLcjUx3QUK), READY and manually promoted; public alias verified December 25, 2026 at approximately 22:22 UTC (December 26 at 06:22 PHT) |
+| Cloudflare | Version `b3b62529-6dd8-4100-ac5b-f6c15fe48506`, 100% traffic, deployed December 25, 2026 at 22:22:19.760 UTC (December 26 at 06:22:19.760 PHT) |
+| Annotated tag | `v0.6.1`, tag object `c5a6c4d3c24cb9a99351cda08add4f14492b4729`, resolves to the published revision |
+| [GitHub Release v0.6.1](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.6.1) | ID `497783448`, published December 25, 2026 at 22:25:22 UTC (December 26 at 06:25:22 PHT) |
+| CI | [Develop #172](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51849513297), [PR #173](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51851644795), [Main #174](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51854012115) all passed full checks. |
+| Recovery targets | Vercel `dpl_DsWAemieFyPj7vTSKDUmuZ3W2D99`; Cloudflare version `007d9c28-0f1f-4fbc-a3f8-051c0e8de5b7` (both display v0.6.0). |
+
+Both public homepages returned HTTP 200 with v0.6.1, 61 entries, and the five expected security response headers. Vercel preview access remained restricted. The Cloudflare exact-revision static build and all four local and hosted smoke suites passed. No new domain, Git integration or automatic mirror deployment is configured. See [release verification](TEST_PLAN.md#v061-publication-verification).
 
 ## Version 0.6.0 publication
 
