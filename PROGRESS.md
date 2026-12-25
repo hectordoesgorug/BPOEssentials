@@ -1,8 +1,12 @@
 # Project progress
 
-## Independent static mirror candidate
+## Version 0.6.1 release preparation
 
-A Cloudflare static candidate is prepared for review; v0.6.0 on Vercel is unchanged. The local proof used 70 deep-linked application routes, 13 browser smoke groups, 3,059 browser requests with zero HTTP or external-request failures, and exact response-policy matching in Wrangler's local runtime. The device boundary was verified with simulated Chromium devices. A frozen English phone region catalog resolves the Node/browser locale-name hydration mismatch. A separate manual artifact build and focused acceptance suite have been added; see the [staging plan](docs/DEPLOYMENT.md#independent-static-mirror-staging-plan-not-deployed). The review candidate passed 381 unit tests, both builds, lint, type checking and all four focused mirror tests. Full hosted CI, the manual build workflow, hosted acceptance and publication have not occurred.
+Version 0.6.1 combines the independently verified Cloudflare mirror with the phone region hydration correction. Both public destinations remain on their recorded v0.6.0 revisions until the updated candidate passes required CI, integration, and explicit publication. The directory, IndexedDB 5, preference schema 4 and backup format 4 are unchanged. See the [release record](docs/DEPLOYMENT.md#version-061-publication).
+
+## Independent static mirror published
+
+The [Cloudflare mirror](https://bpo-essentials.hectordoesgorug.workers.dev/) serves the verified revision [`9948304c05b31e19086d1f21992390bb5dc75c61`](https://github.com/hectordoesgorug/BPOEssentials/commit/9948304c05b31e19086d1f21992390bb5dc75c61), displaying v0.6.0. The original Vercel deployment and GitHub release tag are unchanged. [Develop CI #171](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51840898538) passed. The exact-revision static build and all four local and hosted mirror acceptance tests passed; preview URLs are disabled and no paid features or Git integration are enabled. The fixed English phone region catalog prevents Node/browser hydration mismatches. See the [deployment record](docs/DEPLOYMENT.md#independent-static-mirror) and [verification](docs/TEST_PLAN.md#independent-static-mirror-acceptance). The optional manual GitHub artifact workflow has not been run.
 
 ## Version 0.6.0 release closure
 

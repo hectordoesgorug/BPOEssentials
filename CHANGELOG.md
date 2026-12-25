@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+- Add an independent Cloudflare static mirror of BPO Essentials while retaining Vercel as the primary host.
+- Fix inconsistent phone region labels and ordering between server rendering and browser hydration using a frozen English region catalog.
+- Share security response policies across both hosting configurations, preserving the dedicated camera, microphone and OCR exceptions.
+- Add an explicit static build, artifact workflow and focused validation suite. Preserve the 61-entry directory, local data formats and existing app behavior.
+
+See the [deployment record](docs/DEPLOYMENT.md#version-061-publication) for publication status and verification.
+
 ## 0.6.0
 
 [Version 0.6.0](https://github.com/hectordoesgorug/BPOEssentials/releases/tag/v0.6.0) was published on December 24, 2026 at 16:34:50 UTC (December 25 at 00:34:50 PHT). It contains 61 tools and resources across 12 categories. See the [deployment record](docs/DEPLOYMENT.md#version-060-publication).
