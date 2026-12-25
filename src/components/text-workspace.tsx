@@ -1,4 +1,5 @@
 "use client";
+import { routePath } from "@/lib/site-path";
 import { ClearButton } from "@/components/clear-button";
 
 
@@ -13,7 +14,7 @@ import { categoryPresentation } from "../lib/category-presentation";
 import { FavoriteButton } from "./directory";
 
 export function TextWorkspace({ id, children }: { id: string; children: React.ReactNode }) {
-  const path = usePathname();
+  const path = routePath(usePathname());
   const tool = tools.find((entry) => entry.id === id);
   if (!tool) throw new Error("Missing tool registration");
   const Icon = tool.icon;

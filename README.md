@@ -23,6 +23,7 @@
 
 <p align="center">
   <strong><a href="https://bpo-essentials.vercel.app/">Open BPO Essentials ↗</a></strong>
+  &nbsp;·&nbsp; <a href="https://bpo-essentials.hectordoesgorug.workers.dev/">Cloudflare mirror</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp; <a href="#features">Features</a>
   &nbsp;·&nbsp; <a href="#privacy--security">Privacy &amp; Security</a>
@@ -83,7 +84,7 @@ BPO Essentials processes user content in the browser. There is no account, remot
 
 ```mermaid
 flowchart LR
-    H["Vercel hosting"] -->|"App assets via HTTPS"| B
+    H["Vercel or Cloudflare hosting"] -->|"App assets via HTTPS"| B
     subgraph D["Your device • Browser"]
         I["Files and text"] --> B["BPO Essentials<br/>Local processing"]
         B --> O["Copy or download results"]
@@ -98,12 +99,12 @@ flowchart LR
 ### Data and file safety
 
 - Most work is temporary. Copy or download results before leaving; explicit career-builder drafts can be exported to JSON.
-- Saved notes, preferences, checklists and other supported records remain in the browser profile. They are not encrypted by the application. Invoice drafts and logos are stored locally but excluded from application backups.
+- Saved notes, preferences, checklists and other supported records remain in the browser profile and do not automatically transfer between the primary site and mirror. They are not encrypted by the application. Invoice drafts and logos are stored locally but excluded from application backups.
 - Backup restoration replaces supported saved data instead of merging. Export a backup before upgrading or restoring.
 - Keep original files. Some PDF operations can alter or remove document features. PDF Editor whiteout is **not secure redaction**; visual signatures are not cryptographic digital signatures.
 - Follow your organization's data-handling policies when processing confidential information.
 
-Read the [privacy policy](https://bpo-essentials.vercel.app/privacy), [file and data safety guide](docs/FILE_SAFETY.md) and [release verification record](docs/DEPLOYMENT.md#version-060-publication) before relying on the toolkit for sensitive workflows.
+Read the [privacy policy](https://bpo-essentials.vercel.app/privacy), [file and data safety guide](docs/FILE_SAFETY.md) and [release verification record](docs/DEPLOYMENT.md#version-061-publication) before relying on the toolkit for sensitive workflows.
 
 ## Run locally
 

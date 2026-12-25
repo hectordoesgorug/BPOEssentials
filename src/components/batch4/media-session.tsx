@@ -1,4 +1,5 @@
 "use client";
+import { pagePath } from "@/lib/site-path";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function mediaError(error: unknown) {
@@ -70,7 +71,7 @@ export function MediaLaunch({ kind }: { kind: "microphone" | "webcam" }) {
   return <section className="panel grid gap-4 p-5">
     <h2 className="text-lg font-semibold">Open dedicated tester</h2>
     <p>Capture runs in a separate tab. The browser asks for permission after you select Start there.</p>
-    <a className="text-action justify-self-start bg-accent text-surface" href={"/media/" + kind} target="_blank" rel="noopener noreferrer">
+    <a className="text-action justify-self-start bg-accent text-surface" href={pagePath("/media/" + kind)} target="_blank" rel="noopener noreferrer">
       Open {kind} tester in new tab
     </a>
   </section>;

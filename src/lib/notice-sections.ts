@@ -67,7 +67,8 @@ export const noticeHeadings = [
   "buffer",
   "ieee754",
   "libphonenumber-js 1.13.19 (MIT)",
-  "Google libphonenumber metadata (Apache-2.0)"
+  "Google libphonenumber metadata (Apache-2.0)",
+  "Unicode CLDR 48 - English phone region labels (Unicode-3.0)"
 ] as const;
 
 export function noticeSections(source:string) {

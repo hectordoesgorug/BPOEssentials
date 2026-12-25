@@ -6,7 +6,7 @@ import { Panel } from "../workbench";
 import { ClearButton } from "../clear-button";
 import { IconCopy } from "../batch1/polish-controls";
 import { useToolReset } from "../batch4/use-tool-reset";
-import { geographicAreasForCountry, completeNumber, countries, countryName, getCountryCallingCode, phoneResult, type CountryCode } from "@/lib/batch2/phone";
+import { geographicAreasForCountry, completeNumber, countryOptions, getCountryCallingCode, phoneResult, type CountryCode } from "@/lib/batch2/phone";
 
 export default function Phone() {
   const [input, setInput] = useState(""), [context, setContext] = useState<CountryCode | "">("");
@@ -17,7 +17,7 @@ export default function Phone() {
   function clearFinder() { setSearch(""); setCountry(""); setArea(""); setAreaSearch(""); setSubscriber(""); }
   useToolReset("phone-number-formatter", () => { clearPhone(); clearFinder(); });
   const result = phoneResult(input, context || undefined);
-  const ordered = countries.map(code => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name));
+  const ordered = countryOptions;
   const areas = country ? geographicAreasForCountry(country) : [];
   const selectedArea = areas.find(a => a.key === area);
   const filtered = areas.filter(a => (a.label + " " + a.code).toLowerCase().includes(areaSearch.trim().toLowerCase()));

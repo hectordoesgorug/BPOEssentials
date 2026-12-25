@@ -9,6 +9,7 @@ next-env.d.ts
 .env*
 *.log
 .vercel/
+.wrangler/
 .DS_Store
 *.pem
 *.key

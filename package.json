@@ -1,6 +1,6 @@
 {
   "name": "bpo-essentials",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "license": "MIT",
   "engines": {
@@ -10,11 +10,13 @@
   "scripts": {
     "dev": "cross-env NEXT_TELEMETRY_DISABLED=1 next dev",
     "build": "cross-env NEXT_TELEMETRY_DISABLED=1 next build",
+    "build:cloudflare": "cross-env BPO_STATIC_MIRROR=cloudflare npm run build && node scripts/prepare-cloudflare.mjs",
     "start": "cross-env NEXT_TELEMETRY_DISABLED=1 next start",
     "lint": "eslint .",
     "typecheck": "cross-env NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:cloudflare": "playwright test --config tests/cloudflare-playwright.config.ts",
     "prebuild": "node scripts/prepare-pdf.mjs && node scripts/prepare-ocr.mjs",
     "predev": "node scripts/prepare-pdf.mjs && node scripts/prepare-ocr.mjs"
   },

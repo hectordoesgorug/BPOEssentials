@@ -2,6 +2,53 @@
 
 **Status:** [Production](https://bpo-essentials.vercel.app/) serves v0.6.0 (61 tools and resources across 12 categories). Standard Protection covers previews and generated production URLs. Automatic production domain assignment is disabled; production deployments require explicit approval and manual promotion.
 
+## Independent static mirror
+
+[Cloudflare Workers Static Assets](https://bpo-essentials.hectordoesgorug.workers.dev/) is the independent secondary host on the Workers Free plan. It serves static files without a Worker script, backend, database, or dependency on Vercel. Vercel remains the primary production host. No Cloudflare Git integration, automatic publication, paid plan, or Zero Trust subscription is configured.
+
+### Initial publication record — December 26, 2026
+
+| Record | Value |
+| --- | --- |
+| Public mirror | [BPO Essentials on Cloudflare](https://bpo-essentials.hectordoesgorug.workers.dev/) |
+| Source revision | [`9948304c05b31e19086d1f21992390bb5dc75c61`](https://github.com/hectordoesgorug/BPOEssentials/commit/9948304c05b31e19086d1f21992390bb5dc75c61) |
+| Displayed version | v0.6.0 (mirror-specific revision; the original GitHub release tag is unchanged) |
+| Cloudflare version | `007d9c28-0f1f-4fbc-a3f8-051c0e8de5b7`; 100% traffic; uploaded December 25, 2026 at 20:46:10.993 UTC (December 26 at 04:46:10.993 PHT) |
+| CI | [Develop CI #171](https://github.com/hectordoesgorug/BPOEssentials/actions/runs/51840898538) passed all required checks |
+| Build | Exact-commit archive, 70 application routes, eight header rules, 869 files (44,215,581 bytes before upload deduplication) |
+| Hosted acceptance | HTTPS, all four focused Chromium suites, security header parity, synthetic device capture checks, and representative browser-local utilities passed |
+| Routes | Production workers.dev URL enabled; preview URLs disabled; no custom domains or routes |
+| Vercel | Production remains `dpl_DsWAemieFyPj7vTSKDUmuZ3W2D99` at `f2227e07328db6bc26d708c6892f7b42a33ce631` |
+
+Private staging was omitted for the initial mirror because the Zero Trust Free activation required billing details and overage authorization. The exact revision was validated locally and explicitly approved for public publication before upload. The new account subdomain initially returned a TLS handshake error while provisioning; HTTPS succeeded at 20:47:52 UTC, followed by successful hosted acceptance. See [verification](TEST_PLAN.md#independent-static-mirror-acceptance). No previous Cloudflare version exists for rollback; disable the mirror route if the first deployment needs to be withdrawn, leaving Vercel unaffected.
+
+### Build and inspect
+
+- Run the usual `npm ci` and `npm run build` for Vercel. Its security policy and deployment workflow remain unchanged.
+- Run `npm run build:cloudflare` from the repository root. It exports HTML, route payloads and local assets to `out/`; the post-build step generates the shared security rules as `out/_headers`, checks route/asset completeness and creates equivalent dotted route-payload aliases when Next.js emits nested payloads on Windows. Linux builds do not require those aliases.
+- The [manual mirror build workflow](../.github/workflows/mirror-build.yml) builds on a pinned Node/npm toolchain and stores a short-lived artifact named with the source SHA. It has read-only permissions, no Cloudflare credentials and no deploy step. Existing required CI is unchanged. Do not upload `out/`, `.wrangler/`, credentials or test profiles to Git.
+- Run the separate local browser suite against Cloudflare's local runtime. With a separately approved pinned Wrangler 4.177.0 installation, start `wrangler dev --local --ip 127.0.0.1 --port 8797` from the repository root, then run `npm run test:cloudflare`. The suite uses isolated Chromium and fake capture devices only. To use installed Chrome on Windows, set `$env:BPO_USE_SYSTEM_CHROME='1'` before running tests. Stop the local server afterward.
+
+The tracked [Wrangler configuration](../wrangler.jsonc) has no Worker entry point or bindings and disables both the public workers.dev route and version URLs by default. For an explicitly approved public deployment, use a temporary untracked copy of that configuration with `workers_dev: true`, `preview_urls: false`, and an asset directory pointing to the exact verified `out/` build relative to the configuration file. Use the pinned Wrangler `deploy --config <temporary-config> --autoconfig=false --dry-run` first, then the same command without `--dry-run` only after publication authorization. Do not deploy the tracked disabled-route configuration to the live mirror, as that would disable public access. Keep credentials out of source and use only the account and Workers script permissions necessary for manual deployment. See [Cloudflare's static assets](https://developers.cloudflare.com/workers/static-assets/), [header handling](https://developers.cloudflare.com/workers/static-assets/headers/) and [version URL controls](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/).
+
+### Verification and release gates
+
+| Gate | Required evidence |
+| --- | --- |
+| Integration | Review the complete diff; existing required CI passes on the exact revision. Confirm the intended release version and SHA, and build a reproducible static artifact. Do not retag v0.6.0 or misidentify a modified build as its published revision. Keep Vercel's current alias unchanged. |
+| Initialization | Separately authorize a free Cloudflare project. If private staging is selected, initialize only an empty or non-sensitive placeholder with every public route and version URL disabled. Verify configuration; no paid services, Git integration or credentials in source. |
+| Private staging (optional) | Before exposing a private candidate, configure Cloudflare Access and verify anonymous denial and authenticated access. If this requires billing authorization, stop unless the configuration is separately approved or private staging is explicitly waived. When waived, verify the exact artifact locally before public publication and run hosted checks immediately afterward. |
+| Verification | Verify the exact SHA/version and local mirror test suite before publication; run the focused hosted checks immediately after activation when private staging is waived. Check direct routes, HTTP headers including OCR and capture exceptions, fake-device permission boundaries, representative local utilities, local persistence, external request boundaries and preview URL settings. |
+| Publication | Separately approve the specific version and public hostname. Activate only the verified candidate, keep preview URLs disabled unless separately protected and approved, verify HTTPS, response policies, public access and Vercel's unchanged alias. Record the deployment, immutable revision and rollback target. |
+
+Use Cloudflare's free static asset hosting only; request limits and infrastructure behavior differ from Vercel. Browser response-policy parity does not establish identical provider-level security. Both sites have distinct browser origins: saved records, invoice drafts, settings and backups do not automatically synchronize. Supported Export/Restore backup data can move manually; excluded drafts need their own save/export workflow. Never use real client data for staging.
+
+## Version 0.6.1 publication
+
+Status: release preparation. The existing v0.6.0 Vercel and Cloudflare deployments remain public until the v0.6.1 exact source revision is integrated, built, verified and explicitly promoted or deployed. The current Cloudflare hostname remains `bpo-essentials.hectordoesgorug.workers.dev`; no new domain or automatic deployment is planned.
+
+The recovery targets are Vercel `dpl_DsWAemieFyPj7vTSKDUmuZ3W2D99` and Cloudflare version `007d9c28-0f1f-4fbc-a3f8-051c0e8de5b7`. Record the final integration revision, CI, deployment IDs, verification results and release tag after both hosts pass acceptance.
+
 ## Version 0.6.0 publication
 
 | Publication record | Value |

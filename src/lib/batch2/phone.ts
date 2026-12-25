@@ -1,11 +1,15 @@
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, validatePhoneNumberLength, type CountryCode } from "libphonenumber-js/max";
 import prefixes from "./nanp-prefixes";
+import names from "./phone-country-names.json";
 
 export const countries = getCountries();
+// A pinned English catalog avoids Node/browser ICU differences during hydration.
+export const countryOptions = names as { code: CountryCode; name: string }[];
+const countryNames = Object.fromEntries(countryOptions.map(entry => [entry.code, entry.name]));
 export type { CountryCode };
 export { getCountryCallingCode };
 export function countryName(code: CountryCode) {
-  return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  return countryNames[code] ?? code;
 }
 let prefixMap: Map<string, string> | undefined;
 function geographicPrefixes() {
